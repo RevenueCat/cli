@@ -20,6 +20,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -32,6 +33,26 @@ func snapshotServer(t *testing.T) *httptest.Server {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
+		case r.URL.Path == "/projects/proj_snap/flows/wf_snap" || r.URL.Path == "/projects/proj_snap/flows/wf_stale" || r.URL.Path == "/projects/proj_snap/flows/wf_sibling":
+			fmt.Fprintf(w, `{"id":%q,"object":"flow","revision":4,"type":"paywall","steps":{"welcome":{"type":"screen","screen":{"components_config":{}}},"pricing":{"type":"screen","screen":{"components_config":{}}}}}`, path.Base(r.URL.Path))
+		case r.URL.Path == "/editor/v3/stream/apply":
+			io.WriteString(w, "data: {\"type\":\"run.started\",\"session_id\":\"sess_snap\"}\n\n")
+			var req struct {
+				WorkflowContext struct {
+					WorkflowID string `json:"workflow_id"`
+				} `json:"workflow_context"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				t.Error(err)
+			}
+			switch req.WorkflowContext.WorkflowID {
+			case "wf_sibling":
+				io.WriteString(w, "data: {\"type\":\"run.completed\",\"session_id\":\"sess_snap\",\"revision\":5,\"editor_url\":\"https://app.revenuecat.com/projects/snap/flows/wf_sibling/editor\",\"edited_step_ids\":[\"pricing\",\"welcome\"]}\n\n")
+			case "wf_stale":
+				io.WriteString(w, "data: {\"type\":\"run.failed\",\"session_id\":\"sess_snap\",\"error\":{\"code\":\"save_stale\",\"message\":\"The flow changed while Astra was editing it. Try again.\"}}\n\n")
+			default:
+				io.WriteString(w, "data: {\"type\":\"run.completed\",\"session_id\":\"sess_snap\",\"revision\":5,\"editor_url\":\"https://app.revenuecat.com/projects/snap/flows/wf_snap/editor\",\"edited_step_ids\":[\"welcome\"],\"result_screenshots\":[{\"color_scheme\":\"light\",\"mime_type\":\"image/png\",\"data_base64\":\"UE5H\"},{\"color_scheme\":\"dark\",\"mime_type\":\"image/png\",\"data_base64\":\"UE5H\"}]}\n\n")
+			}
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_snap/actions/stop"):
 			io.WriteString(w, `{"id":"exp_snap","display_name":"Price paywall","status":"stopped"}`)
 		case strings.HasSuffix(r.URL.Path, "/targeting_rules/chkptrule_snap"):
@@ -64,9 +85,9 @@ func snapshotServer(t *testing.T) *httptest.Server {
 			io.WriteString(w, `{"object":"experiment","id":"exp_snap","display_name":"New paywall","status":"running","created_at":1784297950368,"updated_at":1784297950368}`)
 
 		case strings.HasSuffix(r.URL.Path, "/experiments"):
-			io.WriteString(w, `{"items":[{"id":"exp_snap","display_name":"Four variants","status":"draft","offering_a":{"id":"ofrng_a"},"offering_b":{"id":"ofrng_b"},"offering_c":{"id":"ofrng_c"},"offering_d":{"id":"ofrng_d"}}],"next_page":null}`)
+			io.WriteString(w, `{"items":[{"id":"exp_snap","display_name":"Four variants","status":"draft","variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}},{"key":"c","is_control":false,"offering":{"id":"ofrng_c"}},{"key":"e","is_control":false,"offering":{"id":"ofrng_e"}}]}],"next_page":null}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_snap"):
-			io.WriteString(w, `{"object":"experiment","id":"exp_snap","display_name":"Price — paywall","status":"draft","created_at":1784297950368,"updated_at":1784297950368,"total_running_time_seconds":1989824,"enrollment_percentage":50,"offering_a":{"id":"ofrng_control","display_name":"Control","paywall_id":"pw_control"},"offering_b":{"id":"ofrng_treatment","display_name":"Treatment","paywall_id":"pw_treatment"},"offering_c":{"id":"ofrng_extra"},"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}],"placements":{"placement_offerings":[{"placement_identifier":"onboarding","offering_a":{"id":"ofrng_control"},"offering_b":{"id":"ofrng_treatment"}}]},"experiment_type":"paywall_design","primary_metric":"initial_conversion_rate","secondary_metrics":["realized_ltv_per_customer","trial_conversion_rate"],"enrollment_mode":"only_new","experiment_duration_settings":{"chance_to_win_percentage":95},"conflicts":[{"id":"exp_other"}]}`)
+			io.WriteString(w, `{"object":"experiment","id":"exp_snap","display_name":"Price — paywall","status":"draft","created_at":1784297950368,"updated_at":1784297950368,"total_running_time_seconds":1989824,"enrollment_percentage":50,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control","display_name":"Control","paywall_id":"pw_control"},"placements":{"fallback_offering":null,"placement_offerings":[{"placement_identifier":"onboarding","offering":{"id":"ofrng_control"}}]}},{"key":"b","is_control":false,"offering":{"id":"ofrng_treatment","display_name":"Treatment","paywall_id":"pw_treatment"},"placements":{"fallback_offering":null,"placement_offerings":[{"placement_identifier":"onboarding","offering":{"id":"ofrng_treatment"}}]}},{"key":"e","is_control":false,"offering":{"id":"ofrng_extra"},"placements":{"fallback_offering":null,"placement_offerings":[{"placement_identifier":"onboarding","offering":null}]}}],"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}],"experiment_type":"paywall_design","primary_metric":"initial_conversion_rate","secondary_metrics":["realized_ltv_per_customer","trial_conversion_rate"],"enrollment_mode":"only_new","experiment_duration_settings":{"chance_to_win_percentage":95},"conflicts":[{"id":"exp_other"}]}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_opaque/results"):
 			fixture, err := os.ReadFile("testdata/experiment-results-opaque-keys.json")
 			if err != nil {
@@ -99,6 +120,7 @@ func snapshotServer(t *testing.T) *httptest.Server {
 func TestOutputSnapshots(t *testing.T) {
 	server := snapshotServer(t)
 	t.Setenv("RC_BASE_URL", server.URL)
+	t.Setenv("RC_PAYWALL_AI_BASE_URL", server.URL)
 
 	scenarios := []struct {
 		name string
@@ -122,12 +144,17 @@ func TestOutputSnapshots(t *testing.T) {
 		{"apps-list", []string{"apps", "list", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"apps-list-all-projects", []string{"apps", "list", "--all-projects", "--bundle-id", "com.example.moodly", "--no-input", "--api-key", "sk_snap"}},
 		{"error-not-found", []string{"offerings", "show", "ofrng_missing", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"flows-edit-saved", []string{"flows", "edit", "wf_snap", "--step-ids", "welcome", "--prompt", "Bolder CTA", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"flows-edit-stale-revision", []string{"flows", "edit", "wf_stale", "--step-ids", "welcome", "--prompt", "Bolder CTA", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"flows-edit-whole-flow-saved", []string{"flows", "edit", "wf_snap", "--prompt", "Bolder CTA", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"flows-edit-sibling", []string{"flows", "edit", "wf_sibling", "--step-ids", "welcome", "--prompt", "Bolder CTA", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"apps-apple-setup", []string{"apps", "apple", "setup", "app_snap1", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 	}
 
 	for _, sc := range scenarios {
 		t.Run(sc.name, func(t *testing.T) {
-			t.Setenv("RC_CONFIG_DIR", t.TempDir())
+			configDir := t.TempDir()
+			t.Setenv("RC_CONFIG_DIR", configDir)
 			var b strings.Builder
 			fmt.Fprintf(&b, "$ rc %s\n", strings.Join(sc.args, " "))
 			root := cli.NewRootCmd("test")
@@ -139,7 +166,7 @@ func TestOutputSnapshots(t *testing.T) {
 			if err != nil {
 				fmt.Fprintf(&b, "(exit: %v)\n", err)
 			}
-			got := b.String()
+			got := strings.ReplaceAll(b.String(), configDir, "<config-dir>")
 
 			golden := filepath.Join("testdata", "snapshots", sc.name+".golden")
 			if os.Getenv("UPDATE_SNAPSHOTS") != "" {

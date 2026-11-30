@@ -12,8 +12,37 @@ func configFieldsFor(cmd *cobra.Command) map[string]any {
 		return targetingConfigFields(true)
 	case "rc targeting update":
 		return targetingConfigFields(false)
+	case "rc flows create":
+		return flowConfigFields(true)
+	case "rc flows update":
+		return flowConfigFields(false)
 	}
 	return nil
+}
+
+func flowConfigFields(create bool) map[string]any {
+	nullable := func(kind, description string) map[string]any {
+		return map[string]any{"type": []string{kind, "null"}, "description": description + " Null clears it."}
+	}
+	steps := "Object keyed by step ID; each value has type, screen content under screen, triggers, and outputs. rc flows export writes valid steps."
+	fields := map[string]any{
+		"display_name":            configField("string", "Flow name"),
+		"initial_step_id":         nullable("string", "Step ID the Flow starts at."),
+		"single_step_fallback_id": nullable("string", "Step ID used as the single-step fallback."),
+		"app_id":                  nullable("string", "ID of the app in the project the Flow is served under."),
+		"content_max_width":       map[string]any{"description": "Maximum content width. Null clears it."},
+		"metadata":                map[string]any{"type": []string{"object", "null"}, "description": "Only cookie_consent, dark_mode_enabled and safe_area_fallback_color; merged key by key, and a null value deletes that key."},
+		"custom_parameters":       map[string]any{"description": "Custom URL parameters keyed by ID, each {name, type}; replaces the whole map. Null clears it."},
+	}
+	if create {
+		fields["type"] = configEnum("Flow type; defaults to general", "web-funnel", "general")
+		fields["steps"] = map[string]any{"type": "object", "description": steps}
+		return map[string]any{"type": "object", "properties": fields, "required": []string{"display_name"}, "description": "Creates an unpublished draft."}
+	}
+	fields["revision"] = map[string]any{"type": "integer", "description": "Current revision from flows export or flows show; a stale revision fails without saving."}
+	fields["updated_steps"] = map[string]any{"type": "object", "description": "Step patches keyed by step ID; omitted steps are preserved. " + steps}
+	fields["deleted_step_ids"] = map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "IDs of steps to remove."}
+	return map[string]any{"type": "object", "properties": fields, "required": []string{"revision"}, "description": "Partial update of a draft; rc flows export produces a valid file. Does not publish."}
 }
 
 func targetingConfigFields(create bool) map[string]any {
@@ -121,7 +150,7 @@ func experimentConfigFields(create bool) map[string]any {
 	secondaryNames := append(append([]string{}, metricNames...), "exposed_customers")
 	audience := map[string]any{
 		"type":        []string{"string", "null"},
-		"description": "Audience ID; mutually exclusive with targeting_conditions. Omit or set null for all eligible customers when targeting_conditions is absent.",
+		"description": "Audience ID to target. Omit or set null to target all eligible customers. targeting_conditions is no longer supported; create an audience and use its ID instead.",
 	}
 	fields := map[string]any{
 		"display_name":                 configField("string", "Experiment name"),
@@ -131,7 +160,6 @@ func experimentConfigFields(create bool) map[string]any {
 		"offering_c_id":                configField("string", "Optional third variant Offering ID"),
 		"offering_d_id":                configField("string", "Optional fourth variant Offering ID"),
 		"audience_id":                  audience,
-		"targeting_conditions":         targetingConditionsSchema(),
 		"placements":                   placements,
 		"notes":                        configField("string", "Experiment notes"),
 		"experiment_type":              configEnum("Experiment type", "introductory_offer", "free_trial_offer", "paywall_design", "price_point", "subscription_duration", "subscription_ordering", "other"),
@@ -143,7 +171,7 @@ func experimentConfigFields(create bool) map[string]any {
 	if create {
 		return map[string]any{"type": "object", "properties": fields, "required": []string{"display_name", "enrollment_percentage", "offering_a_id", "offering_b_id"}}
 	}
-	audience["description"] = "Omit to keep current targeting unless targeting_conditions is supplied. Set null to clear the audience and conditions, or supply targeting_conditions to replace them. A string selects an audience and cannot be combined with targeting_conditions."
+	audience["description"] = "Omit to keep current targeting. Set null to clear the audience and any legacy conditions so the experiment targets all eligible customers. A string selects an audience. Targeting can change only on drafts; targeting_conditions is no longer supported."
 	audience["examples"] = []any{"aud_123", nil}
 	return map[string]any{"type": "object", "properties": fields, "description": "Partial update. Running experiments accept only enrollment_percentage; paused experiments cannot be edited."}
 }

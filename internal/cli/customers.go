@@ -83,7 +83,7 @@ one Customer are aliases.`,
 		newCustomerClearOverrideCmd(),
 		newCustomerRestoreGoogleCmd(),
 		newCustomerSimulatePurchaseCmd(),
-		newCustomerWalletCmd(),
+		newCustomerBalancesCmd(),
 	)
 	return cmd
 }
@@ -112,7 +112,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				return err
 			}
 			appID, err = requireID(rt, appID, "app", func() ([]PickerItem, error) {
-				apps, err := client.Apps.List(cmd.Context(), projectID)
+				apps, err := client.Apps.ListAll(cmd.Context(), projectID)
 				if err != nil {
 					return nil, err
 				}
@@ -126,7 +126,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				return err
 			}
 
-			products, err := client.Products.List(cmd.Context(), projectID, &api.ProductListOptions{AppID: appID})
+			products, err := client.Products.ListAll(cmd.Context(), projectID, &api.ProductListOptions{AppID: appID})
 			if err != nil {
 				return err
 			}
@@ -521,14 +521,17 @@ Confirmation: no prompt — idempotent (re-running with the same token is safe).
 	return cmd
 }
 
-func newCustomerWalletCmd() *cobra.Command {
+func newCustomerBalancesCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "wallet <customer-id>",
-		Short: "Show a Customer's Virtual Currency balances",
-		Long: `Shows the Customer's wallet: per-currency virtual currency balances for
-the project.`,
-		Example: `  rc customers wallet cus_abc
-  rc customers wallet cus_abc --json | jq '.data.items[]'`,
+		Use: "balances <customer-id>",
+		// "wallet" was the original name; kept for muscle memory and old scripts.
+		Aliases: []string{"wallet"},
+		Short:   "Show a Customer's In-App Currency balances",
+		Long: `Shows the Customer's per-currency In-App Currency balances for the project.
+In-App Currency was formerly called Virtual Currency; the v2 API endpoint and
+payload still say virtual_currencies.`,
+		Example: `  rc customers balances cus_abc
+  rc customers balances cus_abc --json | jq '.data.items[]'`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -540,7 +543,7 @@ the project.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Customers.Wallet(cmd.Context(), projectID, args[0])
+			page, err := client.Customers.VirtualCurrencies(cmd.Context(), projectID, args[0])
 			if err != nil {
 				return err
 			}
@@ -564,7 +567,7 @@ func pickProjectInteractive(ctx context.Context, rt *Runtime) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	page, err := client.Projects.List(ctx)
+	page, err := client.Projects.ListAll(ctx)
 	if err != nil {
 		return "", fmt.Errorf("fetching projects: %w", err)
 	}
@@ -782,7 +785,7 @@ pick from the list interactively.`,
 			}
 			customerID := args[0]
 			entitlementID, err := requireID(rt, argAt(args, 1), "entitlement", func() ([]PickerItem, error) {
-				page, err := client.Entitlements.List(cmd.Context(), projectID)
+				page, err := client.Entitlements.ListAll(cmd.Context(), projectID)
 				if err != nil {
 					return nil, err
 				}
@@ -856,7 +859,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			}
 			customerID := args[0]
 			entitlementID, err := requireID(rt, argAt(args, 1), "entitlement", func() ([]PickerItem, error) {
-				page, err := client.Entitlements.List(cmd.Context(), projectID)
+				page, err := client.Entitlements.ListAll(cmd.Context(), projectID)
 				if err != nil {
 					return nil, err
 				}

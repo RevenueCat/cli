@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -11,6 +12,10 @@ import (
 const maxExperimentConfigBytes = 1 << 20
 
 func readJSONConfig(path string, out any) error {
+	return readJSONConfigWithLimit(path, out, maxExperimentConfigBytes)
+}
+
+func readJSONConfigWithLimit(path string, out any, maxBytes int64) error {
 	var reader io.Reader
 	if path == "-" {
 		reader = os.Stdin
@@ -22,12 +27,12 @@ func readJSONConfig(path string, out any) error {
 		defer file.Close()
 		reader = file
 	}
-	data, err := io.ReadAll(io.LimitReader(reader, maxExperimentConfigBytes+1))
+	data, err := io.ReadAll(io.LimitReader(reader, maxBytes+1))
 	if err != nil {
 		return err
 	}
-	if len(data) > maxExperimentConfigBytes {
-		return fmt.Errorf("config exceeds 1 MiB")
+	if int64(len(data)) > maxBytes {
+		return fmt.Errorf("config exceeds %d MiB", maxBytes>>20)
 	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
@@ -44,3 +49,7 @@ func compactJSON(v any) string {
 	data, _ := json.Marshal(v)
 	return string(data)
 }
+
+// Developer API v2 rejects experiment targeting_conditions outright, so catch it
+// before any request with a pointer to audience_id instead of a generic unknown-field error.
+var errTargetingConditionsUnsupported = errors.New("targeting_conditions is no longer supported; use audience_id (an audience ID, or null to target everyone)")

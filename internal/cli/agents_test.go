@@ -218,8 +218,7 @@ func stubEditorServer(t *testing.T) (*httptest.Server, *int) {
 	return server, &requests
 }
 
-// paywallAITestServers stubs both the v2 API (draft creation) and the Paywall AI
-// editor. offeringID == "" makes the v2 API stubs serve a standalone paywall.
+// paywallAITestServers stubs both the v2 API (draft creation) and the AI Editor. offeringID == "" makes the v2 API stubs serve a standalone paywall.
 // The editor stream echoes offering_id as null, as the live service does
 // after a template load.
 func paywallAITestServers(t *testing.T, offeringID string) (apiURL, paywallAIURL string, editorInputs, createInputs *[]map[string]any) {
@@ -359,6 +358,9 @@ func TestPaywallsGenerate_CreatesDraftStreamsAndSavesSession(t *testing.T) {
 	// a brand-new paywall sends empty-but-present declarations so the editor may wire new state
 	if decls, ok := input["paywall"].(map[string]any)["state_declarations"].(map[string]any); !ok || len(decls) != 0 {
 		t.Fatalf("generate editor request paywall.state_declarations = %v, want {}", input["paywall"])
+	}
+	if got := input["paywall"].(map[string]any)["automatically_scale_font_size"]; got != true {
+		t.Fatalf("generate editor request paywall.automatically_scale_font_size = %v, want true", got)
 	}
 
 	// Session file round-trips the completed paywall + opaque blobs.

@@ -44,7 +44,7 @@ the code when adding/renaming a command.
 ## The 16 documented resources (sidebar order)
 
 App · Audit Log · Charts & Metrics · Collaborator · Customer · Entitlement ·
-Offering · Package · Product · Virtual Currency · Purchase · Subscription ·
+Offering · Package · Product · Virtual Currency (product name: In-App Currency) · Purchase · Subscription ·
 Invoice · Paywall · Integration · Project
 
 ## Charts: fixed 22-name enum
@@ -123,7 +123,7 @@ rc customers override-offering <id> --offering <id>
 rc customers clear-override <id>
 rc customers restore-google <id> --token <t>
 rc customers simulate-purchase                            # Test Store only; --app-id/--product/--app-user-id + confirmation/--yes
-rc customers wallet <id>                                  # virtual_currencies per-customer
+rc customers balances <id>                                # per-customer In-App Currency balances (virtual_currencies endpoint); wallet is kept as an alias
 
 # Audiences (saved customer segments used by targeting and experiments)
 rc audiences list
@@ -188,7 +188,7 @@ rc paywalls                                              # help; under npx a TTY
 rc paywalls list
 rc paywalls show <id>
 rc paywalls generate [--offering-id <id>] --prompt "..." # create a paywall; standalone unless --offering-id attaches it to an offering
-rc paywalls edit <paywall-id>|--session <file> --prompt  # AI-edit any paywall (draft components fetched via v2) or continue a session
+rc paywalls edit [paywall-id] [--session <file>] --prompt  # AI-edit a paywall's draft; one editor session per paywall in the CLI data dir; --session resumes an existing session file (the paywall comes from the file)
 rc paywalls rewind --session <file>                      # undo the last editor action
 rc paywalls publish [id]                                 # publish the current draft; confirmation/--yes
 rc paywalls unpublish [id]                               # remove the published paywall; confirmation/--yes
@@ -198,6 +198,13 @@ rc paywalls delete <id> [--force]                        # attached/published pa
 
 # Flows (paywalls, web funnels, and multi-step experiences)
 rc flows list [--type paywall|web-funnel|general] [--exclude-type ...]   # experimental (hidden from --help until Checkpoint rules roll out); repeatable; shows type and publish state
+rc flows show [id]                                      # editable draft, including steps and screen content (GET /flows/{id}?expand=steps)
+rc flows export [id] --output <path>                     # save an update request containing the current revision and all steps
+rc flows update [id] --config <path|->                   # save the exported JSON or a partial update; only deleted_step_ids removes steps (PATCH /flows/{id})
+rc flows create --config <path|->                       # create an unpublished web-funnel or general flow (type paywall is rejected)
+rc flows duplicate [id] [--name <name>] # create an unpublished copy of the draft
+rc flows validate [id] [--revision <revision>]           # return saved-draft validation issues
+rc flows edit <flow-id> --prompt [--step-ids <id,...>]  # AI-edit a flow's draft; one editor session per flow in the CLI data dir; --step-ids scopes one run to those screens (default: whole flow, same session)
 # Experiments — development v2 endpoints, normal discoverable CLI surface
 rc experiments list [--status <status>]
 rc experiments show <id>                              # human detail view shows variants, targeting, placements, and chronological timeline
@@ -297,6 +304,16 @@ presentation. This is display order, not experiment iteration order. Labels
 include the key (`CONTROL (a)`, `VARIANT b`), so a key has no implied role beyond
 `control_variant`. The legacy label mapping remains only for compatibility.
 
+`rc experiments list`, `show`, and the lifecycle reviews read the experiment's
+`variants` list, not `offering_a` to `offering_d`, so they show every variant
+key. The control comes from `is_control`. Labels follow the results tables
+(`Control (a)`, `Variant b`). In `list`, the variant columns are the union of the
+page's non-control keys, sorted for display; keys of different experiments are
+unrelated. Placements come from each variant's `placements`, with every variant
+in each line. The fallback offering shows last, as `All other cases` like the
+dashboard. An empty offering shows `No offering`: the SDK returns no offering
+there.
+
 ## What's intentionally NOT here
 
 - **No `update` on `projects`** — API doesn't expose it. Paywall draft update is
@@ -308,9 +325,9 @@ include the key (`CONTROL (a)`, `VARIANT b`), so a key has no implied role beyon
 ## Build order
 
 1. **`projects`** (list, show, use, create) — create is required for zero-to-project setup.
-2. **`customers`** ✅ — list, composite show, grant, revoke, aliases, attributes (+ set-attribute), transfer, override-offering, clear-override, restore-google, wallet.
+2. **`customers`** ✅ — list, composite show, grant, revoke, aliases, attributes (+ set-attribute), transfer, override-offering, clear-override, restore-google, balances.
 3. **Catalog CRUD** ✅ — entitlements (+ archive/restore/products/attach/detach), offerings (+ archive/restore), products (+ update/archive/restore/push), packages (show/create/update/delete/products/attach/detach). No `crud` helper extracted — readable enough inline.
-4. **Support toolkit**: `subscriptions` ✅ (show/transactions/entitlements/management-url/cancel/extend/refund), `purchases` ✅, `invoices` ✅, `customer wallet` ✅.
+4. **Support toolkit**: `subscriptions` ✅ (show/transactions/entitlements/management-url/cancel/extend/refund), `purchases` ✅, `invoices` ✅, `customers balances` ✅.
 5. **Long tail**: `webhooks` ✅ (under `/integrations/webhooks`), `paywalls` ✅.
 6. **Cross-resource utilities**: `metrics` ✅, `charts list/show/options` ✅ (with client-side enum validation + shell completion), `audit` ✅.
 7. **Apps** ✅ — list/show/create/update/delete/keys/storekit-config.

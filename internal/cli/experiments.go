@@ -53,27 +53,37 @@ func newExperimentsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			hasC, hasD := false, false
+			seen := map[string]bool{}
+			keys := []string{}
 			for _, experiment := range page.Items {
-				hasC = hasC || experiment.OfferingC != nil
-				hasD = hasD || experiment.OfferingD != nil
+				for _, variant := range experiment.Variants {
+					if !variant.IsControl && !seen[variant.Key] {
+						seen[variant.Key] = true
+						keys = append(keys, variant.Key)
+					}
+				}
 			}
-			columns := []string{"ID", "NAME", "STATUS", "CONTROL", "TREATMENT"}
-			if hasC {
-				columns = append(columns, "TREATMENT C")
-			}
-			if hasD {
-				columns = append(columns, "TREATMENT D")
+			// Keys of different experiments are unrelated. Sort only for stable display.
+			sort.Strings(keys)
+			columns := []string{"ID", "NAME", "STATUS", "CONTROL"}
+			for _, key := range keys {
+				columns = append(columns, "VARIANT "+key)
 			}
 			rows := make([][]string, 0, len(page.Items))
 			for _, experiment := range page.Items {
-				row := []string{experiment.ID, experiment.DisplayName, experiment.Status,
-					experimentOfferingID(experiment.OfferingA), experimentOfferingID(experiment.OfferingB)}
-				if hasC {
-					row = append(row, experimentOfferingID(experiment.OfferingC))
+				control := ""
+				offeringByKey := map[string]string{}
+				for _, variant := range experiment.Variants {
+					offering := experimentOfferingID(variant.Offering)
+					if variant.IsControl {
+						control = offering
+					} else {
+						offeringByKey[variant.Key] = offering
+					}
 				}
-				if hasD {
-					row = append(row, experimentOfferingID(experiment.OfferingD))
+				row := []string{experiment.ID, experiment.DisplayName, experiment.Status, control}
+				for _, key := range keys {
+					row = append(row, offeringByKey[key])
 				}
 				rows = append(rows, row)
 			}
@@ -94,21 +104,15 @@ func newExperimentsListCmd() *cobra.Command {
 }
 
 func experimentPickerItems(cmd *cobra.Command, client *api.Client, projectID string) ([]PickerItem, error) {
-	items := []PickerItem{}
-	cursor := ""
-	for {
-		page, err := client.Experiments.List(cmd.Context(), projectID, api.ListExperimentsOptions{Limit: 100, StartingAfter: cursor})
-		if err != nil {
-			return nil, err
-		}
-		for _, experiment := range page.Items {
-			items = append(items, PickerItem{ID: experiment.ID, Label: fmt.Sprintf("%s  (%s)", experiment.DisplayName, experiment.Status)})
-		}
-		cursor = page.NextCursor()
-		if cursor == "" {
-			return items, nil
-		}
+	page, err := client.Experiments.ListAll(cmd.Context(), projectID)
+	if err != nil {
+		return nil, err
 	}
+	items := []PickerItem{}
+	for _, experiment := range page.Items {
+		items = append(items, PickerItem{ID: experiment.ID, Label: fmt.Sprintf("%s  (%s)", experiment.DisplayName, experiment.Status)})
+	}
+	return items, nil
 }
 
 func newExperimentsShowCmd() *cobra.Command {
@@ -367,10 +371,7 @@ func experimentResultVariantKey(variant string) string {
 
 func experimentResultVariantLabel(variant, control string) string {
 	key := experimentResultVariantKey(variant)
-	if key == control {
-		return "Control (" + key + ")"
-	}
-	return "Variant " + key
+	return experimentVariantLabel(key, key == control)
 }
 
 func chanceToWinLabel(stat api.ExperimentResultVariantStatistic) string {

@@ -15,10 +15,13 @@ func TestExperimentConfigSchemaExplainsNestedFields(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, want := range []string{"primary_metric", "new_and_existing", "experiment_duration_settings", "placement_offerings", "app_version", "context"} {
+		for _, want := range []string{"primary_metric", "new_and_existing", "experiment_duration_settings", "placement_offerings", "audience_id"} {
 			if !strings.Contains(string(data), want) {
 				t.Errorf("%s schema missing %q", path, want)
 			}
+		}
+		if strings.Contains(string(data), "\"targeting_conditions\":") {
+			t.Errorf("%s schema still offers targeting_conditions", path)
 		}
 	}
 }
@@ -61,6 +64,24 @@ func TestTargetingCreateSchemaRequiresExactlyOneCheckpoint(t *testing.T) {
 	checkpoints := fields["checkpoints"].(map[string]any)
 	if checkpoints["minItems"] != 1 || checkpoints["maxItems"] != 1 {
 		t.Fatalf("checkpoint create constraints are missing: %v", checkpoints)
+	}
+}
+
+func TestFlowConfigSchemaDescribesCreateAndUpdateFields(t *testing.T) {
+	root := NewRootCmd("test")
+	for path, wants := range map[string][]string{
+		"flows create": {"display_name", "web-funnel", "steps", "initial_step_id"},
+		"flows update": {"revision", "updated_steps", "deleted_step_ids", "initial_step_id"},
+	} {
+		data, err := json.Marshal(commandSchema(findCommand(t, root, path))["config_fields"])
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range wants {
+			if !strings.Contains(string(data), want) {
+				t.Errorf("%s schema missing %q", path, want)
+			}
+		}
 	}
 }
 
