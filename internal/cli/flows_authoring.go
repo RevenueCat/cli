@@ -262,7 +262,7 @@ func newFlowsPublishCmd() *cobra.Command {
 	var revision int
 	cmd := &cobra.Command{
 		Use: "publish [id]", Short: "Publish a Flow draft", Args: cobra.MaximumNArgs(1),
-		Long: `Publishes the saved draft. Customers see it wherever a targeting rule shows this Flow.
+		Long: `Publishes the saved draft, making it live for customers immediately.
 
 This changes what customers see. Validate the draft and get the user's approval
 before publishing. Pass --revision to publish only that revision: if the draft
