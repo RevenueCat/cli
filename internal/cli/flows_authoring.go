@@ -257,3 +257,55 @@ func newFlowsValidateCmd() *cobra.Command {
 	cmd.Flags().IntVar(&revision, "revision", 0, "require this draft revision")
 	return cmd
 }
+
+func newFlowsPublishCmd() *cobra.Command {
+	var revision int
+	cmd := &cobra.Command{
+		Use: "publish [id]", Short: "Publish a Flow draft", Args: cobra.MaximumNArgs(1),
+		Long: `Publishes the saved draft, making it live for customers immediately.
+
+This changes what customers see. Validate the draft and get the user's approval
+before publishing. Pass --revision to publish only that revision: if the draft
+was saved since, nothing is published. Without it, the current draft is published.
+
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
+		Example: `  rc flows publish wf_abc
+  rc flows publish wf_abc --revision 4 --yes --no-input --json`,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
+			if err != nil {
+				return err
+			}
+			var body api.PublishFlow
+			if cmd.Flags().Changed("revision") {
+				rev := int64(revision)
+				body.Revision = &rev
+			}
+			if err := confirmOrAbort(rt, fmt.Sprintf("Publish flow %q?", flowID)); err != nil {
+				return err
+			}
+			flow, err := client.Flows.Publish(cmd.Context(), projectID, flowID, body)
+			if err != nil {
+				return withFlowPublishHint(err, flowID)
+			}
+			rt.Out.Success(fmt.Sprintf("Published %s", flow.ID))
+			return renderFlowSaved(rt, flow)
+		},
+	}
+	cmd.Flags().IntVar(&revision, "revision", 0, "publish only if the draft is at this revision")
+	return cmd
+}
+
+func withFlowPublishHint(err error, flowID string) error {
+	var apiErr *api.APIError
+	if !errors.As(err, &apiErr) {
+		return err
+	}
+	switch apiErr.Status {
+	case 409:
+		return WithHint(err, "The draft changed since that revision. Check it with: rc flows show "+flowID)
+	case 422:
+		return WithHint(err, "See what to fix with: rc flows validate "+flowID)
+	}
+	return err
+}

@@ -25,6 +25,7 @@ func TestDestructiveCommandsRequireConsentBeforeMutation(t *testing.T) {
 		{args: []string{"products", "push", "prod_x"}},
 		{args: []string{"paywalls", "publish", "pw_x"}},
 		{args: []string{"paywalls", "unpublish", "pw_x"}},
+		{args: []string{"flows", "publish", "wf_x"}},
 		{args: []string{"webhooks", "delete", "wh_x"}},
 		{args: []string{"purchases", "refund", "txn_x"}},
 		{args: []string{"subscriptions", "cancel", "sub_x"}},

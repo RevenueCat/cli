@@ -24,7 +24,7 @@ RevenueCat dashboard. Checkpoint rules decide which Flow a customer sees.`,
 	}
 	cmd.AddCommand(newFlowsListCmd())
 	cmd.AddCommand(newFlowsShowCmd(), newFlowsExportCmd(), newFlowsUpdateCmd(),
-		newFlowsCreateCmd(), newFlowsDuplicateCmd(), newFlowsValidateCmd(), newFlowsEditCmd())
+		newFlowsCreateCmd(), newFlowsDuplicateCmd(), newFlowsValidateCmd(), newFlowsPublishCmd(), newFlowsEditCmd())
 	return cmd
 }
 

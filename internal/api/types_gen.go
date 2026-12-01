@@ -37324,6 +37324,14 @@ type PublicAPIKeyEnvironment string
 // PublicAPIKeyObject String representing the object's type. Objects of the same type share the same value.
 type PublicAPIKeyObject string
 
+// PublishFlow defines model for PublishFlow.
+type PublishFlow struct {
+	// Revision Draft revision to publish; a stale revision returns 409.
+	//
+	// Example: 1
+	Revision *int64 `json:"revision,omitempty"`
+}
+
 // Purchase defines model for Purchase.
 type Purchase struct {
 	// Country The country that the object is associated with, in ISO alpha 2 code
@@ -45600,6 +45608,9 @@ type DetachProductsFromEntitlementJSONRequestBody DetachProductsFromEntitlementJ
 
 // DuplicateFlowJSONRequestBody defines body for DuplicateFlow for application/json ContentType.
 type DuplicateFlowJSONRequestBody = DuplicateFlow
+
+// PublishFlowJSONRequestBody defines body for PublishFlow for application/json ContentType.
+type PublishFlowJSONRequestBody = PublishFlow
 
 // ValidateFlowJSONRequestBody defines body for ValidateFlow for application/json ContentType.
 type ValidateFlowJSONRequestBody = ValidateFlow

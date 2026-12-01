@@ -134,3 +134,9 @@ func (s *FlowsService) Validate(ctx context.Context, projectID, id string, body 
 	err := s.c.do(ctx, http.MethodPost, pathFlowActionsValidate(projectID, id), body, &out)
 	return &out, err
 }
+
+func (s *FlowsService) Publish(ctx context.Context, projectID, id string, body PublishFlow) (*Flow, error) {
+	var out Flow
+	err := s.c.do(ctx, http.MethodPost, pathFlowActionsPublish(projectID, id), body, &out)
+	return &out, err
+}

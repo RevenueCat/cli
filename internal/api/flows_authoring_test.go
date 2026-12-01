@@ -38,6 +38,15 @@ func TestFlowAuthoringRoutes(t *testing.T) {
 			_, err := c.Flows.Validate(context.Background(), "proj", "wf_1", api.ValidateFlow{Revision: &revision})
 			return err
 		}},
+		{"publish latest", "POST", "/actions/publish", `{}`, func(c *api.Client) error {
+			_, err := c.Flows.Publish(context.Background(), "proj", "wf_1", api.PublishFlow{})
+			return err
+		}},
+		{"publish revision", "POST", "/actions/publish", `{"revision":3}`, func(c *api.Client) error {
+			revision := int64(3)
+			_, err := c.Flows.Publish(context.Background(), "proj", "wf_1", api.PublishFlow{Revision: &revision})
+			return err
+		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
