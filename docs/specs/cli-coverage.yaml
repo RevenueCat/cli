@@ -297,6 +297,8 @@ endpoints:
     path: /projects/{project_id}/flows/{flow_id}/actions/duplicate
   - method: POST
     path: /projects/{project_id}/flows/{flow_id}/actions/validate
+  - method: POST
+    path: /projects/{project_id}/flows/{flow_id}/actions/publish
   - method: GET
     path: /projects/{project_id}/flows/{flow_id}
   - method: PATCH

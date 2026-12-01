@@ -1009,6 +1009,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FlowValidation'
+  /projects/{project_id}/flows/{flow_id}/actions/publish:
+    parameters:
+    - name: project_id
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: flow_id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      summary: Publish a Flow draft
+      operationId: publish-flow
+      x-release-status: development
+      x-revenuecat-release-gatekeeping: false
+      x-scopes:
+      - project_configuration:workflows:read_write
+      - project_configuration:offerings:read_write
+      - project_configuration:experiments:read_write
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishFlow'
+      responses:
+        '200':
+          description: OK
   /projects/{project_id}/flows/{flow_id}:
     parameters:
     - name: project_id
@@ -1545,6 +1575,16 @@ components:
           minLength: 1
           maxLength: 1500
           example: Onboarding Copy
+    PublishFlow:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          description: Draft revision to publish; a stale revision returns 409.
+          example: 1
+          format: int64
+          minimum: 0
     ValidateFlow:
       type: object
       additionalProperties: false

@@ -2,6 +2,7 @@ package cli_test
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -217,5 +218,47 @@ func TestFlowWritesPrintOnlyIDAndRevisionInHumanMode(t *testing.T) {
 		if err != nil || !strings.Contains(jsonOut, "Verbose name") {
 			t.Fatalf("%v json output = %q, err = %v", args, jsonOut, err)
 		}
+	}
+}
+
+func TestFlowPublishConfirmsThenSendsRevision(t *testing.T) {
+	var bodies []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/projects/proj/flows/wf_1/actions/publish" || r.Method != "POST" {
+			t.Errorf("request = %s %s", r.Method, r.URL.Path)
+		}
+		body, _ := io.ReadAll(r.Body)
+		bodies = append(bodies, string(body))
+		_, _ = io.WriteString(w, `{"id":"wf_1","revision":4,"published_at":1764590400000}`)
+	}))
+	defer server.Close()
+	if _, _, err := runProjectSetupCommand(t, server.URL, "flows", "publish", "wf_1", "--revision", "4", "--no-input"); err == nil {
+		t.Fatal("publishing under --no-input without --yes should fail")
+	}
+	if len(bodies) != 0 {
+		t.Fatalf("published without confirmation: %v", bodies)
+	}
+	out, _, err := runProjectSetupCommand(t, server.URL, "flows", "publish", "wf_1", "--revision", "4", "--yes", "--no-input", "--json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(bodies) != 1 || bodies[0] != `{"revision":4}` {
+		t.Fatalf("bodies = %v", bodies)
+	}
+	if !strings.Contains(out, `"published_at"`) {
+		t.Fatalf("output = %s", out)
+	}
+}
+
+func TestFlowPublishStaleRevisionPointsToCurrentDraft(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusConflict)
+		_, _ = io.WriteString(w, `{"object":"error","type":"resource_already_exists","message":"The Flow draft has changed since revision 3."}`)
+	}))
+	defer server.Close()
+	_, _, err := runProjectSetupCommand(t, server.URL, "flows", "publish", "wf_1", "--revision", "3", "--yes", "--no-input")
+	var hinted interface{ Hint() string }
+	if !errors.As(err, &hinted) || !strings.Contains(hinted.Hint(), "rc flows show wf_1") {
+		t.Fatalf("err = %v, want a hint to rc flows show", err)
 	}
 }
