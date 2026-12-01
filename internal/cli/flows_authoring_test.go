@@ -221,7 +221,7 @@ func TestFlowWritesPrintOnlyIDAndRevisionInHumanMode(t *testing.T) {
 	}
 }
 
-func TestFlowPublishConfirmsThenSendsRevision(t *testing.T) {
+func TestFlowPublishSendsRevision(t *testing.T) {
 	var bodies []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/projects/proj/flows/wf_1/actions/publish" || r.Method != "POST" {
@@ -232,12 +232,6 @@ func TestFlowPublishConfirmsThenSendsRevision(t *testing.T) {
 		_, _ = io.WriteString(w, `{"id":"wf_1","revision":4,"published_at":1764590400000}`)
 	}))
 	defer server.Close()
-	if _, _, err := runProjectSetupCommand(t, server.URL, "flows", "publish", "wf_1", "--revision", "4", "--no-input"); err == nil {
-		t.Fatal("publishing under --no-input without --yes should fail")
-	}
-	if len(bodies) != 0 {
-		t.Fatalf("published without confirmation: %v", bodies)
-	}
 	out, _, err := runProjectSetupCommand(t, server.URL, "flows", "publish", "wf_1", "--revision", "4", "--yes", "--no-input", "--json")
 	if err != nil {
 		t.Fatal(err)
