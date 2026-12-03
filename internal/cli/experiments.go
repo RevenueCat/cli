@@ -65,7 +65,7 @@ func newExperimentsListCmd() *cobra.Command {
 			}
 			// Keys of different experiments are unrelated. Sort only for stable display.
 			sort.Strings(keys)
-			columns := []string{"ID", "NAME", "STATUS", "CONTROL"}
+			columns := []string{"ID", "NAME", "STATUS", "ITERATION", "CONTROL"}
 			for _, key := range keys {
 				columns = append(columns, "VARIANT "+key)
 			}
@@ -81,7 +81,11 @@ func newExperimentsListCmd() *cobra.Command {
 						offeringByKey[variant.Key] = offering
 					}
 				}
-				row := []string{experiment.ID, experiment.DisplayName, experiment.Status, control}
+				iteration := ""
+				if experiment.Iteration != nil {
+					iteration = strconv.Itoa(experiment.Iteration.IterationNumber)
+				}
+				row := []string{experiment.ID, experiment.DisplayName, experiment.Status, iteration, control}
 				for _, key := range keys {
 					row = append(row, offeringByKey[key])
 				}
@@ -260,6 +264,9 @@ func experimentExposureStatus(value string) (string, error) {
 }
 
 func renderExperimentResults(rt *Runtime, results *api.ExperimentResults) error {
+	if results.Iteration != nil {
+		rt.Out.Field("Iteration", experimentIterationNumberLabel(results.Iteration)+" · "+results.Iteration.ID+" · "+experimentIterationDates(results.Iteration))
+	}
 	rt.Out.Field("Currency", results.Currency)
 	control := experimentResultVariantKey(results.ControlVariant)
 	if control == "" {
@@ -348,6 +355,9 @@ func renderExperimentResults(rt *Runtime, results *api.ExperimentResults) error 
 		winner := experimentResultVariantLabel(results.PredictedLTV.PredictedWinnerVariant, control)
 		rt.Out.Field("Predicted winner", winner)
 		rt.Out.Field("Confidence", fmt.Sprintf("%d%%", results.PredictedLTV.Confidence))
+	}
+	if hasEarlierIterations(results.Iteration) {
+		rt.Out.Hint("Each iteration has its own results.")
 	}
 	return nil
 }

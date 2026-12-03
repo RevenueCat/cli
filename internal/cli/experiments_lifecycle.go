@@ -269,6 +269,9 @@ func showExperimentEnrollmentState(rt *Runtime, current *api.Experiment, lead st
 	rt.Out.Title("Experiment — " + current.DisplayName)
 	rt.Out.Lead(lead)
 	rt.Out.Field("Status", current.Status)
+	if current.Iteration != nil {
+		rt.Out.Field("Iteration", experimentIterationNumberLabel(current.Iteration))
+	}
 	for _, variant := range current.Variants {
 		rt.Out.Field(experimentVariantLabel(variant.Key, variant.IsControl), experimentOfferingLabel(variant.Offering))
 	}

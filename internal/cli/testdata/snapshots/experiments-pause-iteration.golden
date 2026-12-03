@@ -1,0 +1,34 @@
+$ rc experiments pause exp_iter --yes --no-input --project-id proj_snap --api-key sk_snap
+
+▍ Experiment — Annual price
+  Pause enrollment in the experiment.
+
+  Status                      running
+  Iteration                   2 (current)
+  Control (a)                 ofrng_control
+  Variant c                   ofrng_annual
+  Enrollment                  50%
+  Audience                    All eligible customers
+
+▍ Plan
+· 1. Pause the experiment and stop enrolling customers
+· Pausing experiment…
+✓ Paused experiment exp_iter
+▍ Annual price
+  exp_iter · paused
+
+Variants
+  none
+
+Audience
+  Audience:  All eligible customers
+
+Placements
+  No placement overrides
+
+Setup
+  none
+
+Timeline
+  Created:  
+  Use --json for the complete API response.

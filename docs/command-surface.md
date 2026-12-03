@@ -315,6 +315,18 @@ in each line. The fallback offering shows last, as `All other cases` like the
 dashboard. An empty offering shows `No offering`: the SDK returns no offering
 there.
 
+The API returns the current iteration of an experiment by default: its
+variants, audience, enrollment and placements, and an `iteration` object
+(`id`, `iteration_number`, `started_at`, `ended_at`, `is_current`). Experiment
+results also include the `iteration` that they cover. JSON output keeps
+`iteration` as the API returns it. Human output shows it when it is not `null`
+(`null` before the experiment starts, or when the experiment has no
+iterations): `show` has an `Iteration` section with the number, ID and dates,
+`results` has an `Iteration` field, `list` has an `ITERATION` column with the
+number, and the lifecycle reviews have an `Iteration` line. When the iteration
+number is more than 1, `show` and `results` add a hint that each iteration has
+its own results.
+
 ## What's intentionally NOT here
 
 - **No `update` on `projects`** — API doesn't expose it. Paywall draft update is

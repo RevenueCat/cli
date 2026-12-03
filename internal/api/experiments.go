@@ -56,6 +56,15 @@ type ExperimentConflict struct {
 	DisplayName string `json:"display_name,omitempty"`
 }
 
+type ExperimentIteration struct {
+	Object          string  `json:"object"`
+	ID              string  `json:"id"`
+	IterationNumber int     `json:"iteration_number"`
+	StartedAt       Millis  `json:"started_at"`
+	EndedAt         *Millis `json:"ended_at"`
+	IsCurrent       bool    `json:"is_current"`
+}
+
 type Experiment struct {
 	Object              string                      `json:"object"`
 	ID                  string                      `json:"id"`
@@ -70,6 +79,7 @@ type Experiment struct {
 	TotalRunningSeconds *int                        `json:"total_running_time_seconds,omitempty"`
 	EnrollmentPercent   *int                        `json:"enrollment_percentage,omitempty"`
 	Priority            *int                        `json:"priority,omitempty"`
+	Iteration           *ExperimentIteration        `json:"iteration"`
 	Variants            []ExperimentVariant         `json:"variants"`
 	Notes               *string                     `json:"notes,omitempty"`
 	ExperimentType      *string                     `json:"experiment_type,omitempty"`
@@ -134,6 +144,7 @@ type ExperimentResults struct {
 	Currency       string                      `json:"currency"`
 	Statistics     []ExperimentResultStatistic `json:"statistics"`
 	PredictedLTV   *ExperimentPredictedLTV     `json:"predicted_ltv"`
+	Iteration      *ExperimentIteration        `json:"iteration"`
 }
 
 type ExperimentResultsSection struct {

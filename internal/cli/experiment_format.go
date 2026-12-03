@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -97,6 +98,13 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 		{Heading: "Setup", Lines: measurements},
 		{Heading: "Timeline", Lines: timeline},
 	}
+	if experiment.Iteration != nil {
+		sections = slices.Insert(sections, 0, output.CardSection{Heading: "Iteration", Lines: []output.CardLine{
+			{Key: "Number", Value: experimentIterationNumberLabel(experiment.Iteration)},
+			{Key: "ID", Value: experiment.Iteration.ID},
+			{Key: "Dates", Value: experimentIterationDates(experiment.Iteration)},
+		}})
+	}
 	if len(experiment.Conflicts) > 0 {
 		sections = append(sections, output.CardSection{Heading: "Conflicts", Lines: []output.CardLine{{Key: "Experiments", Value: experimentConflictsSummary(experiment.Conflicts)}}})
 	}
@@ -109,7 +117,30 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 		return err
 	}
 	rt.Out.Hint("Use --json for the complete API response.")
+	if hasEarlierIterations(experiment.Iteration) {
+		rt.Out.Hint("Each iteration has its own variants, audience, and results.")
+	}
 	return nil
+}
+
+func experimentIterationNumberLabel(iteration *api.ExperimentIteration) string {
+	label := strconv.Itoa(iteration.IterationNumber)
+	if iteration.IsCurrent {
+		label += " (current)"
+	}
+	return label
+}
+
+func experimentIterationDates(iteration *api.ExperimentIteration) string {
+	end := "now"
+	if iteration.EndedAt != nil {
+		end = formatMillis(int64(*iteration.EndedAt))
+	}
+	return formatMillis(int64(iteration.StartedAt)) + " – " + end
+}
+
+func hasEarlierIterations(iteration *api.ExperimentIteration) bool {
+	return iteration != nil && iteration.IterationNumber > 1
 }
 
 func experimentVariantLabel(key string, isControl bool) string {
