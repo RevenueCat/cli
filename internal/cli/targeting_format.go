@@ -10,6 +10,46 @@ import (
 	"github.com/revenuecat/cli/internal/output"
 )
 
+type targetingFrequencyCap struct {
+	Max           int64  `json:"max"`
+	Mode          string `json:"mode"`
+	WindowSeconds int64  `json:"window_seconds"`
+}
+
+func targetingFrequencyCapSummary(raw json.RawMessage) string {
+	switch string(raw) {
+	case "":
+		return ""
+	case "null":
+		return "None"
+	}
+
+	var caps []targetingFrequencyCap
+	if err := json.Unmarshal(raw, &caps); err != nil || len(caps) != 1 || caps[0].Max < 1 {
+		return "See --json"
+	}
+	cap := caps[0]
+	switch cap.Mode {
+	case "period":
+		switch {
+		case cap.WindowSeconds <= 0:
+			return "See --json"
+		case cap.WindowSeconds%3600 == 0:
+			return fmt.Sprintf("%d per rolling %dh", cap.Max, cap.WindowSeconds/3600)
+		case cap.WindowSeconds%60 == 0:
+			return fmt.Sprintf("%d per rolling %dm", cap.Max, cap.WindowSeconds/60)
+		default:
+			return fmt.Sprintf("%d per rolling %ds", cap.Max, cap.WindowSeconds)
+		}
+	case "session":
+		return fmt.Sprintf("%d per session", cap.Max)
+	case "ever":
+		return fmt.Sprintf("%d since install", cap.Max)
+	default:
+		return "See --json"
+	}
+}
+
 func targetingConfigSummary(key string, raw json.RawMessage) (string, error) {
 	if key == "conditions" {
 		var conditions []api.ExperimentCondition
@@ -175,6 +215,12 @@ func renderTargetingShow(rt *Runtime, rule *api.TargetingRule) error {
 		sections = append(sections, output.CardSection{Heading: "Schedule", Lines: schedule})
 	}
 	if rule.RuleType == "checkpoint" {
+		if cap := targetingFrequencyCapSummary(rule.FrequencyCap); cap != "" {
+			sections = append(sections, output.CardSection{
+				Heading: "Delivery",
+				Lines:   []output.CardLine{{Key: "Frequency cap", Value: cap}},
+			})
+		}
 		checkpoints := []output.CardLine{}
 		for _, checkpoint := range view.Checkpoints {
 			name := checkpoint.CheckpointID

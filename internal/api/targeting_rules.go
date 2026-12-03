@@ -11,18 +11,19 @@ import (
 type TargetingRulesService struct{ c *Client }
 
 type TargetingRule struct {
-	Object      string  `json:"object"`
-	ID          string  `json:"id"`
-	RuleType    string  `json:"rule_type"`
-	State       string  `json:"state"`
-	DisplayName string  `json:"display_name"`
-	OfferingID  string  `json:"offering_id,omitempty"`
-	AudienceID  *string `json:"audience_id,omitempty"`
-	Conditions  []any   `json:"conditions,omitempty"`
-	Schedule    any     `json:"schedule,omitempty"`
-	Placements  any     `json:"placements,omitempty"`
-	FlowID      string  `json:"flow_id,omitempty"`
-	Checkpoints []any   `json:"checkpoints,omitempty"`
+	Object       string          `json:"object"`
+	ID           string          `json:"id"`
+	RuleType     string          `json:"rule_type"`
+	State        string          `json:"state"`
+	DisplayName  string          `json:"display_name"`
+	OfferingID   string          `json:"offering_id,omitempty"`
+	AudienceID   *string         `json:"audience_id,omitempty"`
+	Conditions   []any           `json:"conditions,omitempty"`
+	Schedule     any             `json:"schedule,omitempty"`
+	Placements   any             `json:"placements,omitempty"`
+	FlowID       string          `json:"flow_id,omitempty"`
+	Checkpoints  []any           `json:"checkpoints,omitempty"`
+	FrequencyCap json.RawMessage `json:"frequency_cap,omitempty"`
 }
 
 type ListTargetingRulesOptions struct {
