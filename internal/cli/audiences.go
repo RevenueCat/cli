@@ -133,12 +133,14 @@ func audienceCard(projectID string, a *api.Audience) output.Card {
 	}
 
 	rules := output.CardSection{Heading: "Rules", Empty: "matches every customer"}
-	for i, group := range a.Rules.Groups {
-		key := "match"
-		if i > 0 {
-			key = "or"
+	if !audienceMatchesEveryone(a.Rules) {
+		for i, group := range a.Rules.Groups {
+			key := "match"
+			if i > 0 {
+				key = "or"
+			}
+			rules.Lines = append(rules.Lines, output.CardLine{Key: key, Value: audienceGroupSummary(group)})
 		}
-		rules.Lines = append(rules.Lines, output.CardLine{Key: key, Value: audienceGroupSummary(group)})
 	}
 	card.Sections = append(card.Sections, rules)
 
@@ -193,17 +195,25 @@ func audienceCard(projectID string, a *api.Audience) output.Card {
 	return card
 }
 
-// audienceRulesSummary is the one-line form for tables: groups are OR'd,
-// conditions within a group are AND'd. A group with no conditions matches
-// every customer, so the whole audience does too.
-func audienceRulesSummary(rules api.AudienceRules) string {
+// audienceMatchesEveryone reports rules with no groups, or with a group that
+// has no conditions. Groups are OR'd, so that group matches every customer.
+func audienceMatchesEveryone(rules api.AudienceRules) bool {
 	if len(rules.Groups) == 0 {
-		return "everyone"
+		return true
 	}
 	for _, group := range rules.Groups {
 		if len(group.Conditions) == 0 {
-			return "everyone"
+			return true
 		}
+	}
+	return false
+}
+
+// audienceRulesSummary is the one-line form for tables: groups are OR'd,
+// conditions within a group are AND'd.
+func audienceRulesSummary(rules api.AudienceRules) string {
+	if audienceMatchesEveryone(rules) {
+		return "everyone"
 	}
 	groups := make([]string, len(rules.Groups))
 	for i, g := range rules.Groups {
