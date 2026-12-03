@@ -323,7 +323,8 @@ results also include the `iteration` that they cover. JSON output keeps
 (`null` before the experiment starts, or when the experiment has no
 iterations): `show` has an `Iteration` section with the number, ID and dates,
 `results` has an `Iteration` field, `list` has an `ITERATION` column with the
-number, and the lifecycle reviews have an `Iteration` line. When the iteration
+number (empty for a draft, `—` for a started experiment without iterations),
+and the lifecycle reviews have an `Iteration` line. When the iteration
 number is more than 1, `show` and `results` add a hint that each iteration has
 its own results.
 

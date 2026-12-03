@@ -59,3 +59,39 @@ func TestExperimentJSONKeepsIteration(t *testing.T) {
 		})
 	}
 }
+
+func TestExperimentsListIterationColumn(t *testing.T) {
+	variants := `[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}}]`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"items":[`+
+			`{"id":"exp_draft","display_name":"Draft","status":"draft","iteration":null,"variants":`+variants+`},`+
+			`{"id":"exp_new","display_name":"New","status":"running","iteration":{"id":"expiter3","iteration_number":3,"started_at":1785000000000,"ended_at":null,"is_current":true},"variants":`+variants+`},`+
+			`{"id":"exp_old","display_name":"Old","status":"stopped","iteration":null,"variants":`+variants+`}],"next_page":null}`)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("RC_BASE_URL", srv.URL)
+
+	out, _, err := runAgentCmd(t, "experiments", "list", "--project-id", "proj", "--api-key", "sk_test", "--no-input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string][]string{
+		"exp_draft": {"exp_draft", "Draft", "draft", "ofrng_a"},
+		"exp_new":   {"exp_new", "New", "running", "3", "ofrng_a"},
+		"exp_old":   {"exp_old", "Old", "stopped", "—", "ofrng_a"},
+	}
+	for _, line := range strings.Split(out, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 0 || want[fields[0]] == nil {
+			continue
+		}
+		if got := strings.Join(fields, " "); got != strings.Join(want[fields[0]], " ") {
+			t.Errorf("row %s = %q, want %q", fields[0], got, strings.Join(want[fields[0]], " "))
+		}
+		delete(want, fields[0])
+	}
+	if len(want) > 0 {
+		t.Errorf("missing rows %v in:\n%s", want, out)
+	}
+}

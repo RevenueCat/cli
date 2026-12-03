@@ -82,8 +82,11 @@ func newExperimentsListCmd() *cobra.Command {
 					}
 				}
 				iteration := ""
-				if experiment.Iteration != nil {
+				switch {
+				case experiment.Iteration != nil:
 					iteration = strconv.Itoa(experiment.Iteration.IterationNumber)
+				case experiment.Status != "draft":
+					iteration = "—"
 				}
 				row := []string{experiment.ID, experiment.DisplayName, experiment.Status, iteration, control}
 				for _, key := range keys {
