@@ -31,6 +31,7 @@ import (
 func snapshotServer(t *testing.T) *httptest.Server {
 	t.Helper()
 	snapshotIteration := `{"object":"experiment_iteration","id":"expiter_snap2","iteration_number":2,"started_at":1785000000000,"ended_at":null,"is_current":true}`
+	snapshotEarlierIteration := `{"object":"experiment_iteration","id":"expiter_snap1","iteration_number":1,"started_at":1784300000000,"ended_at":1785000000000,"is_current":false}`
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
@@ -88,11 +89,15 @@ func snapshotServer(t *testing.T) *httptest.Server {
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter/actions/pause"):
 			io.WriteString(w, `{"id":"exp_iter","display_name":"Annual price","status":"paused"}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter") && r.URL.Query().Get("iteration_id") == "expiter_snap1":
-			io.WriteString(w, `{"object":"experiment","id":"exp_iter","display_name":"Annual price","status":"running","created_at":1784297950368,"updated_at":1785000000000,"started_at":1784300000000,"enrollment_percentage":20,"iteration":{"object":"experiment_iteration","id":"expiter_snap1","iteration_number":1,"started_at":1784300000000,"ended_at":1785000000000,"is_current":false},"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control"},"placements":null},{"key":"b","is_control":false,"offering":{"id":"ofrng_monthly"},"placements":null}]}`)
+			io.WriteString(w, `{"object":"experiment","id":"exp_iter","display_name":"Annual price","status":"running","created_at":1784297950368,"updated_at":1785000000000,"started_at":1784300000000,"enrollment_percentage":20,"iteration":`+snapshotEarlierIteration+`,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control"},"placements":null},{"key":"b","is_control":false,"offering":{"id":"ofrng_monthly"},"placements":null}]}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter"):
 			io.WriteString(w, `{"object":"experiment","id":"exp_iter","display_name":"Annual price","status":"running","created_at":1784297950368,"updated_at":1785000000000,"started_at":1784300000000,"enrollment_percentage":50,"iteration":`+snapshotIteration+`,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control"},"placements":null},{"key":"c","is_control":false,"offering":{"id":"ofrng_annual"},"placements":null}]}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter/results"):
-			io.WriteString(w, `{"object":"experiment_results","currency":"USD","control_variant":"a","iteration":`+snapshotIteration+`,"sections":[{"object":"experiment_results_section","section":"Conversion","metrics":[{"name":"trial_conversion_rate","unit":"%"}],"segments":[{"object":"experiment_results_segment","id":"total","display_name":"Total","is_total":true}],"values":[{"object":"experiment_results_value","metric":0,"segment":0,"variant":"a","value":12.5,"change":null,"credible_interval":null,"lift_credible_interval":null},{"object":"experiment_results_value","metric":0,"segment":0,"variant":"c","value":14.0,"change":12,"credible_interval":null,"lift_credible_interval":null}]}],"statistics":[],"predicted_ltv":null}`)
+			iteration := snapshotIteration
+			if r.URL.Query().Get("iteration_id") == "expiter_snap1" {
+				iteration = snapshotEarlierIteration
+			}
+			io.WriteString(w, `{"object":"experiment_results","currency":"USD","control_variant":"a","iteration":`+iteration+`,"sections":[{"object":"experiment_results_section","section":"Conversion","metrics":[{"name":"trial_conversion_rate","unit":"%"}],"segments":[{"object":"experiment_results_segment","id":"total","display_name":"Total","is_total":true}],"values":[{"object":"experiment_results_value","metric":0,"segment":0,"variant":"a","value":12.5,"change":null,"credible_interval":null,"lift_credible_interval":null},{"object":"experiment_results_value","metric":0,"segment":0,"variant":"c","value":14.0,"change":12,"credible_interval":null,"lift_credible_interval":null}]}],"statistics":[],"predicted_ltv":null}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments"):
 			io.WriteString(w, `{"items":[{"id":"exp_snap","display_name":"Four variants","status":"draft","iteration":null,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}},{"key":"c","is_control":false,"offering":{"id":"ofrng_c"}},{"key":"e","is_control":false,"offering":{"id":"ofrng_e"}}]},{"id":"exp_iter","display_name":"Annual price","status":"running","iteration":`+snapshotIteration+`,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control"}},{"key":"c","is_control":false,"offering":{"id":"ofrng_annual"}}]}],"next_page":null}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_snap"):
@@ -144,6 +149,7 @@ func TestOutputSnapshots(t *testing.T) {
 		{"experiments-show-iteration", []string{"experiments", "show", "exp_iter", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-show-earlier-iteration", []string{"experiments", "show", "exp_iter", "--iteration", "expiter_snap1", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-results-iteration", []string{"experiments", "results", "exp_iter", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"experiments-results-earlier-iteration", []string{"experiments", "results", "exp_iter", "--iteration", "expiter_snap1", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-pause-iteration", []string{"experiments", "pause", "exp_iter", "--yes", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-results-opaque-keys", []string{"experiments", "results", "exp_opaque", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-stop", []string{"experiments", "stop", "exp_snap", "--yes", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},

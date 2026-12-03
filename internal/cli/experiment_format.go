@@ -144,10 +144,6 @@ func experimentIterationDates(iteration *api.ExperimentIteration) string {
 	return formatMillis(int64(iteration.StartedAt)) + " – " + end
 }
 
-func hasOtherIterations(iteration *api.ExperimentIteration) bool {
-	return iteration != nil && (iteration.IterationNumber > 1 || !iteration.IsCurrent)
-}
-
 func experimentVariantLabel(key string, isControl bool) string {
 	if isControl {
 		return "Control (" + key + ")"

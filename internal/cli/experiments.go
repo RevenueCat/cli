@@ -383,8 +383,13 @@ func renderExperimentResults(rt *Runtime, results *api.ExperimentResults) error 
 		rt.Out.Field("Predicted winner", winner)
 		rt.Out.Field("Confidence", fmt.Sprintf("%d%%", results.PredictedLTV.Confidence))
 	}
-	if hasOtherIterations(results.Iteration) {
-		rt.Out.Hint("Each iteration has its own results.")
+	if iteration := results.Iteration; iteration != nil {
+		switch {
+		case !iteration.IsCurrent:
+			rt.Out.Hint(fmt.Sprintf("Results are from iteration %d. Remove --iteration to see the current iteration.", iteration.IterationNumber))
+		case iteration.IterationNumber > 1:
+			rt.Out.Hint("Each iteration has its own results.")
+		}
 	}
 	return nil
 }

@@ -324,12 +324,12 @@ results also include the `iteration` that they cover. JSON output keeps
 iterations): `show` has an `Iteration` section with the number, ID and dates,
 `results` has an `Iteration` field, `list` has an `ITERATION` column with the
 number (empty for a draft, `—` for a started experiment without iterations),
-and the lifecycle reviews have an `Iteration` line. When the iteration number
-is more than 1, or the iteration is not the current one, `results` adds
-a hint that each iteration has its own results, and `show` a hint that each
-iteration has its own variants, audience and results. For an earlier iteration,
-`show` instead says that the variants, audience, enrollment and placements are
-from that iteration, and that removing `--iteration` shows the current one.
+and the lifecycle reviews have an `Iteration` line. When the current iteration
+number is more than 1, `results` adds a hint that each iteration has its own
+results, and `show` a hint that each iteration has its own variants, audience
+and results. For an earlier iteration, they instead say that the results (or
+the variants, audience, enrollment and placements) are from that iteration,
+and that removing `--iteration` shows the current one.
 
 `show` and `results` take `--iteration <iteration-id>` to select an earlier
 iteration (the API's `iteration_id`). It takes the ID only, not the iteration
