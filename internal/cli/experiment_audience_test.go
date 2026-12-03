@@ -36,12 +36,20 @@ func TestExperimentAudienceLines(t *testing.T) {
 	}
 }
 
-func TestAudienceRulesSummaryGroupWithoutConditionsMatchesEveryone(t *testing.T) {
-	rules := api.AudienceRules{Groups: []api.AudienceRuleGroup{
-		{Conditions: []api.AudienceRuleCondition{{Field: "country", Operator: "isAnyOf", Value: "US"}}},
-		{Conditions: []api.AudienceRuleCondition{}},
-	}}
-	if got := audienceRulesSummary(rules); got != "everyone" {
-		t.Fatalf("audienceRulesSummary = %q, want everyone", got)
+func TestAudienceRulesSkipGroupsWithoutConditions(t *testing.T) {
+	us := api.AudienceRuleGroup{Conditions: []api.AudienceRuleCondition{{Field: "country", Operator: "isAnyOf", Value: "US"}}}
+	empty := api.AudienceRuleGroup{Conditions: []api.AudienceRuleCondition{}}
+	for _, tc := range []struct {
+		label  string
+		groups []api.AudienceRuleGroup
+		want   string
+	}{
+		{"no groups", nil, "everyone"},
+		{"only empty groups", []api.AudienceRuleGroup{empty, empty}, "everyone"},
+		{"empty group beside a condition", []api.AudienceRuleGroup{us, empty}, "country isAnyOf US"},
+	} {
+		if got := audienceRulesSummary(api.AudienceRules{Groups: tc.groups}); got != tc.want {
+			t.Errorf("%s: audienceRulesSummary = %q, want %q", tc.label, got, tc.want)
+		}
 	}
 }
