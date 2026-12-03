@@ -21,19 +21,7 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 		variants = append(variants, output.CardLine{Key: experimentVariantLabel(variant.Key, variant.IsControl), Value: experimentOfferingLabel(variant.Offering)})
 	}
 
-	audience := []output.CardLine{}
-	if experiment.AudienceID != nil && *experiment.AudienceID != "" {
-		audience = append(audience, output.CardLine{Key: "Audience", Value: *experiment.AudienceID})
-	} else if len(experiment.TargetingConditions) > 0 {
-		for i, condition := range experiment.TargetingConditions {
-			audience = append(audience, output.CardLine{Key: fmt.Sprintf("Condition %d", i+1), Value: experimentConditionLabel(condition)})
-		}
-	} else {
-		audience = append(audience, output.CardLine{Key: "Audience", Value: "All eligible customers"})
-	}
-	if experiment.PinnedAudience != nil {
-		audience = append(audience, output.CardLine{Key: "Pinned", Value: "Audience saved when enrollment started"})
-	}
+	audience := experimentAudienceLines(experiment)
 
 	measurements := []output.CardLine{}
 	if experiment.EnrollmentPercent != nil {
@@ -275,4 +263,33 @@ func formatExperimentRunTime(seconds int) string {
 		parts = append(parts, fmt.Sprintf("%dm", minutes))
 	}
 	return strings.Join(parts, " ")
+}
+
+// experimentAudienceLines describes who can enroll. Enrollment uses the pinned
+// audience, a copy taken when enrollment started, so it comes before the saved
+// audience the experiment points to.
+func experimentAudienceLines(experiment *api.Experiment) []output.CardLine {
+	audienceID := derefStr(experiment.AudienceID)
+	if pinned := experiment.PinnedAudience; pinned != nil {
+		lines := []output.CardLine{{Key: "Audience", Value: pinnedAudienceLabel(pinned)}}
+		if rules, ok := pinned.ParsedRules(); ok {
+			lines = append(lines, output.CardLine{Key: "Rules", Value: audienceRulesSummary(rules)})
+		}
+		lines = append(lines, output.CardLine{Key: "Pinned", Value: formatMillis(int64(pinned.PinnedAt))})
+		if audienceID != "" {
+			lines = append(lines, output.CardLine{Key: "Saved audience", Value: audienceID})
+		}
+		return lines
+	}
+	if audienceID != "" {
+		return []output.CardLine{{Key: "Audience", Value: audienceID}}
+	}
+	if len(experiment.TargetingConditions) == 0 {
+		return []output.CardLine{{Key: "Audience", Value: "All eligible customers"}}
+	}
+	lines := make([]output.CardLine, len(experiment.TargetingConditions))
+	for i, condition := range experiment.TargetingConditions {
+		lines[i] = output.CardLine{Key: fmt.Sprintf("Condition %d", i+1), Value: experimentConditionLabel(condition)}
+	}
+	return lines
 }

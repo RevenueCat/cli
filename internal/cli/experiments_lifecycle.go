@@ -278,14 +278,8 @@ func showExperimentEnrollmentState(rt *Runtime, current *api.Experiment, lead st
 	if current.EnrollmentPercent != nil {
 		rt.Out.Field("Enrollment", fmt.Sprintf("%d%%", *current.EnrollmentPercent))
 	}
-	if current.AudienceID != nil {
-		rt.Out.Field("Audience", *current.AudienceID)
-	} else if len(current.TargetingConditions) > 0 {
-		for i, condition := range current.TargetingConditions {
-			rt.Out.Field(fmt.Sprintf("Condition %d", i+1), experimentConditionLabel(condition))
-		}
-	} else {
-		rt.Out.Field("Audience", "All eligible customers")
+	for _, line := range experimentAudienceLines(current) {
+		rt.Out.Field(line.Key, line.Value)
 	}
 	for _, placement := range experimentPlacementLines(current.Variants) {
 		rt.Out.Field("Placement: "+placement.Key, placement.Value)

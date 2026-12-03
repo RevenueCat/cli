@@ -12,7 +12,10 @@ Variants
   Variant c:    ofrng_annual
 
 Audience
-  Audience:  All eligible customers
+  Audience:        custom rules
+  Rules:           country isAnyOf US
+  Pinned:          2026-07-25
+  Saved audience:  aud_snap
 
 Placements
   No placement overrides

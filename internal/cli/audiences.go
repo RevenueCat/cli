@@ -194,10 +194,16 @@ func audienceCard(projectID string, a *api.Audience) output.Card {
 }
 
 // audienceRulesSummary is the one-line form for tables: groups are OR'd,
-// conditions within a group are AND'd.
+// conditions within a group are AND'd. A group with no conditions matches
+// every customer, so the whole audience does too.
 func audienceRulesSummary(rules api.AudienceRules) string {
 	if len(rules.Groups) == 0 {
 		return "everyone"
+	}
+	for _, group := range rules.Groups {
+		if len(group.Conditions) == 0 {
+			return "everyone"
+		}
 	}
 	groups := make([]string, len(rules.Groups))
 	for i, g := range rules.Groups {
