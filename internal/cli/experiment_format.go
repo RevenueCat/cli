@@ -117,11 +117,13 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 		return err
 	}
 	rt.Out.Hint("Use --json for the complete API response.")
-	switch iteration := experiment.Iteration; {
-	case iteration != nil && !iteration.IsCurrent:
-		rt.Out.Hint(fmt.Sprintf("Variants, audience, enrollment, and placements are from iteration %d. Remove --iteration to see the current iteration.", iteration.IterationNumber))
-	case hasOtherIterations(iteration):
-		rt.Out.Hint("Each iteration has its own variants, audience, and results.")
+	if iteration := experiment.Iteration; iteration != nil {
+		switch {
+		case !iteration.IsCurrent:
+			rt.Out.Hint(fmt.Sprintf("Variants, audience, enrollment, and placements are from iteration %d. Remove --iteration to see the current iteration.", iteration.IterationNumber))
+		case iteration.IterationNumber > 1:
+			rt.Out.Hint("Each iteration has its own variants, audience, and results.")
+		}
 	}
 	return nil
 }
