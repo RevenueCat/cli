@@ -117,7 +117,7 @@ func newTargetingCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a targeting rule",
-		Long:  "Creates an inactive Offering rule by default. Without audience_id or conditions, a legacy rule matches everyone. Use --config for audience_id, conditions, schedule, placements, position, or a checkpoint rule with flow_id and checkpoints. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. The scheduled state is only for checkpoint rules. Run rc schema targeting create for config fields and accepted values. Active or scheduled rules require confirmation.",
+		Long:  "Creates an inactive Offering rule by default. Without audience_id or conditions, a legacy rule matches everyone. Use --config for audience_id, conditions, schedule, placements, position, or a checkpoint rule with flow_id and checkpoints. To set a rolling frequency cap, include frequency_cap, set the state explicitly, and omit schedule. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. The scheduled state is only for checkpoint rules. Run rc schema targeting create for config fields and accepted values. Active or scheduled rules require confirmation.",
 		Example: `  rc targeting create --name "Default paywall" --offering ofrng_default
   echo '{"rule_type":"legacy","display_name":"US paywall","offering_id":"ofrng_us","conditions":[{"field":"country","operator":"in","value":["US"]}]}' | rc targeting create --config - --no-input
   echo '{"display_name":"Holiday paywall","offering_id":"ofrng_holiday","state":"active","schedule":{"start_date":"2030-12-01T00:00:00Z","end_date":"2030-12-31T23:59:59Z"}}' | rc targeting create --config - --yes --no-input
@@ -145,6 +145,11 @@ func newTargetingCreateCmd() *cobra.Command {
 			}
 			if body.RuleType == "" {
 				body.RuleType = "legacy"
+			}
+			if len(body.FrequencyCap) > 0 {
+				if err := validateTargetingCreateCap(body); err != nil {
+					return err
+				}
 			}
 			if body.State == "" {
 				body.State = "inactive"
@@ -297,6 +302,9 @@ func showTargetingCreatePlan(rt *Runtime, body api.TargetingRuleCreate) error {
 			return err
 		}
 		rt.Out.Field("Checkpoints", checkpoints)
+		if len(body.FrequencyCap) > 0 {
+			rt.Out.Field("Frequency cap", targetingFrequencyCapSummary(body.FrequencyCap))
+		}
 	}
 	if len(body.Schedule) > 0 {
 		schedule, err := targetingConfigSummary("schedule", body.Schedule)
@@ -322,6 +330,33 @@ func validateTargetingCreate(body api.TargetingRuleCreate) error {
 	}
 	if body.RuleType == "legacy" && body.AudienceID != "" && len(body.Conditions) > 0 && string(body.Conditions) != "[]" {
 		return fmt.Errorf("audience_id and conditions cannot both be set")
+	}
+	return nil
+}
+
+func validateTargetingCreateCap(body api.TargetingRuleCreate) error {
+	if body.RuleType != "checkpoint" {
+		return fmt.Errorf("frequency_cap can only be set on checkpoint rules")
+	}
+	if body.State != "inactive" && body.State != "active" {
+		return fmt.Errorf("frequency_cap requires an explicit active or inactive state")
+	}
+	if len(body.Schedule) > 0 {
+		return fmt.Errorf("omit schedule when setting frequency_cap")
+	}
+	var caps []targetingFrequencyCap
+	if err := json.Unmarshal(body.FrequencyCap, &caps); err != nil || len(caps) != 1 {
+		return fmt.Errorf("frequency_cap must contain exactly one rolling cap")
+	}
+	cap := caps[0]
+	if cap.Mode != "period" {
+		return fmt.Errorf("frequency_cap mode must be period")
+	}
+	if cap.Max < 1 {
+		return fmt.Errorf("frequency_cap max must be a positive integer")
+	}
+	if cap.WindowSeconds < 60 || cap.WindowSeconds%60 != 0 {
+		return fmt.Errorf("frequency_cap window_seconds must be a positive multiple of 60")
 	}
 	return nil
 }

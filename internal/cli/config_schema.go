@@ -73,6 +73,18 @@ func targetingConfigFields(create bool) map[string]any {
 		fields["rule_type"] = configEnum("Rule type; defaults to legacy", "legacy", "checkpoint")
 		fields["id"] = configField("string", "Optional custom ID for a legacy rule")
 		fields["flow_id"] = configField("string", "Flow ID served by a checkpoint rule")
+		fields["frequency_cap"] = map[string]any{
+			"type": "array", "minItems": 1, "maxItems": 1,
+			"description": "Checkpoint rules only. Requires an explicit active or inactive state and an omitted schedule. Omit frequency_cap to create an uncapped rule.",
+			"items": map[string]any{
+				"type": "object", "required": []string{"max", "mode", "window_seconds"}, "additionalProperties": false,
+				"properties": map[string]any{
+					"max":            map[string]any{"type": "integer", "minimum": 1, "description": "Maximum deliveries per rolling window."},
+					"mode":           configEnum("Rolling window.", "period"),
+					"window_seconds": map[string]any{"type": "integer", "minimum": 60, "multipleOf": 60, "examples": []int{86400}},
+				},
+			},
+		}
 		fields["checkpoints"] = map[string]any{"type": "array", "minItems": 1, "maxItems": 1, "description": "Exactly one checkpoint for a checkpoint rule", "items": map[string]any{
 			"type": "object", "required": []string{"checkpoint_id"}, "properties": map[string]any{
 				"checkpoint_id": configField("string", "Checkpoint ID"),

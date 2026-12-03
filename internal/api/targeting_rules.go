@@ -64,18 +64,19 @@ func (s *TargetingRulesService) Get(ctx context.Context, projectID, id string) (
 }
 
 type TargetingRuleCreate struct {
-	RuleType    string          `json:"rule_type,omitempty"`
-	Position    *int            `json:"position,omitempty"`
-	ID          string          `json:"id,omitempty"`
-	State       string          `json:"state,omitempty"`
-	DisplayName string          `json:"display_name"`
-	OfferingID  string          `json:"offering_id,omitempty"`
-	AudienceID  string          `json:"audience_id,omitempty"`
-	Conditions  json.RawMessage `json:"conditions,omitempty"`
-	Schedule    json.RawMessage `json:"schedule,omitempty"`
-	Placements  json.RawMessage `json:"placements,omitempty"`
-	FlowID      string          `json:"flow_id,omitempty"`
-	Checkpoints json.RawMessage `json:"checkpoints,omitempty"`
+	RuleType     string          `json:"rule_type,omitempty"`
+	Position     *int            `json:"position,omitempty"`
+	ID           string          `json:"id,omitempty"`
+	State        string          `json:"state,omitempty"`
+	DisplayName  string          `json:"display_name"`
+	OfferingID   string          `json:"offering_id,omitempty"`
+	AudienceID   string          `json:"audience_id,omitempty"`
+	Conditions   json.RawMessage `json:"conditions,omitempty"`
+	Schedule     json.RawMessage `json:"schedule,omitempty"`
+	Placements   json.RawMessage `json:"placements,omitempty"`
+	FlowID       string          `json:"flow_id,omitempty"`
+	Checkpoints  json.RawMessage `json:"checkpoints,omitempty"`
+	FrequencyCap json.RawMessage `json:"frequency_cap,omitempty"`
 }
 
 type TargetingRuleUpdate map[string]json.RawMessage
