@@ -162,13 +162,7 @@ func newExperimentsShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if err := renderExperimentShow(rt, experiment); err != nil {
-				return err
-			}
-			if experiment.Iteration != nil && !experiment.Iteration.IsCurrent {
-				rt.Out.Hint(fmt.Sprintf("Variants, audience, enrollment, and placements are from iteration %d. Remove --iteration to see the current iteration.", experiment.Iteration.IterationNumber))
-			}
-			return nil
+			return renderExperimentShow(rt, experiment)
 		},
 	}
 	cmd.Flags().StringVar(&iterationID, "iteration", "", iterationFlagUsage)
