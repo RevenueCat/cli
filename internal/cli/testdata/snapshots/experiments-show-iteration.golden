@@ -12,11 +12,10 @@ Variants
   Variant c:    ofrng_annual
 
 Audience
-  Audience:        custom rules
-  Rules:           country isAnyOf US and platform is iOS
-                   or country isAnyOf GB
-  Pinned:          2026-07-25
-  Saved audience:  aud_snap
+  Audience:  custom rules
+  Rules:     country isAnyOf US and platform is iOS
+             or country isAnyOf GB
+  Pinned:    2026-07-25
 
 Placements
   No placement overrides

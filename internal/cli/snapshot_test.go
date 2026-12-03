@@ -34,7 +34,11 @@ func snapshotServer(t *testing.T) *httptest.Server {
 	snapshotEarlierIteration := `{"object":"experiment_iteration","id":"expiter_snap1","iteration_number":1,"started_at":1784300000000,"ended_at":1785000000000,"is_current":false}`
 	snapshotPinnedAudience := `{"object":"pinned_audience","name":null,"pinned_at":1785000000000,"rules":{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"US"},{"field":"platform","operator":"is","value":"iOS"}]},{"conditions":[{"field":"country","operator":"isAnyOf","value":"GB"}]}]}}`
 	snapshotIterExperiment := func(status string) string {
-		return `{"object":"experiment","id":"exp_iter","display_name":"Annual price","status":"` + status + `","created_at":1784297950368,"updated_at":1785000000000,"started_at":1784300000000,"enrollment_percentage":50,"audience_id":"aud_snap","pinned_audience":` + snapshotPinnedAudience + `,"iteration":` + snapshotIteration + `,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control"},"placements":null},{"key":"c","is_control":false,"offering":{"id":"ofrng_annual"},"placements":null}]}`
+		pausedAt := ""
+		if status == "paused" {
+			pausedAt = `"paused_at":1785100000000,`
+		}
+		return `{"object":"experiment","id":"exp_iter","display_name":"Annual price","status":"` + status + `","created_at":1784297950368,"updated_at":1785000000000,"started_at":1784300000000,` + pausedAt + `"enrollment_percentage":50,"audience_id":"aud_snap","pinned_audience":` + snapshotPinnedAudience + `,"iteration":` + snapshotIteration + `,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control"},"placements":null},{"key":"c","is_control":false,"offering":{"id":"ofrng_annual"},"placements":null}]}`
 	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

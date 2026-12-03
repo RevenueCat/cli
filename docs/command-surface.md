@@ -320,8 +320,10 @@ there.
 the experiment has a `pinned_audience` (a copy of the audience taken when
 enrollment started), they show its name (`custom rules` when it has none), its
 rules (one line per OR'd group), the date it was pinned, and the saved
-`audience_id` if there is one. Without a pinned audience, they show the
-`audience_id`, the targeting conditions, or `All eligible customers`.
+`audience_id` if there is one. Custom rules have no name, and their
+`audience_id` is a hidden audience, so it is not shown. Without a pinned
+audience, they show the `audience_id`, the targeting conditions, or
+`All eligible customers`.
 
 The API returns the current iteration of an experiment by default: its
 variants, audience, enrollment and placements, and an `iteration` object

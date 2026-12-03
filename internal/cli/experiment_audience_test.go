@@ -27,6 +27,10 @@ func TestExperimentAudienceLines(t *testing.T) {
 			[]output.CardLine{{Key: "Audience", Value: "US users"}, pinnedLine}},
 		{"all customers", api.Experiment{PinnedAudience: pinned("All customers", `{"groups":[{"conditions":[]}]}`)},
 			[]output.CardLine{{Key: "Audience", Value: "All customers"}, {Key: "Rules", Value: "everyone"}, pinnedLine}},
+		{"saved audience", api.Experiment{AudienceID: strPtr("aud_123"), PinnedAudience: pinned("US users", `{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"US"}]}]}`)},
+			[]output.CardLine{{Key: "Audience", Value: "US users"}, {Key: "Rules", Value: "country isAnyOf US"}, pinnedLine, {Key: "Saved audience", Value: "aud_123"}}},
+		{"custom rules hide the hidden audience ID", api.Experiment{AudienceID: strPtr("aud_hidden"), PinnedAudience: &api.ExperimentPinnedAudience{PinnedAt: 1785000000000, Rules: json.RawMessage(`{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"US"}]}]}`)}},
+			[]output.CardLine{{Key: "Audience", Value: "custom rules"}, {Key: "Rules", Value: "country isAnyOf US"}, pinnedLine}},
 		{"no audience", api.Experiment{},
 			[]output.CardLine{{Key: "Audience", Value: "All eligible customers"}}},
 	} {

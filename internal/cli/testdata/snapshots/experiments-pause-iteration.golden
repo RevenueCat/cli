@@ -12,7 +12,6 @@ $ rc experiments pause exp_iter --yes --no-input --project-id proj_snap --api-ke
   Rules                       country isAnyOf US and platform is iOS
                               or country isAnyOf GB
   Pinned                      2026-07-25
-  Saved audience              aud_snap
 
 ▍ Plan
 · 1. Pause the experiment and stop enrolling customers
@@ -31,11 +30,10 @@ Variants
   Variant c:    ofrng_annual
 
 Audience
-  Audience:        custom rules
-  Rules:           country isAnyOf US and platform is iOS
-                   or country isAnyOf GB
-  Pinned:          2026-07-25
-  Saved audience:  aud_snap
+  Audience:  custom rules
+  Rules:     country isAnyOf US and platform is iOS
+             or country isAnyOf GB
+  Pinned:    2026-07-25
 
 Placements
   No placement overrides
@@ -45,5 +43,6 @@ Setup
 
 Timeline
   Started:  2026-07-17
+  Paused:   2026-07-26
   Use --json for the complete API response.
   Each iteration has its own variants, audience, and results. rc experiments iterations exp_iter lists them.

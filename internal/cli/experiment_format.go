@@ -276,7 +276,9 @@ func experimentAudienceLines(experiment *api.Experiment) []output.CardLine {
 			lines = append(lines, audienceRuleLines(rules)...)
 		}
 		lines = append(lines, output.CardLine{Key: "Pinned", Value: formatMillis(int64(pinned.PinnedAt))})
-		if audienceID != "" {
+		// Custom rules have no name, and their audience_id is a hidden audience
+		// that the user cannot look up.
+		if audienceID != "" && derefStr(pinned.Name) != "" {
 			lines = append(lines, output.CardLine{Key: "Saved audience", Value: audienceID})
 		}
 		return lines
