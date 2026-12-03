@@ -328,8 +328,8 @@ and the lifecycle reviews have an `Iteration` line. When the iteration number
 is more than 1, or the iteration is not the current one, `results` adds
 a hint that each iteration has its own results, and `show` a hint that each
 iteration has its own variants, audience and results. For an earlier iteration,
-`show` also says that the variants, audience, enrollment and placements are from
-that iteration, and that removing `--iteration` shows the current one.
+`show` instead says that the variants, audience, enrollment and placements are
+from that iteration, and that removing `--iteration` shows the current one.
 
 `show` and `results` take `--iteration <iteration-id>` to select an earlier
 iteration (the API's `iteration_id`). It takes the ID only, not the iteration

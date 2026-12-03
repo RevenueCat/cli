@@ -117,7 +117,8 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 		return err
 	}
 	rt.Out.Hint("Use --json for the complete API response.")
-	if hasOtherIterations(experiment.Iteration) {
+	// show --iteration prints its own hint for an earlier iteration.
+	if iteration := experiment.Iteration; hasOtherIterations(iteration) && iteration.IsCurrent {
 		rt.Out.Hint("Each iteration has its own variants, audience, and results.")
 	}
 	return nil
