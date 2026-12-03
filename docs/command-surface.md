@@ -345,12 +345,16 @@ commands (`update`, the lifecycle commands, `duplicate`) have no
 one page at a time like `list`. Each row shows the number (`2 (current)`), the
 ID to pass to `--iteration`, the start and end dates, and the changes from the
 previous iteration: variants added or removed (`added e (ofrng_x)`,
-`removed c (ofrng_c)`), and a changed audience (`audience: All eligible customers → US users`). A pinned
-audience without a name shows as `custom rules`; no audience shows as
-`All eligible customers`. When the audience keeps its name but its rules change,
-the change shows as `audience: US users (rules changed)`. An experiment without iterations has an empty list; human output
-says "This experiment has no iterations." `--iteration` on such an experiment,
-or with an unknown ID, is the API's not-found error ("Experiment not found" or
+`removed c (ofrng_c)`), and a changed audience
+(`audience: All eligible customers → US users`). A pinned audience without a
+name shows as `custom rules`; no audience shows as `All eligible customers`.
+When the audience keeps its name but its rules change, the change shows as
+`audience: US users (rules changed)`. Iteration 1 has no changes (`—`). A later
+iteration always starts with a change, so a later iteration without changes
+shows `unknown`: the API could not compare its setup with the previous one.
+An experiment without iterations has an empty list; human output says "This
+experiment has no iterations." `--iteration` on such an experiment, or with an
+unknown ID, is the API's not-found error ("Experiment not found" or
 "Experiment iteration not found"). Both have the same error type, so the hint
 covers both: check the experiment ID with `rc experiments list`, then list its
 iteration IDs with `rc experiments iterations <id>`.

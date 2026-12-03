@@ -22,3 +22,18 @@ func TestExperimentAudienceChangeLabel(t *testing.T) {
 		}
 	}
 }
+
+func TestExperimentIterationChangesLabelWithoutChanges(t *testing.T) {
+	for _, tc := range []struct {
+		number int
+		want   string
+	}{
+		{1, "—"},
+		{2, "unknown"},
+	} {
+		iteration := api.ExperimentIterationSummary{ExperimentIteration: api.ExperimentIteration{IterationNumber: tc.number}}
+		if got := experimentIterationChangesLabel(iteration); got != tc.want {
+			t.Errorf("experimentIterationChangesLabel(iteration %d) = %q, want %q", tc.number, got, tc.want)
+		}
+	}
+}

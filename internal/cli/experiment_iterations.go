@@ -44,7 +44,7 @@ func newExperimentsIterationsCmd() *cobra.Command {
 					iteration.ID,
 					formatMillis(int64(iteration.StartedAt)),
 					nonEmpty(formatMillisPtr((*int64)(iteration.EndedAt)), "—"),
-					experimentIterationChangesLabel(iteration.Changes),
+					experimentIterationChangesLabel(iteration),
 				})
 			}
 			empty := ""
@@ -68,12 +68,18 @@ func newExperimentsIterationsCmd() *cobra.Command {
 	return cmd
 }
 
-func experimentIterationChangesLabel(changes []api.ExperimentIterationChange) string {
-	if len(changes) == 0 {
+// experimentIterationChangesLabel returns "unknown" for a later iteration
+// without changes: every later iteration starts with a change, so the API
+// could not compare its setup with the previous one.
+func experimentIterationChangesLabel(iteration api.ExperimentIterationSummary) string {
+	if len(iteration.Changes) == 0 {
+		if iteration.IterationNumber > 1 {
+			return "unknown"
+		}
 		return "—"
 	}
-	labels := make([]string, len(changes))
-	for i, change := range changes {
+	labels := make([]string, len(iteration.Changes))
+	for i, change := range iteration.Changes {
 		switch {
 		case change.VariantAdded != nil:
 			labels[i] = "added " + experimentIterationVariantLabel(change.VariantAdded)
