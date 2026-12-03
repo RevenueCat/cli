@@ -70,6 +70,16 @@ func TestRenderTable_EmptyGoesToStderr(t *testing.T) {
 	}
 }
 
+func TestRenderTable_EmptyUsesCustomMessage(t *testing.T) {
+	r, _, errb := newR(false)
+	if err := r.RenderTable(output.Table{Columns: []string{"A"}, Empty: "Nothing here."}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(errb.String(), "Nothing here.") || strings.Contains(errb.String(), "no results") {
+		t.Errorf("expected the custom empty message on stderr; got %q", errb.String())
+	}
+}
+
 func TestRenderTable_AlignsColumnsByWidestRow(t *testing.T) {
 	r, out, _ := newR(false)
 	err := r.RenderTable(output.Table{

@@ -23,4 +23,4 @@ Setup
 Timeline
   Started:  2026-07-17
   Use --json for the complete API response.
-  Each iteration has its own variants, audience, and results.
+  Each iteration has its own variants, audience, and results. rc experiments iterations exp_iter lists them.

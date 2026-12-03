@@ -147,7 +147,7 @@ func newExperimentsUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "update [id]",
 		Short:   "Update an experiment",
-		Long:    "Partially updates an experiment from a JSON object. Only supplied fields change. Running experiments accept only enrollment_percentage and require confirmation. Paused experiments cannot be edited. Run rc schema experiments update to inspect config fields.",
+		Long:    "Partially updates an experiment from a JSON object. Only supplied fields change. Running experiments accept only enrollment_percentage, which applies to the current iteration, and require confirmation. Paused experiments cannot be edited. Run rc schema experiments update to inspect config fields.",
 		Example: `  echo '{"display_name":"Updated test"}' | rc experiments update exp123 --config - --no-input`,
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {

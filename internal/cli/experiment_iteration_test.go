@@ -2,6 +2,7 @@ package cli_test
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -100,6 +101,80 @@ func TestExperimentIterationFlagRejectsEmptyValue(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "--iteration cannot be empty") {
 			t.Fatalf("%s: expected empty-value error, got %v", command, err)
 		}
+	}
+}
+
+func TestExperimentIterationsListsPageAndAudienceNames(t *testing.T) {
+	var requestURI string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requestURI = r.URL.RequestURI()
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"object":"list","items":[{"object":"experiment_iteration_summary","id":"expiter3","iteration_number":3,"started_at":1785000000000,"ended_at":null,"is_current":true,"changes":[{"type":"audience_changed","audience_changed":{"previous":{"object":"pinned_audience","name":"US users","pinned_at":1784000000000,"rules":{}},"current":null}},{"type":"variant_added","variant_added":{"key":"e","offering":null}}]}],"next_page":"/projects/proj/experiments/exp1/iterations?starting_after=expiter3","url":"/projects/proj/experiments/exp1/iterations"}`)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("RC_BASE_URL", srv.URL)
+
+	out, stderr, err := runAgentCmd(t, "experiments", "iterations", "exp1", "--limit", "1", "--cursor", "expiter4", "--project-id", "proj", "--api-key", "sk_test", "--no-input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if requestURI != "/projects/proj/experiments/exp1/iterations?limit=1&starting_after=expiter4" {
+		t.Fatalf("request = %s", requestURI)
+	}
+	if !strings.Contains(out, "audience: US users → All eligible customers; added e (No offering)") {
+		t.Fatalf("changes missing from output:\n%s", out)
+	}
+	if !strings.Contains(stderr, "--cursor expiter3") {
+		t.Fatalf("next-page hint missing from stderr:\n%s", stderr)
+	}
+}
+
+func TestExperimentIterationsSaysWhenThereAreNone(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"object":"list","items":[],"next_page":null,"url":"/projects/proj/experiments/exp1/iterations"}`)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("RC_BASE_URL", srv.URL)
+
+	out, stderr, err := runAgentCmd(t, "experiments", "iterations", "exp1", "--project-id", "proj", "--api-key", "sk_test", "--no-input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out != "" || !strings.Contains(stderr, "This experiment has no iterations.") || strings.Contains(stderr, "--iteration") {
+		t.Fatalf("stdout=%q stderr=%q", out, stderr)
+	}
+}
+
+func TestExperimentIterationNotFoundNamesIterationsCommand(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = io.WriteString(w, `{"object":"error","type":"resource_missing","message":"Experiment iteration not found"}`)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("RC_BASE_URL", srv.URL)
+
+	hint := func(err error) string {
+		var hinted interface{ Hint() string }
+		if errors.As(err, &hinted) {
+			return hinted.Hint()
+		}
+		return ""
+	}
+	for _, command := range []string{"show", "results"} {
+		_, _, err := runAgentCmd(t, "experiments", command, "exp1", "--iteration", "expiter_gone", "--project-id", "proj", "--api-key", "sk_test", "--no-input")
+		if got := hint(err); got != "Check the experiment ID with rc experiments list, then list its iteration IDs with rc experiments iterations exp1." {
+			t.Fatalf("%s: err=%v hint=%q", command, err, got)
+		}
+	}
+	_, _, err := runAgentCmd(t, "experiments", "show", "exp1\nrc evil", "--iteration", "expiter_gone", "--project-id", "proj", "--api-key", "sk_test", "--no-input")
+	if got := hint(err); strings.Contains(got, "\n") || !strings.Contains(got, "exp1") {
+		t.Fatalf("hint is not one sanitized line: %q", got)
+	}
+	_, _, err = runAgentCmd(t, "experiments", "show", "exp1", "--project-id", "proj", "--api-key", "sk_test", "--no-input")
+	if err == nil || hint(err) != "" {
+		t.Fatalf("without --iteration: err=%v hint=%q", err, hint(err))
 	}
 }
 

@@ -1,0 +1,5 @@
+$ rc experiments iterations exp_iter --no-input --project-id proj_snap --api-key sk_snap
+ITERATION    ID             STARTED     ENDED       CHANGES                                                                                           
+2 (current)  expiter_snap2  2026-07-25  —           added c (ofrng_annual); removed b (ofrng_monthly); audience: All eligible customers → custom rules
+1            expiter_snap1  2026-07-17  2026-07-25  —                                                                                                 
+  rc experiments results exp_iter --iteration <iteration-id>

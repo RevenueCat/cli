@@ -16,7 +16,7 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "duplicate [id]",
 		Short:   "Copy an experiment into a new draft",
-		Long:    "Copies an experiment's configuration into a new draft. Results, status, and timeline are not copied. The new draft does not enroll customers.",
+		Long:    "Copies an experiment's configuration into a new draft: the variants, audience, enrollment, and placements of its current iteration. Results, status, timeline, and earlier iterations are not copied. The new draft does not enroll customers.",
 		Example: "  rc experiments duplicate exp123 --name 'New paywall test'",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {

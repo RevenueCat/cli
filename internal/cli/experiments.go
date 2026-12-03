@@ -19,10 +19,10 @@ func newExperimentsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "experiments",
 		Short: "Run and analyze offering experiments",
-		Long:  "Inspect experiments, compare their results, and manage their lifecycle.",
+		Long:  "Inspect experiments and their iterations, compare variant results, and manage the experiment lifecycle. Commands show an experiment's current iteration unless --iteration selects another.",
 	}
 	cmd.AddCommand(
-		newExperimentsListCmd(), newExperimentsShowCmd(), newExperimentsResultsCmd(),
+		newExperimentsListCmd(), newExperimentsShowCmd(), newExperimentsResultsCmd(), newExperimentsIterationsCmd(),
 		newExperimentsCreateCmd(), newExperimentsDuplicateCmd(), newExperimentsUpdateCmd(), newExperimentsDeleteCmd(),
 		newExperimentsStartCmd(), newExperimentsPauseCmd(), newExperimentsResumeCmd(), newExperimentsStopCmd(),
 	)
@@ -35,7 +35,7 @@ func newExperimentsListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "list",
 		Short:   "List experiments",
-		Long:    "Returns one page of experiments. Use --limit to set the page size and --cursor for the next page. JSON includes next_page.",
+		Long:    "Returns one page of experiments. Variants and the ITERATION number are from each experiment's current iteration. Use --limit to set the page size and --cursor for the next page. JSON includes next_page.",
 		Example: "  rc experiments list --status running\n  rc experiments list --cursor exp123 --json",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -127,7 +127,7 @@ func newExperimentsShowCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "show [id]",
 		Short:   "Show an experiment",
-		Long:    "Shows the current iteration of the experiment. Use --iteration to show an earlier iteration's variants, audience, enrollment, and placements.",
+		Long:    "Shows an experiment. Its variants, audience, enrollment, and placements are from the current iteration. Use --iteration with an ID from rc experiments iterations to show an earlier iteration.",
 		Example: "  rc experiments show exp123 --json\n  rc experiments show exp123 --iteration expiter123",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -160,7 +160,7 @@ func newExperimentsShowCmd() *cobra.Command {
 				}
 			}
 			if err != nil {
-				return err
+				return withIterationNotFoundHint(err, id, iterationID)
 			}
 			return renderExperimentShow(rt, experiment)
 		},
@@ -169,7 +169,18 @@ func newExperimentsShowCmd() *cobra.Command {
 	return cmd
 }
 
-const iterationFlagUsage = "iteration ID (default: the current iteration); the iteration field of --json shows it"
+const iterationFlagUsage = "iteration ID from rc experiments iterations (default: the current iteration)"
+
+func withIterationNotFoundHint(err error, experimentID, iterationID string) error {
+	if iterationID == "" || !api.IsNotFound(err) {
+		return err
+	}
+	return WithHint(err, "Check the experiment ID with rc experiments list, then list its iteration IDs with "+iterationsCommand(experimentID)+".")
+}
+
+func iterationsCommand(experimentID string) string {
+	return "rc experiments iterations " + output.SanitizeLine(experimentID)
+}
 
 func experimentIterationID(cmd *cobra.Command, value string) (string, error) {
 	value = strings.TrimSpace(value)
@@ -184,7 +195,7 @@ func newExperimentsResultsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "results [id]",
 		Short:   "Compare experiment variants and metrics",
-		Long:    "Shows the current iteration's results, or the iteration that --iteration selects. Each iteration has its own results. Shows total-segment metrics in human output. Use --json for all sections, product segments, and statistics.",
+		Long:    "Shows the results of the current iteration, or of the iteration that --iteration selects (IDs from rc experiments iterations). Each iteration has its own results. For an experiment without iterations, the results cover all enrollments. Human output shows total-segment metrics; use --json for all sections, product segments, and statistics.",
 		Example: "  rc experiments results exp123\n  rc experiments results exp123 --iteration expiter123 --json",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -221,7 +232,7 @@ func newExperimentsResultsCmd() *cobra.Command {
 			}
 			results, err := client.Experiments.Results(cmd.Context(), projectID, id, opts)
 			if err != nil {
-				return err
+				return withIterationNotFoundHint(err, id, opts.IterationID)
 			}
 			if rt.Globals.JSON {
 				return rt.Out.Render(results)
@@ -236,7 +247,7 @@ func newExperimentsResultsCmd() *cobra.Command {
 			if opts.ExposureStatus != "" {
 				rt.Out.Field("Exposure", opts.ExposureStatus)
 			}
-			return renderExperimentResults(rt, results)
+			return renderExperimentResults(rt, id, results)
 		},
 	}
 	cmd.Flags().StringVar(&opts.Platform, "platform", "", "filter by iOS, Android, macOS, tvOS, watchOS, visionOS, Amazon, Roku, or Web (case-insensitive; app_store/play_store aliases); other values pass through with a warning")
@@ -290,7 +301,7 @@ func experimentExposureStatus(value string) (string, error) {
 	}
 }
 
-func renderExperimentResults(rt *Runtime, results *api.ExperimentResults) error {
+func renderExperimentResults(rt *Runtime, experimentID string, results *api.ExperimentResults) error {
 	if results.Iteration != nil {
 		rt.Out.Field("Iteration", experimentIterationNumberLabel(results.Iteration)+" · "+results.Iteration.ID+" · "+experimentIterationDates(results.Iteration))
 	}
@@ -388,7 +399,7 @@ func renderExperimentResults(rt *Runtime, results *api.ExperimentResults) error 
 		case !iteration.IsCurrent:
 			rt.Out.Hint(fmt.Sprintf("Results are from iteration %d. Remove --iteration to see the current iteration.", iteration.IterationNumber))
 		case iteration.IterationNumber > 1:
-			rt.Out.Hint("Each iteration has its own results.")
+			rt.Out.Hint("Each iteration has its own results. " + iterationsCommand(experimentID) + " lists them.")
 		}
 	}
 	return nil

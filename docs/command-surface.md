@@ -210,6 +210,7 @@ rc flows edit <flow-id> --prompt [--step-ids <id,...>]  # AI-edit a flow's draft
 rc experiments list [--status <status>]
 rc experiments show <id> [--iteration <iteration-id>]  # human detail view shows variants, targeting, placements, and chronological timeline
 rc experiments results <id> [--iteration <iteration-id>] [--platform <p>] [--country <code>] [--exposure-status exposed|not_exposed] [--currency <code>]  # human totals and decision signals; unknown platforms warn before passing through
+rc experiments iterations <id> [--limit <n>] [--cursor <id>]  # newest first: number, ID, dates, and changes from the previous iteration
 # Enrollment is 1–100 in the development API and backend validator; the dashboard guide currently says 10% minimum.
 rc experiments create (--name <name> --control <offering-id> --treatment <offering-id> --enrollment <percent> | --config <json-file>)
 rc experiments duplicate <id> [--name <name>]          # copy configuration into a new draft; never copies results or status
@@ -327,9 +328,10 @@ number (empty for a draft, `—` for a started experiment without iterations),
 and the lifecycle reviews have an `Iteration` line. When the current iteration
 number is more than 1, `results` adds a hint that each iteration has its own
 results, and `show` a hint that each iteration has its own variants, audience
-and results. For an earlier iteration, they instead say that the results (or
-the variants, audience, enrollment and placements) are from that iteration,
-and that removing `--iteration` shows the current one.
+and results. Both hints name `rc experiments iterations <id>`. For an earlier
+iteration, they instead say that the results (or the variants, audience,
+enrollment and placements) are from that iteration, and that removing
+`--iteration` shows the current one.
 
 `show` and `results` take `--iteration <iteration-id>` to select an earlier
 iteration (the API's `iteration_id`). It takes the ID only, not the iteration
@@ -338,8 +340,18 @@ iteration, `show` shows that iteration's variants, audience, enrollment and
 placements; status, metrics, timeline and conflicts stay the experiment's. Write
 commands (`update`, the lifecycle commands, `duplicate`) have no
 `--iteration`: they always act on the current iteration, like the dashboard.
-An unknown ID, or an ID for an experiment without iterations, is a not-found
-error from the API.
+
+`rc experiments iterations <id>` lists an experiment's iterations newest first,
+one page at a time like `list`. Each row shows the number (`2 (current)`), the
+ID to pass to `--iteration`, the start and end dates, and the changes from the
+previous iteration: variants added or removed (`added e (ofrng_x)`,
+`removed c (ofrng_c)`), and a changed audience (`audience: All eligible customers → US users`). A pinned
+audience without a name shows as `custom rules`; no audience shows as
+`All eligible customers`. An experiment without iterations has an empty list; human output
+says "This experiment has no iterations." `--iteration` on such an experiment,
+or with an unknown ID, is the API's not-found error. The API cannot tell a wrong
+experiment ID from a wrong iteration ID here, so the hint names both
+`rc experiments list` and `rc experiments iterations <id>`.
 
 ## What's intentionally NOT here
 

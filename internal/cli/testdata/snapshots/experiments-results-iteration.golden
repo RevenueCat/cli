@@ -7,4 +7,4 @@ $ rc experiments results exp_iter --no-input --project-id proj_snap --api-key sk
 ▍ Conversion
 METRIC                 CONTROL (a)  VARIANT c  CHANGE c  UNIT
 trial_conversion_rate  12.5         14         +12.00%   %   
-  Each iteration has its own results.
+  Each iteration has its own results. rc experiments iterations exp_iter lists them.

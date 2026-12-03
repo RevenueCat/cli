@@ -65,6 +65,39 @@ type ExperimentIteration struct {
 	IsCurrent       bool    `json:"is_current"`
 }
 
+// ExperimentIterationSummary is an iteration as the iterations list returns it.
+type ExperimentIterationSummary struct {
+	ExperimentIteration
+	Changes []ExperimentIterationChange `json:"changes"`
+}
+
+// ExperimentIterationChange holds its details in the field named by Type.
+type ExperimentIterationChange struct {
+	Type            string                             `json:"type"`
+	VariantAdded    *ExperimentIterationVariantChange  `json:"variant_added,omitempty"`
+	VariantRemoved  *ExperimentIterationVariantChange  `json:"variant_removed,omitempty"`
+	AudienceChanged *ExperimentIterationAudienceChange `json:"audience_changed,omitempty"`
+}
+
+type ExperimentIterationVariantChange struct {
+	Key      string              `json:"key"`
+	Offering *ExperimentOffering `json:"offering"`
+}
+
+// ExperimentIterationAudienceChange has a nil audience when the iteration
+// targets everyone.
+type ExperimentIterationAudienceChange struct {
+	Previous *ExperimentPinnedAudience `json:"previous"`
+	Current  *ExperimentPinnedAudience `json:"current"`
+}
+
+type ExperimentPinnedAudience struct {
+	Object   string          `json:"object"`
+	Name     *string         `json:"name"`
+	PinnedAt Millis          `json:"pinned_at"`
+	Rules    json.RawMessage `json:"rules"`
+}
+
 type Experiment struct {
 	Object              string                      `json:"object"`
 	ID                  string                      `json:"id"`
@@ -145,6 +178,12 @@ func (s *ExperimentsService) Get(ctx context.Context, projectID, id string, opts
 	}
 	var out Experiment
 	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
+	return &out, err
+}
+
+func (s *ExperimentsService) ListIterations(ctx context.Context, projectID, id string, opts *ListOptions) (*Page[ExperimentIterationSummary], error) {
+	var out Page[ExperimentIterationSummary]
+	err := s.c.do(ctx, http.MethodGet, pathExperimentIterations(projectID, id)+opts.query(), nil, &out)
 	return &out, err
 }
 

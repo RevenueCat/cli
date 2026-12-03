@@ -1,0 +1,103 @@
+package cli
+
+import (
+	"strings"
+
+	"github.com/spf13/cobra"
+
+	"github.com/revenuecat/cli/internal/api"
+	"github.com/revenuecat/cli/internal/output"
+)
+
+func newExperimentsIterationsCmd() *cobra.Command {
+	var opts api.ListOptions
+	cmd := &cobra.Command{
+		Use:     "iterations [id]",
+		Short:   "List an experiment's iterations",
+		Long:    "Lists an experiment's iterations, newest first, with the changes from the previous iteration. A new iteration starts when a variant is added or removed, or when the audience changes. Each iteration has its own results. Pass an iteration ID to show or results with --iteration. An experiment without iterations has an empty list. Use --limit to set the page size and --cursor for the next page.",
+		Example: "  rc experiments iterations exp123\n  rc experiments iterations exp123 --json",
+		Args:    cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			id, err := requireID(rt, argAt(args, 0), "experiment", func() ([]PickerItem, error) {
+				return experimentPickerItems(cmd, client, projectID)
+			})
+			if err != nil {
+				return err
+			}
+			page, err := client.Experiments.ListIterations(cmd.Context(), projectID, id, &opts)
+			if err != nil {
+				return err
+			}
+			rows := make([][]string, 0, len(page.Items))
+			for _, iteration := range page.Items {
+				rows = append(rows, []string{
+					experimentIterationNumberLabel(&iteration.ExperimentIteration),
+					iteration.ID,
+					formatMillis(int64(iteration.StartedAt)),
+					nonEmpty(formatMillisPtr((*int64)(iteration.EndedAt)), "—"),
+					experimentIterationChangesLabel(iteration.Changes),
+				})
+			}
+			empty := ""
+			if opts.StartingAfter == "" {
+				empty = "This experiment has no iterations."
+			}
+			if err := rt.Out.RenderTable(output.Table{
+				Columns: []string{"ITERATION", "ID", "STARTED", "ENDED", "CHANGES"},
+				Rows:    rows, Raw: page, Empty: empty,
+			}); err != nil {
+				return err
+			}
+			if len(rows) > 0 {
+				rt.Out.Hint("rc experiments results " + output.SanitizeLine(id) + " --iteration <iteration-id>")
+			}
+			hintMoreResults(rt, page)
+			return nil
+		},
+	}
+	addListPaginationFlags(cmd, &opts)
+	return cmd
+}
+
+func experimentIterationChangesLabel(changes []api.ExperimentIterationChange) string {
+	if len(changes) == 0 {
+		return "—"
+	}
+	labels := make([]string, len(changes))
+	for i, change := range changes {
+		switch {
+		case change.VariantAdded != nil:
+			labels[i] = "added " + experimentIterationVariantLabel(change.VariantAdded)
+		case change.VariantRemoved != nil:
+			labels[i] = "removed " + experimentIterationVariantLabel(change.VariantRemoved)
+		case change.AudienceChanged != nil:
+			labels[i] = "audience: " + pinnedAudienceLabel(change.AudienceChanged.Previous) + " → " + pinnedAudienceLabel(change.AudienceChanged.Current)
+		default:
+			labels[i] = change.Type
+		}
+	}
+	return strings.Join(labels, "; ")
+}
+
+func experimentIterationVariantLabel(variant *api.ExperimentIterationVariantChange) string {
+	return variant.Key + " (" + experimentOfferingID(variant.Offering) + ")"
+}
+
+func pinnedAudienceLabel(audience *api.ExperimentPinnedAudience) string {
+	if audience == nil {
+		return "All eligible customers"
+	}
+	if audience.Name == nil || *audience.Name == "" {
+		return "custom rules"
+	}
+	return *audience.Name
+}

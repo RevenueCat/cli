@@ -92,6 +92,8 @@ func snapshotServer(t *testing.T) *httptest.Server {
 			io.WriteString(w, `{"object":"experiment","id":"exp_iter","display_name":"Annual price","status":"running","created_at":1784297950368,"updated_at":1785000000000,"started_at":1784300000000,"enrollment_percentage":20,"iteration":`+snapshotEarlierIteration+`,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control"},"placements":null},{"key":"b","is_control":false,"offering":{"id":"ofrng_monthly"},"placements":null}]}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter"):
 			io.WriteString(w, `{"object":"experiment","id":"exp_iter","display_name":"Annual price","status":"running","created_at":1784297950368,"updated_at":1785000000000,"started_at":1784300000000,"enrollment_percentage":50,"iteration":`+snapshotIteration+`,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control"},"placements":null},{"key":"c","is_control":false,"offering":{"id":"ofrng_annual"},"placements":null}]}`)
+		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter/iterations"):
+			io.WriteString(w, `{"object":"list","items":[{"object":"experiment_iteration_summary","id":"expiter_snap2","iteration_number":2,"started_at":1785000000000,"ended_at":null,"is_current":true,"changes":[{"type":"variant_added","variant_added":{"key":"c","offering":{"id":"ofrng_annual"}}},{"type":"variant_removed","variant_removed":{"key":"b","offering":{"id":"ofrng_monthly"}}},{"type":"audience_changed","audience_changed":{"previous":null,"current":{"object":"pinned_audience","name":null,"pinned_at":1785000000000,"rules":{}}}}]},{"object":"experiment_iteration_summary","id":"expiter_snap1","iteration_number":1,"started_at":1784300000000,"ended_at":1785000000000,"is_current":false,"changes":[]}],"next_page":null,"url":"/projects/proj_snap/experiments/exp_iter/iterations"}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter/results"):
 			iteration := snapshotIteration
 			if r.URL.Query().Get("iteration_id") == "expiter_snap1" {
@@ -148,6 +150,7 @@ func TestOutputSnapshots(t *testing.T) {
 		{"experiments-results", []string{"experiments", "results", "exp_snap", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-show-iteration", []string{"experiments", "show", "exp_iter", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-show-earlier-iteration", []string{"experiments", "show", "exp_iter", "--iteration", "expiter_snap1", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"experiments-iterations", []string{"experiments", "iterations", "exp_iter", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-results-iteration", []string{"experiments", "results", "exp_iter", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-results-earlier-iteration", []string{"experiments", "results", "exp_iter", "--iteration", "expiter_snap1", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-pause-iteration", []string{"experiments", "pause", "exp_iter", "--yes", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},

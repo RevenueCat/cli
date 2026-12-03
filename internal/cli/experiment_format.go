@@ -122,7 +122,7 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 		case !iteration.IsCurrent:
 			rt.Out.Hint(fmt.Sprintf("Variants, audience, enrollment, and placements are from iteration %d. Remove --iteration to see the current iteration.", iteration.IterationNumber))
 		case iteration.IterationNumber > 1:
-			rt.Out.Hint("Each iteration has its own variants, audience, and results.")
+			rt.Out.Hint("Each iteration has its own variants, audience, and results. " + iterationsCommand(experiment.ID) + " lists them.")
 		}
 	}
 	return nil
