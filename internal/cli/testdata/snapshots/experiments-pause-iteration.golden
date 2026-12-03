@@ -9,7 +9,8 @@ $ rc experiments pause exp_iter --yes --no-input --project-id proj_snap --api-ke
   Variant c                   ofrng_annual
   Enrollment                  50%
   Audience                    custom rules
-  Rules                       country isAnyOf US
+  Rules                       country isAnyOf US and platform is iOS
+                              or country isAnyOf GB
   Pinned                      2026-07-25
   Saved audience              aud_snap
 
@@ -31,7 +32,8 @@ Variants
 
 Audience
   Audience:        custom rules
-  Rules:           country isAnyOf US
+  Rules:           country isAnyOf US and platform is iOS
+                   or country isAnyOf GB
   Pinned:          2026-07-25
   Saved audience:  aud_snap
 

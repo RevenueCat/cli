@@ -273,7 +273,7 @@ func experimentAudienceLines(experiment *api.Experiment) []output.CardLine {
 	if pinned := experiment.PinnedAudience; pinned != nil {
 		lines := []output.CardLine{{Key: "Audience", Value: pinnedAudienceLabel(pinned)}}
 		if rules, ok := pinned.ParsedRules(); ok {
-			lines = append(lines, output.CardLine{Key: "Rules", Value: audienceRulesSummary(rules)})
+			lines = append(lines, audienceRuleLines(rules)...)
 		}
 		lines = append(lines, output.CardLine{Key: "Pinned", Value: formatMillis(int64(pinned.PinnedAt))})
 		if audienceID != "" {

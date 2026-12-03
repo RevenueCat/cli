@@ -241,3 +241,19 @@ func TestStatusHelpers_GoToStderrAndAreSuppressedInJSON(t *testing.T) {
 		})
 	}
 }
+
+func TestRenderCard_EmptyKeyContinuesLineAbove(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	r := output.NewRenderer(&out, &errBuf, false, true, false, "")
+	err := r.RenderCard(output.Card{Sections: []output.CardSection{{Lines: []output.CardLine{
+		{Key: "Rules", Value: "country is US"},
+		{Value: "or platform is iOS"},
+	}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "\n  Rules:  country is US\n          or platform is iOS\n"
+	if got := out.String(); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}

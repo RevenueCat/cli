@@ -225,6 +225,20 @@ func audienceRulesSummary(rules api.AudienceRules) string {
 	return "(" + strings.Join(groups, ") or (") + ")"
 }
 
+// audienceRuleLines puts each OR'd group on its own line under a Rules key, so
+// long rules stay readable in cards and reviews.
+func audienceRuleLines(rules api.AudienceRules) []output.CardLine {
+	if audienceMatchesEveryone(rules) {
+		return []output.CardLine{{Key: "Rules", Value: "everyone"}}
+	}
+	lines := make([]output.CardLine, len(rules.Groups))
+	for i, group := range rules.Groups {
+		lines[i] = output.CardLine{Value: "or " + audienceGroupSummary(group)}
+	}
+	lines[0] = output.CardLine{Key: "Rules", Value: audienceGroupSummary(rules.Groups[0])}
+	return lines
+}
+
 func audienceGroupSummary(group api.AudienceRuleGroup) string {
 	conditions := make([]string, len(group.Conditions))
 	for i, c := range group.Conditions {

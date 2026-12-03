@@ -21,6 +21,8 @@ func TestExperimentAudienceLines(t *testing.T) {
 	}{
 		{"named pinned audience", api.Experiment{PinnedAudience: pinned("US users", `{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"US"}]}]}`)},
 			[]output.CardLine{{Key: "Audience", Value: "US users"}, {Key: "Rules", Value: "country isAnyOf US"}, pinnedLine}},
+		{"one line per group", api.Experiment{PinnedAudience: pinned("EU or iOS", `{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"DE,FR"}]},{"conditions":[{"field":"platform","operator":"is","value":"iOS"},{"field":"email","operator":"is","value":"a@b.c"}]}]}`)},
+			[]output.CardLine{{Key: "Audience", Value: "EU or iOS"}, {Key: "Rules", Value: "country isAnyOf DE,FR"}, {Value: "or platform is iOS and email is a@b.c"}, pinnedLine}},
 		{"unreadable rules", api.Experiment{PinnedAudience: pinned("US users", `"not rules"`)},
 			[]output.CardLine{{Key: "Audience", Value: "US users"}, pinnedLine}},
 		{"all customers", api.Experiment{PinnedAudience: pinned("All customers", `{"groups":[{"conditions":[]}]}`)},
