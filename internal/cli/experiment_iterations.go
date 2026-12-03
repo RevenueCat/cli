@@ -80,7 +80,7 @@ func experimentIterationChangesLabel(changes []api.ExperimentIterationChange) st
 		case change.VariantRemoved != nil:
 			labels[i] = "removed " + experimentIterationVariantLabel(change.VariantRemoved)
 		case change.AudienceChanged != nil:
-			labels[i] = "audience: " + pinnedAudienceLabel(change.AudienceChanged.Previous) + " → " + pinnedAudienceLabel(change.AudienceChanged.Current)
+			labels[i] = "audience: " + experimentAudienceChangeLabel(change.AudienceChanged)
 		default:
 			labels[i] = change.Type
 		}
@@ -90,6 +90,14 @@ func experimentIterationChangesLabel(changes []api.ExperimentIterationChange) st
 
 func experimentIterationVariantLabel(variant *api.ExperimentIterationVariantChange) string {
 	return variant.Key + " (" + experimentOfferingID(variant.Offering) + ")"
+}
+
+func experimentAudienceChangeLabel(change *api.ExperimentIterationAudienceChange) string {
+	previous, current := pinnedAudienceLabel(change.Previous), pinnedAudienceLabel(change.Current)
+	if previous == current {
+		return current + " (rules changed)"
+	}
+	return previous + " → " + current
 }
 
 func pinnedAudienceLabel(audience *api.ExperimentPinnedAudience) string {

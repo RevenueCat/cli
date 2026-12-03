@@ -1,0 +1,24 @@
+package cli
+
+import (
+	"testing"
+
+	"github.com/revenuecat/cli/internal/api"
+)
+
+func TestExperimentAudienceChangeLabel(t *testing.T) {
+	named := func(name string) *api.ExperimentPinnedAudience { return &api.ExperimentPinnedAudience{Name: &name} }
+	for _, tc := range []struct {
+		change api.ExperimentIterationAudienceChange
+		want   string
+	}{
+		{api.ExperimentIterationAudienceChange{Previous: nil, Current: named("US users")}, "All eligible customers → US users"},
+		{api.ExperimentIterationAudienceChange{Previous: named("US users"), Current: named("EU users")}, "US users → EU users"},
+		{api.ExperimentIterationAudienceChange{Previous: named("US users"), Current: named("US users")}, "US users (rules changed)"},
+		{api.ExperimentIterationAudienceChange{Previous: &api.ExperimentPinnedAudience{}, Current: &api.ExperimentPinnedAudience{}}, "custom rules (rules changed)"},
+	} {
+		if got := experimentAudienceChangeLabel(&tc.change); got != tc.want {
+			t.Errorf("experimentAudienceChangeLabel(%+v) = %q, want %q", tc.change, got, tc.want)
+		}
+	}
+}

@@ -347,11 +347,13 @@ ID to pass to `--iteration`, the start and end dates, and the changes from the
 previous iteration: variants added or removed (`added e (ofrng_x)`,
 `removed c (ofrng_c)`), and a changed audience (`audience: All eligible customers → US users`). A pinned
 audience without a name shows as `custom rules`; no audience shows as
-`All eligible customers`. An experiment without iterations has an empty list; human output
+`All eligible customers`. When the audience keeps its name but its rules change,
+the change shows as `audience: US users (rules changed)`. An experiment without iterations has an empty list; human output
 says "This experiment has no iterations." `--iteration` on such an experiment,
-or with an unknown ID, is the API's not-found error. The API cannot tell a wrong
-experiment ID from a wrong iteration ID here, so the hint names both
-`rc experiments list` and `rc experiments iterations <id>`.
+or with an unknown ID, is the API's not-found error ("Experiment not found" or
+"Experiment iteration not found"). Both have the same error type, so the hint
+covers both: check the experiment ID with `rc experiments list`, then list its
+iteration IDs with `rc experiments iterations <id>`.
 
 ## What's intentionally NOT here
 
