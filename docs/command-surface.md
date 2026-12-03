@@ -221,7 +221,7 @@ rc experiments resume <id>                             # resumes enrollment; con
 rc experiments stop <id>                                # permanent; confirmation/--yes
 
 # Targeting rules — development v2 endpoints
-rc targeting list [--state <state>]
+rc targeting list [--state <state>]                     # shows saved Checkpoint frequency caps when returned
 rc targeting show <id>                                 # human detail view includes the saved Checkpoint frequency cap
 rc targeting create (--name <name> --offering <offering-id> [--state inactive|active] | --config <json-file>)  # initially inactive
 rc targeting update <id> --config <json-file>           # partial update of an Offering or checkpoint rule

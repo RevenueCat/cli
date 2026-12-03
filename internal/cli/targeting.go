@@ -3,6 +3,7 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/charmbracelet/huh"
@@ -45,15 +46,26 @@ func newTargetingListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			columns := []string{"ID", "NAME", "TYPE", "STATE", "SERVES"}
+			showCaps := slices.ContainsFunc(page.Items, func(rule api.TargetingRule) bool {
+				return len(rule.FrequencyCap) > 0
+			})
+			if showCaps {
+				columns = append(columns, "FREQUENCY CAP")
+			}
 			rows := make([][]string, 0, len(page.Items))
 			for _, rule := range page.Items {
 				serves := rule.OfferingID
 				if rule.RuleType == "checkpoint" {
 					serves = rule.FlowID
 				}
-				rows = append(rows, []string{rule.ID, rule.DisplayName, rule.RuleType, rule.State, serves})
+				row := []string{rule.ID, rule.DisplayName, rule.RuleType, rule.State, serves}
+				if showCaps {
+					row = append(row, targetingFrequencyCapSummary(rule.FrequencyCap))
+				}
+				rows = append(rows, row)
 			}
-			if err := rt.Out.RenderTable(output.Table{Columns: []string{"ID", "NAME", "TYPE", "STATE", "SERVES"}, Rows: rows, Raw: page}); err != nil {
+			if err := rt.Out.RenderTable(output.Table{Columns: columns, Rows: rows, Raw: page}); err != nil {
 				return err
 			}
 			if state == "" || state == "active" {
