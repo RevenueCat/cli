@@ -19,7 +19,7 @@ func newExperimentsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "experiments",
 		Short: "Run and analyze offering experiments",
-		Long:  "Inspect experiments and their iterations, compare variant results, and manage the experiment lifecycle. Commands show an experiment's current iteration unless --iteration selects another.",
+		Long:  "Inspect experiments and their iterations, compare variant results, and manage the experiment lifecycle. When an experiment has a current iteration, commands show it unless --iteration selects another.",
 	}
 	cmd.AddCommand(
 		newExperimentsListCmd(), newExperimentsShowCmd(), newExperimentsResultsCmd(), newExperimentsIterationsCmd(),
@@ -127,7 +127,7 @@ func newExperimentsShowCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "show [id]",
 		Short:   "Show an experiment",
-		Long:    "Shows an experiment. Its variants, audience, enrollment, and placements are from the current iteration. Use --iteration with an ID from rc experiments iterations to show an earlier iteration.",
+		Long:    "Shows an experiment. Its variants, audience, enrollment, and placements are from the current iteration, if the experiment has one. Use --iteration with an ID from rc experiments iterations to show an earlier iteration.",
 		Example: "  rc experiments show exp123 --json\n  rc experiments show exp123 --iteration expiter123",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
