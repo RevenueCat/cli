@@ -117,7 +117,7 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 		return err
 	}
 	rt.Out.Hint("Use --json for the complete API response.")
-	if hasEarlierIterations(experiment.Iteration) {
+	if hasOtherIterations(experiment.Iteration) {
 		rt.Out.Hint("Each iteration has its own variants, audience, and results.")
 	}
 	return nil
@@ -139,8 +139,8 @@ func experimentIterationDates(iteration *api.ExperimentIteration) string {
 	return formatMillis(int64(iteration.StartedAt)) + " – " + end
 }
 
-func hasEarlierIterations(iteration *api.ExperimentIteration) bool {
-	return iteration != nil && iteration.IterationNumber > 1
+func hasOtherIterations(iteration *api.ExperimentIteration) bool {
+	return iteration != nil && (iteration.IterationNumber > 1 || !iteration.IsCurrent)
 }
 
 func experimentVariantLabel(key string, isControl bool) string {

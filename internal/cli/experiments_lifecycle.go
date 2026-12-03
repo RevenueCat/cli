@@ -179,7 +179,7 @@ func newExperimentsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}
@@ -234,7 +234,7 @@ func newExperimentsStartCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}
@@ -332,7 +332,7 @@ func newExperimentsPauseCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}
@@ -374,7 +374,7 @@ func newExperimentsResumeCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}
@@ -416,7 +416,7 @@ func newExperimentsStopCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}
@@ -457,7 +457,7 @@ func newExperimentsDeleteCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}

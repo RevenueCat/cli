@@ -90,10 +90,19 @@ func TestExperimentsReadRoutesAndFilters(t *testing.T) {
 	if len(page.Items) != 1 || len(page.Items[0].Variants) != 2 || page.Items[0].Variants[1].Offering.ID != "ofrng_b" {
 		t.Fatalf("unexpected page: %+v", page)
 	}
-	if _, err := client.Experiments.Get(ctx, "proj", "exp1"); err != nil {
+	if _, err := client.Experiments.Get(ctx, "proj", "exp1", api.ExperimentGetOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := client.Experiments.GetWithPaywalls(ctx, "proj", "exp1"); err != nil {
+	if _, err := client.Experiments.Get(ctx, "proj", "exp1", api.ExperimentGetOptions{ExpandPaywalls: true}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.Experiments.Get(ctx, "proj", "exp1", api.ExperimentGetOptions{IterationID: "expiter1"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.Experiments.Get(ctx, "proj", "exp1", api.ExperimentGetOptions{IterationID: "expiter1", ExpandPaywalls: true}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.Experiments.Results(ctx, "proj", "exp1", api.ExperimentResultsOptions{IterationID: "expiter1"}); err != nil {
 		t.Fatal(err)
 	}
 	results, err := client.Experiments.Results(ctx, "proj", "exp1", api.ExperimentResultsOptions{Platform: "ios", Country: "US", ExposureStatus: "exposed", Currency: "EUR"})
@@ -107,6 +116,9 @@ func TestExperimentsReadRoutesAndFilters(t *testing.T) {
 		"GET /projects/proj/experiments?limit=5&starting_after=exp0&status=running",
 		"GET /projects/proj/experiments/exp1",
 		"GET /projects/proj/experiments/exp1?expand=offering.paywall",
+		"GET /projects/proj/experiments/exp1?iteration_id=expiter1",
+		"GET /projects/proj/experiments/exp1?expand=offering.paywall&iteration_id=expiter1",
+		"GET /projects/proj/experiments/exp1/results?iteration_id=expiter1",
 		"GET /projects/proj/experiments/exp1/results?country=US&currency=EUR&exposure_status=exposed&platform=ios",
 	}
 	if fmt.Sprint(requests) != fmt.Sprint(want) {

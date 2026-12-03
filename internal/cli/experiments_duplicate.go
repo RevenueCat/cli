@@ -35,7 +35,7 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			source, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			source, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}

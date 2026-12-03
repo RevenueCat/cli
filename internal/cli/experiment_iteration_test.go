@@ -60,6 +60,49 @@ func TestExperimentJSONKeepsIteration(t *testing.T) {
 	}
 }
 
+func TestExperimentIterationFlagSelectsIteration(t *testing.T) {
+	requests := []string{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests = append(requests, r.URL.RequestURI())
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Query().Get("expand") != "" {
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = io.WriteString(w, `{"object":"error","type":"authorization_error","message":"forbidden"}`)
+			return
+		}
+		if strings.HasSuffix(r.URL.Path, "/results") {
+			_, _ = io.WriteString(w, `{"object":"experiment_results","currency":"USD","sections":[],"statistics":[],"predicted_ltv":null}`)
+			return
+		}
+		_, _ = io.WriteString(w, `{"object":"experiment","id":"exp1","display_name":"Test","status":"running","variants":[]}`)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("RC_BASE_URL", srv.URL)
+
+	for _, command := range []string{"show", "results"} {
+		if _, _, err := runAgentCmd(t, "experiments", command, "exp1", "--iteration", " expiter1 ", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input"); err != nil {
+			t.Fatalf("%s: %v", command, err)
+		}
+	}
+	want := []string{
+		"/projects/proj/experiments/exp1?expand=offering.paywall&iteration_id=expiter1",
+		"/projects/proj/experiments/exp1?iteration_id=expiter1",
+		"/projects/proj/experiments/exp1/results?iteration_id=expiter1",
+	}
+	if strings.Join(requests, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("requests = %v, want %v", requests, want)
+	}
+}
+
+func TestExperimentIterationFlagRejectsEmptyValue(t *testing.T) {
+	for _, command := range []string{"show", "results"} {
+		_, _, err := runCmd(t, "experiments", command, "exp1", "--iteration", " ")
+		if err == nil || !strings.Contains(err.Error(), "--iteration cannot be empty") {
+			t.Fatalf("%s: expected empty-value error, got %v", command, err)
+		}
+	}
+}
+
 func TestExperimentsListIterationColumn(t *testing.T) {
 	variants := `[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}}]`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -124,15 +124,26 @@ func (s *ExperimentsService) ListAll(ctx context.Context, projectID string) (*Pa
 	return listAll[Experiment](ctx, s.c, pathExperiments(projectID), maxPageSize)
 }
 
-func (s *ExperimentsService) Get(ctx context.Context, projectID, id string) (*Experiment, error) {
-	var out Experiment
-	err := s.c.do(ctx, http.MethodGet, pathExperiment(projectID, id), nil, &out)
-	return &out, err
+// ExperimentGetOptions selects the iteration whose setup Get returns. An empty
+// IterationID returns the current iteration.
+type ExperimentGetOptions struct {
+	IterationID    string
+	ExpandPaywalls bool
 }
 
-func (s *ExperimentsService) GetWithPaywalls(ctx context.Context, projectID, id string) (*Experiment, error) {
+func (s *ExperimentsService) Get(ctx context.Context, projectID, id string, opts ExperimentGetOptions) (*Experiment, error) {
+	q := url.Values{}
+	if opts.ExpandPaywalls {
+		q.Set("expand", "offering.paywall")
+	}
+	if opts.IterationID != "" {
+		q.Set("iteration_id", opts.IterationID)
+	}
+	path := pathExperiment(projectID, id)
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
 	var out Experiment
-	path := pathExperiment(projectID, id) + "?expand=offering.paywall"
 	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
 	return &out, err
 }
@@ -210,6 +221,7 @@ type ExperimentResultsOptions struct {
 	Country        string
 	ExposureStatus string
 	Currency       string
+	IterationID    string
 }
 
 type ExperimentCreate struct {
@@ -282,6 +294,9 @@ func (s *ExperimentsService) Results(ctx context.Context, projectID, id string, 
 	}
 	if opts.Currency != "" {
 		q.Set("currency", opts.Currency)
+	}
+	if opts.IterationID != "" {
+		q.Set("iteration_id", opts.IterationID)
 	}
 	path := pathExperimentResults(projectID, id)
 	if len(q) > 0 {

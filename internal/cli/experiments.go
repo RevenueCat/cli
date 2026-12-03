@@ -123,13 +123,20 @@ func experimentPickerItems(cmd *cobra.Command, client *api.Client, projectID str
 }
 
 func newExperimentsShowCmd() *cobra.Command {
-	return &cobra.Command{
+	var iterationID string
+	cmd := &cobra.Command{
 		Use:     "show [id]",
 		Short:   "Show an experiment",
-		Example: "  rc experiments show exp123 --json",
+		Long:    "Shows the current iteration of the experiment. Use --iteration to show an earlier iteration's variants, audience, enrollment, and placements.",
+		Example: "  rc experiments show exp123 --json\n  rc experiments show exp123 --iteration expiter123",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
+			var err error
+			iterationID, err = experimentIterationID(cmd, iterationID)
+			if err != nil {
+				return err
+			}
 			projectID, err := requireProject(rt)
 			if err != nil {
 				return err
@@ -144,10 +151,10 @@ func newExperimentsShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			experiment, err := client.Experiments.GetWithPaywalls(cmd.Context(), projectID, id)
+			experiment, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{IterationID: iterationID, ExpandPaywalls: true})
 			var apiErr *api.APIError
 			if errors.As(err, &apiErr) && apiErr.Status == http.StatusForbidden {
-				experiment, err = client.Experiments.Get(cmd.Context(), projectID, id)
+				experiment, err = client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{IterationID: iterationID})
 				if err == nil {
 					rt.Out.AlwaysWarn("Paywall details are unavailable; they require project_configuration:offerings:read permission.")
 				}
@@ -155,9 +162,27 @@ func newExperimentsShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return renderExperimentShow(rt, experiment)
+			if err := renderExperimentShow(rt, experiment); err != nil {
+				return err
+			}
+			if experiment.Iteration != nil && !experiment.Iteration.IsCurrent {
+				rt.Out.Hint(fmt.Sprintf("Variants, audience, enrollment, and placements are from iteration %d. Remove --iteration to see the current iteration.", experiment.Iteration.IterationNumber))
+			}
+			return nil
 		},
 	}
+	cmd.Flags().StringVar(&iterationID, "iteration", "", iterationFlagUsage)
+	return cmd
+}
+
+const iterationFlagUsage = "iteration ID (default: the current iteration); the iteration field of --json shows it"
+
+func experimentIterationID(cmd *cobra.Command, value string) (string, error) {
+	value = strings.TrimSpace(value)
+	if cmd.Flags().Changed("iteration") && value == "" {
+		return "", fmt.Errorf("--iteration cannot be empty")
+	}
+	return value, nil
 }
 
 func newExperimentsResultsCmd() *cobra.Command {
@@ -165,8 +190,8 @@ func newExperimentsResultsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "results [id]",
 		Short:   "Compare experiment variants and metrics",
-		Long:    "Shows total-segment metrics in human output. Use --json for all sections, product segments, and statistics.",
-		Example: "  rc experiments results exp123\n  rc experiments results exp123 --json",
+		Long:    "Shows the current iteration's results, or the iteration that --iteration selects. Each iteration has its own results. Shows total-segment metrics in human output. Use --json for all sections, product segments, and statistics.",
+		Example: "  rc experiments results exp123\n  rc experiments results exp123 --iteration expiter123 --json",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -182,6 +207,10 @@ func newExperimentsResultsCmd() *cobra.Command {
 			}
 			opts.Country = strings.ToUpper(strings.TrimSpace(opts.Country))
 			opts.Currency = strings.ToUpper(strings.TrimSpace(opts.Currency))
+			opts.IterationID, err = experimentIterationID(cmd, opts.IterationID)
+			if err != nil {
+				return err
+			}
 			projectID, err := requireProject(rt)
 			if err != nil {
 				return err
@@ -220,6 +249,7 @@ func newExperimentsResultsCmd() *cobra.Command {
 	cmd.Flags().StringVar(&opts.Country, "country", "", "filter by ISO country code (for example, US)")
 	cmd.Flags().StringVar(&opts.ExposureStatus, "exposure-status", "", "filter by exposed or not_exposed; omit for all enrolled customers")
 	cmd.Flags().StringVar(&opts.Currency, "currency", "", "display currency for monetary metrics")
+	cmd.Flags().StringVar(&opts.IterationID, "iteration", "", iterationFlagUsage)
 	return cmd
 }
 
@@ -359,7 +389,7 @@ func renderExperimentResults(rt *Runtime, results *api.ExperimentResults) error 
 		rt.Out.Field("Predicted winner", winner)
 		rt.Out.Field("Confidence", fmt.Sprintf("%d%%", results.PredictedLTV.Confidence))
 	}
-	if hasEarlierIterations(results.Iteration) {
+	if hasOtherIterations(results.Iteration) {
 		rt.Out.Hint("Each iteration has its own results.")
 	}
 	return nil

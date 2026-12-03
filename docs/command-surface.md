@@ -208,8 +208,8 @@ rc flows publish [id] [--revision <revision>]            # publish the saved dra
 rc flows edit <flow-id> --prompt [--step-ids <id,...>]  # AI-edit a flow's draft; one editor session per flow in the CLI data dir; --step-ids scopes one run to those screens (default: whole flow, same session)
 # Experiments — development v2 endpoints, normal discoverable CLI surface
 rc experiments list [--status <status>]
-rc experiments show <id>                              # human detail view shows variants, targeting, placements, and chronological timeline
-rc experiments results <id> [--platform <p>] [--country <code>] [--exposure-status exposed|not_exposed] [--currency <code>]  # human totals and decision signals; unknown platforms warn before passing through
+rc experiments show <id> [--iteration <iteration-id>]  # human detail view shows variants, targeting, placements, and chronological timeline
+rc experiments results <id> [--iteration <iteration-id>] [--platform <p>] [--country <code>] [--exposure-status exposed|not_exposed] [--currency <code>]  # human totals and decision signals; unknown platforms warn before passing through
 # Enrollment is 1–100 in the development API and backend validator; the dashboard guide currently says 10% minimum.
 rc experiments create (--name <name> --control <offering-id> --treatment <offering-id> --enrollment <percent> | --config <json-file>)
 rc experiments duplicate <id> [--name <name>]          # copy configuration into a new draft; never copies results or status
@@ -324,9 +324,22 @@ results also include the `iteration` that they cover. JSON output keeps
 iterations): `show` has an `Iteration` section with the number, ID and dates,
 `results` has an `Iteration` field, `list` has an `ITERATION` column with the
 number (empty for a draft, `—` for a started experiment without iterations),
-and the lifecycle reviews have an `Iteration` line. When the iteration
-number is more than 1, `show` and `results` add a hint that each iteration has
-its own results.
+and the lifecycle reviews have an `Iteration` line. When the iteration number
+is more than 1, or the iteration is not the current one, `results` adds
+a hint that each iteration has its own results, and `show` a hint that each
+iteration has its own variants, audience and results. For an earlier iteration,
+`show` also says that the variants, audience, enrollment and placements are from
+that iteration, and that removing `--iteration` shows the current one.
+
+`show` and `results` take `--iteration <iteration-id>` to select an earlier
+iteration (the API's `iteration_id`). It takes the ID only, not the iteration
+number, so the CLI never needs an extra call to resolve it. For an earlier
+iteration, `show` shows that iteration's variants, audience, enrollment and
+placements; status, metrics, timeline and conflicts stay the experiment's. Write
+commands (`update`, the lifecycle commands, `duplicate`) have no
+`--iteration`: they always act on the current iteration, like the dashboard.
+An unknown ID, or an ID for an experiment without iterations, is a not-found
+error from the API.
 
 ## What's intentionally NOT here
 
