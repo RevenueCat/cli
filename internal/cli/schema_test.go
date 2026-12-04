@@ -81,12 +81,28 @@ func TestTargetingCreateSchemaConstrainsRollingCaps(t *testing.T) {
 	}
 	fields := rules["properties"].(map[string]any)
 	state := fields["state"].(map[string]any)
-	if fields["rule_type"].(map[string]any)["const"] != "checkpoint" ||
-		!slices.Equal(state["enum"].([]string), []string{"active", "inactive"}) ||
-		state["default"] != "inactive" || fields["schedule"] != false {
-		t.Fatalf("expected a Checkpoint rule, inactive by default, with no schedule: %v", fields)
+	if fields["rule_type"].(map[string]any)["const"] != "checkpoint" || state["default"] != "inactive" {
+		t.Fatalf("expected a Checkpoint rule, inactive by default: %v", fields)
 	}
-	cap := config["properties"].(map[string]any)["frequency_cap"].(map[string]any)
+	scheduled := rules["if"].(map[string]any)
+	if !slices.Equal(scheduled["required"].([]string), []string{"state"}) ||
+		scheduled["properties"].(map[string]any)["state"].(map[string]any)["const"] != "scheduled" {
+		t.Fatalf("schedule constraints must apply only to an explicit scheduled state: %v", scheduled)
+	}
+	scheduledRules := rules["then"].(map[string]any)
+	schedule := scheduledRules["properties"].(map[string]any)["schedule"].(map[string]any)
+	start := schedule["properties"].(map[string]any)["start_date"].(map[string]any)
+	if !slices.Equal(scheduledRules["required"].([]string), []string{"schedule"}) ||
+		!slices.Equal(schedule["required"].([]string), []string{"start_date"}) ||
+		schedule["type"] != "object" || start["type"] != "string" || start["minLength"] != 1 {
+		t.Fatalf("scheduled capped creates must require a nonempty start date: %v", scheduledRules)
+	}
+	properties := config["properties"].(map[string]any)
+	if !slices.Equal(properties["state"].(map[string]any)["enum"].([]string), []string{"active", "inactive", "scheduled"}) ||
+		!slices.Equal(properties["schedule"].(map[string]any)["type"].([]string), []string{"object", "null"}) {
+		t.Fatal("expected all Checkpoint states and optional schedule bounds")
+	}
+	cap := properties["frequency_cap"].(map[string]any)
 	if !strings.Contains(cap["description"].(string), "--state") {
 		t.Fatal("schema must explain how to supply state outside the config")
 	}

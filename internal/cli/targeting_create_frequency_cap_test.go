@@ -15,6 +15,9 @@ const rollingCapJSON = `[{"max":3,"mode":"period","window_seconds":86400}]`
 
 func TestTargetingCreateFrequencyCap(t *testing.T) {
 	const checkpoint = `"rule_type":"checkpoint","display_name":"Capped","audience_id":"aud1","flow_id":"wf1","checkpoints":[{"checkpoint_id":"chkpt1"}]`
+	const capped = checkpoint + `,"frequency_cap":` + rollingCapJSON
+	const start = "2030-01-01T10:00:00Z"
+	const schedule = `,"schedule":{"start_date":"` + start + `","end_date":"2030-01-02T10:00:00Z"}`
 	for _, tc := range []struct {
 		name, config, wantError string
 		approve                 bool
@@ -29,10 +32,19 @@ func TestTargetingCreateFrequencyCap(t *testing.T) {
 		{"active state flag", checkpoint + `,"frequency_cap":` + rollingCapJSON, "", true, http.StatusCreated, "active", "active"},
 		{"inactive state flag", checkpoint + `,"frequency_cap":` + rollingCapJSON, "", false, http.StatusCreated, "inactive", "inactive"},
 		{"state flag overrides config", checkpoint + `,"state":"scheduled","frequency_cap":` + rollingCapJSON, "", true, http.StatusCreated, "active", "active"},
-		{"invalid effective state", checkpoint + `,"state":"active","frequency_cap":` + rollingCapJSON, "requires an active or inactive state", true, 0, "scheduled", ""},
+		{"scheduled config requires confirmation", capped + `,"state":"scheduled"` + schedule, "--yes", false, 0, "", ""},
+		{"scheduled flag requires confirmation", capped + schedule, "--yes", false, 0, "scheduled", ""},
+		{"scheduled", capped + `,"state":"scheduled"` + schedule, "", true, http.StatusCreated, "", "scheduled"},
+		{"scheduled flag with start only", capped + `,"schedule":{"start_date":"` + start + `"}`, "", true, http.StatusCreated, "scheduled", "scheduled"},
+		{"schedule alone leaves state inactive", capped + schedule, "", false, http.StatusCreated, "", "inactive"},
+		{"scheduled flag requires schedule", capped + `,"state":"active"`, "requires schedule.start_date", true, 0, "scheduled", ""},
+		{"scheduled rejects null schedule", capped + `,"state":"scheduled","schedule":null`, "requires schedule.start_date", true, 0, "", ""},
+		{"scheduled rejects missing start", capped + `,"state":"scheduled","schedule":{"end_date":"2030-01-02T10:00:00Z"}`, "requires schedule.start_date", true, 0, "", ""},
 		{"omitted state defaults to inactive", checkpoint + `,"frequency_cap":` + rollingCapJSON, "", false, http.StatusCreated, "", "inactive"},
 		{"yes alone leaves omitted state inactive", checkpoint + `,"frequency_cap":` + rollingCapJSON, "", true, http.StatusCreated, "", "inactive"},
-		{"schedule null", checkpoint + `,"state":"active","schedule":null,"frequency_cap":` + rollingCapJSON, "omit schedule", true, 0, "", ""},
+		{"active accepts null schedule", capped + `,"state":"active","schedule":null`, "", true, http.StatusCreated, "", "active"},
+		{"active with null schedule previews immediate activation", capped + `,"state":"active","schedule":null`, "--yes", false, 0, "", ""},
+		{"active with empty schedule previews immediate activation", capped + `,"state":"active","schedule":{}`, "--yes", false, 0, "", ""},
 		{"multiple", checkpoint + `,"state":"active","frequency_cap":[{"max":3,"mode":"period","window_seconds":86400},{"max":1,"mode":"ever"}]`, "exactly one", true, 0, "", ""},
 		{"null", checkpoint + `,"state":"inactive","frequency_cap":null`, "exactly one", true, 0, "", ""},
 		{"max zero", checkpoint + `,"state":"inactive","frequency_cap":[{"max":0,"mode":"period","window_seconds":86400}]`, "positive integer", true, 0, "", ""},
@@ -44,6 +56,11 @@ func TestTargetingCreateFrequencyCap(t *testing.T) {
 		{"denied", checkpoint + `,"state":"active","frequency_cap":` + rollingCapJSON, "Cap authoring disabled", true, http.StatusForbidden, "", "active"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			config := []byte("{" + tc.config + "}")
+			var configured map[string]json.RawMessage
+			if err := json.Unmarshal(config, &configured); err != nil {
+				t.Fatal(err)
+			}
 			requests := 0
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				requests++
@@ -54,17 +71,16 @@ func TestTargetingCreateFrequencyCap(t *testing.T) {
 				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 					t.Error(err)
 				}
-				if wantsCap := strings.Contains(tc.config, `"frequency_cap"`); wantsCap && string(body["frequency_cap"]) != rollingCapJSON || !wantsCap && body["frequency_cap"] != nil {
-					t.Errorf("frequency_cap changed in POST: %s", body["frequency_cap"])
+				for _, field := range []string{"frequency_cap", "schedule"} {
+					if string(body[field]) != string(configured[field]) {
+						t.Errorf("%s in POST = %s, expected %s", field, body[field], configured[field])
+					}
 				}
 				if tc.wantState != "" {
 					var state string
 					if err := json.Unmarshal(body["state"], &state); err != nil || state != tc.wantState {
 						t.Errorf("state in POST = %s, expected %q", body["state"], tc.wantState)
 					}
-				}
-				if _, exists := body["schedule"]; exists {
-					t.Error("capped POST unexpectedly included schedule")
 				}
 				if tc.status == 0 {
 					t.Error("invalid or unconfirmed create reached the API")
@@ -82,7 +98,7 @@ func TestTargetingCreateFrequencyCap(t *testing.T) {
 			t.Cleanup(server.Close)
 			t.Setenv("RC_BASE_URL", server.URL)
 			path := filepath.Join(t.TempDir(), "targeting.json")
-			if err := os.WriteFile(path, []byte("{"+tc.config+"}"), 0o600); err != nil {
+			if err := os.WriteFile(path, config, 0o600); err != nil {
 				t.Fatal(err)
 			}
 			args := []string{"targeting", "create", "--config", path, "--project-id", "proj", "--api-key", "sk_test", "--no-input"}
@@ -109,6 +125,14 @@ func TestTargetingCreateFrequencyCap(t *testing.T) {
 			}
 			if needsConfirmation && !strings.Contains(preview, "3 per rolling 24h") {
 				t.Fatalf("approval preview missing cap: %s", preview)
+			}
+			if needsConfirmation && strings.HasPrefix(tc.name, "scheduled ") &&
+				(!strings.Contains(err.Error(), "Schedule targeting rule now?") || !strings.Contains(preview, start)) {
+				t.Fatalf("scheduled approval missing start or confirmation: err=%v preview=%s", err, preview)
+			}
+			if needsConfirmation && strings.Contains(tc.name, "previews immediate activation") &&
+				(!strings.Contains(err.Error(), "Activate targeting rule now?") || strings.Contains(preview, "scheduled window")) {
+				t.Fatalf("approval with no schedule bounds should describe immediate activation: err=%v preview=%s", err, preview)
 			}
 		})
 	}

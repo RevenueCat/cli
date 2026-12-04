@@ -117,7 +117,7 @@ func newTargetingCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a targeting rule",
-		Long:  "Creates an inactive Offering rule by default. Without audience_id or conditions, a legacy rule matches everyone. Use --config for audience_id, conditions, schedule, placements, position, or a checkpoint rule with flow_id and checkpoints. For a rolling cap on a Checkpoint rule, set frequency_cap and omit schedule. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. The scheduled state is only for checkpoint rules. Run rc schema targeting create for config fields and accepted values. Active or scheduled rules require confirmation.",
+		Long:  "Creates an inactive Offering rule by default. Without audience_id or conditions, a legacy rule matches everyone. Use --config for audience_id, conditions, schedule, placements, position, or a checkpoint rule with flow_id and checkpoints. For a rolling cap on a Checkpoint rule, set frequency_cap. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. The scheduled state is only for checkpoint rules and requires schedule.start_date. Run rc schema targeting create for config fields and accepted values. Active or scheduled rules require confirmation.",
 		Example: `  rc targeting create --name "Default paywall" --offering ofrng_default
   echo '{"rule_type":"legacy","display_name":"US paywall","offering_id":"ofrng_us","conditions":[{"field":"country","operator":"in","value":["US"]}]}' | rc targeting create --config - --no-input
   echo '{"display_name":"Holiday paywall","offering_id":"ofrng_holiday","state":"active","schedule":{"start_date":"2030-12-01T00:00:00Z","end_date":"2030-12-31T23:59:59Z"}}' | rc targeting create --config - --yes --no-input
@@ -161,13 +161,17 @@ func newTargetingCreateCmd() *cobra.Command {
 				return err
 			}
 			if body.State != "inactive" {
-				if err := showTargetingCreatePlan(rt, body); err != nil {
+				schedule, err := targetingScheduleSummary(body.Schedule)
+				if err != nil {
+					return err
+				}
+				if err := showTargetingCreatePlan(rt, body, schedule); err != nil {
 					return err
 				}
 				prompt := "Activate targeting rule now?"
 				if body.State == "scheduled" {
 					prompt = "Schedule targeting rule now?"
-				} else if len(body.Schedule) > 0 {
+				} else if schedule != "" {
 					prompt = "Create targeting rule with schedule now?"
 				}
 				if err := confirmOrAbort(rt, prompt); err != nil {
@@ -256,9 +260,9 @@ func gatherTargetingCreateInput(cmd *cobra.Command, rt *Runtime, projectID strin
 	return nil
 }
 
-func showTargetingCreatePlan(rt *Runtime, body api.TargetingRuleCreate) error {
+func showTargetingCreatePlan(rt *Runtime, body api.TargetingRuleCreate, schedule string) error {
 	rt.Out.Title("Targeting rule — " + body.DisplayName)
-	if len(body.Schedule) > 0 {
+	if schedule != "" {
 		rt.Out.Lead("Match customers during the scheduled window, in priority order.")
 	} else {
 		rt.Out.Lead("Apply this rule in priority order when it becomes active.")
@@ -276,7 +280,7 @@ func showTargetingCreatePlan(rt *Runtime, body api.TargetingRuleCreate) error {
 			}
 			rt.Out.Field("Conditions", conditions)
 		} else {
-			if len(body.Schedule) > 0 {
+			if schedule != "" {
 				rt.Out.Notice("During its scheduled window, this rule matches everyone. Active rules use the first match.")
 			} else {
 				rt.Out.Notice("This rule matches everyone. Active rules use the first match.")
@@ -306,15 +310,11 @@ func showTargetingCreatePlan(rt *Runtime, body api.TargetingRuleCreate) error {
 			rt.Out.Field("Frequency cap", targetingFrequencyCapSummary(body.FrequencyCap))
 		}
 	}
-	if len(body.Schedule) > 0 {
-		schedule, err := targetingConfigSummary("schedule", body.Schedule)
-		if err != nil {
-			return err
-		}
+	if schedule != "" {
 		rt.Out.Field("Schedule", schedule)
 	}
 	step := "Create the rule and apply it to matching customers"
-	if len(body.Schedule) > 0 {
+	if schedule != "" {
 		step = "Create the rule and match customers during its scheduled window"
 	}
 	rt.Out.Plan([]string{step})
@@ -338,11 +338,13 @@ func validateTargetingCreateCap(body api.TargetingRuleCreate) error {
 	if body.RuleType != "checkpoint" {
 		return fmt.Errorf("frequency_cap can only be set on checkpoint rules")
 	}
-	if body.State != "inactive" && body.State != "active" {
-		return fmt.Errorf("frequency_cap requires an active or inactive state")
-	}
-	if len(body.Schedule) > 0 {
-		return fmt.Errorf("omit schedule when setting frequency_cap")
+	if body.State == "scheduled" {
+		var schedule struct {
+			StartDate string `json:"start_date"`
+		}
+		if err := json.Unmarshal(body.Schedule, &schedule); err != nil || schedule.StartDate == "" {
+			return fmt.Errorf("a scheduled rule requires schedule.start_date")
+		}
 	}
 	var caps []map[string]json.RawMessage
 	if err := json.Unmarshal(body.FrequencyCap, &caps); err != nil || len(caps) != 1 || caps[0] == nil {

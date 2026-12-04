@@ -70,12 +70,13 @@ func targetingConfigFields(create bool) map[string]any {
 		"placements":   placements,
 	}
 	if create {
+		schedule["type"] = []string{"object", "null"}
 		fields["rule_type"] = configEnum("Rule type; defaults to legacy", "legacy", "checkpoint")
 		fields["id"] = configField("string", "Optional custom ID for a legacy rule")
 		fields["flow_id"] = configField("string", "Flow ID served by a checkpoint rule")
 		fields["frequency_cap"] = map[string]any{
 			"type": "array", "minItems": 1, "maxItems": 1,
-			"description": "Checkpoint rules only. Defaults to inactive. Set state to active or pass --state active to opt in to activation. Activation requires confirmation. The --state flag overrides the config value. Omit schedule. Omit frequency_cap to create an uncapped rule.",
+			"description": "Checkpoint rules only. State defaults to inactive. Active and scheduled creates require confirmation. Scheduled creates require schedule.start_date. The --state flag overrides the config value. Omit frequency_cap to create an uncapped rule.",
 			"items": map[string]any{
 				"type": "object", "required": []string{"max", "mode", "window_seconds"}, "additionalProperties": false,
 				"properties": map[string]any{
@@ -99,8 +100,23 @@ func targetingConfigFields(create bool) map[string]any {
 				"required": []string{"rule_type"},
 				"properties": map[string]any{
 					"rule_type": map[string]any{"const": "checkpoint"},
-					"state":     map[string]any{"enum": []string{"active", "inactive"}, "default": "inactive"},
-					"schedule":  false,
+					"state":     map[string]any{"default": "inactive"},
+				},
+				"if": map[string]any{
+					"required":   []string{"state"},
+					"properties": map[string]any{"state": map[string]any{"const": "scheduled"}},
+				},
+				"then": map[string]any{
+					"required": []string{"schedule"},
+					"properties": map[string]any{
+						"schedule": map[string]any{
+							"type":     "object",
+							"required": []string{"start_date"},
+							"properties": map[string]any{
+								"start_date": map[string]any{"type": "string", "minLength": 1},
+							},
+						},
+					},
 				},
 			},
 		}

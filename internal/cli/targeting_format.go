@@ -80,27 +80,34 @@ func targetingConfigSummary(key string, raw json.RawMessage) (string, error) {
 		if string(raw) == "null" {
 			return "None", nil
 		}
-		var schedule struct {
-			StartDate *string `json:"start_date"`
-			EndDate   *string `json:"end_date"`
-		}
-		if err := json.Unmarshal(raw, &schedule); err != nil {
-			return "", err
-		}
-		parts := make([]string, 0, 2)
-		if schedule.StartDate != nil {
-			parts = append(parts, "start: "+*schedule.StartDate)
-		}
-		if schedule.EndDate != nil {
-			parts = append(parts, "end: "+*schedule.EndDate)
-		}
-		return strings.Join(parts, " · "), nil
+		return targetingScheduleSummary(raw)
 	}
 	var value any
 	if err := json.Unmarshal(raw, &value); err != nil {
 		return "", err
 	}
 	return experimentChangeValue(value), nil
+}
+
+func targetingScheduleSummary(raw json.RawMessage) (string, error) {
+	if len(raw) == 0 {
+		return "", nil
+	}
+	var schedule struct {
+		StartDate *string `json:"start_date"`
+		EndDate   *string `json:"end_date"`
+	}
+	if err := json.Unmarshal(raw, &schedule); err != nil {
+		return "", err
+	}
+	parts := make([]string, 0, 2)
+	if schedule.StartDate != nil {
+		parts = append(parts, "start: "+*schedule.StartDate)
+	}
+	if schedule.EndDate != nil {
+		parts = append(parts, "end: "+*schedule.EndDate)
+	}
+	return strings.Join(parts, " · "), nil
 }
 
 func targetingConditionsSummary(conditions []any) (string, error) {
