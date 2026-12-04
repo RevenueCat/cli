@@ -75,7 +75,7 @@ func targetingConfigFields(create bool) map[string]any {
 		fields["flow_id"] = configField("string", "Flow ID served by a checkpoint rule")
 		fields["frequency_cap"] = map[string]any{
 			"type": "array", "minItems": 1, "maxItems": 1,
-			"description": "Checkpoint rules only. Set state to active or inactive in the config or pass --state, which overrides the config value. Omit schedule. Omit frequency_cap to create an uncapped rule.",
+			"description": "Checkpoint rules only. Defaults to inactive. Set state to active or pass --state active to opt in to activation. Activation requires confirmation. The --state flag overrides the config value. Omit schedule. Omit frequency_cap to create an uncapped rule.",
 			"items": map[string]any{
 				"type": "object", "required": []string{"max", "mode", "window_seconds"}, "additionalProperties": false,
 				"properties": map[string]any{
@@ -99,7 +99,7 @@ func targetingConfigFields(create bool) map[string]any {
 				"required": []string{"rule_type"},
 				"properties": map[string]any{
 					"rule_type": map[string]any{"const": "checkpoint"},
-					"state":     map[string]any{"enum": []string{"active", "inactive"}},
+					"state":     map[string]any{"enum": []string{"active", "inactive"}, "default": "inactive"},
 					"schedule":  false,
 				},
 			},

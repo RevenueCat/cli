@@ -77,13 +77,14 @@ func TestTargetingCreateSchemaConstrainsRollingCaps(t *testing.T) {
 	}
 	rules := config["then"].(map[string]any)
 	if !slices.Equal(rules["required"].([]string), []string{"rule_type"}) {
-		t.Fatal("capped config must specify the rule type and allow state to come from --state")
+		t.Fatal("capped config must require the rule type and allow state to be omitted")
 	}
 	fields := rules["properties"].(map[string]any)
+	state := fields["state"].(map[string]any)
 	if fields["rule_type"].(map[string]any)["const"] != "checkpoint" ||
-		!slices.Equal(fields["state"].(map[string]any)["enum"].([]string), []string{"active", "inactive"}) ||
-		fields["schedule"] != false {
-		t.Fatalf("expected a Checkpoint rule, active or inactive state, and no schedule: %v", fields)
+		!slices.Equal(state["enum"].([]string), []string{"active", "inactive"}) ||
+		state["default"] != "inactive" || fields["schedule"] != false {
+		t.Fatalf("expected a Checkpoint rule, inactive by default, with no schedule: %v", fields)
 	}
 	cap := config["properties"].(map[string]any)["frequency_cap"].(map[string]any)
 	if !strings.Contains(cap["description"].(string), "--state") {

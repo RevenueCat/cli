@@ -117,7 +117,7 @@ func newTargetingCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a targeting rule",
-		Long:  "Creates an inactive Offering rule by default. Without audience_id or conditions, a legacy rule matches everyone. Use --config for audience_id, conditions, schedule, placements, position, or a checkpoint rule with flow_id and checkpoints. To set a rolling frequency cap, include frequency_cap, set the state explicitly, and omit schedule. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. The scheduled state is only for checkpoint rules. Run rc schema targeting create for config fields and accepted values. Active or scheduled rules require confirmation.",
+		Long:  "Creates an inactive Offering rule by default. Without audience_id or conditions, a legacy rule matches everyone. Use --config for audience_id, conditions, schedule, placements, position, or a checkpoint rule with flow_id and checkpoints. To set a rolling frequency cap on a Checkpoint rule, include frequency_cap and omit schedule. The rule defaults to inactive. Set state to active or pass --state active to opt in to activation. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. The scheduled state is only for checkpoint rules. Run rc schema targeting create for config fields and accepted values. Active or scheduled rules require confirmation.",
 		Example: `  rc targeting create --name "Default paywall" --offering ofrng_default
   echo '{"rule_type":"legacy","display_name":"US paywall","offering_id":"ofrng_us","conditions":[{"field":"country","operator":"in","value":["US"]}]}' | rc targeting create --config - --no-input
   echo '{"display_name":"Holiday paywall","offering_id":"ofrng_holiday","state":"active","schedule":{"start_date":"2030-12-01T00:00:00Z","end_date":"2030-12-31T23:59:59Z"}}' | rc targeting create --config - --yes --no-input
@@ -146,13 +146,13 @@ func newTargetingCreateCmd() *cobra.Command {
 			if body.RuleType == "" {
 				body.RuleType = "legacy"
 			}
+			if body.State == "" {
+				body.State = "inactive"
+			}
 			if len(body.FrequencyCap) > 0 {
 				if err := validateTargetingCreateCap(body); err != nil {
 					return err
 				}
-			}
-			if body.State == "" {
-				body.State = "inactive"
 			}
 			if err := gatherTargetingCreateInput(cmd, rt, projectID, &body); err != nil {
 				return err
@@ -339,7 +339,7 @@ func validateTargetingCreateCap(body api.TargetingRuleCreate) error {
 		return fmt.Errorf("frequency_cap can only be set on checkpoint rules")
 	}
 	if body.State != "inactive" && body.State != "active" {
-		return fmt.Errorf("frequency_cap requires an explicit active or inactive state")
+		return fmt.Errorf("frequency_cap requires an active or inactive state")
 	}
 	if len(body.Schedule) > 0 {
 		return fmt.Errorf("omit schedule when setting frequency_cap")
