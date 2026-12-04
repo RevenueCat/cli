@@ -128,5 +128,9 @@ func (i Install) upgradeArgs(version string) []string {
 }
 
 func (i Install) UpgradeCommand(version string) string {
-	return strings.Join(i.upgradeArgs(version), " ")
+	command := strings.Join(i.upgradeArgs(version), " ")
+	if i == Homebrew {
+		return "brew update && " + command
+	}
+	return command
 }

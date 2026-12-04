@@ -69,6 +69,8 @@ checks the version and `rc update --yes --json` authorizes the upgrade.
 Project dependencies and npx installations get a `Hint` with the next step.
 Ordinary non-interactive commands include an optional cached update advisory.
 Use `Hint` for text and the top-level `update` field in JSON envelopes.
+The Homebrew command shown before consent includes refreshing Homebrew
+metadata before upgrading `rc`.
 
 ## Enforcement
 

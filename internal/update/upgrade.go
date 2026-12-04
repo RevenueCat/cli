@@ -64,13 +64,13 @@ func (c Checker) Upgrade(ctx context.Context, version string, logs io.Writer) (U
 			return UpgradeResult{Version: installed}, nil
 		}
 	}
-	if logs != nil {
-		cmd.Stdout, cmd.Stderr = logs, logs
-		if err := cmd.Run(); err != nil {
-			return UpgradeResult{}, fmt.Errorf("run %s: %w", args[0], err)
+	if c.Install == Homebrew {
+		if err := runPackageManager(exec.CommandContext(ctx, cmd.Path, "update"), logs); err != nil {
+			return UpgradeResult{}, fmt.Errorf("refresh Homebrew metadata: %w", err)
 		}
-	} else if _, err := cmd.Output(); err != nil {
-		return UpgradeResult{}, commandError(cmd, err)
+	}
+	if err := runPackageManager(cmd, logs); err != nil {
+		return UpgradeResult{}, err
 	}
 
 	if c.Install == Homebrew {
@@ -91,6 +91,20 @@ func (c Checker) Upgrade(ctx context.Context, version string, logs io.Writer) (U
 		return UpgradeResult{}, fmt.Errorf("rc is still on version %s", strings.TrimPrefix(actual, "v"))
 	}
 	return UpgradeResult{Version: actual, Updated: true}, nil
+}
+
+func runPackageManager(cmd *exec.Cmd, logs io.Writer) error {
+	var err error
+	if logs == nil {
+		_, err = cmd.Output()
+	} else {
+		cmd.Stdout, cmd.Stderr = logs, logs
+		err = cmd.Run()
+	}
+	if err != nil {
+		return commandError(cmd, err)
+	}
+	return nil
 }
 
 func commandVersion(cmd *exec.Cmd) (string, error) {

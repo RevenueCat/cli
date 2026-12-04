@@ -53,12 +53,13 @@ func Open() (Checker, error) {
 }
 
 type cachedRelease struct {
-	Version   string    `json:"version"`
-	NextCheck time.Time `json:"next_check"`
+	Version       string    `json:"version"`
+	NextCheck     time.Time `json:"next_check"`
+	RefreshFailed bool      `json:"refresh_failed,omitempty"`
 }
 
-func (r cachedRelease) fresh(now time.Time) bool {
-	return r.NextCheck.After(now) && !r.NextCheck.After(now.Add(cacheTTL))
+func (r cachedRelease) checkDue(now time.Time) bool {
+	return !r.NextCheck.After(now) || r.NextCheck.After(now.Add(cacheTTL))
 }
 
 func (c Checker) readCache() cachedRelease {
@@ -87,7 +88,7 @@ func (c Checker) Available(installed string) string {
 
 // The worker has its own lifetime so cold starts need not wait on the network.
 func (c Checker) RefreshInBackground() {
-	if c.readCache().fresh(time.Now()) {
+	if !c.readCache().checkDue(time.Now()) {
 		return
 	}
 	cmd := exec.Command(c.executable, WorkerArg)
@@ -101,14 +102,18 @@ func Newer(version, installed string) bool {
 	return semver.Compare(version, installed) > 0
 }
 
-// Latest performs an explicit check when there is no fresh version in the cache.
+// Latest uses a fresh successful result or performs an explicit lookup.
 func (c Checker) Latest(ctx context.Context) (string, error) {
-	if release := c.readCache(); release.fresh(time.Now()) && release.Version != "" {
+	return c.latest(ctx, http.DefaultClient, time.Now())
+}
+
+func (c Checker) latest(ctx context.Context, client *http.Client, now time.Time) (string, error) {
+	if release := c.readCache(); !release.checkDue(now) && !release.RefreshFailed && release.Version != "" {
 		return release.Version, nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, checkTimeout)
 	defer cancel()
-	return latestVersion(ctx, http.DefaultClient, c.Install)
+	return latestVersion(ctx, client, c.Install)
 }
 
 func (c Checker) Refresh() {
@@ -128,7 +133,7 @@ func (c Checker) Refresh() {
 
 func (c Checker) refresh(client *http.Client, now func() time.Time) {
 	release := c.readCache()
-	if release.fresh(now()) {
+	if !release.checkDue(now()) {
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), checkTimeout)
@@ -136,6 +141,7 @@ func (c Checker) refresh(client *http.Client, now func() time.Time) {
 	version, err := latestVersion(ctx, client, c.Install)
 	if err != nil {
 		release.NextCheck = now().Add(retryDelay)
+		release.RefreshFailed = true
 	} else {
 		release = cachedRelease{Version: version, NextCheck: now().Add(cacheTTL)}
 	}

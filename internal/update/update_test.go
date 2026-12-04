@@ -94,7 +94,7 @@ func TestUpgradeCommandPinsNPMVersion(t *testing.T) {
 		NPMGlobal:      "npm i -g @revenuecat/cli@1.11.0",
 		ProjectPackage: "",
 		NPX:            "",
-		Homebrew:       "brew upgrade revenuecat/tap/rc",
+		Homebrew:       "brew update && brew upgrade revenuecat/tap/rc",
 	} {
 		if got := install.UpgradeCommand("v1.11.0"); got != want {
 			t.Errorf("%s upgrade command = %q, want %q", install, got, want)
@@ -158,16 +158,26 @@ func TestCachedReleaseAndRetry(t *testing.T) {
 	if got := check.Available("v1.10.0"); got != "" {
 		t.Fatalf("up-to-date install saw %q", got)
 	}
+	if got, err := check.latest(context.Background(), client, now); err != nil || got != "v1.10.0" || count != 1 {
+		t.Fatalf("explicit check with successful cache = %q, %v, lookups = %d", got, err, count)
+	}
 
 	now = now.Add(cacheTTL)
 	response = ""
 	refresh()
 	refresh()
 	cached := check.readCache()
-	if count != 2 || !cached.NextCheck.Equal(now.Add(retryDelay)) || cached.Version != "v1.10.0" {
+	if count != 2 || !cached.NextCheck.Equal(now.Add(retryDelay)) || cached.Version != "v1.10.0" || !cached.RefreshFailed {
 		t.Fatalf("lookups after failure = %d, cache = %+v", count, cached)
 	}
 	if got := check.Available("v1.9.0"); got != cached.Version {
 		t.Fatalf("failed refresh hid the cached update: %q", got)
+	}
+	if got, err := check.latest(context.Background(), client, now); err == nil || got != "" || count != 3 {
+		t.Fatalf("explicit check during outage = %q, %v, lookups = %d", got, err, count)
+	}
+	response = `{"version":"1.11.0"}`
+	if got, err := check.latest(context.Background(), client, now); err != nil || got != "v1.11.0" || count != 4 {
+		t.Fatalf("explicit check during background retry delay = %q, %v, lookups = %d", got, err, count)
 	}
 }
