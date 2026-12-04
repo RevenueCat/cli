@@ -2,6 +2,7 @@ package cli
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 
@@ -64,6 +65,46 @@ func TestTargetingCreateSchemaRequiresExactlyOneCheckpoint(t *testing.T) {
 	checkpoints := fields["checkpoints"].(map[string]any)
 	if checkpoints["minItems"] != 1 || checkpoints["maxItems"] != 1 {
 		t.Fatalf("checkpoint create constraints are missing: %v", checkpoints)
+	}
+}
+
+func TestTargetingCreateSchemaConstrainsRollingCaps(t *testing.T) {
+	root := NewRootCmd("test")
+	config := commandSchema(findCommand(t, root, "targeting create"))["config_fields"].(map[string]any)
+	trigger, ok := config["if"].(map[string]any)
+	if !ok || !slices.Equal(trigger["required"].([]string), []string{"frequency_cap"}) {
+		t.Fatalf("cap constraints must apply only when frequency_cap is present: %v", trigger)
+	}
+	rules := config["then"].(map[string]any)
+	if !slices.Equal(rules["required"].([]string), []string{"rule_type"}) {
+		t.Fatal("capped config must require the rule type and allow state to be omitted")
+	}
+	fields := rules["properties"].(map[string]any)
+	state := fields["state"].(map[string]any)
+	if fields["rule_type"].(map[string]any)["const"] != "checkpoint" || state["default"] != "inactive" {
+		t.Fatalf("expected a Checkpoint rule, inactive by default: %v", fields)
+	}
+	scheduled := rules["if"].(map[string]any)
+	if !slices.Equal(scheduled["required"].([]string), []string{"state"}) ||
+		scheduled["properties"].(map[string]any)["state"].(map[string]any)["const"] != "scheduled" {
+		t.Fatalf("schedule constraints must apply only to an explicit scheduled state: %v", scheduled)
+	}
+	scheduledRules := rules["then"].(map[string]any)
+	schedule := scheduledRules["properties"].(map[string]any)["schedule"].(map[string]any)
+	start := schedule["properties"].(map[string]any)["start_date"].(map[string]any)
+	if !slices.Equal(scheduledRules["required"].([]string), []string{"schedule"}) ||
+		!slices.Equal(schedule["required"].([]string), []string{"start_date"}) ||
+		schedule["type"] != "object" || start["type"] != "string" || start["minLength"] != 1 {
+		t.Fatalf("scheduled capped creates must require a nonempty start date: %v", scheduledRules)
+	}
+	properties := config["properties"].(map[string]any)
+	if !slices.Equal(properties["state"].(map[string]any)["enum"].([]string), []string{"active", "inactive", "scheduled"}) ||
+		!slices.Equal(properties["schedule"].(map[string]any)["type"].([]string), []string{"object", "null"}) {
+		t.Fatal("expected all Checkpoint states and optional schedule bounds")
+	}
+	cap := properties["frequency_cap"].(map[string]any)
+	if !strings.Contains(cap["description"].(string), "--state") {
+		t.Fatal("schema must explain how to supply state outside the config")
 	}
 }
 

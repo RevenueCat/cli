@@ -10,6 +10,44 @@ import (
 	"github.com/revenuecat/cli/internal/output"
 )
 
+type targetingFrequencyCap struct {
+	Max           int64  `json:"max"`
+	Mode          string `json:"mode"`
+	WindowSeconds int64  `json:"window_seconds"`
+}
+
+func targetingFrequencyCapSummary(raw json.RawMessage) string {
+	switch string(raw) {
+	case "", "null":
+		return ""
+	}
+
+	var caps []targetingFrequencyCap
+	if err := json.Unmarshal(raw, &caps); err != nil || len(caps) != 1 || caps[0].Max < 1 {
+		return "See --json"
+	}
+	cap := caps[0]
+	switch cap.Mode {
+	case "period":
+		switch {
+		case cap.WindowSeconds <= 0:
+			return "See --json"
+		case cap.WindowSeconds%3600 == 0:
+			return fmt.Sprintf("%d per rolling %dh", cap.Max, cap.WindowSeconds/3600)
+		case cap.WindowSeconds%60 == 0:
+			return fmt.Sprintf("%d per rolling %dm", cap.Max, cap.WindowSeconds/60)
+		default:
+			return fmt.Sprintf("%d per rolling %ds", cap.Max, cap.WindowSeconds)
+		}
+	case "session":
+		return fmt.Sprintf("%d per session", cap.Max)
+	case "ever":
+		return fmt.Sprintf("%d since install", cap.Max)
+	default:
+		return "See --json"
+	}
+}
+
 func targetingConfigSummary(key string, raw json.RawMessage) (string, error) {
 	if key == "conditions" {
 		var conditions []api.ExperimentCondition
@@ -42,27 +80,34 @@ func targetingConfigSummary(key string, raw json.RawMessage) (string, error) {
 		if string(raw) == "null" {
 			return "None", nil
 		}
-		var schedule struct {
-			StartDate *string `json:"start_date"`
-			EndDate   *string `json:"end_date"`
-		}
-		if err := json.Unmarshal(raw, &schedule); err != nil {
-			return "", err
-		}
-		parts := make([]string, 0, 2)
-		if schedule.StartDate != nil {
-			parts = append(parts, "start: "+*schedule.StartDate)
-		}
-		if schedule.EndDate != nil {
-			parts = append(parts, "end: "+*schedule.EndDate)
-		}
-		return strings.Join(parts, " · "), nil
+		return targetingScheduleSummary(raw)
 	}
 	var value any
 	if err := json.Unmarshal(raw, &value); err != nil {
 		return "", err
 	}
 	return experimentChangeValue(value), nil
+}
+
+func targetingScheduleSummary(raw json.RawMessage) (string, error) {
+	if len(raw) == 0 {
+		return "", nil
+	}
+	var schedule struct {
+		StartDate *string `json:"start_date"`
+		EndDate   *string `json:"end_date"`
+	}
+	if err := json.Unmarshal(raw, &schedule); err != nil {
+		return "", err
+	}
+	parts := make([]string, 0, 2)
+	if schedule.StartDate != nil {
+		parts = append(parts, "start: "+*schedule.StartDate)
+	}
+	if schedule.EndDate != nil {
+		parts = append(parts, "end: "+*schedule.EndDate)
+	}
+	return strings.Join(parts, " · "), nil
 }
 
 func targetingConditionsSummary(conditions []any) (string, error) {
@@ -175,6 +220,12 @@ func renderTargetingShow(rt *Runtime, rule *api.TargetingRule) error {
 		sections = append(sections, output.CardSection{Heading: "Schedule", Lines: schedule})
 	}
 	if rule.RuleType == "checkpoint" {
+		if cap := targetingFrequencyCapSummary(rule.FrequencyCap); cap != "" {
+			sections = append(sections, output.CardSection{
+				Heading: "Delivery",
+				Lines:   []output.CardLine{{Key: "Frequency cap", Value: cap}},
+			})
+		}
 		checkpoints := []output.CardLine{}
 		for _, checkpoint := range view.Checkpoints {
 			name := checkpoint.CheckpointID

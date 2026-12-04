@@ -70,16 +70,56 @@ func targetingConfigFields(create bool) map[string]any {
 		"placements":   placements,
 	}
 	if create {
+		schedule["type"] = []string{"object", "null"}
 		fields["rule_type"] = configEnum("Rule type; defaults to legacy", "legacy", "checkpoint")
 		fields["id"] = configField("string", "Optional custom ID for a legacy rule")
 		fields["flow_id"] = configField("string", "Flow ID served by a checkpoint rule")
+		fields["frequency_cap"] = map[string]any{
+			"type": "array", "minItems": 1, "maxItems": 1,
+			"description": "Checkpoint rules only. State defaults to inactive. Active and scheduled creates require confirmation. Scheduled creates require schedule.start_date. The --state flag overrides the config value. Omit frequency_cap to create an uncapped rule.",
+			"items": map[string]any{
+				"type": "object", "required": []string{"max", "mode", "window_seconds"}, "additionalProperties": false,
+				"properties": map[string]any{
+					"max":            map[string]any{"type": "integer", "minimum": 1, "description": "Maximum deliveries per rolling window."},
+					"mode":           configEnum("Rolling window.", "period"),
+					"window_seconds": map[string]any{"type": "integer", "minimum": 60, "multipleOf": 60, "examples": []int{86400}},
+				},
+			},
+		}
 		fields["checkpoints"] = map[string]any{"type": "array", "minItems": 1, "maxItems": 1, "description": "Exactly one checkpoint for a checkpoint rule", "items": map[string]any{
 			"type": "object", "required": []string{"checkpoint_id"}, "properties": map[string]any{
 				"checkpoint_id": configField("string", "Checkpoint ID"),
 				"position":      map[string]any{"type": "integer", "minimum": 0, "description": "Priority within the checkpoint"},
 			},
 		}}
-		return map[string]any{"type": "object", "properties": fields, "description": "Legacy: display_name and offering_id required. Checkpoint: rule_type, display_name, audience_id, flow_id, checkpoints required."}
+		return map[string]any{
+			"type": "object", "properties": fields,
+			"description": "Legacy: display_name and offering_id required. Checkpoint: rule_type, display_name, audience_id, flow_id, checkpoints required.",
+			"if":          map[string]any{"required": []string{"frequency_cap"}},
+			"then": map[string]any{
+				"required": []string{"rule_type"},
+				"properties": map[string]any{
+					"rule_type": map[string]any{"const": "checkpoint"},
+					"state":     map[string]any{"default": "inactive"},
+				},
+				"if": map[string]any{
+					"required":   []string{"state"},
+					"properties": map[string]any{"state": map[string]any{"const": "scheduled"}},
+				},
+				"then": map[string]any{
+					"required": []string{"schedule"},
+					"properties": map[string]any{
+						"schedule": map[string]any{
+							"type":     "object",
+							"required": []string{"start_date"},
+							"properties": map[string]any{
+								"start_date": map[string]any{"type": "string", "minLength": 1},
+							},
+						},
+					},
+				},
+			},
+		}
 	}
 	schedule["type"] = []string{"object", "null"}
 	schedule["description"] = "Omit to keep the current schedule. Set null to remove it, or provide UTC timestamps. Offering rules require start_date and state active to serve later; checkpoint rules allow an omitted start_date unless state is scheduled."
