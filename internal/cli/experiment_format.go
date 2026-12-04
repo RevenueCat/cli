@@ -275,10 +275,11 @@ func experimentAudienceLines(experiment *api.Experiment) []output.CardLine {
 		if rules, ok := pinned.ParsedRules(); ok {
 			lines = append(lines, audienceRuleLines(rules)...)
 		}
-		lines = append(lines, output.CardLine{Key: "Pinned", Value: formatMillis(int64(pinned.PinnedAt))})
-		// Custom rules have no name, and their audience_id is a hidden audience
-		// that the user cannot look up.
-		if audienceID != "" && derefStr(pinned.Name) != "" {
+		// "Version" matches the dashboard's name for the pinned date.
+		lines = append(lines, output.CardLine{Key: "Version", Value: formatMillis(int64(pinned.PinnedAt))})
+		// Custom rules have a null name, and their audience_id is a hidden
+		// audience that the user cannot look up.
+		if audienceID != "" && pinned.Name != nil {
 			lines = append(lines, output.CardLine{Key: "Saved audience", Value: audienceID})
 		}
 		return lines

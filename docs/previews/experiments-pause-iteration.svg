@@ -23,7 +23,7 @@
 </text><text x="12.00px" y="211.80px" xml:space="preserve">  Audience                    custom rules
 </text><text x="12.00px" y="228.60px" xml:space="preserve">  Rules                       country isAnyOf US and platform is iOS
 </text><text x="12.00px" y="245.40px" xml:space="preserve">                              or country isAnyOf GB
-</text><text x="12.00px" y="262.20px" xml:space="preserve">  Pinned                      2026-07-25
+</text><text x="12.00px" y="262.20px" xml:space="preserve">  Version                     2026-07-25
 </text><text x="12.00px" y="279.00px" xml:space="preserve">
 </text><text x="12.00px" y="295.80px" xml:space="preserve">▍ Plan
 </text><text x="12.00px" y="312.60px" xml:space="preserve">· 1. Pause the experiment and stop enrolling customers
@@ -45,7 +45,7 @@
 </text><text x="12.00px" y="581.40px" xml:space="preserve">  Audience:  custom rules
 </text><text x="12.00px" y="598.20px" xml:space="preserve">  Rules:     country isAnyOf US and platform is iOS
 </text><text x="12.00px" y="615.00px" xml:space="preserve">             or country isAnyOf GB
-</text><text x="12.00px" y="631.80px" xml:space="preserve">  Pinned:    2026-07-25
+</text><text x="12.00px" y="631.80px" xml:space="preserve">  Version:   2026-07-25
 </text><text x="12.00px" y="648.60px" xml:space="preserve">
 </text><text x="12.00px" y="665.40px" xml:space="preserve">Placements
 </text><text x="12.00px" y="682.20px" xml:space="preserve">  No placement overrides

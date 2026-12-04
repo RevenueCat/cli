@@ -11,7 +11,7 @@ $ rc experiments pause exp_iter --yes --no-input --project-id proj_snap --api-ke
   Audience                    custom rules
   Rules                       country isAnyOf US and platform is iOS
                               or country isAnyOf GB
-  Pinned                      2026-07-25
+  Version                     2026-07-25
 
 ▍ Plan
 · 1. Pause the experiment and stop enrolling customers
@@ -33,7 +33,7 @@ Audience
   Audience:  custom rules
   Rules:     country isAnyOf US and platform is iOS
              or country isAnyOf GB
-  Pinned:    2026-07-25
+  Version:   2026-07-25
 
 Placements
   No placement overrides
