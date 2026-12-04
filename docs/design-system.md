@@ -61,6 +61,17 @@ Fields) → **Decisions** (forms with `Answer` receipts) → **Plan** → one
 consent **Confirm** → narrated execution → result **Card** + `Hints`.
 Simple creates stay promptless.
 
+The home screen uses a `Lead` for the version comparison and a `LinkLine`
+for release notes. For Homebrew and global npm, `decide` offers
+**Update now** (the default) and **Skip for now**. Selecting **Update now**
+authorizes the displayed command. For scripts, `rc update --check --json`
+checks the version and `rc update --yes --json` authorizes the upgrade.
+Project dependencies and npx installations get a `Hint` with the next step.
+Ordinary non-interactive commands include an optional cached update advisory.
+Use `Hint` for text and the top-level `update` field in JSON envelopes.
+The Homebrew command shown before consent includes refreshing Homebrew
+metadata before upgrading `rc`.
+
 ## Enforcement
 
 - `TestDesignSystemBoundaries` (`internal/cli/design_boundaries_test.go`) —

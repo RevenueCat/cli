@@ -15,7 +15,7 @@ func confirmOrAbort(rt *Runtime, msg string, declineDetail ...string) error {
 	if rt.Globals.AssumeYes {
 		return nil
 	}
-	ok, err := tui.Confirm(rt.Globals.NoInput, msg)
+	ok, err := tui.Confirm(!rt.CanPrompt(), msg)
 	if err != nil {
 		return err
 	}

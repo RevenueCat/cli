@@ -1,0 +1,19 @@
+$ rc
+╭─────────────────╮
+│ rc · RevenueCat │
+│ not logged in   │
+╰─────────────────╯
+
+New here? One command sets everything up:
+  rc setup   an AI agent sets up RevenueCat for this app (you approve each step)
+
+Prefer to wire it up yourself?
+  1  rc auth login     log in (browser or API key)
+  2  rc projects use   pick a project
+
+rc --help for everything · rc <command> --help for details
+
+  Update available · 1.2.0 → 1.10.0
+
+  https://github.com/RevenueCat/cli/releases/tag/v1.10.0
+  Update with npm i -g @revenuecat/cli@1.10.0
