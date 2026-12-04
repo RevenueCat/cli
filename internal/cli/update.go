@@ -13,6 +13,7 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
+	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/update"
 )
 
@@ -32,7 +33,7 @@ func cliUpdateStatus(install update.Install, installed, latest string) updateSta
 		LatestVersion:    latest,
 		InstallChannel:   install,
 		UpdateAvailable:  update.Newer(latest, installed),
-		CanUpdate:        install.UpgradeCommand() != "",
+		CanUpdate:        install.UpgradeCommand(latest) != "",
 		ReleaseNotesURL:  update.ReleaseNotes(latest),
 	}
 }
@@ -77,6 +78,52 @@ func newUpdateCmd() *cobra.Command {
 	return cmd
 }
 
+func maybeHintAgentUpdate(rt *Runtime) {
+	path := rt.Globals.CommandPath
+	if rt.Globals.Quiet || rt.CanPrompt() || path == "" || path == "update" ||
+		path == "help" || path == "completion" || strings.HasPrefix(path, "completion.") ||
+		strings.HasPrefix(path, "__complete") {
+		return
+	}
+	installed := update.StableVersion(rt.Globals.Version)
+	if installed == "" {
+		return
+	}
+	checker, err := update.Open()
+	if err != nil {
+		return
+	}
+	latest := checker.Available(installed)
+	checker.RefreshInBackground()
+	if latest == "" {
+		return
+	}
+	hint := agentUpdateHint(checker.Install, latest)
+	if rt.Globals.JSON {
+		rt.Out.SetUpdateAdvisory(&output.UpdateAdvisory{
+			InstalledVersion: installed,
+			LatestVersion:    latest,
+			ReleaseNotesURL:  update.ReleaseNotes(latest),
+			Hint:             hint,
+		})
+		return
+	}
+	rt.Out.Hint(fmt.Sprintf("Update available · %s → %s. %s", displayVersion(installed), displayVersion(latest), hint))
+}
+
+func agentUpdateHint(install update.Install, latest string) string {
+	switch install {
+	case update.NPMGlobal, update.Homebrew:
+		return "Run rc update --yes --json to update."
+	case update.NPMLocal:
+		return "Update @revenuecat/cli to " + displayVersion(latest) + " with your project's package manager."
+	case update.NPX:
+		return "Use npx --yes @revenuecat/cli@" + displayVersion(latest) + " for the next command."
+	default:
+		return "Download the newer version from " + update.ReleaseNotes(latest)
+	}
+}
+
 func maybeShowHomeUpdate(rt *Runtime) error {
 	if rt.Globals.Quiet || !rt.CanPrompt() || !term.IsTerminal(int(os.Stderr.Fd())) {
 		return nil
@@ -118,13 +165,13 @@ func writeHomeUpdate(rt *Runtime, status updateStatus) {
 	rt.Out.Blank()
 	rt.Out.Lead(fmt.Sprintf("Update available · %s → %s", displayVersion(status.InstalledVersion), displayVersion(status.LatestVersion)))
 	rt.Out.LinkLine(status.ReleaseNotesURL)
-	if command := status.InstallChannel.UpgradeCommand(); command != "" {
+	if command := status.InstallChannel.UpgradeCommand(status.LatestVersion); command != "" {
 		rt.Out.Hint("Update with " + command)
 	}
 }
 
 func applyCLIUpdate(rt *Runtime, checker update.Checker, status updateStatus) error {
-	command := status.InstallChannel.UpgradeCommand()
+	command := status.InstallChannel.UpgradeCommand(status.LatestVersion)
 	if deferred, err := deferWindowsUpdate(rt); deferred || err != nil {
 		return WithHint(err, command)
 	}
@@ -133,7 +180,7 @@ func applyCLIUpdate(rt *Runtime, checker update.Checker, status updateStatus) er
 	if !rt.Globals.JSON && !rt.Globals.Quiet {
 		logs = rt.Out.Stderr()
 	}
-	version, err := checker.Upgrade(rt.Ctx, logs)
+	version, err := checker.Upgrade(rt.Ctx, status.LatestVersion, logs)
 	if err != nil {
 		return WithHint(err, command)
 	}

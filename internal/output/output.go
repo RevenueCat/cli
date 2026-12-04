@@ -34,6 +34,13 @@ import (
 // failures.
 var ErrBadFormat = errors.New("invalid --format expression")
 
+type UpdateAdvisory struct {
+	InstalledVersion string `json:"installed_version"`
+	LatestVersion    string `json:"latest_version"`
+	ReleaseNotesURL  string `json:"release_notes_url"`
+	Hint             string `json:"hint"`
+}
+
 type Renderer struct {
 	stdout  io.Writer
 	stderr  io.Writer
@@ -41,6 +48,7 @@ type Renderer struct {
 	noColor bool
 	quiet   bool
 	format  string // jq expression applied to --json output (via gojq)
+	update  *UpdateAdvisory
 
 	success lipgloss.Style
 	info    lipgloss.Style
@@ -79,6 +87,10 @@ func NewRenderer(stdout, stderr io.Writer, jsonMode, noColor, quiet bool, format
 }
 
 func (r *Renderer) IsJSON() bool { return r.json }
+
+func (r *Renderer) SetUpdateAdvisory(advisory *UpdateAdvisory) { r.update = advisory }
+
+func (r *Renderer) UpdateAdvisory() *UpdateAdvisory { return r.update }
 
 // NoColor reports whether all ANSI output is disabled (--no-color or NO_COLOR),
 // so callers composing their own escapes (e.g. OSC 8 hyperlinks) can skip them.
@@ -149,6 +161,9 @@ func (r *Renderer) Render(v any) error {
 		env := map[string]any{
 			"data":           v,
 			"schema_version": 1,
+		}
+		if r.update != nil {
+			env["update"] = r.update
 		}
 		if r.format != "" {
 			return r.renderJSONFiltered(env)

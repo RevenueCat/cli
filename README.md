@@ -64,6 +64,10 @@ The home screen refreshes its version cache in the background.
 Use `rc update --check --json` to check from a script or agent. When
 `data.update_available` and `data.can_update` are true, use
 `rc update --yes --json` to install the update.
+When an ordinary non-interactive command has a cached update, its JSON envelope
+includes an optional top-level `update` object with the versions and a
+suggested action. Text output puts the hint on stderr. Use `--quiet` to
+suppress update hints.
 
 ## Quick start
 

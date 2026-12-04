@@ -90,20 +90,21 @@ func (i Install) source() string {
 	}
 }
 
-func (i Install) upgradeArgs() []string {
+func (i Install) upgradeArgs(version string) []string {
+	npmPackage := "@revenuecat/cli@" + strings.TrimPrefix(version, "v")
 	switch i {
 	case Homebrew:
 		return []string{"brew", "upgrade", "revenuecat/tap/rc"}
 	case NPMGlobal:
-		return []string{"npm", "i", "-g", "@revenuecat/cli@latest"}
+		return []string{"npm", "i", "-g", npmPackage}
 	case NPMLocal:
-		return []string{"npm", "i", "@revenuecat/cli@latest"}
+		return []string{"npm", "i", npmPackage}
 	case NPX:
-		return []string{"npx", "--yes", "@revenuecat/cli@latest", "--version"}
+		return []string{"npx", "--yes", npmPackage, "--version"}
 	}
 	return nil
 }
 
-func (i Install) UpgradeCommand() string {
-	return strings.Join(i.upgradeArgs(), " ")
+func (i Install) UpgradeCommand(version string) string {
+	return strings.Join(i.upgradeArgs(version), " ")
 }

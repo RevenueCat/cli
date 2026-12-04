@@ -28,7 +28,7 @@
 </text><text x="12.00px" y="295.80px" xml:space="preserve">  Update available · 1.2.0 → 1.10.0
 </text><text x="12.00px" y="312.60px" xml:space="preserve">
 </text><text x="12.00px" y="329.40px" xml:space="preserve">  https://github.com/RevenueCat/cli/releases/tag/v1.10.0
-</text><text x="12.00px" y="346.20px" xml:space="preserve">  Update with npm i -g @revenuecat/cli@latest
+</text><text x="12.00px" y="346.20px" xml:space="preserve">  Update with npm i -g @revenuecat/cli@1.10.0
 </text>
 </g>
 <svg x="0.00px" y="0.00px"><circle cx="13.50" cy="12.00" r="5.50" fill="#FF5A54"/><circle cx="32.50" cy="12.00" r="5.50" fill="#E6BF29"/><circle cx="51.50" cy="12.00" r="5.50" fill="#52C12B"/></svg></svg>

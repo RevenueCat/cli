@@ -66,6 +66,8 @@ for release notes. When the install supports updates, `decide` offers
 **Update now** (the default) and **Skip for now**. Selecting **Update now**
 authorizes the displayed command. For scripts, `rc update --check --json`
 checks the version and `rc update --yes --json` authorizes the upgrade.
+Ordinary non-interactive commands include an optional cached update advisory.
+Use `Hint` for text and the top-level `update` field in JSON envelopes.
 
 ## Enforcement
 

@@ -63,6 +63,19 @@ func TestDetectInstall(t *testing.T) {
 	}
 }
 
+func TestUpgradeCommandPinsNPMVersion(t *testing.T) {
+	for install, want := range map[Install]string{
+		NPMGlobal: "npm i -g @revenuecat/cli@1.11.0",
+		NPMLocal:  "npm i @revenuecat/cli@1.11.0",
+		NPX:       "npx --yes @revenuecat/cli@1.11.0 --version",
+		Homebrew:  "brew upgrade revenuecat/tap/rc",
+	} {
+		if got := install.UpgradeCommand("v1.11.0"); got != want {
+			t.Errorf("%s upgrade command = %q, want %q", install, got, want)
+		}
+	}
+}
+
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }

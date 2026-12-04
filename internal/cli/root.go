@@ -97,6 +97,7 @@ Agent-friendly entrypoints:
 				Out:     output.NewRenderer(cmd.OutOrStdout(), cmd.ErrOrStderr(), g.JSON, g.NoColor, g.Quiet, g.Format),
 			}
 			cmd.SetContext(WithRuntime(cmd.Context(), rt))
+			maybeHintAgentUpdate(rt)
 			return nil
 		},
 	}

@@ -29,7 +29,7 @@ func Run(version string) int {
 		return 0
 	}
 	root := NewRootCmd(version)
-	err := root.Execute()
+	cmd, err := root.ExecuteC()
 	if err == nil {
 		return 0
 	}
@@ -48,7 +48,13 @@ func Run(version string) int {
 	}
 	jsonMode, _ := root.PersistentFlags().GetBool("json")
 	if jsonMode {
-		writeJSONError(os.Stderr, err)
+		var advisory *output.UpdateAdvisory
+		if cmd != nil && cmd.Context() != nil {
+			if rt := RuntimeFrom(cmd.Context()); rt != nil {
+				advisory = rt.Out.UpdateAdvisory()
+			}
+		}
+		writeJSONError(os.Stderr, err, advisory)
 	} else {
 		fmt.Fprintln(os.Stderr, output.StyleError.Render("✗")+" "+output.Sanitize(err.Error()))
 		if hint := hintFor(err); hint != "" {
@@ -114,7 +120,7 @@ type errorEnvelope struct {
 	RetryAfterSeconds int    `json:"retry_after_seconds,omitempty"`
 }
 
-func writeJSONError(w io.Writer, err error) {
+func writeJSONError(w io.Writer, err error, advisory ...*output.UpdateAdvisory) {
 	env := errorEnvelope{
 		Message:  err.Error(),
 		ExitCode: ExitCodeFor(err),
@@ -135,10 +141,14 @@ func writeJSONError(w io.Writer, err error) {
 	}
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
-	if encErr := enc.Encode(map[string]any{
+	payload := map[string]any{
 		"error":          env,
 		"schema_version": 1,
-	}); encErr != nil {
+	}
+	if len(advisory) > 0 && advisory[0] != nil {
+		payload["update"] = advisory[0]
+	}
+	if encErr := enc.Encode(payload); encErr != nil {
 		// Last resort: the envelope failed to encode, but the process is already
 		// exiting non-zero — emit a hand-built line so stderr isn't silent.
 		fmt.Fprintf(w, "{\"error\":{\"type\":\"cli_error\",\"message\":%q},\"schema_version\":1}\n", err.Error())

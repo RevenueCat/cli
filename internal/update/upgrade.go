@@ -12,8 +12,8 @@ import (
 	"strings"
 )
 
-func (c Checker) Upgrade(ctx context.Context, logs io.Writer) (string, error) {
-	args := c.Install.upgradeArgs()
+func (c Checker) Upgrade(ctx context.Context, version string, logs io.Writer) (string, error) {
+	args := c.Install.upgradeArgs(version)
 	if len(args) == 0 {
 		return "", errors.New("this installation can't be updated through a package manager")
 	}
