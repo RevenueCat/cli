@@ -18,10 +18,8 @@ type targetingFrequencyCap struct {
 
 func targetingFrequencyCapSummary(raw json.RawMessage) string {
 	switch string(raw) {
-	case "":
+	case "", "null":
 		return ""
-	case "null":
-		return "None"
 	}
 
 	var caps []targetingFrequencyCap

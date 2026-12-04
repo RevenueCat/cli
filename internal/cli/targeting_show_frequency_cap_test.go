@@ -15,7 +15,10 @@ func TestTargetingShowPreservesFrequencyCap(t *testing.T) {
 		name, ruleType, capJSON, summary string
 	}{
 		{"rolling", "checkpoint", `[{"max":3,"mode":"period","window_seconds":86400}]`, "3 per rolling 24h"},
-		{"uncapped", "checkpoint", "null", "None"},
+		{"rolling without a window", "checkpoint", `[{"max":3,"mode":"period"}]`, "See --json"},
+		{"session", "checkpoint", `[{"max":3,"mode":"session"}]`, "3 per session"},
+		{"ever", "checkpoint", `[{"max":3,"mode":"ever"}]`, "3 since install"},
+		{"uncapped", "checkpoint", "null", ""},
 		{"omitted", "checkpoint", "", ""},
 		{"legacy", "legacy", "", ""},
 	} {
@@ -35,8 +38,10 @@ func TestTargetingShowPreservesFrequencyCap(t *testing.T) {
 			t.Setenv("RC_BASE_URL", server.URL)
 			args := []string{"targeting", "show", "rule1", "--project-id", "proj", "--api-key", "sk_test", "--no-input"}
 			out, _, err := runAgentCmd(t, args...)
-			if err != nil || tc.summary != "" && (!strings.Contains(out, "Frequency cap") || !strings.Contains(out, tc.summary)) ||
-				tc.summary == "" && strings.Contains(out, "Frequency cap") {
+			wantDelivery := tc.summary != ""
+			if err != nil || strings.Contains(out, "Delivery") != wantDelivery ||
+				strings.Contains(out, "Frequency cap") != wantDelivery ||
+				wantDelivery && !strings.Contains(out, tc.summary) {
 				t.Fatalf("unexpected terminal output: err=%v output=%s", err, out)
 			}
 			out, _, err = runAgentCmd(t, append(args, "--json")...)
