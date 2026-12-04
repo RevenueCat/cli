@@ -25,10 +25,11 @@ type updateStatus struct {
 	CanUpdate        bool           `json:"can_update"`
 	ReleaseNotesURL  string         `json:"release_notes_url"`
 	Updated          bool           `json:"updated"`
+	Hint             string         `json:"hint,omitempty"`
 }
 
 func cliUpdateStatus(install update.Install, installed, latest string) updateStatus {
-	return updateStatus{
+	status := updateStatus{
 		InstalledVersion: installed,
 		LatestVersion:    latest,
 		InstallChannel:   install,
@@ -36,6 +37,10 @@ func cliUpdateStatus(install update.Install, installed, latest string) updateSta
 		CanUpdate:        install.UpgradeCommand(latest) != "",
 		ReleaseNotesURL:  update.ReleaseNotes(latest),
 	}
+	if status.UpdateAvailable {
+		status.Hint = updateHint(install, latest)
+	}
+	return status
 }
 
 func newUpdateCmd() *cobra.Command {
@@ -65,7 +70,7 @@ func newUpdateCmd() *cobra.Command {
 				return renderUpdateStatus(rt, status)
 			}
 			if !status.CanUpdate {
-				return WithHint(errors.New("update this installation from the release page"), status.ReleaseNotesURL)
+				return WithHint(errors.New("this installation requires a manual update"), status.Hint)
 			}
 			writeHomeUpdate(rt, status)
 			if err := confirmOrAbort(rt, "Update rc now?"); err != nil {
@@ -98,7 +103,7 @@ func maybeHintAgentUpdate(rt *Runtime) {
 	if latest == "" {
 		return
 	}
-	hint := agentUpdateHint(checker.Install, latest)
+	hint := updateHint(checker.Install, latest)
 	if rt.Globals.JSON {
 		rt.Out.SetUpdateAdvisory(&output.UpdateAdvisory{
 			InstalledVersion: installed,
@@ -111,11 +116,11 @@ func maybeHintAgentUpdate(rt *Runtime) {
 	rt.Out.Hint(fmt.Sprintf("Update available · %s → %s. %s", displayVersion(installed), displayVersion(latest), hint))
 }
 
-func agentUpdateHint(install update.Install, latest string) string {
+func updateHint(install update.Install, latest string) string {
 	switch install {
 	case update.NPMGlobal, update.Homebrew:
 		return "Run rc update --yes --json to update."
-	case update.NPMLocal:
+	case update.ProjectPackage:
 		return "Update @revenuecat/cli to " + displayVersion(latest) + " with your project's package manager."
 	case update.NPX:
 		return "Use npx --yes @revenuecat/cli@" + displayVersion(latest) + " for the next command."
@@ -167,6 +172,8 @@ func writeHomeUpdate(rt *Runtime, status updateStatus) {
 	rt.Out.LinkLine(status.ReleaseNotesURL)
 	if command := status.InstallChannel.UpgradeCommand(status.LatestVersion); command != "" {
 		rt.Out.Hint("Update with " + command)
+	} else if status.InstallChannel != update.Standalone {
+		rt.Out.Hint(status.Hint)
 	}
 }
 
@@ -187,8 +194,7 @@ func applyCLIUpdate(rt *Runtime, checker update.Checker, status updateStatus) er
 	if !update.Newer(version, status.InstalledVersion) {
 		return WithHint(fmt.Errorf("rc is still on version %s", displayVersion(version)), command)
 	}
-	status.InstalledVersion = version
-	status.UpdateAvailable = update.Newer(status.LatestVersion, version)
+	status = cliUpdateStatus(status.InstallChannel, version, status.LatestVersion)
 	status.Updated = true
 	return renderUpdateStatus(rt, status)
 }

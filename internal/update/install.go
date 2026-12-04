@@ -11,11 +11,11 @@ import (
 type Install string
 
 const (
-	Standalone Install = "github"
-	Homebrew   Install = "homebrew"
-	NPMGlobal  Install = "npm-global"
-	NPMLocal   Install = "npm-local"
-	NPX        Install = "npx"
+	Standalone     Install = "github"
+	Homebrew       Install = "homebrew"
+	NPMGlobal      Install = "npm-global"
+	ProjectPackage Install = "project-package"
+	NPX            Install = "npx"
 )
 
 func detectInstall(executable string) Install {
@@ -32,14 +32,14 @@ func detectInstall(executable string) Install {
 	modulesDir := filepath.Dir(scopeDir)
 	if filepath.Base(scopeDir) == "@revenuecat" && filepath.Base(modulesDir) == "node_modules" &&
 		strings.HasPrefix(filepath.Base(pkgDir), "cli-") {
-		prefix := filepath.Dir(npmModulesDir(executable))
+		modules := npmModulesDir(executable)
 		switch {
-		case filepath.Base(filepath.Dir(prefix)) == "_npx":
+		case filepath.Base(filepath.Dir(filepath.Dir(modules))) == "_npx":
 			return NPX
-		case isGlobalNPM(prefix):
+		case globalNPMPrefix(modules) != "":
 			return NPMGlobal
 		default:
-			return NPMLocal
+			return ProjectPackage
 		}
 	}
 
@@ -72,18 +72,41 @@ func npmModulesDir(executable string) string {
 	return modules
 }
 
-func isGlobalNPM(prefix string) bool {
+func npmLauncher(modules string) string {
+	return filepath.Join(modules, "@revenuecat", "cli", "bin", "rc.js")
+}
+
+func globalNPMPrefix(modules string) string {
+	root := filepath.Dir(modules)
+	launcher, err := os.Stat(npmLauncher(modules))
+	if err != nil || !launcher.Mode().IsRegular() {
+		return ""
+	}
 	if runtime.GOOS == "windows" {
 		// npm puts its global shims next to node_modules on Windows.
-		_, err := os.Stat(filepath.Join(prefix, "rc.cmd"))
-		return err == nil
+		for _, alias := range []string{"rc.cmd", "revenuecat.cmd"} {
+			body, err := os.ReadFile(filepath.Join(root, alias))
+			if err == nil && strings.Contains(strings.ToLower(string(body)), `%dp0%\node_modules\@revenuecat\cli\bin\rc.js"`) {
+				return root
+			}
+		}
+		return ""
 	}
-	return filepath.Base(prefix) == "lib"
+	if filepath.Base(root) != "lib" {
+		return ""
+	}
+	prefix := filepath.Dir(root)
+	for _, alias := range []string{"rc", "revenuecat"} {
+		if shim, err := os.Stat(filepath.Join(prefix, "bin", alias)); err == nil && os.SameFile(shim, launcher) {
+			return prefix
+		}
+	}
+	return ""
 }
 
 func (i Install) source() string {
 	switch i {
-	case NPMGlobal, NPMLocal, NPX:
+	case NPMGlobal, ProjectPackage, NPX:
 		return "npm"
 	default:
 		return string(i)
@@ -91,16 +114,11 @@ func (i Install) source() string {
 }
 
 func (i Install) upgradeArgs(version string) []string {
-	npmPackage := "@revenuecat/cli@" + strings.TrimPrefix(version, "v")
 	switch i {
 	case Homebrew:
 		return []string{"brew", "upgrade", "revenuecat/tap/rc"}
 	case NPMGlobal:
-		return []string{"npm", "i", "-g", npmPackage}
-	case NPMLocal:
-		return []string{"npm", "i", npmPackage}
-	case NPX:
-		return []string{"npx", "--yes", npmPackage, "--version"}
+		return []string{"npm", "i", "-g", "@revenuecat/cli@" + strings.TrimPrefix(version, "v")}
 	}
 	return nil
 }

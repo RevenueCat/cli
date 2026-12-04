@@ -57,13 +57,17 @@ Homebrew and npm install the command as both `rc` and `revenuecat` (same binary)
 Every command also runs without installing, via `npx @revenuecat/cli <command>`,
 handy for CI and agent sandboxes.
 
-Interactive `rc` offers **Update now** or **Skip for now** when a newer version
-is available through your package manager. Direct downloads get a release link.
-The home screen refreshes its version cache in the background.
+Interactive `rc` offers **Update now** or **Skip for now** for Homebrew and
+verified global npm installs. Project dependencies get a version to use with
+their package manager. npx installs get a command to use the newer version on
+the next run, and direct downloads get a release link. The home screen
+refreshes its version cache in the background.
 
 Use `rc update --check --json` to check from a script or agent. When
 `data.update_available` and `data.can_update` are true, use
 `rc update --yes --json` to install the update.
+When `data.can_update` is false, `data.hint` explains how to get the newer
+version in that environment.
 When an ordinary non-interactive command has a cached update, its JSON envelope
 includes an optional top-level `update` object with the versions and a
 suggested action. Text output puts the hint on stderr. Use `--quiet` to

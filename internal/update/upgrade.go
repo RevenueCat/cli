@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 )
 
@@ -41,22 +40,15 @@ func (c Checker) Upgrade(ctx context.Context, version string, logs io.Writer) (s
 		}
 	}
 	cmd := exec.CommandContext(ctx, manager, args[1:]...)
-	modulesDir := npmModulesDir(executable)
-	pkgRoot := filepath.Dir(modulesDir)
-	switch c.Install {
-	case NPMGlobal:
-		prefix := pkgRoot
-		if runtime.GOOS != "windows" {
-			prefix = filepath.Dir(prefix)
+	var launcher string
+	if c.Install == NPMGlobal {
+		modules := npmModulesDir(executable)
+		prefix := globalNPMPrefix(modules)
+		if prefix == "" {
+			return "", errors.New("could not verify the global npm installation")
 		}
 		cmd.Env = append(os.Environ(), "npm_config_prefix="+prefix)
-	case NPMLocal:
-		cmd.Dir = pkgRoot
-		cmd.Env = append(os.Environ(), "npm_config_global=false")
-	}
-
-	if c.Install == NPX {
-		return commandVersion(cmd, logs)
+		launcher = npmLauncher(modules)
 	}
 	if logs != nil {
 		cmd.Stdout, cmd.Stderr = logs, logs
@@ -73,15 +65,13 @@ func (c Checker) Upgrade(ctx context.Context, version string, logs io.Writer) (s
 			return "", fmt.Errorf("find the updated Homebrew installation: %w", err)
 		}
 		executable := filepath.Join(strings.TrimSpace(string(prefix)), "bin", "rc")
-		return commandVersion(exec.CommandContext(ctx, executable, "--version"), nil)
+		return commandVersion(exec.CommandContext(ctx, executable, "--version"))
 	}
 	// npm can move a platform binary between nested and hoisted dependencies.
-	launcher := filepath.Join(modulesDir, "@revenuecat", "cli", "bin", "rc.js")
-	return commandVersion(exec.CommandContext(ctx, "node", launcher, "--version"), nil)
+	return commandVersion(exec.CommandContext(ctx, "node", launcher, "--version"))
 }
 
-func commandVersion(cmd *exec.Cmd, logs io.Writer) (string, error) {
-	cmd.Stderr = logs
+func commandVersion(cmd *exec.Cmd) (string, error) {
 	out, err := cmd.Output()
 	if err != nil {
 		return "", commandError(cmd, err)

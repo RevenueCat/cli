@@ -83,7 +83,7 @@ rc skills install                                        # install the core skil
 rc skills prompts                                        # show copy-ready starter prompts; --json returns prompts for agent UIs
 rc open [section] [id]                                   # open the dashboard deep-linked to the active project (uses existing browser session)
 rc version
-rc update [--check] [--yes] [--json]                      # check for or install the latest version from the current install channel
+rc update [--check] [--yes] [--json]                      # check the current install channel; upgrade Homebrew or global npm with consent
 rc completion <shell>
 
 # Project / workspace

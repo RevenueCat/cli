@@ -17,10 +17,28 @@ func TestDetectInstall(t *testing.T) {
 	root := t.TempDir()
 	platformPackage := filepath.Join("node_modules", "@revenuecat", "cli-darwin-arm64", "bin", "rc")
 	nestedPackage := filepath.Join("node_modules", "@revenuecat", "cli", platformPackage)
-	globalRoot := filepath.Join(root, "npm", "lib")
+	prefix := filepath.Join(root, "npm")
+	globalRoot := filepath.Join(prefix, "lib")
 	if runtime.GOOS == "windows" {
-		globalRoot = root
-		if err := os.WriteFile(filepath.Join(globalRoot, "rc.cmd"), nil, 0o600); err != nil {
+		globalRoot = prefix
+	}
+	launcher := npmLauncher(filepath.Join(globalRoot, "node_modules"))
+	if err := os.MkdirAll(filepath.Dir(launcher), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(launcher, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if runtime.GOOS == "windows" {
+		if err := os.WriteFile(filepath.Join(prefix, "rc.cmd"), []byte(`"%dp0%\node_modules\@revenuecat\cli\bin\rc.js"`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	} else {
+		bin := filepath.Join(prefix, "bin")
+		if err := os.MkdirAll(bin, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(launcher, filepath.Join(bin, "rc")); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -35,10 +53,12 @@ func TestDetectInstall(t *testing.T) {
 	executables := map[string]Install{
 		filepath.Join(globalRoot, nestedPackage):                             NPMGlobal,
 		filepath.Join(root, "_npx", "hash", nestedPackage):                   NPX,
-		filepath.Join(root, "project", nestedPackage):                        NPMLocal,
+		filepath.Join(root, "project", nestedPackage):                        ProjectPackage,
 		filepath.Join(globalRoot, platformPackage):                           NPMGlobal,
 		filepath.Join(root, "_npx", "hash", platformPackage):                 NPX,
-		filepath.Join(root, "project", platformPackage):                      NPMLocal,
+		filepath.Join(root, "project", platformPackage):                      ProjectPackage,
+		filepath.Join(root, "project", "lib", platformPackage):               ProjectPackage,
+		filepath.Join(root, "node_modules", ".pnpm", "cli", platformPackage): ProjectPackage,
 		filepath.Join(root, "bin", "rc"):                                     Standalone,
 		filepath.Join(root, "Cellar", "rc", "2.0.0", "bin", "rc"):            Standalone,
 		filepath.Join(root, "node_modules", "@other", "cli-rc", "bin", "rc"): Standalone,
@@ -65,10 +85,10 @@ func TestDetectInstall(t *testing.T) {
 
 func TestUpgradeCommandPinsNPMVersion(t *testing.T) {
 	for install, want := range map[Install]string{
-		NPMGlobal: "npm i -g @revenuecat/cli@1.11.0",
-		NPMLocal:  "npm i @revenuecat/cli@1.11.0",
-		NPX:       "npx --yes @revenuecat/cli@1.11.0 --version",
-		Homebrew:  "brew upgrade revenuecat/tap/rc",
+		NPMGlobal:      "npm i -g @revenuecat/cli@1.11.0",
+		ProjectPackage: "",
+		NPX:            "",
+		Homebrew:       "brew upgrade revenuecat/tap/rc",
 	} {
 		if got := install.UpgradeCommand("v1.11.0"); got != want {
 			t.Errorf("%s upgrade command = %q, want %q", install, got, want)
