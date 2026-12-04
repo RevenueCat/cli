@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -20,19 +21,7 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 		variants = append(variants, output.CardLine{Key: experimentVariantLabel(variant.Key, variant.IsControl), Value: experimentOfferingLabel(variant.Offering)})
 	}
 
-	audience := []output.CardLine{}
-	if experiment.AudienceID != nil && *experiment.AudienceID != "" {
-		audience = append(audience, output.CardLine{Key: "Audience", Value: *experiment.AudienceID})
-	} else if len(experiment.TargetingConditions) > 0 {
-		for i, condition := range experiment.TargetingConditions {
-			audience = append(audience, output.CardLine{Key: fmt.Sprintf("Condition %d", i+1), Value: experimentConditionLabel(condition)})
-		}
-	} else {
-		audience = append(audience, output.CardLine{Key: "Audience", Value: "All eligible customers"})
-	}
-	if experiment.PinnedAudience != nil {
-		audience = append(audience, output.CardLine{Key: "Pinned", Value: "Audience saved when enrollment started"})
-	}
+	audience := experimentAudienceLines(experiment)
 
 	measurements := []output.CardLine{}
 	if experiment.EnrollmentPercent != nil {
@@ -97,6 +86,13 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 		{Heading: "Setup", Lines: measurements},
 		{Heading: "Timeline", Lines: timeline},
 	}
+	if experiment.Iteration != nil {
+		sections = slices.Insert(sections, 0, output.CardSection{Heading: "Iteration", Lines: []output.CardLine{
+			{Key: "Number", Value: experimentIterationNumberLabel(experiment.Iteration)},
+			{Key: "ID", Value: experiment.Iteration.ID},
+			{Key: "Dates", Value: experimentIterationDates(experiment.Iteration)},
+		}})
+	}
 	if len(experiment.Conflicts) > 0 {
 		sections = append(sections, output.CardSection{Heading: "Conflicts", Lines: []output.CardLine{{Key: "Experiments", Value: experimentConflictsSummary(experiment.Conflicts)}}})
 	}
@@ -109,7 +105,31 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 		return err
 	}
 	rt.Out.Hint("Use --json for the complete API response.")
+	if iteration := experiment.Iteration; iteration != nil {
+		switch {
+		case !iteration.IsCurrent:
+			rt.Out.Hint(fmt.Sprintf("Variants, audience, enrollment, and placements are from iteration %d. Remove --iteration to see the current iteration.", iteration.IterationNumber))
+		case iteration.IterationNumber > 1:
+			rt.Out.Hint("Each iteration has its own variants, audience, and results. " + iterationsCommand(experiment.ID) + " lists them.")
+		}
+	}
 	return nil
+}
+
+func experimentIterationNumberLabel(iteration *api.ExperimentIteration) string {
+	label := strconv.Itoa(iteration.IterationNumber)
+	if iteration.IsCurrent {
+		label += " (current)"
+	}
+	return label
+}
+
+func experimentIterationDates(iteration *api.ExperimentIteration) string {
+	end := "now"
+	if iteration.EndedAt != nil {
+		end = formatMillis(int64(*iteration.EndedAt))
+	}
+	return formatMillis(int64(iteration.StartedAt)) + " – " + end
 }
 
 func experimentVariantLabel(key string, isControl bool) string {
@@ -243,4 +263,36 @@ func formatExperimentRunTime(seconds int) string {
 		parts = append(parts, fmt.Sprintf("%dm", minutes))
 	}
 	return strings.Join(parts, " ")
+}
+
+// experimentAudienceLines describes who can enroll. Enrollment uses the pinned
+// audience, a copy taken when enrollment started, so it comes before the saved
+// audience the experiment points to.
+func experimentAudienceLines(experiment *api.Experiment) []output.CardLine {
+	audienceID := derefStr(experiment.AudienceID)
+	if pinned := experiment.PinnedAudience; pinned != nil {
+		lines := []output.CardLine{{Key: "Audience", Value: pinnedAudienceLabel(pinned)}}
+		if rules, ok := pinned.ParsedRules(); ok {
+			lines = append(lines, audienceRuleLines(rules)...)
+		}
+		// "Version" matches the dashboard's name for the pinned date.
+		lines = append(lines, output.CardLine{Key: "Version", Value: formatMillis(int64(pinned.PinnedAt))})
+		// Custom rules have a null name, and their audience_id is a hidden
+		// audience that the user cannot look up.
+		if audienceID != "" && pinned.Name != nil {
+			lines = append(lines, output.CardLine{Key: "Saved audience", Value: audienceID})
+		}
+		return lines
+	}
+	if audienceID != "" {
+		return []output.CardLine{{Key: "Audience", Value: audienceID}}
+	}
+	if len(experiment.TargetingConditions) == 0 {
+		return []output.CardLine{{Key: "Audience", Value: "All eligible customers"}}
+	}
+	lines := make([]output.CardLine, len(experiment.TargetingConditions))
+	for i, condition := range experiment.TargetingConditions {
+		lines[i] = output.CardLine{Key: fmt.Sprintf("Condition %d", i+1), Value: experimentConditionLabel(condition)}
+	}
+	return lines
 }

@@ -54,6 +54,8 @@ type CardTable struct {
 	Rows    [][]string
 }
 
+// CardLine is one k: v pair. An empty Key continues the value of the line
+// above it.
 type CardLine struct {
 	Key   string
 	Value string
@@ -185,6 +187,10 @@ func (r *Renderer) writeLines(lines []CardLine) {
 	}
 	keyStyle := lipgloss.NewStyle().Faint(true)
 	for _, l := range lines {
-		fmt.Fprintf(r.stdout, "  %s  %s\n", r.style(keyStyle, padRight(SanitizeLine(l.Key)+":", keyWidth+1)), SanitizeLine(l.Value))
+		key := ""
+		if l.Key != "" {
+			key = SanitizeLine(l.Key) + ":"
+		}
+		fmt.Fprintf(r.stdout, "  %s  %s\n", r.style(keyStyle, padRight(key, keyWidth+1)), SanitizeLine(l.Value))
 	}
 }

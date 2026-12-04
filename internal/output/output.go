@@ -349,7 +349,8 @@ type Table struct {
 	Rows    [][]string
 	// Raw is the structured value returned under --json. Required so JSON
 	// output stays useful (a table of strings would lose typing).
-	Raw any
+	Raw   any
+	Empty string // shown when there are no rows; default "no results"
 }
 
 func (r *Renderer) RenderTable(t Table) error {
@@ -357,7 +358,11 @@ func (r *Renderer) RenderTable(t Table) error {
 		return r.Render(t.Raw)
 	}
 	if len(t.Rows) == 0 {
-		fmt.Fprintln(r.stderr, r.style(r.info, "• ")+"no results")
+		empty := t.Empty
+		if empty == "" {
+			empty = "no results"
+		}
+		fmt.Fprintln(r.stderr, r.style(r.info, "• ")+Sanitize(empty))
 		return nil
 	}
 	rows := make([][]string, len(t.Rows))

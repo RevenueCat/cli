@@ -133,12 +133,12 @@ func audienceCard(projectID string, a *api.Audience) output.Card {
 	}
 
 	rules := output.CardSection{Heading: "Rules", Empty: "matches every customer"}
-	for i, group := range a.Rules.Groups {
+	for i, group := range audienceGroupSummaries(a.Rules) {
 		key := "match"
 		if i > 0 {
 			key = "or"
 		}
-		rules.Lines = append(rules.Lines, output.CardLine{Key: key, Value: audienceGroupSummary(group)})
+		rules.Lines = append(rules.Lines, output.CardLine{Key: key, Value: group})
 	}
 	card.Sections = append(card.Sections, rules)
 
@@ -193,20 +193,43 @@ func audienceCard(projectID string, a *api.Audience) output.Card {
 	return card
 }
 
+// audienceGroupSummaries returns one summary per OR'd group. Like the API, it
+// skips groups with no conditions, so an empty result means every customer.
+func audienceGroupSummaries(rules api.AudienceRules) []string {
+	var groups []string
+	for _, group := range rules.Groups {
+		if len(group.Conditions) > 0 {
+			groups = append(groups, audienceGroupSummary(group))
+		}
+	}
+	return groups
+}
+
 // audienceRulesSummary is the one-line form for tables: groups are OR'd,
 // conditions within a group are AND'd.
 func audienceRulesSummary(rules api.AudienceRules) string {
-	if len(rules.Groups) == 0 {
+	groups := audienceGroupSummaries(rules)
+	switch len(groups) {
+	case 0:
 		return "everyone"
-	}
-	groups := make([]string, len(rules.Groups))
-	for i, g := range rules.Groups {
-		groups[i] = audienceGroupSummary(g)
-	}
-	if len(groups) == 1 {
+	case 1:
 		return groups[0]
 	}
 	return "(" + strings.Join(groups, ") or (") + ")"
+}
+
+// audienceRuleLines puts each OR'd group on its own line under a Rules key, so
+// long rules stay readable in cards and reviews.
+func audienceRuleLines(rules api.AudienceRules) []output.CardLine {
+	groups := audienceGroupSummaries(rules)
+	if len(groups) == 0 {
+		return []output.CardLine{{Key: "Rules", Value: "everyone"}}
+	}
+	lines := []output.CardLine{{Key: "Rules", Value: groups[0]}}
+	for _, group := range groups[1:] {
+		lines = append(lines, output.CardLine{Value: "or " + group})
+	}
+	return lines
 }
 
 func audienceGroupSummary(group api.AudienceRuleGroup) string {

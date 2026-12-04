@@ -1,0 +1,29 @@
+$ rc experiments show exp_iter --no-input --project-id proj_snap --api-key sk_snap
+▍ Annual price
+  exp_iter · running
+
+Iteration
+  Number:  2 (current)
+  ID:      expiter_snap2
+  Dates:   2026-07-25 – now
+
+Variants
+  Control (a):  ofrng_control
+  Variant c:    ofrng_annual
+
+Audience
+  Audience:  custom rules
+  Rules:     country isAnyOf US and platform is iOS
+             or country isAnyOf GB
+  Version:   2026-07-25
+
+Placements
+  No placement overrides
+
+Setup
+  Enrollment:  50%
+
+Timeline
+  Started:  2026-07-17
+  Use --json for the complete API response.
+  Each iteration has its own variants, audience, and results. rc experiments iterations exp_iter lists them.

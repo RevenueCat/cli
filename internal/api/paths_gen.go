@@ -154,6 +154,10 @@ func pathExperimentActionsStop(projectID string, experimentID string) string {
 	return encodePath("projects", projectID, "experiments", experimentID, "actions", "stop")
 }
 
+func pathExperimentIterations(projectID string, experimentID string) string {
+	return encodePath("projects", projectID, "experiments", experimentID, "iterations")
+}
+
 func pathExperimentResults(projectID string, experimentID string) string {
 	return encodePath("projects", projectID, "experiments", experimentID, "results")
 }

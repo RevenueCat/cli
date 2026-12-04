@@ -1318,6 +1318,39 @@ paths:
       responses:
         '200':
           description: OK
+  /projects/{project_id}/experiments/{experiment_id}/iterations:
+    parameters:
+    - name: project_id
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: experiment_id
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Get a list of an experiment's iterations
+      operationId: list-experiment-iterations
+      x-release-status: development
+      x-revenuecat-release-gatekeeping: false
+      x-scopes:
+      - project_configuration:experiments:read
+      parameters:
+      - name: starting_after
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
   /projects/{project_id}/targeting_rules:
     parameters:
     - name: project_id

@@ -30,6 +30,16 @@ import (
 
 func snapshotServer(t *testing.T) *httptest.Server {
 	t.Helper()
+	snapshotIteration := `{"object":"experiment_iteration","id":"expiter_snap2","iteration_number":2,"started_at":1785000000000,"ended_at":null,"is_current":true}`
+	snapshotEarlierIteration := `{"object":"experiment_iteration","id":"expiter_snap1","iteration_number":1,"started_at":1784300000000,"ended_at":1785000000000,"is_current":false}`
+	snapshotPinnedAudience := `{"object":"pinned_audience","name":null,"pinned_at":1785000000000,"rules":{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"US"},{"field":"platform","operator":"is","value":"iOS"}]},{"conditions":[{"field":"country","operator":"isAnyOf","value":"GB"}]}]}}`
+	snapshotIterExperiment := func(status string) string {
+		pausedAt := ""
+		if status == "paused" {
+			pausedAt = `"paused_at":1785100000000,`
+		}
+		return `{"object":"experiment","id":"exp_iter","display_name":"Annual price","status":"` + status + `","created_at":1784297950368,"updated_at":1785000000000,"started_at":1784300000000,` + pausedAt + `"enrollment_percentage":50,"audience_id":"aud_snap","pinned_audience":` + snapshotPinnedAudience + `,"iteration":` + snapshotIteration + `,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control"},"placements":null},{"key":"c","is_control":false,"offering":{"id":"ofrng_annual"},"placements":null}]}`
+	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
@@ -84,8 +94,22 @@ func snapshotServer(t *testing.T) *httptest.Server {
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_snap/actions/start"):
 			io.WriteString(w, `{"object":"experiment","id":"exp_snap","display_name":"New paywall","status":"running","created_at":1784297950368,"updated_at":1784297950368}`)
 
+		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter/actions/pause"):
+			io.WriteString(w, snapshotIterExperiment("paused"))
+		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter") && r.URL.Query().Get("iteration_id") == "expiter_snap1":
+			io.WriteString(w, `{"object":"experiment","id":"exp_iter","display_name":"Annual price","status":"running","created_at":1784297950368,"updated_at":1785000000000,"started_at":1784300000000,"enrollment_percentage":20,"iteration":`+snapshotEarlierIteration+`,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control"},"placements":null},{"key":"b","is_control":false,"offering":{"id":"ofrng_monthly"},"placements":null}]}`)
+		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter"):
+			io.WriteString(w, snapshotIterExperiment("running"))
+		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter/iterations"):
+			io.WriteString(w, `{"object":"list","items":[{"object":"experiment_iteration_summary","id":"expiter_snap2","iteration_number":2,"started_at":1785000000000,"ended_at":null,"is_current":true,"changes":[{"type":"variant_added","variant_added":{"key":"c","offering":{"id":"ofrng_annual"}}},{"type":"variant_removed","variant_removed":{"key":"b","offering":{"id":"ofrng_monthly"}}},{"type":"audience_changed","audience_changed":{"previous":null,"current":`+snapshotPinnedAudience+`}}]},{"object":"experiment_iteration_summary","id":"expiter_snap1","iteration_number":1,"started_at":1784300000000,"ended_at":1785000000000,"is_current":false,"changes":[]}],"next_page":null,"url":"/projects/proj_snap/experiments/exp_iter/iterations"}`)
+		case strings.HasSuffix(r.URL.Path, "/experiments/exp_iter/results"):
+			iteration := snapshotIteration
+			if r.URL.Query().Get("iteration_id") == "expiter_snap1" {
+				iteration = snapshotEarlierIteration
+			}
+			io.WriteString(w, `{"object":"experiment_results","currency":"USD","control_variant":"a","iteration":`+iteration+`,"sections":[{"object":"experiment_results_section","section":"Conversion","metrics":[{"name":"trial_conversion_rate","unit":"%"}],"segments":[{"object":"experiment_results_segment","id":"total","display_name":"Total","is_total":true}],"values":[{"object":"experiment_results_value","metric":0,"segment":0,"variant":"a","value":12.5,"change":null,"credible_interval":null,"lift_credible_interval":null},{"object":"experiment_results_value","metric":0,"segment":0,"variant":"c","value":14.0,"change":12,"credible_interval":null,"lift_credible_interval":null}]}],"statistics":[],"predicted_ltv":null}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments"):
-			io.WriteString(w, `{"items":[{"id":"exp_snap","display_name":"Four variants","status":"draft","variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}},{"key":"c","is_control":false,"offering":{"id":"ofrng_c"}},{"key":"e","is_control":false,"offering":{"id":"ofrng_e"}}]}],"next_page":null}`)
+			io.WriteString(w, `{"items":[{"id":"exp_snap","display_name":"Four variants","status":"draft","iteration":null,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}},{"key":"c","is_control":false,"offering":{"id":"ofrng_c"}},{"key":"e","is_control":false,"offering":{"id":"ofrng_e"}}]},{"id":"exp_iter","display_name":"Annual price","status":"running","iteration":`+snapshotIteration+`,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control"}},{"key":"c","is_control":false,"offering":{"id":"ofrng_annual"}}]}],"next_page":null}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_snap"):
 			io.WriteString(w, `{"object":"experiment","id":"exp_snap","display_name":"Price — paywall","status":"draft","created_at":1784297950368,"updated_at":1784297950368,"total_running_time_seconds":1989824,"enrollment_percentage":50,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_control","display_name":"Control","paywall_id":"pw_control"},"placements":{"fallback_offering":null,"placement_offerings":[{"placement_identifier":"onboarding","offering":{"id":"ofrng_control"}}]}},{"key":"b","is_control":false,"offering":{"id":"ofrng_treatment","display_name":"Treatment","paywall_id":"pw_treatment"},"placements":{"fallback_offering":null,"placement_offerings":[{"placement_identifier":"onboarding","offering":{"id":"ofrng_treatment"}}]}},{"key":"e","is_control":false,"offering":{"id":"ofrng_extra"},"placements":{"fallback_offering":null,"placement_offerings":[{"placement_identifier":"onboarding","offering":null}]}}],"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}],"experiment_type":"paywall_design","primary_metric":"initial_conversion_rate","secondary_metrics":["realized_ltv_per_customer","trial_conversion_rate"],"enrollment_mode":"only_new","experiment_duration_settings":{"chance_to_win_percentage":95},"conflicts":[{"id":"exp_other"}]}`)
 		case strings.HasSuffix(r.URL.Path, "/experiments/exp_opaque/results"):
@@ -132,6 +156,12 @@ func TestOutputSnapshots(t *testing.T) {
 		{"experiments-list", []string{"experiments", "list", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-show", []string{"experiments", "show", "exp_snap", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-results", []string{"experiments", "results", "exp_snap", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"experiments-show-iteration", []string{"experiments", "show", "exp_iter", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"experiments-show-earlier-iteration", []string{"experiments", "show", "exp_iter", "--iteration", "expiter_snap1", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"experiments-iterations", []string{"experiments", "iterations", "exp_iter", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"experiments-results-iteration", []string{"experiments", "results", "exp_iter", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"experiments-results-earlier-iteration", []string{"experiments", "results", "exp_iter", "--iteration", "expiter_snap1", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"experiments-pause-iteration", []string{"experiments", "pause", "exp_iter", "--yes", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-results-opaque-keys", []string{"experiments", "results", "exp_opaque", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-stop", []string{"experiments", "stop", "exp_snap", "--yes", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"experiments-start", []string{"experiments", "start", "exp_snap", "--yes", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},

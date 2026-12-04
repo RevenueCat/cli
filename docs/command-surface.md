@@ -208,8 +208,9 @@ rc flows publish [id] [--revision <revision>]            # publish the saved dra
 rc flows edit <flow-id> --prompt [--step-ids <id,...>]  # AI-edit a flow's draft; one editor session per flow in the CLI data dir; --step-ids scopes one run to those screens (default: whole flow, same session)
 # Experiments — development v2 endpoints, normal discoverable CLI surface
 rc experiments list [--status <status>]
-rc experiments show <id>                              # human detail view shows variants, targeting, placements, and chronological timeline
-rc experiments results <id> [--platform <p>] [--country <code>] [--exposure-status exposed|not_exposed] [--currency <code>]  # human totals and decision signals; unknown platforms warn before passing through
+rc experiments show <id> [--iteration <iteration-id>]  # human detail view shows variants, targeting, placements, and chronological timeline
+rc experiments results <id> [--iteration <iteration-id>] [--platform <p>] [--country <code>] [--exposure-status exposed|not_exposed] [--currency <code>]  # human totals and decision signals; unknown platforms warn before passing through
+rc experiments iterations <id> [--limit <n>] [--cursor <id>]  # newest first: number, ID, dates, and changes from the previous iteration
 # Enrollment is 1–100 in the development API and backend validator; the dashboard guide currently says 10% minimum.
 rc experiments create (--name <name> --control <offering-id> --treatment <offering-id> --enrollment <percent> | --config <json-file>)
 rc experiments duplicate <id> [--name <name>]          # copy configuration into a new draft; never copies results or status
@@ -314,6 +315,61 @@ unrelated. Placements come from each variant's `placements`, with every variant
 in each line. The fallback offering shows last, as `All other cases` like the
 dashboard. An empty offering shows `No offering`: the SDK returns no offering
 there.
+
+`show` and the lifecycle reviews show the audience that enrollment uses. When
+the experiment has a `pinned_audience` (a copy of the audience taken when
+enrollment started), they show its name, its rules (one line per OR'd group),
+the date it was pinned as `Version` (like the dashboard), and the saved
+`audience_id`. Custom rules have a null name: they show as `custom rules`, and
+their `audience_id` is a hidden audience, so it is not shown. A saved audience
+with a blank name (from before names were required) shows as
+`unnamed saved audience` with its `audience_id`. Without a pinned audience,
+they show the `audience_id`, the targeting conditions, or
+`All eligible customers`.
+
+The API returns the current iteration of an experiment by default: its
+variants, audience, enrollment and placements, and an `iteration` object
+(`id`, `iteration_number`, `started_at`, `ended_at`, `is_current`). Experiment
+results also include the `iteration` that they cover. JSON output keeps
+`iteration` as the API returns it. Human output shows it when it is not `null`
+(`null` before the experiment starts, or when the experiment has no
+iterations): `show` has an `Iteration` section with the number, ID and dates,
+`results` has an `Iteration` field, `list` has an `ITERATION` column with the
+number (empty for a draft, `—` for a started experiment without iterations),
+and the lifecycle reviews have an `Iteration` line. When the current iteration
+number is more than 1, `results` adds a hint that each iteration has its own
+results, and `show` a hint that each iteration has its own variants, audience
+and results. Both hints name `rc experiments iterations <id>`. For an earlier
+iteration, they instead say that the results (or the variants, audience,
+enrollment and placements) are from that iteration, and that removing
+`--iteration` shows the current one.
+
+`show` and `results` take `--iteration <iteration-id>` to select an earlier
+iteration (the API's `iteration_id`). It takes the ID only, not the iteration
+number, so the CLI never needs an extra call to resolve it. For an earlier
+iteration, `show` shows that iteration's variants, audience, enrollment and
+placements; status, metrics, timeline and conflicts stay the experiment's. Write
+commands (`update`, the lifecycle commands, `duplicate`) have no
+`--iteration`: they always act on the current iteration, like the dashboard.
+
+`rc experiments iterations <id>` lists an experiment's iterations newest first,
+one page at a time like `list`. Each row shows the number (`2 (current)`), the
+ID to pass to `--iteration`, the start and end dates, and the changes from the
+previous iteration: variants added or removed (`added e (ofrng_x)`,
+`removed c (ofrng_c)`), and a changed audience
+(`audience: All eligible customers → US users`). A pinned audience with a null
+name is custom rules and shows as `custom rules`. A saved audience with a blank
+name (from before names were required) shows as `unnamed saved audience`. No
+audience shows as `All eligible customers`. When the audience keeps its name
+but its rules change, the change shows as `audience: US users (rules changed)`. Iteration 1 has no changes (`—`). A later
+iteration always starts with a change, so a later iteration without changes
+shows `unknown`: the API could not compare its setup with the previous one.
+An experiment without iterations has an empty list; human output says "This
+experiment has no iterations." `--iteration` on such an experiment, or with an
+unknown ID, is the API's not-found error ("Experiment not found" or
+"Experiment iteration not found"). Both have the same error type, so the hint
+covers both: check the experiment ID with `rc experiments list`, then list its
+iteration IDs with `rc experiments iterations <id>`.
 
 ## What's intentionally NOT here
 

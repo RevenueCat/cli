@@ -147,7 +147,7 @@ func newExperimentsUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "update [id]",
 		Short:   "Update an experiment",
-		Long:    "Partially updates an experiment from a JSON object. Only supplied fields change. Running experiments accept only enrollment_percentage and require confirmation. Paused experiments cannot be edited. Run rc schema experiments update to inspect config fields.",
+		Long:    "Partially updates an experiment from a JSON object. Only supplied fields change. Running experiments accept only enrollment_percentage, which applies to the current iteration, and require confirmation. Paused experiments cannot be edited. Run rc schema experiments update to inspect config fields.",
 		Example: `  echo '{"display_name":"Updated test"}' | rc experiments update exp123 --config - --no-input`,
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -179,7 +179,7 @@ func newExperimentsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}
@@ -234,7 +234,7 @@ func newExperimentsStartCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}
@@ -269,20 +269,17 @@ func showExperimentEnrollmentState(rt *Runtime, current *api.Experiment, lead st
 	rt.Out.Title("Experiment — " + current.DisplayName)
 	rt.Out.Lead(lead)
 	rt.Out.Field("Status", current.Status)
+	if current.Iteration != nil {
+		rt.Out.Field("Iteration", experimentIterationNumberLabel(current.Iteration))
+	}
 	for _, variant := range current.Variants {
 		rt.Out.Field(experimentVariantLabel(variant.Key, variant.IsControl), experimentOfferingLabel(variant.Offering))
 	}
 	if current.EnrollmentPercent != nil {
 		rt.Out.Field("Enrollment", fmt.Sprintf("%d%%", *current.EnrollmentPercent))
 	}
-	if current.AudienceID != nil {
-		rt.Out.Field("Audience", *current.AudienceID)
-	} else if len(current.TargetingConditions) > 0 {
-		for i, condition := range current.TargetingConditions {
-			rt.Out.Field(fmt.Sprintf("Condition %d", i+1), experimentConditionLabel(condition))
-		}
-	} else {
-		rt.Out.Field("Audience", "All eligible customers")
+	for _, line := range experimentAudienceLines(current) {
+		rt.Out.Field(line.Key, line.Value)
 	}
 	for _, placement := range experimentPlacementLines(current.Variants) {
 		rt.Out.Field("Placement: "+placement.Key, placement.Value)
@@ -329,7 +326,7 @@ func newExperimentsPauseCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}
@@ -371,7 +368,7 @@ func newExperimentsResumeCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}
@@ -413,7 +410,7 @@ func newExperimentsStopCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}
@@ -454,7 +451,7 @@ func newExperimentsDeleteCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			current, err := client.Experiments.Get(cmd.Context(), projectID, id)
+			current, err := client.Experiments.Get(cmd.Context(), projectID, id, api.ExperimentGetOptions{})
 			if err != nil {
 				return err
 			}

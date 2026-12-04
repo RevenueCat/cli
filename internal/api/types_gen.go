@@ -41761,6 +41761,12 @@ type GetProductsFromEntitlement503JSONResponseBodyObject string
 // GetProductsFromEntitlement503JSONResponseBodyType defines parameters for GetProductsFromEntitlement.
 type GetProductsFromEntitlement503JSONResponseBodyType string
 
+// ListExperimentIterationsParams defines parameters for ListExperimentIterations.
+type ListExperimentIterationsParams struct {
+	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
+	Limit         *int    `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // GetFlowParams defines parameters for GetFlow.
 type GetFlowParams struct {
 	// Expand Accepted values are `steps` (adds the draft steps and settings; requires `project_configuration:offerings:read`).

@@ -70,6 +70,16 @@ func TestRenderTable_EmptyGoesToStderr(t *testing.T) {
 	}
 }
 
+func TestRenderTable_EmptyUsesCustomMessage(t *testing.T) {
+	r, _, errb := newR(false)
+	if err := r.RenderTable(output.Table{Columns: []string{"A"}, Empty: "Nothing here."}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(errb.String(), "Nothing here.") || strings.Contains(errb.String(), "no results") {
+		t.Errorf("expected the custom empty message on stderr; got %q", errb.String())
+	}
+}
+
 func TestRenderTable_AlignsColumnsByWidestRow(t *testing.T) {
 	r, out, _ := newR(false)
 	err := r.RenderTable(output.Table{
@@ -229,5 +239,21 @@ func TestStatusHelpers_GoToStderrAndAreSuppressedInJSON(t *testing.T) {
 					out.String(), errb.String())
 			}
 		})
+	}
+}
+
+func TestRenderCard_EmptyKeyContinuesLineAbove(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	r := output.NewRenderer(&out, &errBuf, false, true, false, "")
+	err := r.RenderCard(output.Card{Sections: []output.CardSection{{Lines: []output.CardLine{
+		{Key: "Rules", Value: "country is US"},
+		{Value: "or platform is iOS"},
+	}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "\n  Rules:  country is US\n          or platform is iOS\n"
+	if got := out.String(); got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }

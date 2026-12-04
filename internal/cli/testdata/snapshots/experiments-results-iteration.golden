@@ -1,0 +1,10 @@
+$ rc experiments results exp_iter --no-input --project-id proj_snap --api-key sk_snap
+
+▍ Experiment results
+  Iteration                   2 (current) · expiter_snap2 · 2026-07-25 – now
+  Currency                    USD
+
+▍ Conversion
+METRIC                 CONTROL (a)  VARIANT c  CHANGE c  UNIT
+trial_conversion_rate  12.5         14         +12.00%   %   
+  Each iteration has its own results. rc experiments iterations exp_iter lists them.

@@ -83,3 +83,23 @@ func TestAudiencesShow_JSONReturnsRawAudience(t *testing.T) {
 		}
 	}
 }
+
+func TestAudiencesShow_GroupWithoutConditionsMatchesEveryCustomer(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/projects/proj/audiences/aud_all" {
+			http.Error(w, "unexpected request: "+r.URL.Path, http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"id":"aud_all","object":"audience","project_id":"proj","name":"All customers","rules":{"groups":[{"conditions":[]}]},"created_at":1767225600000}`)
+	}))
+	t.Cleanup(server.Close)
+
+	out, _, err := runProjectSetupCommand(t, server.URL, "audiences", "show", "aud_all", "--no-input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "matches every customer") || strings.Contains(out, "match:") {
+		t.Errorf("show output should say the audience matches every customer:\n%s", out)
+	}
+}

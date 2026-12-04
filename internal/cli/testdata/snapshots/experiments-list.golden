@@ -1,3 +1,4 @@
 $ rc experiments list --no-input --project-id proj_snap --api-key sk_snap
-ID        NAME           STATUS  CONTROL  VARIANT b  VARIANT c  VARIANT e
-exp_snap  Four variants  draft   ofrng_a  ofrng_b    ofrng_c    ofrng_e  
+ID        NAME           STATUS   ITERATION  CONTROL        VARIANT b  VARIANT c     VARIANT e
+exp_snap  Four variants  draft               ofrng_a        ofrng_b    ofrng_c       ofrng_e  
+exp_iter  Annual price   running  2          ofrng_control             ofrng_annual           

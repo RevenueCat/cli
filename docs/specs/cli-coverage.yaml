@@ -256,6 +256,8 @@ endpoints:
     path: /projects/{project_id}/experiments/{experiment_id}/actions/stop
   - method: GET
     path: /projects/{project_id}/experiments/{experiment_id}/results
+  - method: GET
+    path: /projects/{project_id}/experiments/{experiment_id}/iterations
 
   # Targeting rules (development-status; provided by the beta overlay)
   - method: GET

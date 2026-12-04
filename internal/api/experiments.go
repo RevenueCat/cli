@@ -56,6 +56,64 @@ type ExperimentConflict struct {
 	DisplayName string `json:"display_name,omitempty"`
 }
 
+type ExperimentIteration struct {
+	Object          string  `json:"object"`
+	ID              string  `json:"id"`
+	IterationNumber int     `json:"iteration_number"`
+	StartedAt       Millis  `json:"started_at"`
+	EndedAt         *Millis `json:"ended_at"`
+	IsCurrent       bool    `json:"is_current"`
+}
+
+// ExperimentIterationSummary is an iteration as the iterations list returns it.
+type ExperimentIterationSummary struct {
+	ExperimentIteration
+	Changes []ExperimentIterationChange `json:"changes"`
+}
+
+// ExperimentIterationChange holds its details in the field named by Type.
+type ExperimentIterationChange struct {
+	Type            string                             `json:"type"`
+	VariantAdded    *ExperimentIterationVariantChange  `json:"variant_added,omitempty"`
+	VariantRemoved  *ExperimentIterationVariantChange  `json:"variant_removed,omitempty"`
+	AudienceChanged *ExperimentIterationAudienceChange `json:"audience_changed,omitempty"`
+}
+
+type ExperimentIterationVariantChange struct {
+	Key      string              `json:"key"`
+	Offering *ExperimentOffering `json:"offering"`
+}
+
+// ExperimentIterationAudienceChange has a nil audience when the iteration
+// targets everyone.
+type ExperimentIterationAudienceChange struct {
+	Previous *ExperimentPinnedAudience `json:"previous"`
+	Current  *ExperimentPinnedAudience `json:"current"`
+}
+
+type ExperimentPinnedAudience struct {
+	Object   string          `json:"object"`
+	Name     *string         `json:"name"`
+	PinnedAt Millis          `json:"pinned_at"`
+	Rules    json.RawMessage `json:"rules"`
+}
+
+// ParsedRules returns the rules when the API sent a groups list and each group
+// has a conditions list. Empty lists mean everyone. A missing or unreadable
+// list returns false.
+func (a *ExperimentPinnedAudience) ParsedRules() (AudienceRules, bool) {
+	var rules AudienceRules
+	if err := json.Unmarshal(a.Rules, &rules); err != nil || rules.Groups == nil {
+		return AudienceRules{}, false
+	}
+	for _, group := range rules.Groups {
+		if group.Conditions == nil {
+			return AudienceRules{}, false
+		}
+	}
+	return rules, true
+}
+
 type Experiment struct {
 	Object              string                      `json:"object"`
 	ID                  string                      `json:"id"`
@@ -70,6 +128,7 @@ type Experiment struct {
 	TotalRunningSeconds *int                        `json:"total_running_time_seconds,omitempty"`
 	EnrollmentPercent   *int                        `json:"enrollment_percentage,omitempty"`
 	Priority            *int                        `json:"priority,omitempty"`
+	Iteration           *ExperimentIteration        `json:"iteration"`
 	Variants            []ExperimentVariant         `json:"variants"`
 	Notes               *string                     `json:"notes,omitempty"`
 	ExperimentType      *string                     `json:"experiment_type,omitempty"`
@@ -78,7 +137,7 @@ type Experiment struct {
 	EnrollmentMode      *string                     `json:"enrollment_mode,omitempty"`
 	AudienceID          *string                     `json:"audience_id,omitempty"`
 	TargetingConditions []ExperimentCondition       `json:"targeting_conditions,omitempty"`
-	PinnedAudience      any                         `json:"pinned_audience,omitempty"`
+	PinnedAudience      *ExperimentPinnedAudience   `json:"pinned_audience,omitempty"`
 	DurationSettings    *ExperimentDurationSettings `json:"experiment_duration_settings,omitempty"`
 	Conflicts           []ExperimentConflict        `json:"conflicts,omitempty"`
 }
@@ -114,16 +173,33 @@ func (s *ExperimentsService) ListAll(ctx context.Context, projectID string) (*Pa
 	return listAll[Experiment](ctx, s.c, pathExperiments(projectID), maxPageSize)
 }
 
-func (s *ExperimentsService) Get(ctx context.Context, projectID, id string) (*Experiment, error) {
+// ExperimentGetOptions selects the iteration whose setup Get returns. An empty
+// IterationID returns the current iteration.
+type ExperimentGetOptions struct {
+	IterationID    string
+	ExpandPaywalls bool
+}
+
+func (s *ExperimentsService) Get(ctx context.Context, projectID, id string, opts ExperimentGetOptions) (*Experiment, error) {
+	q := url.Values{}
+	if opts.ExpandPaywalls {
+		q.Set("expand", "offering.paywall")
+	}
+	if opts.IterationID != "" {
+		q.Set("iteration_id", opts.IterationID)
+	}
+	path := pathExperiment(projectID, id)
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
 	var out Experiment
-	err := s.c.do(ctx, http.MethodGet, pathExperiment(projectID, id), nil, &out)
+	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
 	return &out, err
 }
 
-func (s *ExperimentsService) GetWithPaywalls(ctx context.Context, projectID, id string) (*Experiment, error) {
-	var out Experiment
-	path := pathExperiment(projectID, id) + "?expand=offering.paywall"
-	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
+func (s *ExperimentsService) ListIterations(ctx context.Context, projectID, id string, opts *ListOptions) (*Page[ExperimentIterationSummary], error) {
+	var out Page[ExperimentIterationSummary]
+	err := s.c.do(ctx, http.MethodGet, pathExperimentIterations(projectID, id)+opts.query(), nil, &out)
 	return &out, err
 }
 
@@ -134,6 +210,7 @@ type ExperimentResults struct {
 	Currency       string                      `json:"currency"`
 	Statistics     []ExperimentResultStatistic `json:"statistics"`
 	PredictedLTV   *ExperimentPredictedLTV     `json:"predicted_ltv"`
+	Iteration      *ExperimentIteration        `json:"iteration"`
 }
 
 type ExperimentResultsSection struct {
@@ -199,6 +276,7 @@ type ExperimentResultsOptions struct {
 	Country        string
 	ExposureStatus string
 	Currency       string
+	IterationID    string
 }
 
 type ExperimentCreate struct {
@@ -271,6 +349,9 @@ func (s *ExperimentsService) Results(ctx context.Context, projectID, id string, 
 	}
 	if opts.Currency != "" {
 		q.Set("currency", opts.Currency)
+	}
+	if opts.IterationID != "" {
+		q.Set("iteration_id", opts.IterationID)
 	}
 	path := pathExperimentResults(projectID, id)
 	if len(q) > 0 {
