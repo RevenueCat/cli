@@ -71,7 +71,6 @@ rc setup                                                 # one-shot agent-driven
 rc setup google [app-id]                                 # experimental (hidden from --help until the Google OAuth consent screen is verified): local Google sign-in, bootstrap the Play service-account credential, grant package-scoped access, upload to RC
 rc setup apple [app-id]                                  # interactive: App Store Connect sign-in + 2FA, create/upload IAP & ASC keys, vendor number (rc apps apple setup is a hidden alias)
 rc                                                       # bare rc -> getting-started help; --all reveals experimental commands
-rc --skip-update <version>                               # dismiss the update notice for this version on the current install channel
 
 # Auth / meta
 rc auth login                                            # browser OAuth or API key; offers MCP-token import on npx runs; rc login is a hidden alias
@@ -84,6 +83,7 @@ rc skills install                                        # install the core skil
 rc skills prompts                                        # show copy-ready starter prompts; --json returns prompts for agent UIs
 rc open [section] [id]                                   # open the dashboard deep-linked to the active project (uses existing browser session)
 rc version
+rc update [--check] [--yes] [--json]                      # check for or install the latest version from the current install channel
 rc completion <shell>
 
 # Project / workspace

@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Launcher for the RevenueCat CLI: resolves the prebuilt Go binary for this
 // platform (shipped in a sibling @revenuecat/cli-<platform>-<arch> package)
-// and hands over execution. No JavaScript runs beyond this dispatch.
+// and hands over execution.
 "use strict";
 const { execFileSync } = require("child_process");
+const { randomUUID } = require("crypto");
+const fs = require("fs");
+const os = require("os");
 const path = require("path");
 
 // True when launched via npx (npm's ephemeral `_npx` cache), not a real install.
@@ -31,10 +34,41 @@ function binaryPath() {
   }
 }
 
-const env = runViaNpx() ? { ...process.env, RC_GUIDED: "1" } : process.env;
-try {
-  execFileSync(binaryPath(), process.argv.slice(2), { stdio: "inherit", env });
-} catch (err) {
-  if (typeof err.status === "number") process.exit(err.status);
-  throw err;
+function runBinary(executable, args, env) {
+  try {
+    execFileSync(executable, args, { stdio: "inherit", env });
+    return 0;
+  } catch (err) {
+    if (typeof err.status === "number") return err.status;
+    throw err;
+  }
 }
+
+function runWindows(executable, args, env) {
+  const request = path.join(os.tmpdir(), `rc-update-${randomUUID()}.json`);
+  try {
+    const status = runBinary(executable, args, { ...env, RC_INTERNAL_UPDATE_REQUEST: request });
+    if (status !== 0 || !fs.existsSync(request)) return status;
+
+    // npm can replace the installed executable once it exits. Running the
+    // update from a temporary copy keeps the exit status and JSON synchronous.
+    const upgradeArgs = JSON.parse(fs.readFileSync(request, "utf8"));
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), "rc-upgrade-"));
+    try {
+      const copy = path.join(temp, "rc.exe");
+      fs.copyFileSync(executable, copy);
+      return runBinary(copy, upgradeArgs, { ...env, RC_INTERNAL_UPDATE_EXECUTABLE: executable });
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true });
+    }
+  } finally {
+    fs.rmSync(request, { force: true });
+  }
+}
+
+const env = runViaNpx() ? { ...process.env, RC_GUIDED: "1" } : process.env;
+const args = process.argv.slice(2);
+const executable = binaryPath();
+process.exitCode = process.platform === "win32"
+  ? runWindows(executable, args, env)
+  : runBinary(executable, args, env);

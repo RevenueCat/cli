@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"time"
 
 	"golang.org/x/mod/semver"
@@ -16,16 +17,19 @@ import (
 )
 
 const (
-	WorkerArg    = "--internal-refresh-update-cache"
-	cacheTTL     = 24 * time.Hour
-	retryDelay   = time.Hour
-	checkTimeout = 5 * time.Second
+	WorkerArg            = "--internal-refresh-update-cache"
+	WindowsRequestEnv    = "RC_INTERNAL_UPDATE_REQUEST"
+	WindowsExecutableEnv = "RC_INTERNAL_UPDATE_EXECUTABLE"
+	cacheTTL             = 24 * time.Hour
+	retryDelay           = time.Hour
+	checkTimeout         = 5 * time.Second
 )
 
 type Checker struct {
-	Install    Install
-	executable string
-	dir        string
+	Install     Install
+	executable  string
+	installPath string
+	dir         string
 }
 
 func Open() (Checker, error) {
@@ -37,8 +41,14 @@ func Open() (Checker, error) {
 	if err != nil {
 		return Checker{}, err
 	}
-	install := detectInstall(executable)
-	return Checker{Install: install, executable: executable, dir: filepath.Join(dir, "updates", install.source())}, nil
+	installPath := executable
+	if runtime.GOOS == "windows" {
+		if original := os.Getenv(WindowsExecutableEnv); original != "" {
+			installPath = original
+		}
+	}
+	install := detectInstall(installPath)
+	return Checker{Install: install, executable: executable, installPath: installPath, dir: filepath.Join(dir, "updates", install.source())}, nil
 }
 
 type cachedRelease struct {
@@ -66,28 +76,38 @@ func (c Checker) readCache() cachedRelease {
 }
 
 // Available uses the last successful lookup, including when a refresh fails.
-// The worker has its own lifetime so cold starts need not wait on the network.
 func (c Checker) Available(installed string) string {
 	release := c.readCache()
-	if !release.fresh(time.Now()) {
-		cmd := exec.Command(c.executable, WorkerArg)
-		detach(cmd)
-		if cmd.Start() == nil {
-			_ = cmd.Process.Release()
-		}
-	}
-	if semver.Compare(release.Version, installed) <= 0 {
-		return ""
-	}
-	skipped, _ := os.ReadFile(filepath.Join(c.dir, "skipped"))
-	if string(skipped) == release.Version {
+	if !Newer(release.Version, installed) {
 		return ""
 	}
 	return release.Version
 }
 
-func (c Checker) Skip(version string) error {
-	return writeFile(filepath.Join(c.dir, "skipped"), []byte(version))
+// The worker has its own lifetime so cold starts need not wait on the network.
+func (c Checker) RefreshInBackground() {
+	if c.readCache().fresh(time.Now()) {
+		return
+	}
+	cmd := exec.Command(c.executable, WorkerArg)
+	detach(cmd)
+	if cmd.Start() == nil {
+		_ = cmd.Process.Release()
+	}
+}
+
+func Newer(version, installed string) bool {
+	return semver.Compare(version, installed) > 0
+}
+
+// Latest performs an explicit check when there is no fresh version in the cache.
+func (c Checker) Latest(ctx context.Context) (string, error) {
+	if release := c.readCache(); release.fresh(time.Now()) && release.Version != "" {
+		return release.Version, nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, checkTimeout)
+	defer cancel()
+	return latestVersion(ctx, http.DefaultClient, c.Install)
 }
 
 func (c Checker) Refresh() {

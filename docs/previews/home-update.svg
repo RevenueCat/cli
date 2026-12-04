@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg width="699.00" height="386.00" xmlns="http://www.w3.org/2000/svg">
+<svg width="699.00" height="370.00" xmlns="http://www.w3.org/2000/svg">
 <style>
 @font-face {
 	font-family: &apos;JetBrains Mono&apos;;
@@ -8,7 +8,7 @@
 	font-weight: normal;
 	font-style: normal;
 }
-</style><rect width="699.00" height="386.00" fill="#282a36" x="0.00px" y="0.00px"/>
+</style><rect width="699.00" height="370.00" fill="#282a36" x="0.00px" y="0.00px"/>
 <g font-family="JetBrains Mono" font-size="14.00px" fill="#f8f8f2" clip-path="url(#terminalMask)">
 <text x="12.00px" y="43.80px" xml:space="preserve">$ rc
 </text><text x="12.00px" y="60.60px" xml:space="preserve">╭─────────────────╮
@@ -28,8 +28,7 @@
 </text><text x="12.00px" y="295.80px" xml:space="preserve">  Update available · 1.2.0 → 1.10.0
 </text><text x="12.00px" y="312.60px" xml:space="preserve">
 </text><text x="12.00px" y="329.40px" xml:space="preserve">  https://github.com/RevenueCat/cli/releases/tag/v1.10.0
-</text><text x="12.00px" y="346.20px" xml:space="preserve">  Run npm i -g @revenuecat/cli
-</text><text x="12.00px" y="363.00px" xml:space="preserve">  Skip this version with rc --skip-update 1.10.0
+</text><text x="12.00px" y="346.20px" xml:space="preserve">  Update with npm i -g @revenuecat/cli@latest
 </text>
 </g>
 <svg x="0.00px" y="0.00px"><circle cx="13.50" cy="12.00" r="5.50" fill="#FF5A54"/><circle cx="32.50" cy="12.00" r="5.50" fill="#E6BF29"/><circle cx="51.50" cy="12.00" r="5.50" fill="#52C12B"/></svg></svg>

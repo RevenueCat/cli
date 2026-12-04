@@ -1,0 +1,199 @@
+package cli
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"runtime"
+	"strings"
+
+	"github.com/charmbracelet/huh"
+	"github.com/spf13/cobra"
+	"golang.org/x/term"
+
+	"github.com/revenuecat/cli/internal/update"
+)
+
+type updateStatus struct {
+	InstalledVersion string         `json:"installed_version"`
+	LatestVersion    string         `json:"latest_version"`
+	InstallChannel   update.Install `json:"install_channel"`
+	UpdateAvailable  bool           `json:"update_available"`
+	CanUpdate        bool           `json:"can_update"`
+	ReleaseNotesURL  string         `json:"release_notes_url"`
+	Updated          bool           `json:"updated"`
+}
+
+func cliUpdateStatus(install update.Install, installed, latest string) updateStatus {
+	return updateStatus{
+		InstalledVersion: installed,
+		LatestVersion:    latest,
+		InstallChannel:   install,
+		UpdateAvailable:  update.Newer(latest, installed),
+		CanUpdate:        install.UpgradeCommand() != "",
+		ReleaseNotesURL:  update.ReleaseNotes(latest),
+	}
+}
+
+func newUpdateCmd() *cobra.Command {
+	var checkOnly bool
+	cmd := &cobra.Command{
+		Use:   "update",
+		Short: "Check for or install an rc update",
+		Example: `  rc update --check --json
+  rc update --yes --json`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			installed := update.StableVersion(rt.Globals.Version)
+			if installed == "" {
+				return errors.New("build has no release version to check")
+			}
+			checker, err := update.Open()
+			if err != nil {
+				return err
+			}
+			latest, err := checker.Latest(cmd.Context())
+			if err != nil {
+				return fmt.Errorf("check for an rc update: %w", err)
+			}
+			status := cliUpdateStatus(checker.Install, installed, latest)
+			if !status.UpdateAvailable || checkOnly {
+				return renderUpdateStatus(rt, status)
+			}
+			if !status.CanUpdate {
+				return WithHint(errors.New("update this installation from the release page"), status.ReleaseNotesURL)
+			}
+			writeHomeUpdate(rt, status)
+			if err := confirmOrAbort(rt, "Update rc now?"); err != nil {
+				return err
+			}
+			return applyCLIUpdate(rt, checker, status)
+		},
+	}
+	cmd.Flags().BoolVar(&checkOnly, "check", false, "check for an update")
+	return cmd
+}
+
+func maybeShowHomeUpdate(rt *Runtime) error {
+	if rt.Globals.Quiet || !rt.CanPrompt() || !term.IsTerminal(int(os.Stderr.Fd())) {
+		return nil
+	}
+	installed := update.StableVersion(rt.Globals.Version)
+	if installed == "" {
+		return nil
+	}
+	check, err := update.Open()
+	if err != nil {
+		return nil
+	}
+	status := cliUpdateStatus(check.Install, installed, check.Available(installed))
+	if !status.UpdateAvailable {
+		check.RefreshInBackground()
+		return nil
+	}
+	writeHomeUpdate(rt, status)
+	if !status.CanUpdate || os.Getenv("TERM") == "dumb" {
+		check.RefreshInBackground()
+		return nil
+	}
+	choice, err := decide(rt, "Update rc?", nil, []Choice[bool]{
+		{Value: false, Label: "Skip for now", Flag: "--no-input"},
+		{Value: true, Label: "Update now", Flag: "rc update --yes"},
+	})
+	if errors.Is(err, huh.ErrUserAborted) {
+		check.RefreshInBackground()
+		return nil
+	}
+	if err != nil || !choice {
+		check.RefreshInBackground()
+		return err
+	}
+	return applyCLIUpdate(rt, check, status)
+}
+
+func writeHomeUpdate(rt *Runtime, status updateStatus) {
+	rt.Out.Blank()
+	rt.Out.Lead(fmt.Sprintf("Update available · %s → %s", displayVersion(status.InstalledVersion), displayVersion(status.LatestVersion)))
+	rt.Out.LinkLine(status.ReleaseNotesURL)
+	if command := status.InstallChannel.UpgradeCommand(); command != "" {
+		rt.Out.Hint("Update with " + command)
+	}
+}
+
+func applyCLIUpdate(rt *Runtime, checker update.Checker, status updateStatus) error {
+	command := status.InstallChannel.UpgradeCommand()
+	if deferred, err := deferWindowsUpdate(rt); deferred || err != nil {
+		return WithHint(err, command)
+	}
+	rt.Out.Info("Updating rc…")
+	var logs io.Writer
+	if !rt.Globals.JSON && !rt.Globals.Quiet {
+		logs = rt.Out.Stderr()
+	}
+	version, err := checker.Upgrade(rt.Ctx, logs)
+	if err != nil {
+		return WithHint(err, command)
+	}
+	if !update.Newer(version, status.InstalledVersion) {
+		return WithHint(fmt.Errorf("rc is still on version %s", displayVersion(version)), command)
+	}
+	status.InstalledVersion = version
+	status.UpdateAvailable = update.Newer(status.LatestVersion, version)
+	status.Updated = true
+	return renderUpdateStatus(rt, status)
+}
+
+func renderUpdateStatus(rt *Runtime, status updateStatus) error {
+	switch {
+	case rt.Globals.JSON:
+		return rt.Out.RenderJSON(status)
+	case status.Updated:
+		rt.Out.Success("Updated rc to " + displayVersion(status.InstalledVersion))
+	case status.UpdateAvailable:
+		writeHomeUpdate(rt, status)
+	default:
+		rt.Out.Success("rc " + displayVersion(status.InstalledVersion) + " is up to date")
+	}
+	return nil
+}
+
+func displayVersion(version string) string { return strings.TrimPrefix(version, "v") }
+
+func deferWindowsUpdate(rt *Runtime) (bool, error) {
+	if runtime.GOOS != "windows" || os.Getenv(update.WindowsExecutableEnv) != "" {
+		return false, nil
+	}
+	request := os.Getenv(update.WindowsRequestEnv)
+	if request == "" {
+		return false, errors.New("run rc through the npm launcher to update on Windows")
+	}
+	args := []string{"update", "--yes", "--no-input"}
+	if rt.Globals.JSON {
+		args = append(args, "--json", "--format="+rt.Globals.Format)
+	}
+	if rt.Globals.Quiet {
+		args = append(args, "--quiet")
+	}
+	if rt.Globals.NoColor {
+		args = append(args, "--no-color")
+	}
+	if rt.Globals.Profile != "" {
+		args = append(args, "--profile="+rt.Globals.Profile)
+	}
+	if rt.Globals.ProjectID != "" {
+		args = append(args, "--project-id="+rt.Globals.ProjectID)
+	}
+	f, err := os.OpenFile(request, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return false, err
+	}
+	if err := json.NewEncoder(f).Encode(args); err != nil {
+		_ = f.Close()
+		_ = os.Remove(request)
+		return false, err
+	}
+	return true, f.Close()
+}

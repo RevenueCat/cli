@@ -16,5 +16,4 @@ rc --help for everything · rc <command> --help for details
   Update available · 1.2.0 → 1.10.0
 
   https://github.com/RevenueCat/cli/releases/tag/v1.10.0
-  Run npm i -g @revenuecat/cli
-  Skip this version with rc --skip-update 1.10.0
+  Update with npm i -g @revenuecat/cli@latest

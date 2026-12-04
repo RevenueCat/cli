@@ -2,7 +2,6 @@ package update
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -17,6 +16,7 @@ import (
 func TestDetectInstall(t *testing.T) {
 	root := t.TempDir()
 	platformPackage := filepath.Join("node_modules", "@revenuecat", "cli-darwin-arm64", "bin", "rc")
+	nestedPackage := filepath.Join("node_modules", "@revenuecat", "cli", platformPackage)
 	globalRoot := filepath.Join(root, "npm", "lib")
 	if runtime.GOOS == "windows" {
 		globalRoot = root
@@ -33,6 +33,9 @@ func TestDetectInstall(t *testing.T) {
 		t.Fatal(err)
 	}
 	executables := map[string]Install{
+		filepath.Join(globalRoot, nestedPackage):                             NPMGlobal,
+		filepath.Join(root, "_npx", "hash", nestedPackage):                   NPX,
+		filepath.Join(root, "project", nestedPackage):                        NPMLocal,
 		filepath.Join(globalRoot, platformPackage):                           NPMGlobal,
 		filepath.Join(root, "_npx", "hash", platformPackage):                 NPX,
 		filepath.Join(root, "project", platformPackage):                      NPMLocal,
@@ -92,7 +95,7 @@ func TestLatestVersionByInstall(t *testing.T) {
 	}
 }
 
-func TestCachedReleaseAndSkip(t *testing.T) {
+func TestCachedReleaseAndRetry(t *testing.T) {
 	check := Checker{Install: NPMGlobal, dir: t.TempDir()}
 	now := time.Now()
 	count := 0
@@ -125,26 +128,7 @@ func TestCachedReleaseAndSkip(t *testing.T) {
 	if count != 2 || !cached.NextCheck.Equal(now.Add(retryDelay)) || cached.Version != "v1.10.0" {
 		t.Fatalf("lookups after failure = %d, cache = %+v", count, cached)
 	}
-	// Use real-time timestamps for the home screen's local reads.
-	cacheLatest := func(version string) {
-		t.Helper()
-		body, err := json.Marshal(cachedRelease{Version: version, NextCheck: time.Now().Add(cacheTTL)})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := writeFile(filepath.Join(check.dir, "latest.json"), body); err != nil {
-			t.Fatal(err)
-		}
-	}
-	cacheLatest(cached.Version)
-	if err := check.Skip(cached.Version); err != nil {
-		t.Fatal(err)
-	}
-	if got := check.Available("v1.9.0"); got != "" {
-		t.Fatalf("skipped version resurfaced: %q", got)
-	}
-	cacheLatest("v1.11.0")
-	if got := check.Available("v1.9.0"); got != "v1.11.0" {
-		t.Fatalf("skip hid a later version: %q", got)
+	if got := check.Available("v1.9.0"); got != cached.Version {
+		t.Fatalf("failed refresh hid the cached update: %q", got)
 	}
 }

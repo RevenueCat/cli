@@ -61,9 +61,11 @@ Fields) → **Decisions** (forms with `Answer` receipts) → **Plan** → one
 consent **Confirm** → narrated execution → result **Card** + `Hints`.
 Simple creates stay promptless.
 
-The home screen's optional update message uses a `Lead` for the version
-comparison, a `LinkLine` for release notes, and `Hint` lines for upgrading
-and skipping the displayed version. The home screen stays promptless.
+The home screen uses a `Lead` for the version comparison and a `LinkLine`
+for release notes. When the install supports updates, `decide` offers
+**Skip for now** (the default) and **Update now**. Selecting **Update now**
+authorizes the displayed command. For scripts, `rc update --check --json`
+checks the version and `rc update --yes --json` authorizes the upgrade.
 
 ## Enforcement
 

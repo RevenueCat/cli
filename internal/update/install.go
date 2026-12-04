@@ -32,7 +32,7 @@ func detectInstall(executable string) Install {
 	modulesDir := filepath.Dir(scopeDir)
 	if filepath.Base(scopeDir) == "@revenuecat" && filepath.Base(modulesDir) == "node_modules" &&
 		strings.HasPrefix(filepath.Base(pkgDir), "cli-") {
-		prefix := filepath.Dir(modulesDir)
+		prefix := filepath.Dir(npmModulesDir(executable))
 		switch {
 		case filepath.Base(filepath.Dir(prefix)) == "_npx":
 			return NPX
@@ -58,6 +58,20 @@ func detectInstall(executable string) Install {
 	return Standalone
 }
 
+func npmModulesDir(executable string) string {
+	binDir := filepath.Dir(executable)
+	scopeDir := filepath.Dir(filepath.Dir(binDir))
+	modules := filepath.Dir(scopeDir)
+	launcher := filepath.Dir(modules)
+	outerScope := filepath.Dir(launcher)
+	outerModules := filepath.Dir(outerScope)
+	if filepath.Base(launcher) == "cli" && filepath.Base(outerScope) == "@revenuecat" &&
+		filepath.Base(outerModules) == "node_modules" {
+		return outerModules
+	}
+	return modules
+}
+
 func isGlobalNPM(prefix string) bool {
 	if runtime.GOOS == "windows" {
 		// npm puts its global shims next to node_modules on Windows.
@@ -76,17 +90,20 @@ func (i Install) source() string {
 	}
 }
 
-func (i Install) UpgradeCommand() string {
+func (i Install) upgradeArgs() []string {
 	switch i {
 	case Homebrew:
-		return "brew upgrade revenuecat/tap/rc"
+		return []string{"brew", "upgrade", "revenuecat/tap/rc"}
 	case NPMGlobal:
-		return "npm i -g @revenuecat/cli"
+		return []string{"npm", "i", "-g", "@revenuecat/cli@latest"}
 	case NPMLocal:
-		return "npm i @revenuecat/cli@latest"
+		return []string{"npm", "i", "@revenuecat/cli@latest"}
 	case NPX:
-		return "npx @revenuecat/cli@latest"
-	default:
-		return ""
+		return []string{"npx", "--yes", "@revenuecat/cli@latest", "--version"}
 	}
+	return nil
+}
+
+func (i Install) UpgradeCommand() string {
+	return strings.Join(i.upgradeArgs(), " ")
 }

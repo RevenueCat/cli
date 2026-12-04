@@ -126,20 +126,14 @@ Agent-friendly entrypoints:
 
 	// bare rc → state-aware getting-started; rc --help lists every command.
 	// --all falls through to help instead of the home screen
-	var skipUpdate string
-	root.Flags().StringVar(&skipUpdate, "skip-update", "", "hide the update notice for this version")
 	root.RunE = func(cmd *cobra.Command, _ []string) error {
 		rt := RuntimeFrom(cmd.Context())
-		if cmd.Flags().Changed("skip-update") {
-			return skipHomeUpdate(rt, skipUpdate)
-		}
 		if rt.Globals.ShowAll {
 			return cmd.Help()
 		}
 		writeHomeScreen(cmd.OutOrStdout(), rt)
 		maybeNudgeSkillsInstall(rt)
-		maybeShowHomeUpdate(rt)
-		return nil
+		return maybeShowHomeUpdate(rt)
 	}
 
 	// Each command declares its help group here; GroupID lives on the command
@@ -185,6 +179,7 @@ Agent-friendly entrypoints:
 		{newSchemaCmd(root), "advanced"},
 		{newCommandsCmd(root), "advanced"},
 		{newVersionCmd(), "advanced"},
+		{newUpdateCmd(), "advanced"},
 	}
 	for _, g := range grouped {
 		g.cmd.GroupID = g.group
