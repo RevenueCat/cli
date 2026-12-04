@@ -344,18 +344,28 @@ func validateTargetingCreateCap(body api.TargetingRuleCreate) error {
 	if len(body.Schedule) > 0 {
 		return fmt.Errorf("omit schedule when setting frequency_cap")
 	}
-	var caps []targetingFrequencyCap
-	if err := json.Unmarshal(body.FrequencyCap, &caps); err != nil || len(caps) != 1 {
+	var caps []map[string]json.RawMessage
+	if err := json.Unmarshal(body.FrequencyCap, &caps); err != nil || len(caps) != 1 || caps[0] == nil {
 		return fmt.Errorf("frequency_cap must contain exactly one rolling cap")
 	}
 	cap := caps[0]
-	if cap.Mode != "period" {
+	for key := range cap {
+		switch key {
+		case "max", "mode", "window_seconds":
+		default:
+			return fmt.Errorf("unknown frequency_cap field %q", key)
+		}
+	}
+	var mode string
+	if err := json.Unmarshal(cap["mode"], &mode); err != nil || mode != "period" {
 		return fmt.Errorf("frequency_cap mode must be period")
 	}
-	if cap.Max < 1 {
+	var max int64
+	if err := json.Unmarshal(cap["max"], &max); err != nil || max < 1 {
 		return fmt.Errorf("frequency_cap max must be a positive integer")
 	}
-	if cap.WindowSeconds < 60 || cap.WindowSeconds%60 != 0 {
+	var windowSeconds int64
+	if err := json.Unmarshal(cap["window_seconds"], &windowSeconds); err != nil || windowSeconds < 60 || windowSeconds%60 != 0 {
 		return fmt.Errorf("frequency_cap window_seconds must be a positive multiple of 60")
 	}
 	return nil

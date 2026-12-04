@@ -2,6 +2,7 @@ package cli
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 
@@ -64,6 +65,29 @@ func TestTargetingCreateSchemaRequiresExactlyOneCheckpoint(t *testing.T) {
 	checkpoints := fields["checkpoints"].(map[string]any)
 	if checkpoints["minItems"] != 1 || checkpoints["maxItems"] != 1 {
 		t.Fatalf("checkpoint create constraints are missing: %v", checkpoints)
+	}
+}
+
+func TestTargetingCreateSchemaConstrainsRollingCaps(t *testing.T) {
+	root := NewRootCmd("test")
+	config := commandSchema(findCommand(t, root, "targeting create"))["config_fields"].(map[string]any)
+	trigger, ok := config["if"].(map[string]any)
+	if !ok || !slices.Equal(trigger["required"].([]string), []string{"frequency_cap"}) {
+		t.Fatalf("cap constraints must apply only when frequency_cap is present: %v", trigger)
+	}
+	rules := config["then"].(map[string]any)
+	if !slices.Equal(rules["required"].([]string), []string{"rule_type"}) {
+		t.Fatal("capped config must specify the rule type and allow state to come from --state")
+	}
+	fields := rules["properties"].(map[string]any)
+	if fields["rule_type"].(map[string]any)["const"] != "checkpoint" ||
+		!slices.Equal(fields["state"].(map[string]any)["enum"].([]string), []string{"active", "inactive"}) ||
+		fields["schedule"] != false {
+		t.Fatalf("expected a Checkpoint rule, active or inactive state, and no schedule: %v", fields)
+	}
+	cap := config["properties"].(map[string]any)["frequency_cap"].(map[string]any)
+	if !strings.Contains(cap["description"].(string), "--state") {
+		t.Fatal("schema must explain how to supply state outside the config")
 	}
 }
 

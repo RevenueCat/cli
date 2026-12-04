@@ -75,7 +75,7 @@ func targetingConfigFields(create bool) map[string]any {
 		fields["flow_id"] = configField("string", "Flow ID served by a checkpoint rule")
 		fields["frequency_cap"] = map[string]any{
 			"type": "array", "minItems": 1, "maxItems": 1,
-			"description": "Checkpoint rules only. Requires an explicit active or inactive state and an omitted schedule. Omit frequency_cap to create an uncapped rule.",
+			"description": "Checkpoint rules only. Set state to active or inactive in the config or pass --state, which overrides the config value. Omit schedule. Omit frequency_cap to create an uncapped rule.",
 			"items": map[string]any{
 				"type": "object", "required": []string{"max", "mode", "window_seconds"}, "additionalProperties": false,
 				"properties": map[string]any{
@@ -91,7 +91,19 @@ func targetingConfigFields(create bool) map[string]any {
 				"position":      map[string]any{"type": "integer", "minimum": 0, "description": "Priority within the checkpoint"},
 			},
 		}}
-		return map[string]any{"type": "object", "properties": fields, "description": "Legacy: display_name and offering_id required. Checkpoint: rule_type, display_name, audience_id, flow_id, checkpoints required."}
+		return map[string]any{
+			"type": "object", "properties": fields,
+			"description": "Legacy: display_name and offering_id required. Checkpoint: rule_type, display_name, audience_id, flow_id, checkpoints required.",
+			"if":          map[string]any{"required": []string{"frequency_cap"}},
+			"then": map[string]any{
+				"required": []string{"rule_type"},
+				"properties": map[string]any{
+					"rule_type": map[string]any{"const": "checkpoint"},
+					"state":     map[string]any{"enum": []string{"active", "inactive"}},
+					"schedule":  false,
+				},
+			},
+		}
 	}
 	schedule["type"] = []string{"object", "null"}
 	schedule["description"] = "Omit to keep the current schedule. Set null to remove it, or provide UTC timestamps. Offering rules require start_date and state active to serve later; checkpoint rules allow an omitted start_date unless state is scheduled."

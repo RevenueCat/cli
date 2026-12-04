@@ -19,20 +19,27 @@ func TestTargetingCreateFrequencyCap(t *testing.T) {
 		name, config, wantError string
 		approve                 bool
 		status                  int
+		stateFlag               string
 	}{
-		{"preview", checkpoint + `,"state":"active","frequency_cap":` + rollingCapJSON, "--yes", false, 0},
-		{"active", checkpoint + `,"state":"active","frequency_cap":` + rollingCapJSON, "", true, http.StatusCreated},
-		{"inactive", checkpoint + `,"state":"inactive","frequency_cap":` + rollingCapJSON, "", false, http.StatusCreated},
-		{"inactive uncapped", checkpoint, "", false, http.StatusCreated},
-		{"missing state", checkpoint + `,"frequency_cap":` + rollingCapJSON, "explicit active or inactive", true, 0},
-		{"schedule null", checkpoint + `,"state":"active","schedule":null,"frequency_cap":` + rollingCapJSON, "omit schedule", true, 0},
-		{"multiple", checkpoint + `,"state":"active","frequency_cap":[{"max":3,"mode":"period","window_seconds":86400},{"max":1,"mode":"ever"}]`, "exactly one", true, 0},
-		{"null", checkpoint + `,"state":"inactive","frequency_cap":null`, "exactly one", true, 0},
-		{"max zero", checkpoint + `,"state":"inactive","frequency_cap":[{"max":0,"mode":"period","window_seconds":86400}]`, "positive integer", true, 0},
-		{"window seconds", checkpoint + `,"state":"inactive","frequency_cap":[{"max":3,"mode":"period","window_seconds":61}]`, "multiple of 60", true, 0},
-		{"session", checkpoint + `,"state":"active","frequency_cap":[{"max":3,"mode":"session"}]`, "mode must be period", true, 0},
-		{"legacy", `"rule_type":"legacy","state":"inactive","display_name":"Legacy","offering_id":"ofrng1","frequency_cap":` + rollingCapJSON, "only be set on checkpoint", true, 0},
-		{"denied", checkpoint + `,"state":"active","frequency_cap":` + rollingCapJSON, "Cap authoring disabled", true, http.StatusForbidden},
+		{"preview", checkpoint + `,"state":"active","frequency_cap":` + rollingCapJSON, "--yes", false, 0, ""},
+		{"active", checkpoint + `,"state":"active","frequency_cap":` + rollingCapJSON, "", true, http.StatusCreated, ""},
+		{"inactive", checkpoint + `,"state":"inactive","frequency_cap":` + rollingCapJSON, "", false, http.StatusCreated, ""},
+		{"inactive uncapped", checkpoint, "", false, http.StatusCreated, ""},
+		{"active state flag", checkpoint + `,"frequency_cap":` + rollingCapJSON, "", true, http.StatusCreated, "active"},
+		{"inactive state flag", checkpoint + `,"frequency_cap":` + rollingCapJSON, "", false, http.StatusCreated, "inactive"},
+		{"state flag overrides config", checkpoint + `,"state":"scheduled","frequency_cap":` + rollingCapJSON, "", true, http.StatusCreated, "active"},
+		{"invalid effective state", checkpoint + `,"state":"active","frequency_cap":` + rollingCapJSON, "explicit active or inactive", true, 0, "scheduled"},
+		{"missing state", checkpoint + `,"frequency_cap":` + rollingCapJSON, "explicit active or inactive", true, 0, ""},
+		{"schedule null", checkpoint + `,"state":"active","schedule":null,"frequency_cap":` + rollingCapJSON, "omit schedule", true, 0, ""},
+		{"multiple", checkpoint + `,"state":"active","frequency_cap":[{"max":3,"mode":"period","window_seconds":86400},{"max":1,"mode":"ever"}]`, "exactly one", true, 0, ""},
+		{"null", checkpoint + `,"state":"inactive","frequency_cap":null`, "exactly one", true, 0, ""},
+		{"max zero", checkpoint + `,"state":"inactive","frequency_cap":[{"max":0,"mode":"period","window_seconds":86400}]`, "positive integer", true, 0, ""},
+		{"window seconds", checkpoint + `,"state":"inactive","frequency_cap":[{"max":3,"mode":"period","window_seconds":61}]`, "multiple of 60", true, 0, ""},
+		{"session", checkpoint + `,"state":"active","frequency_cap":[{"max":3,"mode":"session"}]`, "mode must be period", true, 0, ""},
+		{"legacy", `"rule_type":"legacy","state":"inactive","display_name":"Legacy","offering_id":"ofrng1","frequency_cap":` + rollingCapJSON, "only be set on checkpoint", true, 0, ""},
+		{"unsupported key", checkpoint + `,"state":"active","frequency_cap":[{"max":3,"mode":"period","window_seconds":86400,"extra":true}]`, `unknown frequency_cap field "extra"`, true, 0, ""},
+		{"noncanonical key", checkpoint + `,"state":"active","frequency_cap":[{"Max":3,"mode":"period","window_seconds":86400}]`, `unknown frequency_cap field "Max"`, true, 0, ""},
+		{"denied", checkpoint + `,"state":"active","frequency_cap":` + rollingCapJSON, "Cap authoring disabled", true, http.StatusForbidden, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			requests := 0
@@ -47,6 +54,12 @@ func TestTargetingCreateFrequencyCap(t *testing.T) {
 				}
 				if wantsCap := strings.Contains(tc.config, `"frequency_cap"`); wantsCap && string(body["frequency_cap"]) != rollingCapJSON || !wantsCap && body["frequency_cap"] != nil {
 					t.Errorf("frequency_cap changed in POST: %s", body["frequency_cap"])
+				}
+				if tc.stateFlag != "" {
+					var state string
+					if err := json.Unmarshal(body["state"], &state); err != nil || state != tc.stateFlag {
+						t.Errorf("state in POST = %s, expected %q", body["state"], tc.stateFlag)
+					}
 				}
 				if _, exists := body["schedule"]; exists {
 					t.Error("capped POST unexpectedly included schedule")
@@ -74,6 +87,9 @@ func TestTargetingCreateFrequencyCap(t *testing.T) {
 			if tc.approve {
 				args = append(args, "--yes")
 			}
+			if tc.stateFlag != "" {
+				args = append(args, "--state", tc.stateFlag)
+			}
 			_, preview, err := runAgentCmd(t, args...)
 			if tc.wantError == "" && err != nil || tc.wantError != "" && (err == nil || !strings.Contains(err.Error(), tc.wantError)) {
 				t.Fatalf("err=%v, expected %q", err, tc.wantError)
@@ -84,6 +100,9 @@ func TestTargetingCreateFrequencyCap(t *testing.T) {
 			}
 			if requests != wantRequests {
 				t.Fatalf("sent %d requests, expected %d", requests, wantRequests)
+			}
+			if tc.status == 0 && tc.name != "preview" && strings.Contains(preview, "Frequency cap") {
+				t.Fatalf("invalid input reached the activation preview: %s", preview)
 			}
 			if tc.name == "preview" && !strings.Contains(preview, "3 per rolling 24h") {
 				t.Fatalf("approval preview missing cap: %s", preview)
