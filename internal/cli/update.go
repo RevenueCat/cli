@@ -99,15 +99,15 @@ func maybeShowHomeUpdate(rt *Runtime) error {
 		check.RefreshInBackground()
 		return nil
 	}
-	choice, err := decide(rt, "Update rc?", nil, []Choice[bool]{
-		{Value: false, Label: "Skip for now", Flag: "--no-input"},
-		{Value: true, Label: "Update now", Flag: "rc update --yes"},
+	choice, err := decide(rt, "Update rc?", nil, []Choice[string]{
+		{Value: "update", Label: "Update now", Flag: "rc update --yes"},
+		{Value: "skip", Label: "Skip for now", Flag: "--no-input"},
 	})
 	if errors.Is(err, huh.ErrUserAborted) {
 		check.RefreshInBackground()
 		return nil
 	}
-	if err != nil || !choice {
+	if err != nil || choice != "update" {
 		check.RefreshInBackground()
 		return err
 	}

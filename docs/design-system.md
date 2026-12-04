@@ -63,7 +63,7 @@ Simple creates stay promptless.
 
 The home screen uses a `Lead` for the version comparison and a `LinkLine`
 for release notes. When the install supports updates, `decide` offers
-**Skip for now** (the default) and **Update now**. Selecting **Update now**
+**Update now** (the default) and **Skip for now**. Selecting **Update now**
 authorizes the displayed command. For scripts, `rc update --check --json`
 checks the version and `rc update --yes --json` authorizes the upgrade.
 
