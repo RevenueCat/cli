@@ -12,6 +12,7 @@ import (
 
 	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/output"
+	"github.com/revenuecat/cli/internal/update"
 )
 
 // Run is the entrypoint used by cmd/rc/main.go. Wraps cobra.Execute() so we
@@ -21,6 +22,12 @@ import (
 // Keeping this here (rather than in main.go) means the JSON error contract
 // lives next to the JSON success contract in output.go.
 func Run(version string) int {
+	if len(os.Args) == 2 && os.Args[1] == update.WorkerArg {
+		if check, err := update.Open(); err == nil {
+			check.Refresh()
+		}
+		return 0
+	}
 	root := NewRootCmd(version)
 	err := root.Execute()
 	if err == nil {

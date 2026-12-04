@@ -71,6 +71,7 @@ rc setup                                                 # one-shot agent-driven
 rc setup google [app-id]                                 # experimental (hidden from --help until the Google OAuth consent screen is verified): local Google sign-in, bootstrap the Play service-account credential, grant package-scoped access, upload to RC
 rc setup apple [app-id]                                  # interactive: App Store Connect sign-in + 2FA, create/upload IAP & ASC keys, vendor number (rc apps apple setup is a hidden alias)
 rc                                                       # bare rc -> getting-started help; --all reveals experimental commands
+rc --skip-update <version>                               # dismiss the update notice for this version on the current install channel
 
 # Auth / meta
 rc auth login                                            # browser OAuth or API key; offers MCP-token import on npx runs; rc login is a hidden alias

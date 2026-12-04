@@ -126,13 +126,19 @@ Agent-friendly entrypoints:
 
 	// bare rc → state-aware getting-started; rc --help lists every command.
 	// --all falls through to help instead of the home screen
+	var skipUpdate string
+	root.Flags().StringVar(&skipUpdate, "skip-update", "", "hide the update notice for this version")
 	root.RunE = func(cmd *cobra.Command, _ []string) error {
-		if RuntimeFrom(cmd.Context()).Globals.ShowAll {
+		rt := RuntimeFrom(cmd.Context())
+		if cmd.Flags().Changed("skip-update") {
+			return skipHomeUpdate(rt, skipUpdate)
+		}
+		if rt.Globals.ShowAll {
 			return cmd.Help()
 		}
-		rt := RuntimeFrom(cmd.Context())
 		writeHomeScreen(cmd.OutOrStdout(), rt)
 		maybeNudgeSkillsInstall(rt)
+		maybeShowHomeUpdate(rt)
 		return nil
 	}
 

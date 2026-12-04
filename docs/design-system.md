@@ -61,6 +61,10 @@ Fields) → **Decisions** (forms with `Answer` receipts) → **Plan** → one
 consent **Confirm** → narrated execution → result **Card** + `Hints`.
 Simple creates stay promptless.
 
+The home screen's optional update message uses a `Lead` for the version
+comparison, a `LinkLine` for release notes, and `Hint` lines for upgrading
+and skipping the displayed version. The home screen stays promptless.
+
 ## Enforcement
 
 - `TestDesignSystemBoundaries` (`internal/cli/design_boundaries_test.go`) —
