@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -61,7 +62,7 @@ func newUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			latest, err := checker.Latest(cmd.Context())
+			latest, err := resolveUpdateTarget(cmd.Context(), checker)
 			if err != nil {
 				return fmt.Errorf("check for an rc update: %w", err)
 			}
@@ -81,6 +82,17 @@ func newUpdateCmd() *cobra.Command {
 	}
 	cmd.Flags().BoolVar(&checkOnly, "check", false, "check for an update")
 	return cmd
+}
+
+func resolveUpdateTarget(ctx context.Context, checker update.Checker) (string, error) {
+	if runtime.GOOS == "windows" && os.Getenv(update.WindowsExecutableEnv) != "" {
+		version := update.StableVersion(os.Getenv(update.WindowsVersionEnv))
+		if version == "" {
+			return "", errors.New("missing approved Windows update version")
+		}
+		return version, nil
+	}
+	return checker.Latest(ctx)
 }
 
 func maybeHintAgentUpdate(rt *Runtime) {
@@ -179,7 +191,7 @@ func writeHomeUpdate(rt *Runtime, status updateStatus) {
 
 func applyCLIUpdate(rt *Runtime, checker update.Checker, status updateStatus) error {
 	command := status.InstallChannel.UpgradeCommand(status.LatestVersion)
-	if deferred, err := deferWindowsUpdate(rt); deferred || err != nil {
+	if deferred, err := deferWindowsUpdate(rt, status.LatestVersion); deferred || err != nil {
 		return WithHint(err, command)
 	}
 	rt.Out.Info("Updating rc…")
@@ -187,15 +199,15 @@ func applyCLIUpdate(rt *Runtime, checker update.Checker, status updateStatus) er
 	if !rt.Globals.JSON && !rt.Globals.Quiet {
 		logs = rt.Out.Stderr()
 	}
-	version, err := checker.Upgrade(rt.Ctx, status.LatestVersion, logs)
+	result, err := checker.Upgrade(rt.Ctx, status.LatestVersion, logs)
 	if err != nil {
 		return WithHint(err, command)
 	}
-	if !update.Newer(version, status.InstalledVersion) {
-		return WithHint(fmt.Errorf("rc is still on version %s", displayVersion(version)), command)
+	if result.Updated && !update.Newer(result.Version, status.InstalledVersion) {
+		return WithHint(fmt.Errorf("rc is still on version %s", displayVersion(result.Version)), command)
 	}
-	status = cliUpdateStatus(status.InstallChannel, version, status.LatestVersion)
-	status.Updated = true
+	status = cliUpdateStatus(status.InstallChannel, result.Version, status.LatestVersion)
+	status.Updated = result.Updated
 	return renderUpdateStatus(rt, status)
 }
 
@@ -215,7 +227,7 @@ func renderUpdateStatus(rt *Runtime, status updateStatus) error {
 
 func displayVersion(version string) string { return strings.TrimPrefix(version, "v") }
 
-func deferWindowsUpdate(rt *Runtime) (bool, error) {
+func deferWindowsUpdate(rt *Runtime, version string) (bool, error) {
 	if runtime.GOOS != "windows" || os.Getenv(update.WindowsExecutableEnv) != "" {
 		return false, nil
 	}
@@ -243,7 +255,11 @@ func deferWindowsUpdate(rt *Runtime) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if err := json.NewEncoder(f).Encode(args); err != nil {
+	requestData := struct {
+		Args    []string `json:"args"`
+		Version string   `json:"version"`
+	}{Args: args, Version: version}
+	if err := json.NewEncoder(f).Encode(requestData); err != nil {
 		_ = f.Close()
 		_ = os.Remove(request)
 		return false, err

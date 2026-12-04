@@ -20,6 +20,7 @@ const (
 	WorkerArg            = "--internal-refresh-update-cache"
 	WindowsRequestEnv    = "RC_INTERNAL_UPDATE_REQUEST"
 	WindowsExecutableEnv = "RC_INTERNAL_UPDATE_EXECUTABLE"
+	WindowsVersionEnv    = "RC_INTERNAL_UPDATE_VERSION"
 	cacheTTL             = 24 * time.Hour
 	retryDelay           = time.Hour
 	checkTimeout         = 5 * time.Second

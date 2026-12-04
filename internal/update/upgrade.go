@@ -11,26 +11,31 @@ import (
 	"strings"
 )
 
-func (c Checker) Upgrade(ctx context.Context, version string, logs io.Writer) (string, error) {
+type UpgradeResult struct {
+	Version string
+	Updated bool
+}
+
+func (c Checker) Upgrade(ctx context.Context, version string, logs io.Writer) (UpgradeResult, error) {
 	args := c.Install.upgradeArgs(version)
 	if len(args) == 0 {
-		return "", errors.New("this installation can't be updated through a package manager")
+		return UpgradeResult{}, errors.New("this installation can't be updated through a package manager")
 	}
 	if err := os.MkdirAll(c.dir, 0o700); err != nil {
-		return "", err
+		return UpgradeResult{}, err
 	}
 	lock, err := os.OpenFile(filepath.Join(c.dir, "upgrade.lock"), os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
-		return "", err
+		return UpgradeResult{}, err
 	}
 	defer lock.Close()
 	if !tryLock(lock) {
-		return "", errors.New("an rc update is already running")
+		return UpgradeResult{}, errors.New("an rc update is already running")
 	}
 
 	executable, err := filepath.EvalSymlinks(c.installPath)
 	if err != nil {
-		return "", err
+		return UpgradeResult{}, err
 	}
 	manager := args[0]
 	if c.Install == Homebrew {
@@ -41,34 +46,51 @@ func (c Checker) Upgrade(ctx context.Context, version string, logs io.Writer) (s
 	}
 	cmd := exec.CommandContext(ctx, manager, args[1:]...)
 	var launcher string
+	var installed string
 	if c.Install == NPMGlobal {
 		modules := npmModulesDir(executable)
 		prefix := globalNPMPrefix(modules)
 		if prefix == "" {
-			return "", errors.New("could not verify the global npm installation")
+			return UpgradeResult{}, errors.New("could not verify the global npm installation")
 		}
 		cmd.Env = append(os.Environ(), "npm_config_prefix="+prefix)
 		launcher = npmLauncher(modules)
+		// The installed version may have changed while the picker was open.
+		installed, err = commandVersion(exec.CommandContext(ctx, "node", launcher, "--version"))
+		if err != nil {
+			return UpgradeResult{}, fmt.Errorf("check the installed npm version: %w", err)
+		}
+		if !Newer(version, installed) {
+			return UpgradeResult{Version: installed}, nil
+		}
 	}
 	if logs != nil {
 		cmd.Stdout, cmd.Stderr = logs, logs
 		if err := cmd.Run(); err != nil {
-			return "", fmt.Errorf("run %s: %w", args[0], err)
+			return UpgradeResult{}, fmt.Errorf("run %s: %w", args[0], err)
 		}
 	} else if _, err := cmd.Output(); err != nil {
-		return "", commandError(cmd, err)
+		return UpgradeResult{}, commandError(cmd, err)
 	}
 
 	if c.Install == Homebrew {
 		prefix, err := exec.CommandContext(ctx, cmd.Path, "--prefix", "revenuecat/tap/rc").Output()
 		if err != nil {
-			return "", fmt.Errorf("find the updated Homebrew installation: %w", err)
+			return UpgradeResult{}, fmt.Errorf("find the updated Homebrew installation: %w", err)
 		}
 		executable := filepath.Join(strings.TrimSpace(string(prefix)), "bin", "rc")
-		return commandVersion(exec.CommandContext(ctx, executable, "--version"))
+		actual, err := commandVersion(exec.CommandContext(ctx, executable, "--version"))
+		return UpgradeResult{Version: actual, Updated: err == nil}, err
 	}
 	// npm can move a platform binary between nested and hoisted dependencies.
-	return commandVersion(exec.CommandContext(ctx, "node", launcher, "--version"))
+	actual, err := commandVersion(exec.CommandContext(ctx, "node", launcher, "--version"))
+	if err != nil {
+		return UpgradeResult{}, err
+	}
+	if !Newer(actual, installed) {
+		return UpgradeResult{}, fmt.Errorf("rc is still on version %s", strings.TrimPrefix(actual, "v"))
+	}
+	return UpgradeResult{Version: actual, Updated: true}, nil
 }
 
 func commandVersion(cmd *exec.Cmd) (string, error) {

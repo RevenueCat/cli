@@ -78,6 +78,10 @@ func npmLauncher(modules string) string {
 
 func globalNPMPrefix(modules string) string {
 	root := filepath.Dir(modules)
+	// A project can link a local CLI from a sibling bin directory.
+	if _, err := os.Lstat(filepath.Join(root, "package.json")); !os.IsNotExist(err) {
+		return ""
+	}
 	launcher, err := os.Stat(npmLauncher(modules))
 	if err != nil || !launcher.Mode().IsRegular() {
 		return ""

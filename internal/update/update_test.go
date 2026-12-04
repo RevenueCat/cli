@@ -69,6 +69,12 @@ func TestDetectInstall(t *testing.T) {
 			t.Errorf("detectInstall(%q) = %q, want %q", exe, got, want)
 		}
 	}
+	if err := os.WriteFile(filepath.Join(globalRoot, "package.json"), []byte(`{"name":"a-project"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := detectInstall(filepath.Join(globalRoot, platformPackage)); got != ProjectPackage {
+		t.Errorf("project with a sibling launcher = %q, want %q", got, ProjectPackage)
+	}
 	if runtime.GOOS != "windows" {
 		if err := os.WriteFile(brewExe, nil, 0o600); err != nil {
 			t.Fatal(err)

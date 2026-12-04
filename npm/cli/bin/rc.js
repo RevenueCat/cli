@@ -52,12 +52,16 @@ function runWindows(executable, args, env) {
 
     // npm can replace the installed executable once it exits. Running the
     // update from a temporary copy keeps the exit status and JSON synchronous.
-    const upgradeArgs = JSON.parse(fs.readFileSync(request, "utf8"));
+    const { args: upgradeArgs, version } = JSON.parse(fs.readFileSync(request, "utf8"));
     const temp = fs.mkdtempSync(path.join(os.tmpdir(), "rc-upgrade-"));
     try {
       const copy = path.join(temp, "rc.exe");
       fs.copyFileSync(executable, copy);
-      return runBinary(copy, upgradeArgs, { ...env, RC_INTERNAL_UPDATE_EXECUTABLE: executable });
+      return runBinary(copy, upgradeArgs, {
+        ...env,
+        RC_INTERNAL_UPDATE_EXECUTABLE: executable,
+        RC_INTERNAL_UPDATE_VERSION: version,
+      });
     } finally {
       fs.rmSync(temp, { recursive: true, force: true });
     }
