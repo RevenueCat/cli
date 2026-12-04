@@ -227,12 +227,6 @@ rc targeting create (--name <name> --offering <offering-id> [--state inactive|ac
 rc targeting update <id> --config <json-file>           # partial update of an Offering or checkpoint rule
 rc targeting delete <id> [--force]                      # active or scheduled rules require --force; confirmation/--yes
 
-To create a capped Checkpoint rule, set `frequency_cap` in the create config to one rolling
-cap, for example `[{"max":3,"mode":"period","window_seconds":86400}]`. Set
-`state` explicitly to `inactive` or `active` and omit `schedule`. Active creation
-requires confirmation and server eligibility. Use `rc targeting show <id>` to
-read back the saved cap.
-
 Legacy Offering rules use `state: "active"` with a future `schedule.start_date` to
 start serving later. The API reports their state as `active` before that date,
 but targeting skips them until the scheduled window. The `scheduled` state is
