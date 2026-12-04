@@ -16,6 +16,7 @@ func TestExperimentAudienceChangeLabel(t *testing.T) {
 		{api.ExperimentIterationAudienceChange{Previous: named("US users"), Current: named("EU users")}, "US users → EU users"},
 		{api.ExperimentIterationAudienceChange{Previous: named("US users"), Current: named("US users")}, "US users (rules changed)"},
 		{api.ExperimentIterationAudienceChange{Previous: &api.ExperimentPinnedAudience{}, Current: &api.ExperimentPinnedAudience{}}, "custom rules (rules changed)"},
+		{api.ExperimentIterationAudienceChange{Previous: nil, Current: named(" ")}, "All eligible customers → unnamed saved audience"},
 	} {
 		if got := experimentAudienceChangeLabel(&tc.change); got != tc.want {
 			t.Errorf("experimentAudienceChangeLabel(%+v) = %q, want %q", tc.change, got, tc.want)

@@ -110,8 +110,13 @@ func pinnedAudienceLabel(audience *api.ExperimentPinnedAudience) string {
 	if audience == nil {
 		return "All eligible customers"
 	}
-	if audience.Name == nil || *audience.Name == "" {
+	// Custom rules have no name. A saved audience can have a blank name from
+	// before names were required.
+	if audience.Name == nil {
 		return "custom rules"
+	}
+	if strings.TrimSpace(*audience.Name) == "" {
+		return "unnamed saved audience"
 	}
 	return *audience.Name
 }
