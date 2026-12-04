@@ -793,7 +793,7 @@ func starterPromptByID(id string) string {
 			return p.Prompt
 		}
 	}
-	return "Use the create-revenuecat-project skill to set up RevenueCat for the app in this directory."
+	return "Use the project-setup skill to set up RevenueCat for the app in this directory."
 }
 
 func pickSetupAgent(fl *tui.Flow, agents []agentClient) (*agentClient, error) {

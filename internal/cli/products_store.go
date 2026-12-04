@@ -101,9 +101,10 @@ localizations are App Review submission requirements, not creation blockers —
 each warning prints a hint naming the exact CSV column or JSON field that
 clears it.
 
-For App Store subscriptions, --equalize-base-territory <TERRITORY> fills missing
-territory prices from a base territory (e.g. US) during apply. After applying,
-each product's live readiness is reported (see rc products store apply --help).`,
+For App Store subscriptions and Google Play products, --equalize-base-territory
+<TERRITORY> fills territories that have no price from a base territory (e.g. US)
+during apply; existing prices are kept. After applying, each product's live
+readiness is reported (see rc products store apply --help).`,
 		Example: `  rc products store sync app_abc
   rc products store sync app_abc --file catalog.csv
   rc products store sync app_abc --file catalog.csv --equalize-base-territory US
@@ -163,8 +164,9 @@ store_state.review_information.notes in JSON); group display names via the
 app_store_subscription_group_localized_name CSV column. A placeholder review
 screenshot is uploaded automatically; replace it before submitting to Apple.
 
-For App Store subscriptions, --equalize-base-territory <TERRITORY> (e.g. US)
-fills missing territory prices from a base territory during apply.`,
+For App Store subscriptions and Google Play products, --equalize-base-territory
+<TERRITORY> (e.g. US) fills territories that have no price from a base territory
+during apply; existing prices are kept.`,
 		Example: `  rc products store plan app_abc --file catalog.csv --json --no-input
   cat desired-states.json | rc products store plan app_abc --file - --input-format json --json --no-input`,
 		Args: cobra.MaximumNArgs(1),

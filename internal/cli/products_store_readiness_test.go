@@ -142,15 +142,18 @@ func TestReadinessNextActionsAndWarnings(t *testing.T) {
 		t.Errorf("missing metadata should mention the screenshot command, got %v", missing.NextActions)
 	}
 
-	// A Play product must not be told to use the App Store-only equalize flag.
 	playState := liveState("ok", nil, map[string]bool{"US": true, "GB": true}, map[string]api.TerritoryPrice{"US": {AmountMicros: 1, Currency: "USD"}})
 	playState.Store = "play_store"
 	play := classifyProductReadiness("prod", playState, nil)
-	if anyContains(play.NextActions, "--equalize-base-territory") {
-		t.Errorf("Play product should not suggest the App Store equalize flag, got %v", play.NextActions)
+	if !anyContains(play.NextActions, "--equalize-base-territory") {
+		t.Errorf("unpriced Play product should suggest --equalize-base-territory, got %v", play.NextActions)
 	}
-	if !anyContains(play.NextActions, "usd_price") {
-		t.Errorf("Play product should get Play-specific pricing guidance, got %v", play.NextActions)
+
+	billingState := liveState("ok", nil, map[string]bool{"US": true, "GB": true}, map[string]api.TerritoryPrice{"US": {AmountMicros: 1, Currency: "USD"}})
+	billingState.Store = "rc_billing"
+	billing := classifyProductReadiness("prod", billingState, nil)
+	if anyContains(billing.NextActions, "--equalize-base-territory") {
+		t.Errorf("Web Billing product should not suggest --equalize-base-territory, got %v", billing.NextActions)
 	}
 
 	ready := classifyProductReadiness("prod", liveState("ok", strPtr("APPROVED"), map[string]bool{"US": true}, priced), nil)
@@ -225,7 +228,8 @@ func (f readerFunc) Get(ctx context.Context, projectID, productID string) (*api.
 func TestDesiredStates_EqualizeBaseTerritory(t *testing.T) {
 	input := `{"desired_states":[
 		{"store":"app_store","create_revenuecat_product":{"store_identifier":"a","type":"subscription","display_name":"A","title":"A"},"common":{"duration":"P1M"}},
-		{"store":"app_store","create_revenuecat_product":{"store_identifier":"b","type":"subscription","display_name":"B","title":"B"},"common":{"pricing":{"territory_prices":{"US":{"amount_micros":9990000,"currency":"USD"}}}}}
+		{"store":"app_store","create_revenuecat_product":{"store_identifier":"b","type":"subscription","display_name":"B","title":"B"},"common":{"pricing":{"territory_prices":{"US":{"amount_micros":9990000,"currency":"USD"}}}}},
+		{"store":"play_store","product_id":"prod_play"}
 	]}`
 	opts := storeStateInputOptions{file: "-", inputFormat: "json", equalizeBaseTerritory: "us"}
 	rt := &Runtime{Globals: &Globals{NoInput: true}}
@@ -233,15 +237,18 @@ func TestDesiredStates_EqualizeBaseTerritory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(states) != 2 {
-		t.Fatalf("expected 2 states, got %d", len(states))
+	if len(states) != 3 {
+		t.Fatalf("expected 3 states, got %d", len(states))
 	}
 	for i, state := range states {
 		pricing, ok := state.Common["pricing"].(map[string]any)
 		if !ok {
 			t.Fatalf("state %d missing pricing map", i)
 		}
-		eq, ok := pricing["equalize_missing_subscription_prices"].(map[string]any)
+		if _, ok := pricing["equalize_missing_subscription_prices"]; ok {
+			t.Fatalf("state %d uses the deprecated equalize directive, which replaces existing prices", i)
+		}
+		eq, ok := pricing["equalize_missing_product_prices"].(map[string]any)
 		if !ok {
 			t.Fatalf("state %d missing equalize directive", i)
 		}

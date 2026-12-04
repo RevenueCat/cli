@@ -272,7 +272,7 @@ Skills don't run on install; the agent selects one when a request matches its
 description. You can also name one explicitly:
 
 ```text
-Use the create-revenuecat-project skill to make the app in this directory
+Use the project-setup skill to make the app in this directory
 RevenueCat Test Store-ready end to end, then report every production-store
 stage separately.
 ```

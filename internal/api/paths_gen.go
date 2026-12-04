@@ -14,6 +14,10 @@ func pathAppStoreKitConfig(projectID string, appID string) string {
 	return encodePath("projects", projectID, "apps", appID, "store_kit_config")
 }
 
+func pathAppStoreStateReviewScreenshots(projectID string, appID string) string {
+	return encodePath("projects", projectID, "apps", appID, "store_state", "review_screenshots")
+}
+
 func pathApps(projectID string) string {
 	return encodePath("projects", projectID, "apps")
 }
@@ -280,14 +284,6 @@ func pathProductPrices(projectID string, productID string) string {
 
 func pathProductStoreState(projectID string, productID string) string {
 	return encodePath("projects", projectID, "products", productID, "store_state")
-}
-
-func pathProductStoreStateOperation(projectID string, productID string, operationID string) string {
-	return encodePath("projects", projectID, "products", productID, "store_state", operationID)
-}
-
-func pathProductStoreStateScreenshotUpload(projectID string, productID string) string {
-	return encodePath("projects", projectID, "products", productID, "store_state", "screenshot_upload")
 }
 
 func pathProductTestStorePrices(projectID string, productID string) string {

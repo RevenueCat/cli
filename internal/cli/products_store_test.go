@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/revenuecat/cli/internal/api"
 )
 
 func TestProductsStoreSync_PlanOnlyNeverApplies(t *testing.T) {
@@ -135,6 +137,98 @@ func runStoreSync(t *testing.T, planOnly bool) (requests []string, stdout, stder
 	root.SetArgs(args)
 	err = root.ExecuteContext(context.Background())
 	return requests, out.String(), errOut.String(), err
+}
+
+func TestProductsStoreScreenshot_AttachesThroughPlan(t *testing.T) {
+	for _, planOnly := range []bool{false, true} {
+		requests, stdout, stderr, desired, err := runStoreScreenshot(t, planOnly)
+		if err != nil {
+			t.Fatalf("plan-only=%v execute: %v\nstderr: %s", planOnly, err, stderr)
+		}
+		joined := strings.Join(requests, "\n")
+		if strings.Contains(joined, "POST /projects/proj/products/prod_1/store_state") {
+			t.Fatalf("plan-only=%v wrote through the direct store-state endpoints: %v", planOnly, requests)
+		}
+		if !strings.Contains(joined, "POST /projects/proj/apps/app/store_state/review_screenshots") {
+			t.Fatalf("plan-only=%v did not stage the screenshot: %v", planOnly, requests)
+		}
+		if got := strings.Contains(joined, "/actions/apply"); got == planOnly {
+			t.Fatalf("plan-only=%v apply requested = %v: %v", planOnly, got, requests)
+		}
+		if len(desired.DesiredStates) != 1 {
+			t.Fatalf("plan-only=%v desired states = %+v", planOnly, desired)
+		}
+		state := desired.DesiredStates[0]
+		review, _ := state.StoreState["review_information"].(map[string]any)
+		screenshot, _ := review["screenshot"].(map[string]any)
+		if state.ProductID != "prod_1" || state.Store != "app_store" || screenshot["asset_id"] != "rss_1" {
+			t.Fatalf("plan-only=%v desired state = %+v", planOnly, state)
+		}
+		if !strings.Contains(stdout, "plan_123") {
+			t.Fatalf("plan-only=%v output missing plan ID: %s", planOnly, stdout)
+		}
+	}
+}
+
+func runStoreScreenshot(t *testing.T, planOnly bool) (requests []string, stdout, stderr string, desired api.StoreStatePlanCreate, err error) {
+	t.Helper()
+	getCount := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests = append(requests, r.Method+" "+r.URL.Path)
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/projects/proj/products/prod_1":
+			_, _ = io.WriteString(w, `{"id":"prod_1","object":"product","app_id":"app","store_identifier":"com.example.pro","type":"subscription","created_at":1}`)
+		case "/projects/proj/products/prod_1/store_state":
+			_, _ = io.WriteString(w, `{"project_id":"proj","product_id":"prod_1","store":"app_store","store_status":{"status":"ok","raw_store_status":"APPROVED"}}`)
+		case "/projects/proj/apps/app/store_state/review_screenshots":
+			var body api.StoreStateReviewScreenshotCreate
+			if decodeErr := json.NewDecoder(r.Body).Decode(&body); decodeErr != nil || body.ContentType != "image/png" || body.Filename != "review.png" {
+				http.Error(w, "unexpected screenshot body", http.StatusBadRequest)
+				return
+			}
+			w.WriteHeader(http.StatusCreated)
+			_, _ = io.WriteString(w, `{"object":"product_store_state_review_screenshot","id":"rss_1","filename":"review.png","file_size":8,"source_file_checksum":"abc"}`)
+		case "/projects/proj/store_state/plans":
+			if decodeErr := json.NewDecoder(r.Body).Decode(&desired); decodeErr != nil {
+				http.Error(w, "bad plan body", http.StatusBadRequest)
+				return
+			}
+			w.WriteHeader(http.StatusCreated)
+			_, _ = io.WriteString(w, `{"id":"plan_123","object":"product_store_state_plan","status":"draft"}`)
+		case "/projects/proj/store_state/plans/plan_123/actions/plan", "/projects/proj/store_state/plans/plan_123/actions/apply":
+			w.WriteHeader(http.StatusAccepted)
+			_, _ = io.WriteString(w, `{"id":"plan_123","object":"product_store_state_plan","status":"queued","polling_url":"/poll"}`)
+		case "/projects/proj/store_state/plans/plan_123":
+			getCount++
+			status, applyStatus := "planned", "pending"
+			if getCount > 1 {
+				status, applyStatus = "applied", "applied"
+			}
+			_, _ = fmt.Fprintf(w, `{"id":"plan_123","object":"product_store_state_plan","status":%q,"has_changes":true,"actions":["apply","discard"],"summary":{"products_added":0,"products_modified":1,"products_unchanged":0},"desired_states":[],"plan_items":[{"product_id":"prod_1","app_id":"app","store_identifier":"com.example.pro","action":"update","diff":[{"field":"store_state.review_information.screenshot","from_value":null,"to_value":"review.png"}],"warnings":[],"error_message":null,"apply_status":%q,"apply_error_message":null}],"error_message":null,"warnings":[]}`, status, applyStatus)
+		default:
+			http.Error(w, "unexpected request", http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	file := filepath.Join(t.TempDir(), "review.png")
+	if writeErr := os.WriteFile(file, []byte("\x89PNG\r\n\x1a\n"), 0o600); writeErr != nil {
+		t.Fatal(writeErr)
+	}
+	t.Setenv("RC_CONFIG_DIR", t.TempDir())
+	t.Setenv("RC_BASE_URL", srv.URL)
+	var out, errOut bytes.Buffer
+	root := NewRootCmd("test")
+	root.SetOut(&out)
+	root.SetErr(&errOut)
+	args := []string{"products", "store", "screenshot", "prod_1", "--file", file, "--api-key", "sk_test", "--project-id", "proj", "--no-input", "--yes", "--json"}
+	if planOnly {
+		args = append(args, "--plan-only")
+	}
+	root.SetArgs(args)
+	err = root.ExecuteContext(context.Background())
+	return requests, out.String(), errOut.String(), desired, err
 }
 
 func TestReadStoreStateJSON_AcceptsAllPlanStores(t *testing.T) {

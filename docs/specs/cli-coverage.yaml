@@ -280,11 +280,7 @@ endpoints:
   - method: GET
     path: /projects/{project_id}/products/{product_id}/store_state
   - method: POST
-    path: /projects/{project_id}/products/{product_id}/store_state
-  - method: GET
-    path: /projects/{project_id}/products/{product_id}/store_state/{operation_id}
-  - method: POST
-    path: /projects/{project_id}/products/{product_id}/store_state/screenshot_upload
+    path: /projects/{project_id}/apps/{app_id}/store_state/review_screenshots
   - method: POST
     path: /projects/{project_id}/store_state/plans
   - method: GET

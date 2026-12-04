@@ -26,7 +26,7 @@ func (o *storeStateInputOptions) addFlags(cmd *cobra.Command) {
 	flags := cmd.Flags()
 	flags.StringVarP(&o.file, "file", "f", "", "desired state file, or - for stdin (env: RC_STORE_STATE_FILE)")
 	flags.StringVar(&o.inputFormat, "input-format", "", "input format for stdin or extensionless files: csv or json")
-	flags.StringVar(&o.equalizeBaseTerritory, "equalize-base-territory", "", "equalize missing subscription prices from this base territory (e.g. US); App Store only")
+	flags.StringVar(&o.equalizeBaseTerritory, "equalize-base-territory", "", "fill territories without a price from this base territory's price (e.g. US); keeps existing prices; App Store subscriptions and Google Play products")
 }
 
 func (o *storeStateInputOptions) desiredStates(rt *Runtime, app *api.App, stdin io.Reader) ([]api.StoreStatePlanDesiredState, error) {
@@ -37,13 +37,13 @@ func (o *storeStateInputOptions) desiredStates(rt *Runtime, app *api.App, stdin 
 	if base := strings.ToUpper(strings.TrimSpace(o.equalizeBaseTerritory)); base != "" {
 		injected := false
 		for i := range states {
-			if states[i].Store == "app_store" {
+			if states[i].Store == "app_store" || states[i].Store == "play_store" {
 				injectEqualizeBaseTerritory(&states[i], base)
 				injected = true
 			}
 		}
 		if !injected {
-			return nil, errors.New("--equalize-base-territory applies to App Store desired states, and this input has none")
+			return nil, errors.New("--equalize-base-territory applies to App Store and Google Play desired states, and this input has none")
 		}
 	}
 	return states, nil
@@ -51,6 +51,8 @@ func (o *storeStateInputOptions) desiredStates(rt *Runtime, app *api.App, stdin 
 
 // injectEqualizeBaseTerritory adds an equalization directive under
 // common.pricing without disturbing any territory_prices already set there.
+// equalize_missing_product_prices only fills unpriced territories; the
+// deprecated equalize_missing_subscription_prices replaces existing prices too.
 func injectEqualizeBaseTerritory(state *api.StoreStatePlanDesiredState, base string) {
 	if state.Common == nil {
 		state.Common = map[string]any{}
@@ -60,7 +62,7 @@ func injectEqualizeBaseTerritory(state *api.StoreStatePlanDesiredState, base str
 		pricing = map[string]any{}
 		state.Common["pricing"] = pricing
 	}
-	pricing["equalize_missing_subscription_prices"] = map[string]any{"base_territory": base}
+	pricing["equalize_missing_product_prices"] = map[string]any{"base_territory": base}
 }
 
 func (o *storeStateInputOptions) gatherDesiredStates(rt *Runtime, app *api.App, stdin io.Reader) ([]api.StoreStatePlanDesiredState, error) {

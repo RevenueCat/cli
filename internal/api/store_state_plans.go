@@ -78,6 +78,29 @@ type StoreStatePlanWarning struct {
 	Message  string `json:"message"`
 }
 
+type StoreStateReviewScreenshotCreate struct {
+	Filename       string `json:"filename"`
+	ContentType    string `json:"content_type"`
+	FileDataBase64 string `json:"file_data_base64"`
+}
+
+// StoreStateReviewScreenshot is a review screenshot staged in RevenueCat. A
+// plan attaches it to a product through
+// store_state.review_information.screenshot.asset_id.
+type StoreStateReviewScreenshot struct {
+	ID                 string `json:"id"`
+	Object             string `json:"object"`
+	Filename           string `json:"filename"`
+	FileSize           int64  `json:"file_size"`
+	SourceFileChecksum string `json:"source_file_checksum"`
+}
+
+func (s *StoreStatePlansService) CreateReviewScreenshot(ctx context.Context, projectID, appID string, body StoreStateReviewScreenshotCreate) (*StoreStateReviewScreenshot, error) {
+	var out StoreStateReviewScreenshot
+	err := s.c.do(ctx, http.MethodPost, pathAppStoreStateReviewScreenshots(projectID, appID), body, &out)
+	return &out, err
+}
+
 func (s *StoreStatePlansService) Create(ctx context.Context, projectID string, body StoreStatePlanCreate) (*StoreStatePlanActionResponse, error) {
 	var out StoreStatePlanActionResponse
 	err := s.c.do(ctx, http.MethodPost, pathStoreStatePlans(projectID), body, &out)

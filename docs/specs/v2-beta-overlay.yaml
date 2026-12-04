@@ -435,82 +435,18 @@ paths:
       responses:
         '200':
           description: OK
-  /projects/{project_id}/products/{product_id}/store_state/{operation_id}:
-    get:
-      summary: Get a product store state operation
-      description: "Polls status/result of async operation started by POST /store_state.\n\
-        \ This endpoint requires the following permission(s): <code>project_configuration:products:read</code>.\
-        \ This endpoint belongs to the <strong>Project Configuration</strong> domain,\
-        \ which has a default rate limit of <strong>60 requests per minute</strong>."
-      operationId: get-product-store-state-operation
-      x-revenuecat-rate-limiting-domain: project_configuration
-      x-scopes:
-      - project_configuration:products:read
-      x-release-status: development
-      x-revenuecat-mcp-include: true
-      x-revenuecat-mcp-return-as-json: true
-      x-revenuecat-mcp-description: 'Polls the async operation created by set-product-store-state.
-
-        Keep polling until terminal status: - succeeded: operation completed - failed:
-        inspect error_message, adjust input, and retry the set call'
-      x-revenuecat-release-gatekeeping: false
-      tags:
-      - Product
-      parameters:
-      - name: project_id
-        description: ID of the project
-        required: true
-        in: path
-        schema:
-          type: string
-          maxLength: 255
-          example: proj1ab2c3d4
-      - name: product_id
-        description: ID of the product
-        required: true
-        in: path
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 255
-          example: prod1a2b3c4d5
-      - name: operation_id
-        description: ID of the operation
-        required: true
-        in: path
-        schema:
-          type: string
-          format: uuid
-          example: 4d5c046e-fadd-4d91-bd78-744fe44d314d
-      responses:
-        '200':
-          description: OK
-  /projects/{project_id}/products/{product_id}/store_state/screenshot_upload:
+  /projects/{project_id}/apps/{app_id}/store_state/review_screenshots:
     post:
-      summary: Reserve a product store state screenshot upload
-      description: "Reserves an App Store Connect review screenshot upload slot for\
-        \ an existing\nproduct and returns upload operations that the client can use\
-        \ to upload\nscreenshot bytes directly to Apple.\n\nAfter upload, pass `screenshot_id`\
-        \ and `source_file_checksum` in\n`POST /store_state` under `store_state.review_information.screenshot`.\n\
-        \ This endpoint requires the following permission(s): <code>project_configuration:products:read_write</code>.\
+      summary: Upload a product store state review screenshot
+      description: "Stages an Apple review screenshot in RevenueCat storage for an\
+        \ App Store\napp and returns an `asset_id` that can be referenced from a product\
+        \ store\nstate plan.\n This endpoint requires the following permission(s): <code>project_configuration:products:read_write</code>.\
         \ This endpoint belongs to the <strong>Project Configuration</strong> domain,\
         \ which has a default rate limit of <strong>60 requests per minute</strong>."
-      operationId: upload-product-store-state-screenshot
+      operationId: create-product-store-state-review-screenshot
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
       - project_configuration:products:read_write
-      x-release-status: development
-      x-revenuecat-mcp-include: true
-      x-revenuecat-mcp-description: 'Reserves an App Store Connect review screenshot
-        slot and returns upload_operations.
-
-        Important: this tool does not upload bytes. Use each returned upload operation
-        to upload the file (including chunked uploads when multiple operations are
-        returned).
-
-        After upload completes, pass screenshot_id and source_file_checksum to set-product-store-state
-        under store_state.review_information.screenshot.'
-      x-revenuecat-release-gatekeeping: false
       tags:
       - Product
       parameters:
@@ -522,18 +458,17 @@ paths:
           type: string
           maxLength: 255
           example: proj1ab2c3d4
-      - name: product_id
-        description: ID of the product
+      - name: app_id
+        description: ID of the app
         required: true
         in: path
         schema:
           type: string
-          minLength: 1
           maxLength: 255
-          example: prod1a2b3c4d5
+          example: app1a2b3c4
       responses:
-        '200':
-          description: OK
+        '201':
+          description: Created
   /projects/{project_id}/store_state/plans:
     get:
       summary: List product store state plans

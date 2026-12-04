@@ -16,16 +16,16 @@ import (
 const (
 	officialToolkitSource = "RevenueCat/ai-toolkit"
 	officialToolkitDocs   = "https://www.revenuecat.com/docs/tools/overview"
-	projectSkillTrigger   = "Use the create-revenuecat-project skill to make this app RevenueCat Test Store-ready, then report every later production-store stage separately."
+	projectSkillTrigger   = "Use the project-setup skill to make this app RevenueCat Test Store-ready, then report every later production-store stage separately."
 )
 
 var defaultToolkitSkills = []string{
-	"create-revenuecat-project",
+	"project-setup",
 	"integrate-revenuecat",
-	"revenuecat-cli",
-	"revenuecat-paywall",
-	"revenuecat-store-state",
-	"revenuecat-status",
+	"cli",
+	"paywall",
+	"product-store-state",
+	"status",
 }
 
 var defaultToolkitAgents = []string{
@@ -51,17 +51,17 @@ func revenueCatStarterPrompts() []starterPrompt {
 		{
 			ID:     "test-store-ready",
 			Title:  "Make this app Test Store-ready",
-			Prompt: "Use the create-revenuecat-project skill to inspect the app in this directory, create my RevenueCat account if needed, and make this app Test Store-ready. The outcome is a user experience, not a test assertion: a user in a normal dev run can find an Upgrade entry in the app's navigation, open the RevenueCat paywall, complete a purchase, and see the entitlement unlock. Acceptance: build and install the app, then hand ME a 30-second checklist to tap through (launch, find Upgrade, purchase, confirm unlock) and wait for my confirmation — do not puppet the simulator UI yourself, and do not claim completion from CLI or log evidence alone. Build whatever that requires: project, Test Store products and prices, entitlement, offering and packages, dashboard paywall, Purchases and RevenueCatUI dependencies, and app code. Configure RevenueCat with the test_ key on every normal dev launch — the test_ key decides WHICH environment, never WHETHER to configure; do not gate configure() behind debug or test flags. Ask before accepting legal terms and report any incomplete stage explicitly.",
+			Prompt: "Use the project-setup skill to inspect the app in this directory, create my RevenueCat account if needed, and make this app Test Store-ready. The outcome is a user experience, not a test assertion: a user in a normal dev run can find an Upgrade entry in the app's navigation, open the RevenueCat paywall, complete a purchase, and see the entitlement unlock. Acceptance: build and install the app, then hand ME a 30-second checklist to tap through (launch, find Upgrade, purchase, confirm unlock) and wait for my confirmation — do not puppet the simulator UI yourself, and do not claim completion from CLI or log evidence alone. Build whatever that requires: project, Test Store products and prices, entitlement, offering and packages, dashboard paywall, Purchases and RevenueCatUI dependencies, and app code. Configure RevenueCat with the test_ key on every normal dev launch — the test_ key decides WHICH environment, never WHETHER to configure; do not gate configure() behind debug or test flags. Ask before accepting legal terms and report any incomplete stage explicitly.",
 		},
 		{
 			ID:     "connect-apple",
 			Title:  "Connect my Apple account",
-			Prompt: "Continue this app's RevenueCat setup with the Apple stage of the create-revenuecat-project skill. Verify the App Store app and bundle ID, run the read-only Apple check first, then give me the local interactive rc setup apple command for Apple sign-in and 2FA. Verify the missing In-App Purchase and App Store Connect keys are configured without asking me to paste Apple credentials into chat.",
+			Prompt: "Continue this app's RevenueCat setup with the Apple stage of the project-setup skill. Verify the App Store app and bundle ID, run the read-only Apple check first, then give me the local interactive rc setup apple command for Apple sign-in and 2FA. Verify the missing In-App Purchase and App Store Connect keys are configured without asking me to paste Apple credentials into chat.",
 		},
 		{
 			ID:     "sync-store-catalog",
 			Title:  "Sync my product catalog to the stores",
-			Prompt: "Use the revenuecat-store-state skill to create a persisted plan for this project's store products matching its verified Test Store catalog — App Store Connect (subscription groups, prices, availability, localizations) and/or Google Play (base plans, prices, availability), depending on which store apps the project has. For Play, service credentials must already be configured in the RevenueCat dashboard — check first and hand me the dashboard steps if missing. Show me the exact plan and wait for approval before applying that same plan ID. After apply, attach the store products to the existing RevenueCat entitlement and packages, configure the release platform key separately from debug, and report store sandbox verification separately.",
+			Prompt: "Use the product-store-state skill to create a persisted plan for this project's store products matching its verified Test Store catalog — App Store Connect (subscription groups, prices, availability, localizations) and/or Google Play (base plans, prices, availability), depending on which store apps the project has. For Play, service credentials must already be configured in the RevenueCat dashboard — check first and hand me the dashboard steps if missing. Show me the exact plan and wait for approval before applying that same plan ID. After apply, attach the store products to the existing RevenueCat entitlement and packages, configure the release platform key separately from debug, and report store sandbox verification separately.",
 		},
 		{
 			ID:     "integrate-sdk",
@@ -71,7 +71,7 @@ func revenueCatStarterPrompts() []starterPrompt {
 		{
 			ID:     "check-project",
 			Title:  "Check my RevenueCat setup",
-			Prompt: "Use the revenuecat-status skill to audit my RevenueCat project, identify missing or inconsistent configuration, and give me exact recovery steps without changing anything first.",
+			Prompt: "Use the status skill to audit my RevenueCat project, identify missing or inconsistent configuration, and give me exact recovery steps without changing anything first.",
 		},
 	}
 }
@@ -111,7 +111,7 @@ func revenueCatSkillsInstalledFor(a agentClient) (checkable, installed bool) {
 		return false, false
 	}
 	for _, d := range dirs {
-		if _, err := os.Stat(filepath.Join(d, "create-revenuecat-project")); err == nil {
+		if _, err := os.Stat(filepath.Join(d, "project-setup")); err == nil {
 			return true, true
 		}
 	}
@@ -267,7 +267,7 @@ underlying agent or skill pickers. Pass --agent to override the targets or
 
 After installing or updating, start a new agent session or reload the agent so
 it discovers the latest skills. Then ask naturally for RevenueCat setup or name
-the create-revenuecat-project skill explicitly.
+the project-setup skill explicitly.
 
 Set RC_SKILLS_BRANCH to install an unreleased branch for testing. --branch
 overrides the environment variable. Only point it at a branch you trust: skills
@@ -278,7 +278,7 @@ are installed and run by your agent, so an untrusted branch runs untrusted code.
   rc skills install --branch my-feature-branch
   rc skills install --all
   rc skills install --agent codex --yes --no-input
-  rc skills install --skill create-revenuecat-project --yes --no-input`,
+  rc skills install --skill project-setup --yes --no-input`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())

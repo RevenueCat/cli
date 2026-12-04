@@ -41,7 +41,7 @@ func TestSkillsShowsCopyReadyPromptsWithoutJSONDump(t *testing.T) {
 	if stdout.Len() != 0 {
 		t.Fatalf("human skills output dumped JSON: %s", stdout.String())
 	}
-	for _, want := range []string{"Copy one of these starter prompts", "Make this app Test Store-ready", "Connect my Apple account", "Sync my product catalog to the stores", "create-revenuecat-project skill", "integrate-revenuecat skill", "revenuecat-store-state skill", "revenuecat-status skill"} {
+	for _, want := range []string{"Copy one of these starter prompts", "Make this app Test Store-ready", "Connect my Apple account", "Sync my product catalog to the stores", "project-setup skill", "integrate-revenuecat skill", "product-store-state skill", "status skill"} {
 		if !bytes.Contains(stderr.Bytes(), []byte(want)) {
 			t.Errorf("starter prompts missing %q: %s", want, stderr.String())
 		}
@@ -112,7 +112,7 @@ func TestSkillsInstallDelegatesToOfficialToolkit(t *testing.T) {
 	globals := &Globals{JSON: true, NoInput: true, AssumeYes: true}
 	cmd.SetOut(&stdout)
 	cmd.SetErr(&stderr)
-	cmd.SetArgs([]string{"install", "--agent", "codex", "--skill", "create-revenuecat-project"})
+	cmd.SetArgs([]string{"install", "--agent", "codex", "--skill", "project-setup"})
 	cmd.SetContext(WithRuntime(context.Background(), &Runtime{
 		Globals: globals,
 		Out:     output.NewRenderer(&stdout, &stderr, true, true, false, ""),
@@ -120,7 +120,7 @@ func TestSkillsInstallDelegatesToOfficialToolkit(t *testing.T) {
 	if err := cmd.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"skills", "add", officialToolkitSource, "--global", "--agent", "codex", "--skill", "create-revenuecat-project", "--yes"} {
+	for _, want := range []string{"skills", "add", officialToolkitSource, "--global", "--agent", "codex", "--skill", "project-setup", "--yes"} {
 		if !slices.Contains(installer.args, want) {
 			t.Errorf("installer args missing %q: %v", want, installer.args)
 		}

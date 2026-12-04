@@ -178,7 +178,7 @@ rc products store list                                   # list persisted store 
 rc products store show <plan-id>                         # inspect the exact persisted plan from any process
 rc products store apply <plan-id>                        # apply that same reviewed plan; requires confirmation/--yes
 rc products store discard <plan-id>                      # discard without applying; requires confirmation/--yes
-rc products store screenshot <product-id>                # upload an App Review screenshot to App Store Connect for a product
+rc products store screenshot <product-id>                # attach an App Review screenshot through a store plan; requires confirmation/--yes
 
 # Checkpoints (points in the app where Checkpoint rules choose which Flow to show)
 rc checkpoints list                                      # experimental (hidden from --help until Checkpoint rules roll out)

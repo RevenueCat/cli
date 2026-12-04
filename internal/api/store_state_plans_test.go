@@ -74,6 +74,36 @@ func TestStoreStatePlanLifecyclePathsAndBodies(t *testing.T) {
 	}
 }
 
+func TestCreateReviewScreenshot(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/projects/proj/apps/app/store_state/review_screenshots" {
+			t.Fatalf("unexpected request: %s %s", r.Method, r.URL.Path)
+		}
+		var body api.StoreStateReviewScreenshotCreate
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		if body.Filename != "review.png" || body.ContentType != "image/png" || body.FileDataBase64 != "UE5H" {
+			t.Fatalf("unexpected body: %+v", body)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		_, _ = io.WriteString(w, `{"object":"product_store_state_review_screenshot","id":"rss_1","filename":"review.png","file_size":3,"source_file_checksum":"abc"}`)
+	}))
+	t.Cleanup(srv.Close)
+
+	client := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
+	got, err := client.StoreStatePlans.CreateReviewScreenshot(context.Background(), "proj", "app", api.StoreStateReviewScreenshotCreate{
+		Filename: "review.png", ContentType: "image/png", FileDataBase64: "UE5H",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ID != "rss_1" || got.FileSize != 3 {
+		t.Fatalf("unexpected screenshot: %+v", got)
+	}
+}
+
 func equalStringSlices(got, want []string) bool {
 	if len(got) != len(want) {
 		return false

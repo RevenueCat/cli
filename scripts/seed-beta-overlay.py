@@ -30,6 +30,7 @@ import yaml
 PATH_SUBSTRINGS = [
     "/products/{product_id}/store_state",
     "/store_state/plans",
+    "/store_state/review_screenshots",
     "/products/{product_id}/prices",
     "/products/{product_id}/test_store_prices",
     "/experiments",
