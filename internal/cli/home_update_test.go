@@ -16,6 +16,7 @@ import (
 func TestUpdateCheckJSON(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("RC_CONFIG_DIR", dir)
+	t.Setenv(noUpdateNotifierEnv, "1")
 	cache := filepath.Join(dir, "updates", string(update.Standalone))
 	if err := os.MkdirAll(cache, 0o700); err != nil {
 		t.Fatal(err)
@@ -68,17 +69,20 @@ func TestAgentUpdateAdvisory(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		name       string
-		args       []string
-		version    string
-		wantUpdate bool
+		name        string
+		args        []string
+		version     string
+		notifierEnv string
+		wantUpdate  bool
 	}{
-		{"outdated", []string{"version", "--json"}, "1.10.0", true},
-		{"current", []string{"version", "--json"}, "1.11.0", false},
-		{"quiet", []string{"version", "--json", "--quiet"}, "1.10.0", false},
-		{"explicit check", []string{"update", "--check", "--json"}, "1.10.0", false},
+		{"outdated", []string{"version", "--json"}, "1.10.0", "", true},
+		{"current", []string{"version", "--json"}, "1.11.0", "", false},
+		{"quiet", []string{"version", "--json", "--quiet"}, "1.10.0", "", false},
+		{"notifier disabled", []string{"version", "--json"}, "1.10.0", "1", false},
+		{"explicit check", []string{"update", "--check", "--json"}, "1.10.0", "", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(noUpdateNotifierEnv, tc.notifierEnv)
 			var out, stderr strings.Builder
 			cmd := NewRootCmd(tc.version)
 			cmd.SetArgs(tc.args)

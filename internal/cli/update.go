@@ -18,6 +18,8 @@ import (
 	"github.com/revenuecat/cli/internal/update"
 )
 
+const noUpdateNotifierEnv = "RC_NO_UPDATE_NOTIFIER"
+
 type updateStatus struct {
 	InstalledVersion string         `json:"installed_version"`
 	LatestVersion    string         `json:"latest_version"`
@@ -97,7 +99,7 @@ func resolveUpdateTarget(ctx context.Context, checker update.Checker) (string, e
 
 func maybeHintAgentUpdate(rt *Runtime) {
 	path := rt.Globals.CommandPath
-	if rt.Globals.Quiet || rt.CanPrompt() || path == "" || path == "update" ||
+	if updateNotifierDisabled(rt) || rt.CanPrompt() || path == "" || path == "update" ||
 		path == "help" || path == "completion" || strings.HasPrefix(path, "completion.") ||
 		strings.HasPrefix(path, "__complete") {
 		return
@@ -142,7 +144,7 @@ func updateHint(install update.Install, latest string) string {
 }
 
 func maybeShowHomeUpdate(rt *Runtime) error {
-	if rt.Globals.Quiet || !rt.CanPrompt() || !term.IsTerminal(int(os.Stderr.Fd())) {
+	if updateNotifierDisabled(rt) || !rt.CanPrompt() || !term.IsTerminal(int(os.Stderr.Fd())) {
 		return nil
 	}
 	installed := update.StableVersion(rt.Globals.Version)
@@ -176,6 +178,10 @@ func maybeShowHomeUpdate(rt *Runtime) error {
 		return err
 	}
 	return applyCLIUpdate(rt, check, status)
+}
+
+func updateNotifierDisabled(rt *Runtime) bool {
+	return rt.Globals.Quiet || os.Getenv(noUpdateNotifierEnv) == "1"
 }
 
 func writeHomeUpdate(rt *Runtime, status updateStatus) {

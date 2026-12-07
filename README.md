@@ -73,6 +73,9 @@ includes an optional top-level `update` object with the versions and a
 suggested action. Text output puts the hint on stderr. Use `--quiet` to
 suppress update hints.
 
+Set `RC_NO_UPDATE_NOTIFIER=1` to disable background update checks, advisories,
+and the home-screen update picker. Explicit `rc update` commands still work.
+
 ## Quick start
 
 The fastest way in is [`rc setup`](#set-up-in-one-command) above. Prefer to do it
