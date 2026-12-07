@@ -47,18 +47,21 @@ install-hooks:
 		PATH="$(shell go env GOPATH)/bin:$$PATH" lefthook install; \
 	fi
 
-gen: ## Regenerate API types from OpenAPI spec
-	@if ! python3 -c "import yaml" 2>/dev/null; then \
-		echo "Installing pyyaml into /tmp/pyyaml-env ..."; \
-		python3 -m venv /tmp/pyyaml-env && /tmp/pyyaml-env/bin/pip install -q pyyaml; \
-		PYTHON=/tmp/pyyaml-env/bin/python3; \
-	else \
+gen: ## Regenerate API types and client from docs/specs/openapi-cli.yaml
+	@if python3 -c "import yaml" 2>/dev/null; then \
 		PYTHON=python3; \
+	else \
+		PYTHON=/tmp/pyyaml-env/bin/python3; \
+		if [ ! -x $$PYTHON ]; then \
+			echo "Installing pyyaml into /tmp/pyyaml-env ..."; \
+			python3 -m venv /tmp/pyyaml-env && /tmp/pyyaml-env/bin/pip install -q pyyaml; \
+		fi; \
 	fi; \
-	$$PYTHON scripts/preprocess-spec.py docs/specs/v2-developer.yaml /tmp/v2-clean.yaml docs/specs/v2-beta-overlay.yaml && \
-	$$PYTHON scripts/gen-paths.py /tmp/v2-clean.yaml docs/specs/cli-coverage.yaml internal/api/paths_gen.go
+	$$PYTHON scripts/preprocess-spec.py docs/specs/openapi-cli.yaml /tmp/v2-clean.yaml
 	go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen \
 		--config oapi-codegen.yaml /tmp/v2-clean.yaml
+	go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen \
+		--config oapi-codegen-client.yaml /tmp/v2-clean.yaml
 
 preview: ## Render output snapshots to SVGs in docs/previews (brew install charmbracelet/tap/freeze)
 	./scripts/preview.sh

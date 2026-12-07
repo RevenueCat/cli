@@ -1,0 +1,9 @@
+package: api
+generate:
+  client: true
+output: internal/api/client_gen.go
+output-options:
+  name-normalizer: ToCamelCaseWithInitialisms
+  user-templates:
+    client.tmpl: codegen/client.tmpl
+    client-with-responses.tmpl: codegen/client-with-responses.tmpl

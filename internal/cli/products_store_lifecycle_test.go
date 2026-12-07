@@ -26,11 +26,11 @@ func TestProductsStorePlan_ReadsJSONFromStdinAndPersistsPlan(t *testing.T) {
 				t.Fatal(err)
 			}
 			w.WriteHeader(http.StatusCreated)
-			_, _ = io.WriteString(w, `{"id":"plan_123","object":"product_store_state_plan","status":"draft"}`)
-		case "/projects/proj/store_state/plans/plan_123/actions/plan":
+			_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"draft"}`)
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01/actions/plan":
 			w.WriteHeader(http.StatusAccepted)
-			_, _ = io.WriteString(w, `{"id":"plan_123","object":"product_store_state_plan","status":"plan_queued","polling_url":"/poll"}`)
-		case "/projects/proj/store_state/plans/plan_123":
+			_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"plan_queued","polling_url":"/poll"}`)
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01":
 			_, _ = io.WriteString(w, plannedStoreStateJSON("planned", "pending"))
 		default:
 			http.Error(w, "unexpected request", http.StatusNotFound)
@@ -47,7 +47,7 @@ func TestProductsStorePlan_ReadsJSONFromStdinAndPersistsPlan(t *testing.T) {
 	if len(created.DesiredStates) != 1 || created.DesiredStates[0].CreateRevenueCatProduct.AppID != "app" {
 		t.Fatalf("unexpected desired states: %+v", created.DesiredStates)
 	}
-	if !strings.Contains(out, `"id": "plan_123"`) {
+	if !strings.Contains(out, `"id": "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01"`) {
 		t.Fatalf("output does not contain persisted plan ID: %s", out)
 	}
 }
@@ -59,16 +59,16 @@ func TestProductsStoreApply_UsesExistingPlanWithoutRecreatingIt(t *testing.T) {
 		requests = append(requests, r.Method+" "+r.URL.Path)
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
-		case "/projects/proj/store_state/plans/plan_123":
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01":
 			getCount++
 			if getCount == 1 {
 				_, _ = io.WriteString(w, plannedStoreStateJSON("planned", "pending"))
 			} else {
 				_, _ = io.WriteString(w, plannedStoreStateJSON("applied", "applied"))
 			}
-		case "/projects/proj/store_state/plans/plan_123/actions/apply":
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01/actions/apply":
 			w.WriteHeader(http.StatusAccepted)
-			_, _ = io.WriteString(w, `{"id":"plan_123","object":"product_store_state_plan","status":"apply_queued","polling_url":"/poll"}`)
+			_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"apply_queued","polling_url":"/poll"}`)
 		default:
 			http.Error(w, "unexpected request", http.StatusNotFound)
 		}
@@ -76,7 +76,7 @@ func TestProductsStoreApply_UsesExistingPlanWithoutRecreatingIt(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	out, _, err := runStoreLifecycleCommand(t, server.URL, "",
-		"products", "store", "apply", "plan_123", "--yes", "--json", "--no-input")
+		"products", "store", "apply", "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01", "--yes", "--json", "--no-input")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,9 +95,9 @@ func TestProductsStoreApply_NoOpStillVerifiesReadiness(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
-		case "/projects/proj/store_state/plans/plan_123":
-			_, _ = io.WriteString(w, `{"id":"plan_123","object":"product_store_state_plan","status":"planned_and_finished","has_changes":false,"actions":["discard"],"summary":{"products_added":0,"products_modified":0,"products_unchanged":1},"desired_states":[],"plan_items":[{"product_id":"prod_1","app_id":"app","store_identifier":"com.example.pro","action":"no_change","diff":[],"warnings":[],"error_message":null,"apply_status":null,"apply_error_message":null}],"error_message":null,"warnings":[]}`)
-		case "/projects/proj/store_state/plans/plan_123/actions/apply":
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01":
+			_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"planned_and_finished","has_changes":false,"actions":["discard"],"summary":{"products_added":0,"products_modified":0,"products_unchanged":1},"desired_states":[],"plan_items":[{"product_id":"prod_1","app_id":"app","store_identifier":"com.example.pro","action":"no_change","diff":[],"warnings":[],"error_message":null,"apply_status":null,"apply_error_message":null}],"error_message":null,"warnings":[]}`)
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01/actions/apply":
 			applied = true
 			http.Error(w, "no-op plan must not apply", http.StatusInternalServerError)
 		case "/projects/proj/products/prod_1/store_state":
@@ -109,7 +109,7 @@ func TestProductsStoreApply_NoOpStillVerifiesReadiness(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	out, _, err := runStoreLifecycleCommand(t, server.URL, "",
-		"products", "store", "apply", "plan_123", "--yes", "--json", "--no-input")
+		"products", "store", "apply", "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01", "--yes", "--json", "--no-input")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -130,7 +130,7 @@ func TestProductsStoreDiscard_RequiresYesUnderNoInput(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 	_, _, err := runStoreLifecycleCommand(t, server.URL, "",
-		"products", "store", "discard", "plan_123", "--json", "--no-input")
+		"products", "store", "discard", "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01", "--json", "--no-input")
 	if err == nil || !strings.Contains(err.Error(), "pass --yes") {
 		t.Fatalf("error = %v, want --yes guidance", err)
 	}
@@ -166,7 +166,7 @@ func TestProductsStoreApply_BlockerNeverMutates(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 	_, _, err := runStoreLifecycleCommand(t, server.URL, "",
-		"products", "store", "apply", "plan_123", "--yes", "--json", "--no-input")
+		"products", "store", "apply", "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01", "--yes", "--json", "--no-input")
 	if err == nil || !strings.Contains(err.Error(), "blocker warnings") {
 		t.Fatalf("error = %v", err)
 	}
@@ -176,8 +176,8 @@ func TestProductsStoreApply_BlockerNeverMutates(t *testing.T) {
 }
 
 func TestWaitForStoreStatePlan_StopsOnUnexpectedTerminalStatus(t *testing.T) {
-	service := staticStoreStatePlanService{plan: &api.StoreStatePlan{ID: "plan_123", Status: "expired"}}
-	_, err := waitForStoreStatePlan(context.Background(), service, "proj", "plan_123", 0, planningFinished)
+	service := staticStoreStatePlanService{plan: &api.StoreStatePlan{ID: "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01", Status: "expired"}}
+	_, err := waitForStoreStatePlan(context.Background(), service, "proj", "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01", 0, planningFinished)
 	if err == nil || !strings.Contains(err.Error(), "terminal status expired") {
 		t.Fatalf("error = %v", err)
 	}
@@ -213,5 +213,5 @@ func runStoreLifecycleCommand(t *testing.T, baseURL, input string, args ...strin
 }
 
 func plannedStoreStateJSON(status, applyStatus string) string {
-	return fmt.Sprintf(`{"id":"plan_123","object":"product_store_state_plan","status":%q,"has_changes":true,"actions":["apply","discard"],"summary":{"products_added":1,"products_modified":0,"products_unchanged":0},"desired_states":[],"plan_items":[{"product_id":null,"app_id":"app","store_identifier":"com.example.pro","action":"create","diff":[{"field":"common.title","from_value":null,"to_value":"Pro"}],"warnings":[],"error_message":null,"apply_status":%q,"apply_error_message":null}],"error_message":null,"warnings":[]}`, status, applyStatus)
+	return fmt.Sprintf(`{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":%q,"has_changes":true,"actions":["apply","discard"],"summary":{"products_added":1,"products_modified":0,"products_unchanged":0},"desired_states":[],"plan_items":[{"product_id":null,"app_id":"app","store_identifier":"com.example.pro","action":"create","diff":[{"field":"common.title","from_value":null,"to_value":"Pro"}],"warnings":[],"error_message":null,"apply_status":%q,"apply_error_message":null}],"error_message":null,"warnings":[]}`, status, applyStatus)
 }

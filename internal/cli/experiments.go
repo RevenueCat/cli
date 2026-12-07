@@ -48,7 +48,7 @@ func newExperimentsListCmd() *cobra.Command {
 				return err
 			}
 			page, err := client.Experiments.List(cmd.Context(), projectID, api.ListExperimentsOptions{
-				Status: status, Limit: limit, StartingAfter: cursor,
+				Status: status, ListOptions: api.ListOptions{Limit: limit, StartingAfter: cursor},
 			})
 			if err != nil {
 				return err

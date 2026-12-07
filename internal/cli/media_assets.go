@@ -28,24 +28,24 @@ const mediaAssetMaxBytes = 2 << 20
 
 var errMediaAssetTooLarge = errors.New("the upload limit is 2 MiB")
 
-func loadMediaAsset(path string) (api.CreateMediaAssetJSONBody, error) {
+func loadMediaAsset(path string) (api.CreateMediaAssetRequest, error) {
 	contentType, ok := mediaAssetContentTypes[strings.ToLower(filepath.Ext(path))]
 	if !ok {
-		return api.CreateMediaAssetJSONBody{}, fmt.Errorf("unsupported image type %q (accepted: jpg, jpeg, png, webp, avif, heic, heif)", path)
+		return api.CreateMediaAssetRequest{}, fmt.Errorf("unsupported image type %q (accepted: jpg, jpeg, png, webp, avif, heic, heif)", path)
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return api.CreateMediaAssetJSONBody{}, err
+		return api.CreateMediaAssetRequest{}, err
 	}
 	if len(data) == 0 {
-		return api.CreateMediaAssetJSONBody{}, fmt.Errorf("image %s is empty", path)
+		return api.CreateMediaAssetRequest{}, fmt.Errorf("image %s is empty", path)
 	}
 	if len(data) > mediaAssetMaxBytes {
-		return api.CreateMediaAssetJSONBody{}, fmt.Errorf("image %s is %d KB: %w", path, len(data)/1024, errMediaAssetTooLarge)
+		return api.CreateMediaAssetRequest{}, fmt.Errorf("image %s is %d KB: %w", path, len(data)/1024, errMediaAssetTooLarge)
 	}
-	return api.CreateMediaAssetJSONBody{
+	return api.CreateMediaAssetRequest{
 		Filename:       filepath.Base(path),
-		ContentType:    api.CreateMediaAssetJSONBodyContentType(contentType),
+		ContentType:    api.CreateMediaAssetRequestContentType(contentType),
 		FileDataBase64: base64.StdEncoding.EncodeToString(data),
 	}, nil
 }

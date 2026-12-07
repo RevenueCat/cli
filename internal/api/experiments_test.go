@@ -83,7 +83,7 @@ func TestExperimentsReadRoutesAndFilters(t *testing.T) {
 	t.Cleanup(srv.Close)
 	client := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
 	ctx := context.Background()
-	page, err := client.Experiments.List(ctx, "proj", api.ListExperimentsOptions{Status: "running", Limit: 5, StartingAfter: "exp0"})
+	page, err := client.Experiments.List(ctx, "proj", api.ListExperimentsOptions{Status: "running", ListOptions: api.ListOptions{Limit: 5, StartingAfter: "exp0"}})
 	if err != nil {
 		t.Fatal(err)
 	}

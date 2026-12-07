@@ -70,7 +70,7 @@ func newWebhooksListCmd() *cobra.Command {
 
 			rows := make([][]string, 0, len(page.Items))
 			for _, w := range page.Items {
-				rows = append(rows, []string{w.ID, w.Name, w.URL, w.Environment, formatMillis(int64(w.CreatedAt))})
+				rows = append(rows, []string{w.ID, w.Name, w.URL, derefStr(w.Environment), formatMillis(w.CreatedAt)})
 			}
 			return rt.Out.RenderTable(output.Table{
 				Columns: []string{"ID", "NAME", "URL", "ENVIRONMENT", "CREATED"},
@@ -83,19 +83,21 @@ func newWebhooksListCmd() *cobra.Command {
 
 // ── browser helpers ──────────────────────────────────────────────────────────
 
-func webhookToItem(projectID string, w api.Webhook) tui.BrowserItem {
+func webhookToItem(projectID string, w api.WebhookIntegration) tui.BrowserItem {
+	env := derefStr(w.Environment)
 	return tui.BrowserItem{
 		ID:     w.ID,
 		Label:  w.URL,
-		Meta:   w.Environment,
-		Row:    []string{w.ID, w.Name, w.URL, w.Environment},
+		Meta:   env,
+		Row:    []string{w.ID, w.Name, w.URL, env},
 		WebURL: dashboardURL(projectID, "integrations"),
 		Fields: []tui.BrowserField{
 			{Key: "ID", Value: w.ID},
 			{Key: "Name", Value: w.Name},
 			{Key: "URL", Value: w.URL},
-			{Key: "Environment", Value: w.Environment},
-			{Key: "Created", Value: formatMillis(int64(w.CreatedAt))},
+			{Key: "Environment", Value: env},
+			{Key: "Status", Value: string(w.Status)},
+			{Key: "Created", Value: formatMillis(w.CreatedAt)},
 		},
 	}
 }
@@ -159,7 +161,7 @@ func newWebhooksCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			w, err := client.Webhooks.Create(cmd.Context(), projectID, api.WebhookCreate{Name: name, URL: urlStr})
+			w, err := client.Webhooks.Create(cmd.Context(), projectID, api.CreateWebhookIntegrationInput{Name: name, URL: urlStr})
 			if err != nil {
 				return err
 			}
@@ -196,7 +198,7 @@ func newWebhooksUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body := api.WebhookUpdate{}
+			body := api.UpdateWebhookIntegrationInput{}
 			if cmd.Flags().Changed("name") {
 				body.Name = &name
 			}
@@ -265,7 +267,7 @@ func webhookPickerItems(ctx context.Context, client *api.Client, projectID strin
 	}
 	items := make([]PickerItem, len(page.Items))
 	for i, w := range page.Items {
-		items[i] = PickerItem{ID: w.ID, Label: fmt.Sprintf("%s  (%s)", w.URL, w.Environment)}
+		items[i] = PickerItem{ID: w.ID, Label: fmt.Sprintf("%s  (%s)", w.URL, derefStr(w.Environment))}
 	}
 	return items, nil
 }

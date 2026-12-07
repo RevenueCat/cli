@@ -43,7 +43,7 @@ func newChartsListCmd() *cobra.Command {
 		Use:     "list",
 		Short:   "List available chart names",
 		Long:    `Lists the chart names accepted by 'rc charts show'. The set is a fixed enum, so this works without a request. In a terminal it opens the interactive chart browser.`,
-		Example: "  rc charts list\n  rc charts list --json | jq -r '.names[]'",
+		Example: "  rc charts list\n  rc charts list --json | jq -r '.data.names[]'",
 		RunE:    runChartsList,
 	}
 }

@@ -332,12 +332,12 @@ func formatMillisPtr(m *int64) string {
 	return formatMillis(*m)
 }
 
-// derefStr dereferences a *string safely, returning "" if nil.
-func derefStr(s *string) string {
+// derefStr dereferences a string or string enum pointer, returning "" if nil.
+func derefStr[T ~string](s *T) string {
 	if s == nil {
 		return ""
 	}
-	return *s
+	return string(*s)
 }
 
 // dashboardProjectID strips the "proj" prefix (and an optional "_" separator) from a project ID for use in dashboard URLs.

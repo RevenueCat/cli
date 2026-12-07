@@ -43,16 +43,16 @@ func TestMediaAssetsList(t *testing.T) {
 
 func TestMediaAssetsCreate(t *testing.T) {
 	raw := []byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a}
-	body := api.CreateMediaAssetJSONBody{
+	body := api.CreateMediaAssetRequest{
 		Filename:       "logo.png",
-		ContentType:    api.ImagePng,
+		ContentType:    api.CreateMediaAssetRequestContentTypeImagePng,
 		FileDataBase64: base64.StdEncoding.EncodeToString(raw),
 	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost || r.URL.Path != "/projects/proj/media_assets" {
 			t.Fatalf("unexpected request: %s %s", r.Method, r.URL.Path)
 		}
-		var got api.CreateMediaAssetJSONBody
+		var got api.CreateMediaAssetRequest
 		if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
 			t.Fatal(err)
 		}

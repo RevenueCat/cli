@@ -199,7 +199,7 @@ func newProductsStoreShowCmd() *cobra.Command {
 		Use:     "show <plan-id>",
 		Short:   "Show a persisted Product store-state plan",
 		Long:    `Fetches a persisted plan by ID and prints its diff, warnings, and per-Product apply status. Read-only; makes no changes.`,
-		Example: `  rc products store show plan_123 --json --no-input`,
+		Example: `  rc products store show 3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01 --json --no-input`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -247,7 +247,7 @@ readiness object carries per-product verdict, raw_store_status, unpriced
 territories, store warnings, and next actions.
 
 Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc products store apply plan_123 --yes --json --no-input`,
+		Example: `  rc products store apply 3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01 --yes --json --no-input`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -284,7 +284,7 @@ written to the store.
 Reversibility: irreversible — re-plan to review the changes again.
 
 Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc products store discard plan_123 --yes --json --no-input`,
+		Example: `  rc products store discard 3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01 --yes --json --no-input`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())

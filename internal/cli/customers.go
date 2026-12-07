@@ -316,7 +316,15 @@ reserved keys like $email and any custom keys you set.`,
 			if err != nil {
 				return err
 			}
-			return rt.Out.Render(attrs)
+			rows := make([][]string, 0, len(attrs.Items))
+			for _, a := range attrs.Items {
+				rows = append(rows, []string{a.Name, derefStr(a.Value), formatMillis(a.UpdatedAt)})
+			}
+			return rt.Out.RenderTable(output.Table{
+				Columns: []string{"NAME", "VALUE", "UPDATED"},
+				Rows:    rows,
+				Raw:     attrs,
+			})
 		},
 	}
 }
@@ -483,19 +491,18 @@ Confirmation: no prompt.`,
 }
 
 func newCustomerRestoreGoogleCmd() *cobra.Command {
-	var token string
+	var orderID string
 	cmd := &cobra.Command{
-		Use:   "restore-google <customer-id> --token <purchase-token>",
+		Use:   "restore-google <customer-id> --order-id <order-id>",
 		Short: "Restore a Google Play purchase for a Customer",
-		Long: `Re-syncs a Google Play purchase to a Customer using a Google Play
-purchase token. Useful when a purchase was made on-device but didn't reach
+		Long: `Re-syncs a Google Play purchase to a Customer using its Google Play
+order ID. Useful when a purchase was made on-device but didn't reach
 RevenueCat (network failure, app uninstall mid-purchase, etc.).
 
-Reversibility: the resulting subscription can be cancelled normally, but
-the original token consumption with Google cannot be undone.
+Reversibility: the resulting subscription can be cancelled normally.
 
-Confirmation: no prompt — idempotent (re-running with the same token is safe).`,
-		Example: `  rc customers restore-google cus_abc --token GPA.xxxx-xxxx-xxxx-xxxxx`,
+Confirmation: no prompt — idempotent (re-running with the same order ID is safe).`,
+		Example: `  rc customers restore-google cus_abc --order-id GPA.1234-5678-9012-34567`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -503,21 +510,21 @@ Confirmation: no prompt — idempotent (re-running with the same token is safe).
 			if err != nil {
 				return err
 			}
-			if token == "" {
-				return fmt.Errorf("--token is required")
+			if orderID == "" {
+				return fmt.Errorf("--order-id is required")
 			}
 			client, err := rt.API()
 			if err != nil {
 				return err
 			}
-			if err := client.Customers.RestoreGooglePlay(cmd.Context(), projectID, args[0], token); err != nil {
+			if err := client.Customers.RestoreGooglePlay(cmd.Context(), projectID, args[0], orderID); err != nil {
 				return err
 			}
 			rt.Out.Success(fmt.Sprintf("Restored Google Play purchase for %s", args[0]))
 			return rt.Out.Render(map[string]any{"ok": true, "customer_id": args[0]})
 		},
 	}
-	cmd.Flags().StringVar(&token, "token", "", "Google Play purchase token")
+	cmd.Flags().StringVar(&orderID, "order-id", "", "Google Play order ID, e.g. GPA.1234-5678-9012-34567")
 	return cmd
 }
 
@@ -1126,7 +1133,7 @@ func customerToItem(ctx context.Context, client *api.Client, projectID string, c
 			if res.invs != nil {
 				for _, inv := range res.invs.Items {
 					sec3.Rows = append(sec3.Rows, tui.BrowserSectionRow{
-						Cells: []string{inv.ID, formatMillis(int64(inv.IssuedAt)), inv.Status},
+						Cells: []string{inv.ID, formatMillis(inv.IssuedAt), invoiceStatus(inv)},
 					})
 				}
 			}
@@ -1169,8 +1176,8 @@ func subscriptionToItem(ctx context.Context, client *api.Client, projectID, cust
 				sec := tui.BrowserSection{Title: "Transactions", Cols: []string{"ID", "PURCHASED", "REVENUE USD"}, Empty: "no transactions"}
 				for _, t := range txPage.Items {
 					rev := ""
-					if t.RevenueInUSD != nil {
-						rev = fmt.Sprintf("%v", t.RevenueInUSD)
+					if t.RevenueInUsd != nil {
+						rev = fmt.Sprintf("%.2f", t.RevenueInUsd.Gross)
 					}
 					sec.Rows = append(sec.Rows, tui.BrowserSectionRow{
 						Cells: []string{t.ID, formatMillis(t.PurchasedAt), rev},

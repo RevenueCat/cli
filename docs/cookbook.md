@@ -43,7 +43,7 @@ rc subscriptions refund sub_abc
 Extend a subscription's billing period one month (support gesture):
 
 ```bash
-rc subscriptions extend sub_abc --by P1M
+rc subscriptions extend sub_abc --days 30
 ```
 
 Merge two customer records into one:

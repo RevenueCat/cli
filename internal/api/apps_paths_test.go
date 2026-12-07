@@ -51,7 +51,7 @@ func TestAppsUpdate_SendsAppleCredentialsWithoutBundleID(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	_, err := c.Apps.Update(context.Background(), "proj", "app", api.AppUpdate{AppStore: &api.AppStoreAppConfig{
+	_, err := c.Apps.Update(context.Background(), "proj", "app", api.UpdateAppRequest{AppStore: &api.UpdateAppRequestAppStore{
 		SubscriptionPrivateKey:      &privateKey,
 		SubscriptionKeyID:           &keyID,
 		SubscriptionKeyIssuer:       &issuerID,

@@ -3,9 +3,6 @@ package api
 import (
 	"context"
 	"encoding/json"
-	"net/http"
-	"net/url"
-	"strconv"
 )
 
 // FlowsService wraps /flows. Feedback surveys are not returned by the API.
@@ -58,85 +55,57 @@ type FlowListOptions struct {
 	ExcludeType []string
 }
 
-func (o FlowListOptions) query() string {
-	v := url.Values{}
-	if o.Limit > 0 {
-		v.Set("limit", strconv.Itoa(o.Limit))
+func (o FlowListOptions) params() *ListFlowsParams {
+	limit, after := o.cursor()
+	return &ListFlowsParams{
+		Limit:         limit,
+		StartingAfter: after,
+		Type:          enumSlice[ListFlowsParamsType](o.Type),
+		ExcludeType:   enumSlice[ListFlowsParamsExcludeType](o.ExcludeType),
 	}
-	if o.StartingAfter != "" {
-		v.Set("starting_after", o.StartingAfter)
-	}
-	for _, t := range o.Type {
-		v.Add("type", t)
-	}
-	for _, t := range o.ExcludeType {
-		v.Add("exclude_type", t)
-	}
-	if len(v) == 0 {
-		return ""
-	}
-	return "?" + v.Encode()
 }
 
 func (s *FlowsService) List(ctx context.Context, projectID string, opts FlowListOptions) (*Page[Flow], error) {
-	var out Page[Flow]
-	if err := s.c.do(ctx, http.MethodGet, pathFlows(projectID)+opts.query(), nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+	return s.c.ListFlows(ctx, projectID, opts.params())
 }
 
 // ListAll follows next_page until every Flow is loaded.
 func (s *FlowsService) ListAll(ctx context.Context, projectID string) (*Page[Flow], error) {
-	return listAll[Flow](ctx, s.c, pathFlows(projectID), maxPageSize)
+	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[Flow], error) {
+		return s.c.ListFlows(ctx, projectID, &ListFlowsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+	})
 }
 
 // FlowExpand names the optional sections get-flow can embed.
-type FlowExpand string
+type FlowExpand = GetFlowParamsExpand
 
 // FlowExpandSteps adds the draft steps, settings and revision.
-const FlowExpandSteps FlowExpand = "steps"
+const FlowExpandSteps = GetFlowParamsExpandSteps
 
 func (s *FlowsService) Get(ctx context.Context, projectID, id string, expand ...FlowExpand) (*Flow, error) {
-	path := pathFlow(projectID, id)
+	var params *GetFlowParams
 	if len(expand) > 0 {
-		query := url.Values{}
-		for _, e := range expand {
-			query.Add("expand", string(e))
-		}
-		path += "?" + query.Encode()
+		params = &GetFlowParams{Expand: &expand}
 	}
-	var out Flow
-	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
-	return &out, err
+	return s.c.GetFlow(ctx, projectID, id, params)
 }
 
 func (s *FlowsService) Update(ctx context.Context, projectID, id string, body UpdateFlow) (*Flow, error) {
-	var out Flow
-	err := s.c.do(ctx, http.MethodPatch, pathFlow(projectID, id), body, &out)
-	return &out, err
+	return s.c.UpdateFlow(ctx, projectID, id, body)
 }
 
 func (s *FlowsService) Create(ctx context.Context, projectID string, body CreateFlow) (*Flow, error) {
-	var out Flow
-	err := s.c.do(ctx, http.MethodPost, pathFlows(projectID), body, &out)
-	return &out, err
+	return s.c.CreateFlow(ctx, projectID, body)
 }
 
 func (s *FlowsService) Duplicate(ctx context.Context, projectID, id string, body DuplicateFlow) (*Flow, error) {
-	var out Flow
-	err := s.c.do(ctx, http.MethodPost, pathFlowActionsDuplicate(projectID, id), body, &out)
-	return &out, err
+	return s.c.DuplicateFlow(ctx, projectID, id, body)
 }
 
 func (s *FlowsService) Validate(ctx context.Context, projectID, id string, body ValidateFlow) (*FlowValidation, error) {
-	var out FlowValidation
-	err := s.c.do(ctx, http.MethodPost, pathFlowActionsValidate(projectID, id), body, &out)
-	return &out, err
+	return s.c.ValidateFlow(ctx, projectID, id, body)
 }
 
 func (s *FlowsService) Publish(ctx context.Context, projectID, id string, body PublishFlow) (*Flow, error) {
-	var out Flow
-	err := s.c.do(ctx, http.MethodPost, pathFlowActionsPublish(projectID, id), body, &out)
-	return &out, err
+	return s.c.PublishFlow(ctx, projectID, id, body)
 }

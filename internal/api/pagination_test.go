@@ -64,7 +64,7 @@ func TestListAllDrainsEveryPage(t *testing.T) {
 		"aud3": `{"items":[{"id":"aud4"}]}`,
 	}, "")
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	page, err := c.Audiences.ListAll(context.Background(), "p")
+	page, err := c.Entitlements.ListAll(context.Background(), "p")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +86,7 @@ func TestListAllDrainsEveryPage(t *testing.T) {
 func TestListAllEmptyEncodesItemsAsArray(t *testing.T) {
 	srv, _ := pagedServer(t, map[string]string{"": `{"items":[]}`}, "")
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	page, err := c.Audiences.ListAll(context.Background(), "p")
+	page, err := c.Entitlements.ListAll(context.Background(), "p")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +104,7 @@ func TestListAllErrorOnLaterPage(t *testing.T) {
 		"": `{"items":[{"id":"aud1"}],"next_page":"/v2/projects/p/audiences?starting_after=aud1"}`,
 	}, "aud1")
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	if page, err := c.Audiences.ListAll(context.Background(), "p"); err == nil {
+	if page, err := c.Entitlements.ListAll(context.Background(), "p"); err == nil {
 		t.Fatalf("want error, got %d items", len(page.Items))
 	}
 }
@@ -115,7 +115,7 @@ func TestListAllErrorsWhenCursorRepeats(t *testing.T) {
 		"aud1": `{"items":[{"id":"aud1"}],"next_page":"/v2/projects/p/audiences?starting_after=aud1"}`,
 	}, "")
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	if _, err := c.Audiences.ListAll(context.Background(), "p"); err == nil {
+	if _, err := c.Entitlements.ListAll(context.Background(), "p"); err == nil {
 		t.Fatal("want error for a repeated cursor")
 	}
 	if len(*queries) != 2 {
@@ -166,17 +166,6 @@ func TestListAllSendsMaxLimit(t *testing.T) {
 				t.Fatalf("queries = %v, want limit=100", *queries)
 			}
 		})
-	}
-}
-
-func TestAudiencesListAllOmitsLimit(t *testing.T) {
-	srv, queries := pagedServer(t, map[string]string{"": `{"items":[{"id":"aud1"}]}`}, "")
-	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	if _, err := c.Audiences.ListAll(context.Background(), "p"); err != nil {
-		t.Fatal(err)
-	}
-	if !slices.Equal(*queries, []string{""}) {
-		t.Fatalf("queries = %v, want no limit", *queries)
 	}
 }
 

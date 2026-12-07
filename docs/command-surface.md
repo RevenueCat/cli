@@ -122,7 +122,7 @@ rc customers revoke <id> <entitlement>
 rc customers transfer <from> --to <id>
 rc customers override-offering <id> --offering <id>
 rc customers clear-override <id>
-rc customers restore-google <id> --token <t>
+rc customers restore-google <id> --order-id <id>
 rc customers simulate-purchase                            # Test Store only; --app-id/--product/--app-user-id + confirmation/--yes
 rc customers balances <id>                                # per-customer In-App Currency balances (virtual_currencies endpoint); wallet is kept as an alias
 
@@ -250,7 +250,7 @@ rc rico feedback <run-id> <good|bad>
 # Subscriptions
 rc subscriptions show <id>
 rc subscriptions cancel <id>                             # Web Billing only
-rc subscriptions extend <id> --by <duration>
+rc subscriptions extend <id> --days <n>
 rc subscriptions refund <id>                             # Web Billing only
 rc subscriptions transactions <id>
 rc subscriptions entitlements <id>

@@ -458,7 +458,7 @@ func newAppsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body := api.AppUpdate{}
+			body := api.UpdateAppRequest{}
 			if cmd.Flags().Changed("name") {
 				body.Name = &name
 			}
@@ -623,8 +623,8 @@ These are client-side public keys, not secret RevenueCat API keys.`,
 			// The custom URL scheme belongs with SDK integration values: apps
 			// register it for paywall preview and redemption deep links.
 			scheme := ""
-			if extras, err := client.Apps.GetExtras(cmd.Context(), projectID, appID); err == nil {
-				scheme = extras.CustomURLScheme
+			if app, err := client.Apps.Get(cmd.Context(), projectID, appID); err == nil {
+				scheme = app.CustomURLScheme
 			}
 			if err := rt.Out.RenderTable(output.Table{
 				Columns: []string{"ID", "STORE / KEY TYPE", "API ENVIRONMENT", "PUBLIC SDK KEY", "CREATED"},

@@ -51,40 +51,34 @@ type PaywallDraftUpdate struct {
 }
 
 func (s *PaywallsService) List(ctx context.Context, projectID string) (*Page[Paywall], error) {
-	var out Page[Paywall]
-	err := s.c.do(ctx, http.MethodGet, pathPaywalls(projectID), nil, &out)
-	return &out, err
+	return s.c.ListPaywalls(ctx, projectID, nil)
 }
 
 // ListAll follows next_page until every Paywall is loaded, for pickers.
 func (s *PaywallsService) ListAll(ctx context.Context, projectID string) (*Page[Paywall], error) {
-	return listAll[Paywall](ctx, s.c, pathPaywalls(projectID), maxPageSize)
+	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[Paywall], error) {
+		return s.c.ListPaywalls(ctx, projectID, &ListPaywallsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+	})
 }
 
 func (s *PaywallsService) Get(ctx context.Context, projectID, id string) (*Paywall, error) {
-	var out Paywall
-	err := s.c.do(ctx, http.MethodGet, pathPaywall(projectID, id), nil, &out)
-	return &out, err
+	return s.c.GetPaywall(ctx, projectID, id, nil)
 }
 
 // GetWithComponents fetches a paywall including its published and draft
 // component versions.
 func (s *PaywallsService) GetWithComponents(ctx context.Context, projectID, id string) (*Paywall, error) {
-	var out Paywall
-	path := pathPaywall(projectID, id) + "?expand=components"
-	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
-	return &out, err
+	return s.c.GetPaywall(ctx, projectID, id, &GetPaywallParams{Expand: &[]GetPaywallParamsExpand{GetPaywallParamsExpandComponents}})
 }
 
 // UpdateDraft saves component state onto the paywall draft.
 func (s *PaywallsService) UpdateDraft(ctx context.Context, projectID, id string, body PaywallDraftUpdate) (*Paywall, error) {
-	var out Paywall
-	err := s.c.do(ctx, http.MethodPatch, pathPaywall(projectID, id), body, &out)
-	return &out, err
+	return s.c.UpdatePaywall(ctx, projectID, id, body)
 }
 
 // PaywallComponentsCreate is the from-components create variant: offering
-// optional, so paywalls can exist standalone and attach later.
+// optional, so paywalls can exist standalone and attach later. The spec's
+// CreatePaywallRequest is a oneOf union, so this posts via c.do.
 type PaywallComponentsCreate struct {
 	OfferingID              string          `json:"offering_id,omitempty"`
 	Name                    string          `json:"name,omitempty"`
@@ -94,33 +88,41 @@ type PaywallComponentsCreate struct {
 }
 
 func (s *PaywallsService) CreateFromComponents(ctx context.Context, projectID string, body PaywallComponentsCreate) (*Paywall, error) {
+	path, err := createPaywallPath(projectID)
+	if err != nil {
+		return nil, err
+	}
 	var out Paywall
-	err := s.c.do(ctx, http.MethodPost, pathPaywalls(projectID), body, &out)
-	return &out, err
+	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
-// SetOffering attaches (non-nil) or detaches (nil) the paywall's offering.
+// SetOffering attaches (non-nil) or detaches (nil) the paywall's offering. It
+// PATCHes a partial body because PaywallDraftUpdate can't express a null offering_id.
 func (s *PaywallsService) SetOffering(ctx context.Context, projectID, id string, revision int, offeringID *string) (*Paywall, error) {
 	body := map[string]any{"revision": revision, "offering_id": offeringID}
+	path, err := updatePaywallPath(projectID, id)
+	if err != nil {
+		return nil, err
+	}
 	var out Paywall
-	err := s.c.do(ctx, http.MethodPatch, pathPaywall(projectID, id), body, &out)
-	return &out, err
+	if err := s.c.do(ctx, http.MethodPatch, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (s *PaywallsService) Publish(ctx context.Context, projectID, id string) (*Paywall, error) {
-	var out Paywall
-	path := pathPaywallActionsPublish(projectID, id)
-	err := s.c.do(ctx, http.MethodPost, path, nil, &out)
-	return &out, err
+	return s.c.PublishPaywall(ctx, projectID, id)
 }
 
 func (s *PaywallsService) Unpublish(ctx context.Context, projectID, id string) (*Paywall, error) {
-	var out Paywall
-	path := pathPaywallActionsUnpublish(projectID, id)
-	err := s.c.do(ctx, http.MethodPost, path, nil, &out)
-	return &out, err
+	return s.c.UnpublishPaywall(ctx, projectID, id)
 }
 
 func (s *PaywallsService) Delete(ctx context.Context, projectID, id string) error {
-	return s.c.do(ctx, http.MethodDelete, pathPaywall(projectID, id), nil, nil)
+	_, err := s.c.DeletePaywall(ctx, projectID, id)
+	return err
 }

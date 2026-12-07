@@ -3,6 +3,7 @@ package cli
 import (
 	"github.com/spf13/cobra"
 
+	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/output"
 )
 
@@ -29,7 +30,7 @@ func newInvoicesShowCmd() *cobra.Command {
 		Use:     "show <id>",
 		Short:   "Show a Web Billing invoice",
 		Long:    `Shows a Web Billing invoice: its payment status, amount, issue date, and the URL to the downloadable PDF.`,
-		Example: "  rc invoices show inv_abc\n  rc invoices show inv_abc --json | jq -r '.pdf_url'",
+		Example: "  rc invoices show inv_abc\n  rc invoices show inv_abc --json | jq -r '.data.invoice_url'",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -58,7 +59,7 @@ func newInvoicesForCustomerCmd() *cobra.Command {
 		Use:     "for <customer-id>",
 		Short:   "List a Customer's Web Billing invoices",
 		Long:    `Lists the Web Billing invoices for a Customer by App User ID, with each invoice's payment status and issue date.`,
-		Example: "  rc invoices for cus_abc\n  rc invoices for cus_abc --json | jq '.data.items[] | select(.status==\"paid\")'",
+		Example: "  rc invoices for cus_abc\n  rc invoices for cus_abc --json | jq '.data.items[] | select(.paid_at != null)'",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -76,7 +77,7 @@ func newInvoicesForCustomerCmd() *cobra.Command {
 			}
 			rows := make([][]string, 0, len(page.Items))
 			for _, inv := range page.Items {
-				rows = append(rows, []string{inv.ID, inv.Status, formatMillis(int64(inv.IssuedAt))})
+				rows = append(rows, []string{inv.ID, invoiceStatus(inv), formatMillis(inv.IssuedAt)})
 			}
 			return rt.Out.RenderTable(output.Table{
 				Columns: []string{"ID", "STATUS", "ISSUED"},
@@ -85,4 +86,11 @@ func newInvoicesForCustomerCmd() *cobra.Command {
 			})
 		},
 	}
+}
+
+func invoiceStatus(inv api.Invoice) string {
+	if inv.PaidAt != nil {
+		return "paid"
+	}
+	return "unpaid"
 }

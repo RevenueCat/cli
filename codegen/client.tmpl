@@ -1,0 +1,54 @@
+{{- /*
+Replaces oapi-codegen's stock client.tmpl. Instead of a parallel client that
+returns *http.Response, every operation becomes a typed method on our own
+*Client that routes through Client.do, so auth, headers, the ETag cache and
+APIError decoding stay in one place. Param encoding lives in params.go.
+Every operation also gets an unexported path builder, which hand-written
+c.do calls use for operations whose generated method doesn't fit.
+*/ -}}
+{{range .}}
+{{- $hasParams := .RequiresParamObject -}}
+{{- $opid := .OperationId -}}
+{{- $body := "" -}}
+{{- range .Bodies}}{{if .IsJSON}}{{$body = printf "%s%sRequestBody" $opid .NameTag}}{{end}}{{end -}}
+{{- $out := "" -}}
+{{- range getResponseTypeDefinitions .}}{{if and (eq $out "") (eq (slice .ResponseName 0 1) "2") (eq .ContentTypeName "application/json")}}{{$out = .Schema.TypeDecl}}{{end}}{{end -}}
+
+// {{lcFirst $opid}}Path builds the {{.Method}} {{.Path}} path.
+func {{lcFirst $opid}}Path({{range $i, $p := .PathParams}}{{if $i}}, {{end}}{{$p.GoVariableName}} {{$p.TypeDef}}{{end}}) (string, error) {
+	return buildPath("{{genParamFmtString .Path}}"{{range .PathParams}}, pathParam{"{{.ParamName}}", {{.GoVariableName}}, "{{.SchemaType}}", "{{.SchemaFormat}}"}{{end}})
+}
+{{- if or (not .HasBody) $body }}
+{{ .SummaryAsComment "" }}
+//
+// {{.Method}} {{.Path}}
+{{with .DeprecationComment}}{{.}}
+{{end -}}
+func (c *Client) {{$opid}}(ctx context.Context{{genParamArgs .PathParams}}{{if $hasParams}}, params *{{$opid}}Params{{end}}{{if $body}}, body {{$body}}{{end}}) ({{if $out}}*{{$out}}, {{end}}error) {
+	path, err := {{lcFirst $opid}}Path({{range $i, $p := .PathParams}}{{if $i}}, {{end}}{{$p.GoVariableName}}{{end}})
+	if err != nil {
+		return {{if $out}}nil, {{end}}err
+	}
+{{- if .QueryParams}}
+	if params != nil {
+		var q queryBuilder
+		{{- range .QueryParams}}
+		q.add("{{.Style}}", {{.Explode}}, "{{.ParamName}}", params.{{.GoName}}, "{{.SchemaType}}", "{{.SchemaFormat}}")
+		{{- end}}
+		if path, err = q.appendTo(path); err != nil {
+			return {{if $out}}nil, {{end}}err
+		}
+	}
+{{- end}}
+{{- if $out}}
+	var out {{$out}}
+	if err := c.do(ctx, {{.Method | httpMethodConstant}}, path, {{if $body}}body{{else}}nil{{end}}, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+{{- else}}
+	return c.do(ctx, {{.Method | httpMethodConstant}}, path, {{if $body}}body{{else}}nil{{end}}, nil)
+{{- end}}
+}
+{{end}}
+{{- end}}

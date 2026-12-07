@@ -4,8 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"net/url"
-	"strconv"
 )
 
 type ExperimentsService struct{ c *Client }
@@ -143,34 +141,24 @@ type Experiment struct {
 }
 
 type ListExperimentsOptions struct {
-	Status        string
-	Limit         int
-	StartingAfter string
+	ListOptions
+	Status string
 }
 
 func (s *ExperimentsService) List(ctx context.Context, projectID string, opts ListExperimentsOptions) (*Page[Experiment], error) {
-	q := url.Values{}
-	if opts.Status != "" {
-		q.Set("status", opts.Status)
-	}
-	if opts.Limit > 0 {
-		q.Set("limit", strconv.Itoa(opts.Limit))
-	}
-	if opts.StartingAfter != "" {
-		q.Set("starting_after", opts.StartingAfter)
-	}
-	path := pathExperiments(projectID)
-	if len(q) > 0 {
-		path += "?" + q.Encode()
-	}
-	var out Page[Experiment]
-	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
-	return &out, err
+	limit, after := opts.cursor()
+	return s.c.ListExperiments(ctx, projectID, &ListExperimentsParams{
+		Limit:         limit,
+		StartingAfter: after,
+		Status:        optional(ListExperimentsParamsStatus(opts.Status)),
+	})
 }
 
 // ListAll follows next_page until every Experiment is loaded, for pickers.
 func (s *ExperimentsService) ListAll(ctx context.Context, projectID string) (*Page[Experiment], error) {
-	return listAll[Experiment](ctx, s.c, pathExperiments(projectID), maxPageSize)
+	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[Experiment], error) {
+		return s.c.ListExperiments(ctx, projectID, &ListExperimentsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+	})
 }
 
 // ExperimentGetOptions selects the iteration whose setup Get returns. An empty
@@ -181,26 +169,19 @@ type ExperimentGetOptions struct {
 }
 
 func (s *ExperimentsService) Get(ctx context.Context, projectID, id string, opts ExperimentGetOptions) (*Experiment, error) {
-	q := url.Values{}
+	p := &GetExperimentParams{}
 	if opts.ExpandPaywalls {
-		q.Set("expand", "offering.paywall")
+		p.Expand = &[]GetExperimentParamsExpand{GetExperimentParamsExpandOfferingPaywall}
 	}
 	if opts.IterationID != "" {
-		q.Set("iteration_id", opts.IterationID)
+		p.IterationID = &opts.IterationID
 	}
-	path := pathExperiment(projectID, id)
-	if len(q) > 0 {
-		path += "?" + q.Encode()
-	}
-	var out Experiment
-	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
-	return &out, err
+	return s.c.GetExperiment(ctx, projectID, id, p)
 }
 
 func (s *ExperimentsService) ListIterations(ctx context.Context, projectID, id string, opts *ListOptions) (*Page[ExperimentIterationSummary], error) {
-	var out Page[ExperimentIterationSummary]
-	err := s.c.do(ctx, http.MethodGet, pathExperimentIterations(projectID, id)+opts.query(), nil, &out)
-	return &out, err
+	limit, after := opts.cursor()
+	return s.c.ListExperimentIterations(ctx, projectID, id, &ListExperimentIterationsParams{Limit: limit, StartingAfter: after})
 }
 
 type ExperimentResults struct {
@@ -296,68 +277,61 @@ type ExperimentCreate struct {
 	ExperimentDurationSettings json.RawMessage `json:"experiment_duration_settings,omitempty"`
 }
 
+// ExperimentCreate and ExperimentUpdate pass placements and duration settings
+// through as raw JSON, so they post via c.do rather than the generated request types.
 type ExperimentUpdate map[string]json.RawMessage
 
 func (s *ExperimentsService) Create(ctx context.Context, projectID string, body ExperimentCreate) (*Experiment, error) {
+	path, err := createExperimentPath(projectID)
+	if err != nil {
+		return nil, err
+	}
 	var out Experiment
-	err := s.c.do(ctx, http.MethodPost, pathExperiments(projectID), body, &out)
-	return &out, err
+	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (s *ExperimentsService) Update(ctx context.Context, projectID, id string, body ExperimentUpdate) (*Experiment, error) {
+	path, err := updateExperimentPath(projectID, id)
+	if err != nil {
+		return nil, err
+	}
 	var out Experiment
-	err := s.c.do(ctx, http.MethodPost, pathExperiment(projectID, id), body, &out)
-	return &out, err
+	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (s *ExperimentsService) Delete(ctx context.Context, projectID, id string) error {
-	return s.c.do(ctx, http.MethodDelete, pathExperiment(projectID, id), nil, nil)
+	_, err := s.c.DeleteExperiment(ctx, projectID, id)
+	return err
 }
 
 func (s *ExperimentsService) Start(ctx context.Context, projectID, id string) (*Experiment, error) {
-	return s.action(ctx, pathExperimentActionsStart(projectID, id))
+	return s.c.StartExperiment(ctx, projectID, id)
 }
 
 func (s *ExperimentsService) Pause(ctx context.Context, projectID, id string) (*Experiment, error) {
-	return s.action(ctx, pathExperimentActionsPause(projectID, id))
+	return s.c.PauseExperiment(ctx, projectID, id)
 }
 
 func (s *ExperimentsService) Resume(ctx context.Context, projectID, id string) (*Experiment, error) {
-	return s.action(ctx, pathExperimentActionsResume(projectID, id))
+	return s.c.ResumeExperiment(ctx, projectID, id)
 }
 
 func (s *ExperimentsService) Stop(ctx context.Context, projectID, id string) (*Experiment, error) {
-	return s.action(ctx, pathExperimentActionsStop(projectID, id))
-}
-
-func (s *ExperimentsService) action(ctx context.Context, path string) (*Experiment, error) {
-	var out Experiment
-	err := s.c.do(ctx, http.MethodPost, path, nil, &out)
-	return &out, err
+	return s.c.StopExperiment(ctx, projectID, id)
 }
 
 func (s *ExperimentsService) Results(ctx context.Context, projectID, id string, opts ExperimentResultsOptions) (*ExperimentResults, error) {
-	q := url.Values{}
-	if opts.Platform != "" {
-		q.Set("platform", opts.Platform)
-	}
-	if opts.Country != "" {
-		q.Set("country", opts.Country)
-	}
-	if opts.ExposureStatus != "" {
-		q.Set("exposure_status", opts.ExposureStatus)
-	}
-	if opts.Currency != "" {
-		q.Set("currency", opts.Currency)
-	}
-	if opts.IterationID != "" {
-		q.Set("iteration_id", opts.IterationID)
-	}
-	path := pathExperimentResults(projectID, id)
-	if len(q) > 0 {
-		path += "?" + q.Encode()
-	}
-	var out ExperimentResults
-	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
-	return &out, err
+	return s.c.GetExperimentResults(ctx, projectID, id, &GetExperimentResultsParams{
+		Platform:       optional(opts.Platform),
+		Country:        optional(Country(opts.Country)),
+		ExposureStatus: optional(GetExperimentResultsParamsExposureStatus(opts.ExposureStatus)),
+		Currency:       optional(GetExperimentResultsParamsCurrency(opts.Currency)),
+		IterationID:    optional(opts.IterationID),
+	})
 }

@@ -2,38 +2,15 @@ package api
 
 import (
 	"context"
-	"net/http"
 )
 
 type FontsService struct{ c *Client }
 
-type FontCreate struct {
-	Filename       string `json:"filename"`
-	ContentType    string `json:"content_type"`
-	FileDataBase64 string `json:"file_data_base64"`
-}
-
-type Font struct {
-	ID         string `json:"id"`
-	Name       string `json:"name"`
-	FamilyName string `json:"family_name"`
-	Style      string `json:"style"`
-	Weight     int    `json:"weight"`
-	URL        string `json:"url"`
-	FontKey    string `json:"font_key"`
-	Object     string `json:"object,omitempty"`
-}
-
 func (s *FontsService) List(ctx context.Context, projectID string, opts *ListOptions) (*Page[Font], error) {
-	var out Page[Font]
-	if err := s.c.do(ctx, http.MethodGet, encodePath("projects", projectID, "fonts")+opts.query(), nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+	limit, after := opts.cursor()
+	return s.c.ListFonts(ctx, projectID, &ListFontsParams{Limit: limit, StartingAfter: after})
 }
 
-func (s *FontsService) Create(ctx context.Context, projectID string, body FontCreate) (*Font, error) {
-	var out Font
-	err := s.c.do(ctx, http.MethodPost, encodePath("projects", projectID, "fonts"), body, &out)
-	return &out, err
+func (s *FontsService) Create(ctx context.Context, projectID string, body CreateFontRequest) (*Font, error) {
+	return s.c.CreateFont(ctx, projectID, body)
 }

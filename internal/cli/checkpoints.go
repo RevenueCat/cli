@@ -47,7 +47,7 @@ func newCheckpointsListCmd() *cobra.Command {
 
 			rows := make([][]string, 0, len(page.Items))
 			for _, c := range page.Items {
-				rows = append(rows, []string{c.ID, c.Identifier, nonEmpty(c.CreatedVia, "—"), formatMillis(int64(c.CreatedAt))})
+				rows = append(rows, []string{c.ID, c.Identifier, nonEmpty(string(c.CreatedVia), "—"), formatMillis(c.CreatedAt)})
 			}
 			if err := rt.Out.RenderTable(output.Table{
 				Columns: []string{"ID", "IDENTIFIER", "CREATED VIA", "CREATED"},

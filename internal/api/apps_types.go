@@ -17,25 +17,14 @@ type App struct {
 	} `json:"amazon,omitempty"`
 
 	// AppStore App Store type details
-	AppStore *struct {
-		// AppStoreConnectAPIKeyConfigured Whether App Store Connect API key credentials are configured.
-		//
-		// Example: true
-		AppStoreConnectAPIKeyConfigured bool `json:"app_store_connect_api_key_configured"`
-
-		// BundleID The bundle ID of the app
-		BundleID string `json:"bundle_id"`
-
-		// SubscriptionKeyConfigured Whether In-App Purchase subscription key credentials are configured.
-		//
-		// Example: true
-		SubscriptionKeyConfigured bool `json:"subscription_key_configured"`
-	} `json:"app_store,omitempty"`
+	AppStore *AppAppStore `json:"app_store,omitempty"`
 
 	// CreatedAt The date when the app was created in ms since epoch
 	//
 	// Example: 1658399423658
 	CreatedAt int64 `json:"created_at"`
+
+	CustomURLScheme string `json:"custom_url_scheme,omitempty"`
 
 	// ID The id of the app
 	//
@@ -121,4 +110,29 @@ type App struct {
 	// Example: app_store
 	Type                 AppType                `json:"type"`
 	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// AppAppStore is App Store type details.
+type AppAppStore struct {
+	// AppStoreConnectAPIKeyConfigured Whether App Store Connect API key credentials are configured.
+	//
+	// Example: true
+	AppStoreConnectAPIKeyConfigured bool `json:"app_store_connect_api_key_configured"`
+
+	AppStoreConnectVendorNumber *string `json:"app_store_connect_vendor_number,omitempty"`
+
+	// BundleID The bundle ID of the app
+	BundleID string `json:"bundle_id"`
+
+	// SubscriptionKeyConfigured Whether In-App Purchase subscription key credentials are configured.
+	//
+	// Example: true
+	SubscriptionKeyConfigured bool `json:"subscription_key_configured"`
+}
+
+func (a *App) AppStoreVendorNumber() string {
+	if a == nil || a.AppStore == nil || a.AppStore.AppStoreConnectVendorNumber == nil {
+		return ""
+	}
+	return *a.AppStore.AppStoreConnectVendorNumber
 }

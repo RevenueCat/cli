@@ -35,15 +35,15 @@ func TestCustomerAndSubscriptionLivePaths(t *testing.T) {
 			path:     "/projects/proj/customers/cust/actions/restore_purchase_by_order_id",
 			response: `{}`,
 			call: func(c *api.Client) error {
-				return c.Customers.RestoreGooglePlay(context.Background(), "proj", "cust", "token")
+				return c.Customers.RestoreGooglePlay(context.Background(), "proj", "cust", "GPA.1234")
 			},
 			check: func(t *testing.T, body []byte) {
 				var got map[string]string
 				if err := json.Unmarshal(body, &got); err != nil {
 					t.Fatal(err)
 				}
-				if got["fetch_token"] != "token" {
-					t.Fatalf("want fetch_token body, got %s", string(body))
+				if got["order_id"] != "GPA.1234" {
+					t.Fatalf("want order_id body, got %s", string(body))
 				}
 			},
 		},
@@ -53,14 +53,14 @@ func TestCustomerAndSubscriptionLivePaths(t *testing.T) {
 			path:     "/projects/proj/customers/cust/virtual_currencies/update_balance",
 			response: `{}`,
 			call: func(c *api.Client) error {
-				return c.Customers.VirtualCurrenciesUpdateBalance(context.Background(), "proj", "cust", "GLD", 10)
+				return c.Customers.VirtualCurrenciesUpdateBalance(context.Background(), "proj", "cust", map[string]int{"GLD": 10})
 			},
 		},
 		{
 			name:     "subscription authenticated management url",
 			method:   http.MethodGet,
 			path:     "/projects/proj/subscriptions/sub/authenticated_management_url",
-			response: `{"object":"authenticated_management_url","url":"https://example.com"}`,
+			response: `{"object":"authenticated_management_url","management_url":"https://example.com"}`,
 			call: func(c *api.Client) error {
 				_, err := c.Subscriptions.ManagementURL(context.Background(), "proj", "sub")
 				return err

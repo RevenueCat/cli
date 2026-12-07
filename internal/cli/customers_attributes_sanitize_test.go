@@ -46,17 +46,10 @@ func TestCustomerAttributes_UnicodeDisplaySafety(t *testing.T) {
 					t.Errorf("%s output emitted raw U+%04X: %q", mode, r, out)
 				}
 			}
-			if mode == "human" {
-				// Long attribute arrays are summarized; short ones are displayed.
-				if !strings.Contains(out, "(1 items)") || strings.Contains(out, "Pro") {
-					t.Fatalf("human mode should summarize the attribute count: %q", out)
-				}
-				return
-			}
 			if !strings.Contains(out, `\u200b`) || !strings.Contains(out, `\u2060`) {
 				t.Fatalf("invisible characters were not made visible: %q", out)
 			}
-			if mode == "filtered string" {
+			if mode == "filtered string" || mode == "human" {
 				if !strings.Contains(out, "ProEVIL") {
 					t.Fatalf("visible attribute text lost: %q", out)
 				}

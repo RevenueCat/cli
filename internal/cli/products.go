@@ -294,14 +294,14 @@ sync/plan), not this command.`,
 			if isTestStoreApp(app) && productType == "subscription" && duration == "" {
 				return fmt.Errorf("--duration is required for Test Store subscription products (e.g. P1M, P1Y)")
 			}
-			body := api.ProductCreate{
+			body := api.CreateProductRequest{
 				StoreIdentifier: storeID,
 				// Sent verbatim: Test Store takes consumable/non_consumable but reads back
 				// as one_time + is_consumable, so the sent type is the authoritative one.
-				Type:        productType,
+				Type:        api.ProductType(productType),
 				AppID:       appID,
-				DisplayName: displayName,
-				Title:       title,
+				DisplayName: ptrIfSet(displayName),
+				Title:       ptrIfSet(title),
 			}
 			if duration != "" {
 				body.Subscription = &api.ProductSubscriptionInput{Duration: api.Duration(duration)}
@@ -448,9 +448,9 @@ Values use ISO 4217 currency and decimal major units: --price USD=9.99.`,
 			if err != nil {
 				return err
 			}
-			byCurrency := make(map[string]api.ProductPrice, len(existing))
+			byCurrency := make(map[string]api.Price, len(existing))
 			for _, price := range existing {
-				byCurrency[strings.ToUpper(price.Currency)] = price
+				byCurrency[strings.ToUpper(string(price.Currency))] = price
 			}
 			missing := make([]api.ProductPriceInput, 0)
 			for _, price := range desired {
@@ -459,10 +459,10 @@ Values use ISO 4217 currency and decimal major units: --price USD=9.99.`,
 					missing = append(missing, price)
 					continue
 				}
-				if current.AmountMicros == price.AmountMicros {
+				if int64(current.AmountMicros) == price.AmountMicros {
 					continue
 				}
-				if _, err := client.Products.UpdatePrice(cmd.Context(), projectID, productID, price.Currency, api.ProductPriceUpdate{AmountMicros: price.AmountMicros}); err != nil {
+				if _, err := client.Products.UpdatePrice(cmd.Context(), projectID, productID, price.Currency, price.AmountMicros); err != nil {
 					return err
 				}
 			}
@@ -526,10 +526,10 @@ func parseProductPrices(values []string) ([]api.ProductPriceInput, error) {
 	return prices, nil
 }
 
-func renderProductPrices(rt *Runtime, prices []api.ProductPrice) error {
+func renderProductPrices(rt *Runtime, prices []api.Price) error {
 	rows := make([][]string, len(prices))
 	for i, price := range prices {
-		rows[i] = []string{price.Currency, formatPriceMicros(price.AmountMicros)}
+		rows[i] = []string{string(price.Currency), formatPriceMicros(int64(price.AmountMicros))}
 	}
 	return rt.Out.RenderTable(output.Table{
 		Columns: []string{"CURRENCY", "AMOUNT"},
@@ -630,7 +630,7 @@ func newProductsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body := api.ProductUpdate{}
+			body := api.UpdateProductRequest{}
 			if cmd.Flags().Changed("display-name") {
 				body.DisplayName = &displayName
 			}
