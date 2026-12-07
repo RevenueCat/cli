@@ -97,6 +97,7 @@ Agent-friendly entrypoints:
 				Out:     output.NewRenderer(cmd.OutOrStdout(), cmd.ErrOrStderr(), g.JSON, g.NoColor, g.Quiet, g.Format),
 			}
 			cmd.SetContext(WithRuntime(cmd.Context(), rt))
+			maybeHintAgentUpdate(rt)
 			return nil
 		},
 	}
@@ -127,13 +128,13 @@ Agent-friendly entrypoints:
 	// bare rc → state-aware getting-started; rc --help lists every command.
 	// --all falls through to help instead of the home screen
 	root.RunE = func(cmd *cobra.Command, _ []string) error {
-		if RuntimeFrom(cmd.Context()).Globals.ShowAll {
+		rt := RuntimeFrom(cmd.Context())
+		if rt.Globals.ShowAll {
 			return cmd.Help()
 		}
-		rt := RuntimeFrom(cmd.Context())
 		writeHomeScreen(cmd.OutOrStdout(), rt)
 		maybeNudgeSkillsInstall(rt)
-		return nil
+		return maybeShowHomeUpdate(rt)
 	}
 
 	// Each command declares its help group here; GroupID lives on the command
@@ -179,6 +180,7 @@ Agent-friendly entrypoints:
 		{newSchemaCmd(root), "advanced"},
 		{newCommandsCmd(root), "advanced"},
 		{newVersionCmd(), "advanced"},
+		{newUpdateCmd(), "advanced"},
 	}
 	for _, g := range grouped {
 		g.cmd.GroupID = g.group
