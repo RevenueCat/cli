@@ -35,7 +35,7 @@ func newPurchasesShowCmd() *cobra.Command {
 		Use:     "show <id>",
 		Short:   "Show a Purchase",
 		Long:    `Shows a Non-Subscription Purchase: its Product, store, purchase time, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`,
-		Example: "  rc purchases show pur_abc\n  rc purchases show pur_abc --json | jq '.store'",
+		Example: "  rc purchases show pur_abc\n  rc purchases show pur_abc --json | jq '.data.store'",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())

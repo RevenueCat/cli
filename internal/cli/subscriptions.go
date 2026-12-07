@@ -38,7 +38,7 @@ func newSubsShowCmd() *cobra.Command {
 		Use:     "show <id>",
 		Short:   "Show a Subscription",
 		Long:    `Shows a subscription's status, store, current period, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`,
-		Example: "  rc subscriptions show sub_x\n  rc subscriptions show sub_x --json | jq '.status'",
+		Example: "  rc subscriptions show sub_x\n  rc subscriptions show sub_x --json | jq '.data.status'",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -136,7 +136,7 @@ func newSubsManagementURLCmd() *cobra.Command {
 		Use:     "management-url <id>",
 		Short:   "Get a Subscription's store management URL",
 		Long:    `Returns the store-specific URL where the Customer manages this subscription (App Store, Play Store, or Web Billing). Send it to a Customer who wants to update or cancel on their own.`,
-		Example: "  rc subscriptions management-url sub_x\n  rc subscriptions management-url sub_x --json | jq -r '.url'",
+		Example: "  rc subscriptions management-url sub_x\n  rc subscriptions management-url sub_x --json | jq -r '.data.management_url'",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
