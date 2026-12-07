@@ -122,7 +122,7 @@ rc customers revoke <id> <entitlement>
 rc customers transfer <from> --to <id>
 rc customers override-offering <id> --offering <id>
 rc customers clear-override <id>
-rc customers restore-google <id> --token <t>
+rc customers restore-google <id> --order-id <id>
 rc customers simulate-purchase                            # Test Store only; --app-id/--product/--app-user-id + confirmation/--yes
 rc customers balances <id>                                # per-customer In-App Currency balances (virtual_currencies endpoint); wallet is kept as an alias
 

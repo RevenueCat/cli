@@ -35,14 +35,14 @@ func TestCustomerAndSubscriptionLivePaths(t *testing.T) {
 			path:     "/projects/proj/customers/cust/actions/restore_purchase_by_order_id",
 			response: `{}`,
 			call: func(c *api.Client) error {
-				return c.Customers.RestoreGooglePlay(context.Background(), "proj", "cust", "token")
+				return c.Customers.RestoreGooglePlay(context.Background(), "proj", "cust", "GPA.1234")
 			},
 			check: func(t *testing.T, body []byte) {
 				var got map[string]string
 				if err := json.Unmarshal(body, &got); err != nil {
 					t.Fatal(err)
 				}
-				if got["order_id"] != "token" {
+				if got["order_id"] != "GPA.1234" {
 					t.Fatalf("want order_id body, got %s", string(body))
 				}
 			},
