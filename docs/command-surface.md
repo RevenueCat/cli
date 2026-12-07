@@ -250,7 +250,7 @@ rc rico feedback <run-id> <good|bad>
 # Subscriptions
 rc subscriptions show <id>
 rc subscriptions cancel <id>                             # Web Billing only
-rc subscriptions extend <id> --by <duration>
+rc subscriptions extend <id> --days <n>
 rc subscriptions refund <id>                             # Web Billing only
 rc subscriptions transactions <id>
 rc subscriptions entitlements <id>

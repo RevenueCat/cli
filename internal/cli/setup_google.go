@@ -319,8 +319,8 @@ func newSetupGoogleCmd() *cobra.Command {
 			// before pruning old keys: Google returns key material only once.
 			led.Running(4)
 			credJSON := string(keyData)
-			_, upErr := rc.Apps.Update(ctx, rcProject, chosenApp.ID, api.AppUpdate{
-				PlayStore: &api.PlayStoreAppConfig{PlayServiceAccountCredentialsJSON: &credJSON},
+			_, upErr := rc.Apps.Update(ctx, rcProject, chosenApp.ID, api.UpdateAppRequest{
+				PlayStore: &api.UpdateAppRequestPlayStore{PlayServiceAccountCredentialsJSON: &credJSON},
 			})
 			if upErr == nil {
 				result.CredentialUploaded = true

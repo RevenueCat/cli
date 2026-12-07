@@ -38,7 +38,7 @@ func TestTargetingRuleRoutes(t *testing.T) {
 	t.Cleanup(srv.Close)
 	client := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
 	ctx := context.Background()
-	page, err := client.TargetingRules.List(ctx, "proj", api.ListTargetingRulesOptions{State: "inactive", Limit: 5, StartingAfter: "trle0"})
+	page, err := client.TargetingRules.List(ctx, "proj", api.ListTargetingRulesOptions{State: "inactive", ListOptions: api.ListOptions{Limit: 5, StartingAfter: "trle0"}})
 	if err != nil || len(page.Items) != 1 || page.Items[0].OfferingID != "ofrng_us" {
 		t.Fatalf("page=%+v err=%v", page, err)
 	}

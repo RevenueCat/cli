@@ -35,7 +35,7 @@ func TestAudiencesGet_SendsEachExpandAsItsOwnParam(t *testing.T) {
 	if len(gotExpand) != 2 || gotExpand[0] != "stats" || gotExpand[1] != "used_by" {
 		t.Errorf("expand = %v, want [stats used_by]", gotExpand)
 	}
-	if a.Rules.Groups[0].Conditions[0].Value != "pro" {
+	if *a.Rules.Groups[0].Conditions[0].Value != "pro" {
 		t.Errorf("rules not decoded: %+v", a.Rules)
 	}
 	if a.UsedBy == nil || a.UsedBy.TargetingRules[0].State != "active" {

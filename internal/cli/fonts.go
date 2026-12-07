@@ -15,7 +15,7 @@ import (
 	"github.com/revenuecat/cli/internal/output"
 )
 
-var fontContentTypes = map[string]string{
+var fontContentTypes = map[string]api.CreateFontRequestContentType{
 	".ttf": "font/ttf",
 	".otf": "font/otf",
 }
@@ -24,22 +24,22 @@ const fontMaxBytes = 5 << 20
 
 var errFontTooLarge = errors.New("the upload limit is 5 MiB")
 
-func loadFont(path string) (api.FontCreate, error) {
+func loadFont(path string) (api.CreateFontRequest, error) {
 	contentType, ok := fontContentTypes[strings.ToLower(filepath.Ext(path))]
 	if !ok {
-		return api.FontCreate{}, fmt.Errorf("unsupported font type %q (accepted: ttf, otf)", path)
+		return api.CreateFontRequest{}, fmt.Errorf("unsupported font type %q (accepted: ttf, otf)", path)
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return api.FontCreate{}, err
+		return api.CreateFontRequest{}, err
 	}
 	if len(data) == 0 {
-		return api.FontCreate{}, fmt.Errorf("font %s is empty", path)
+		return api.CreateFontRequest{}, fmt.Errorf("font %s is empty", path)
 	}
 	if len(data) > fontMaxBytes {
-		return api.FontCreate{}, fmt.Errorf("font %s is %d KB: %w", path, len(data)/1024, errFontTooLarge)
+		return api.CreateFontRequest{}, fmt.Errorf("font %s is %d KB: %w", path, len(data)/1024, errFontTooLarge)
 	}
-	return api.FontCreate{
+	return api.CreateFontRequest{
 		Filename:       filepath.Base(path),
 		ContentType:    contentType,
 		FileDataBase64: base64.StdEncoding.EncodeToString(data),
@@ -79,7 +79,7 @@ func newFontsListCmd() *cobra.Command {
 
 			rows := make([][]string, 0, len(page.Items))
 			for _, f := range page.Items {
-				rows = append(rows, []string{f.ID, f.Name, f.FamilyName, f.Style, strconv.Itoa(f.Weight), f.FontKey})
+				rows = append(rows, []string{f.ID, f.Name, f.FamilyName, string(f.Style), strconv.Itoa(f.Weight), f.FontKey})
 			}
 			if err := rt.Out.RenderTable(output.Table{
 				Columns: []string{"ID", "NAME", "FAMILY", "STYLE", "WEIGHT", "FONT KEY"},

@@ -74,14 +74,15 @@ Apple accepts PNG or JPEG review screenshots.`,
 			if err != nil {
 				return err
 			}
-			if len(reservation.UploadOperations) == 0 {
+			if reservation.UploadOperations == nil || len(*reservation.UploadOperations) == 0 {
 				return fmt.Errorf("no upload operations returned for screenshot %s", reservation.ScreenshotID)
 			}
+			operations := *reservation.UploadOperations
 
-			rt.Out.Info(fmt.Sprintf("Uploading to Apple (%d part(s))…", len(reservation.UploadOperations)))
-			for i, op := range reservation.UploadOperations {
+			rt.Out.Info(fmt.Sprintf("Uploading to Apple (%d part(s))…", len(operations)))
+			for i, op := range operations {
 				if err := executeUploadOperation(cmd.Context(), op, data); err != nil {
-					return fmt.Errorf("upload part %d/%d: %w", i+1, len(reservation.UploadOperations), err)
+					return fmt.Errorf("upload part %d/%d: %w", i+1, len(operations), err)
 				}
 			}
 
@@ -107,8 +108,8 @@ Apple accepts PNG or JPEG review screenshots.`,
 			if err != nil {
 				return err
 			}
-			if operation.Status != "succeeded" {
-				message := "operation " + operation.ID + " " + operation.Status
+			if operation.Status != api.ProductStoreStateOperationStatusSucceeded {
+				message := "operation " + operation.ID + " " + string(operation.Status)
 				if operation.ErrorMessage != nil && *operation.ErrorMessage != "" {
 					message += ": " + *operation.ErrorMessage
 				}
@@ -131,7 +132,7 @@ Apple accepts PNG or JPEG review screenshots.`,
 // executeUploadOperation performs one presigned upload directly against
 // Apple: no RevenueCat auth, exactly the method/URL/headers Apple specified,
 // and only the requested byte range of the source file.
-func executeUploadOperation(ctx context.Context, op api.UploadOperation, data []byte) error {
+func executeUploadOperation(ctx context.Context, op api.ProductStoreStateScreenshotUploadUploadOperationsItem, data []byte) error {
 	if op.Offset < 0 || op.Length <= 0 || op.Offset+op.Length > int64(len(data)) {
 		return fmt.Errorf("upload range %d..%d exceeds file size %d", op.Offset, op.Offset+op.Length, len(data))
 	}
@@ -145,8 +146,10 @@ func executeUploadOperation(ctx context.Context, op api.UploadOperation, data []
 		return err
 	}
 	req.ContentLength = op.Length
-	for _, h := range op.RequestHeaders {
-		req.Header.Set(h.Name, h.Value)
+	if op.RequestHeaders != nil {
+		for _, h := range *op.RequestHeaders {
+			req.Header.Set(h.Name, h.Value)
+		}
 	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
@@ -160,14 +163,14 @@ func executeUploadOperation(ctx context.Context, op api.UploadOperation, data []
 	return nil
 }
 
-func waitForStoreStateOperation(ctx context.Context, client *api.Client, projectID, productID, operationID string, timeout time.Duration) (*api.StoreStateOperation, error) {
+func waitForStoreStateOperation(ctx context.Context, client *api.Client, projectID, productID, operationID string, timeout time.Duration) (*api.ProductStoreStateOperation, error) {
 	deadline := time.Now().Add(timeout)
 	for {
 		operation, err := client.StoreState.GetOperation(ctx, projectID, productID, operationID)
 		if err != nil {
 			return nil, err
 		}
-		if operation.Status == "succeeded" || operation.Status == "failed" {
+		if operation.Status == api.ProductStoreStateOperationStatusSucceeded || operation.Status == api.ProductStoreStateOperationStatusFailed {
 			return operation, nil
 		}
 		if time.Now().After(deadline) {

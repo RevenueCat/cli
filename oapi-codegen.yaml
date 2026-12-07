@@ -2,24 +2,17 @@ package: api
 generate:
   models: true
 output: internal/api/types_gen.go
+compatibility:
+  always-prefix-enum-values: true
 output-options:
+  skip-prune: true
   name-normalizer: ToCamelCaseWithInitialisms
   exclude-schemas:
-    - Error
     - AppCreate
     - ChartData
     - ChartDataValues0
     - ChartDataValues1
     - ChartData_Values_Item
-    - WebhookIntegration
-    - WebhookIntegrationEnvironment
-    - WebhookIntegrationObject
-    - ListWebhookIntegrations
-    - ListWebhookIntegrationsObject
-    - Invoice
-    - InvoiceLineItem
-    - InvoiceLineItemObject
-    - InvoiceObject
     - Paywall
     - PaywallComponents
     - PaywallComponentsVersion
@@ -29,3 +22,20 @@ output-options:
     - App
     - AppType
     - AppObject
+    - CreateFlow
+    - Experiment
+    - ExperimentConflict
+    - ExperimentDurationSettings
+    - ExperimentIteration
+    - ExperimentIterationAudienceChange
+    - ExperimentIterationChange
+    - ExperimentIterationSummary
+    - ExperimentIterationVariantChange
+    - ExperimentResults
+    - ExperimentResultsSection
+    - ExperimentVariant
+    - ExperimentVariantPlacementOffering
+    - ExperimentVariantPlacements
+    - Flow
+    - UpdateFlow
+    - TargetingRule

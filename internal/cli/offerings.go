@@ -57,7 +57,7 @@ type verifiedPackage struct {
 type verifiedProduct struct {
 	Product             api.Product             `json:"product"`
 	EligibilityCriteria api.EligibilityCriteria `json:"eligibility_criteria"`
-	Prices              []api.ProductPrice      `json:"prices,omitempty"`
+	Prices              []api.Price             `json:"prices,omitempty"`
 	PriceError          string                  `json:"price_error,omitempty"`
 }
 
@@ -292,7 +292,7 @@ Reversibility: set a different Offering as current to change it back.`,
 				return err
 			}
 			current := true
-			offering, err := client.Offerings.Update(cmd.Context(), projectID, offeringID, api.OfferingUpdate{IsCurrent: &current})
+			offering, err := client.Offerings.Update(cmd.Context(), projectID, offeringID, api.UpdateOfferingRequest{IsCurrent: &current})
 			if err != nil {
 				return err
 			}
@@ -488,7 +488,7 @@ interactively.`,
 			if err != nil {
 				return err
 			}
-			o, err := client.Offerings.Create(cmd.Context(), projectID, api.OfferingCreate{
+			o, err := client.Offerings.Create(cmd.Context(), projectID, api.CreateOfferingRequest{
 				LookupKey: lookupKey, DisplayName: displayName,
 			})
 			if err != nil {
@@ -527,7 +527,7 @@ func newOfferingsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body := api.OfferingUpdate{}
+			body := api.UpdateOfferingRequest{}
 			if cmd.Flags().Changed("display-name") {
 				body.DisplayName = &displayName
 			}

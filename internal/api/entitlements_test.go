@@ -48,7 +48,7 @@ func TestEntitlementsCreate_PostsBodyShape(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	_, err := c.Entitlements.Create(context.Background(), "proj_x", api.EntitlementCreate{
+	_, err := c.Entitlements.Create(context.Background(), "proj_x", api.CreateEntitlementRequest{
 		LookupKey: "k", DisplayName: "d",
 	})
 	if err != nil {

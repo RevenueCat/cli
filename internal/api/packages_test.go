@@ -68,7 +68,7 @@ func TestPackagesGetExpandsAndListsProductAssociations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(products.Items) != 1 || products.Items[0].Product.ID != "prod" || products.Items[0].EligibilityCriteria != api.All {
+	if len(products.Items) != 1 || products.Items[0].Product.ID != "prod" || products.Items[0].EligibilityCriteria != api.EligibilityCriteriaAll {
 		t.Fatalf("unexpected associations: %+v", products.Items)
 	}
 }

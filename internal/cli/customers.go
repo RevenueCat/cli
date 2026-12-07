@@ -316,7 +316,15 @@ reserved keys like $email and any custom keys you set.`,
 			if err != nil {
 				return err
 			}
-			return rt.Out.Render(attrs)
+			rows := make([][]string, 0, len(attrs.Items))
+			for _, a := range attrs.Items {
+				rows = append(rows, []string{a.Name, derefStr(a.Value), formatMillis(a.UpdatedAt)})
+			}
+			return rt.Out.RenderTable(output.Table{
+				Columns: []string{"NAME", "VALUE", "UPDATED"},
+				Rows:    rows,
+				Raw:     attrs,
+			})
 		},
 	}
 }
@@ -1126,7 +1134,7 @@ func customerToItem(ctx context.Context, client *api.Client, projectID string, c
 			if res.invs != nil {
 				for _, inv := range res.invs.Items {
 					sec3.Rows = append(sec3.Rows, tui.BrowserSectionRow{
-						Cells: []string{inv.ID, formatMillis(int64(inv.IssuedAt)), inv.Status},
+						Cells: []string{inv.ID, formatMillis(inv.IssuedAt), invoiceStatus(inv)},
 					})
 				}
 			}
@@ -1169,8 +1177,8 @@ func subscriptionToItem(ctx context.Context, client *api.Client, projectID, cust
 				sec := tui.BrowserSection{Title: "Transactions", Cols: []string{"ID", "PURCHASED", "REVENUE USD"}, Empty: "no transactions"}
 				for _, t := range txPage.Items {
 					rev := ""
-					if t.RevenueInUSD != nil {
-						rev = fmt.Sprintf("%v", t.RevenueInUSD)
+					if t.RevenueInUsd != nil {
+						rev = fmt.Sprintf("%.2f", t.RevenueInUsd.Gross)
 					}
 					sec.Rows = append(sec.Rows, tui.BrowserSectionRow{
 						Cells: []string{t.ID, formatMillis(t.PurchasedAt), rev},

@@ -202,7 +202,7 @@ with ` + "`rc packages attach`" + `.`,
 			if displayName == "" {
 				return fmt.Errorf("--display-name is required")
 			}
-			pkg, err := client.Packages.Create(cmd.Context(), projectID, offeringID, api.PackageCreate{
+			pkg, err := client.Packages.Create(cmd.Context(), projectID, offeringID, api.CreatePackagesRequest{
 				LookupKey: lookupKey, DisplayName: displayName,
 			})
 			if err != nil {
@@ -241,7 +241,7 @@ func newPackagesUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body := api.PackageUpdate{}
+			body := api.UpdatePackageRequest{}
 			if cmd.Flags().Changed("display-name") {
 				body.DisplayName = &displayName
 			}

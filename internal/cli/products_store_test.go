@@ -31,7 +31,7 @@ func TestProductsStoreSync_PlanOnlyNeverApplies(t *testing.T) {
 	if err := json.Unmarshal([]byte(stdout), &result); err != nil {
 		t.Fatalf("decode output: %v\n%s", err, stdout)
 	}
-	if result.Data.ID != "plan_123" || result.Data.Status != "planned" {
+	if result.Data.ID != "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01" || result.Data.Status != "planned" {
 		t.Fatalf("unexpected output: %+v", result.Data)
 	}
 }
@@ -41,7 +41,7 @@ func TestProductsStoreSync_AppliesAfterExplicitYes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("execute: %v\nstderr: %s", err, stderr)
 	}
-	if !strings.Contains(strings.Join(requests, "\n"), "POST /projects/proj/store_state/plans/plan_123/actions/apply") {
+	if !strings.Contains(strings.Join(requests, "\n"), "POST /projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01/actions/apply") {
 		t.Fatalf("missing apply request: %v", requests)
 	}
 	var result struct {
@@ -98,20 +98,20 @@ func runStoreSync(t *testing.T, planOnly bool) (requests []string, stdout, stder
 			_, _ = io.WriteString(w, `{"id":"app","name":"iOS","type":"app_store","created_at":1,"app_store":{"bundle_id":"com.example.app"}}`)
 		case "/projects/proj/store_state/plans":
 			w.WriteHeader(http.StatusCreated)
-			_, _ = io.WriteString(w, `{"id":"plan_123","object":"product_store_state_plan","status":"draft"}`)
-		case "/projects/proj/store_state/plans/plan_123/actions/plan":
+			_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"draft"}`)
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01/actions/plan":
 			w.WriteHeader(http.StatusAccepted)
-			_, _ = io.WriteString(w, `{"id":"plan_123","object":"product_store_state_plan","status":"plan_queued","polling_url":"/poll"}`)
-		case "/projects/proj/store_state/plans/plan_123/actions/apply":
+			_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"plan_queued","polling_url":"/poll"}`)
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01/actions/apply":
 			w.WriteHeader(http.StatusAccepted)
-			_, _ = io.WriteString(w, `{"id":"plan_123","object":"product_store_state_plan","status":"apply_queued","polling_url":"/poll"}`)
-		case "/projects/proj/store_state/plans/plan_123":
+			_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"apply_queued","polling_url":"/poll"}`)
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01":
 			getCount++
 			status, applyStatus := "planned", "pending"
 			if getCount > 1 {
 				status, applyStatus = "applied", "applied"
 			}
-			_, _ = fmt.Fprintf(w, `{"id":"plan_123","object":"product_store_state_plan","status":%q,"has_changes":true,"actions":["apply","discard"],"summary":{"products_added":1,"products_modified":0,"products_unchanged":0},"desired_states":[],"plan_items":[{"product_id":null,"app_id":"app","store_identifier":"com.example.pro","action":"create","diff":[{"field":"common.title","from_value":null,"to_value":"Premium"}],"warnings":[],"error_message":null,"apply_status":%q,"apply_error_message":null}],"error_message":null,"warnings":[]}`, status, applyStatus)
+			_, _ = fmt.Fprintf(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":%q,"has_changes":true,"actions":["apply","discard"],"summary":{"products_added":1,"products_modified":0,"products_unchanged":0},"desired_states":[],"plan_items":[{"product_id":null,"app_id":"app","store_identifier":"com.example.pro","action":"create","diff":[{"field":"common.title","from_value":null,"to_value":"Premium"}],"warnings":[],"error_message":null,"apply_status":%q,"apply_error_message":null}],"error_message":null,"warnings":[]}`, status, applyStatus)
 		default:
 			http.Error(w, "unexpected request", http.StatusNotFound)
 		}

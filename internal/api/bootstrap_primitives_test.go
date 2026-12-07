@@ -103,7 +103,7 @@ func TestOfferingsUpdate_SetsCurrent(t *testing.T) {
 
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
 	current := true
-	offering, err := c.Offerings.Update(context.Background(), "proj", "ofrng", api.OfferingUpdate{IsCurrent: &current})
+	offering, err := c.Offerings.Update(context.Background(), "proj", "ofrng", api.UpdateOfferingRequest{IsCurrent: &current})
 	if err != nil {
 		t.Fatal(err)
 	}

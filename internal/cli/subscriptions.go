@@ -195,18 +195,15 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 }
 
 func newSubsExtendCmd() *cobra.Command {
-	var duration string
+	var days int
 	cmd := &cobra.Command{
-		Use:   "extend <id> --by <duration>",
+		Use:   "extend <id> --days <n>",
 		Short: "Extend a Subscription's current period",
-		Long: `Extends a subscription's current period by an ISO 8601 duration, pushing back
-the next renewal. Used for support gestures — a free month after an outage,
-say. Entitlement access lasts through the new period end.
-
-Duration format: P[n]Y[n]M[n]D — e.g. P1M (one month), P7D (seven days),
-P3M (three months).`,
-		Example: `  rc subscriptions extend sub_x --by P1M
-  rc subscriptions extend sub_x --by P7D --json`,
+		Long: `Extends a subscription's current period by a whole number of days, pushing
+back the next renewal. Used for support gestures — a free month after an
+outage, say. Entitlement access lasts through the new period end.`,
+		Example: `  rc subscriptions extend sub_x --days 30
+  rc subscriptions extend sub_x --days 7 --json`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -214,22 +211,22 @@ P3M (three months).`,
 			if err != nil {
 				return err
 			}
-			if duration == "" {
-				return fmt.Errorf("--by is required (ISO 8601 duration, e.g. P1M)")
+			if days <= 0 {
+				return fmt.Errorf("--days is required and must be positive")
 			}
 			client, err := rt.API()
 			if err != nil {
 				return err
 			}
-			s, err := client.Subscriptions.Extend(cmd.Context(), projectID, args[0], duration)
+			s, err := client.Subscriptions.Extend(cmd.Context(), projectID, args[0], days)
 			if err != nil {
 				return err
 			}
-			rt.Out.Success(fmt.Sprintf("Extended %s by %s", args[0], duration))
+			rt.Out.Success(fmt.Sprintf("Extended %s by %d days", args[0], days))
 			return rt.Out.Render(s)
 		},
 	}
-	cmd.Flags().StringVar(&duration, "by", "", "ISO 8601 duration to extend by, e.g. P1M, P7D")
+	cmd.Flags().IntVar(&days, "days", 0, "number of days to extend by (required)")
 	return cmd
 }
 

@@ -331,7 +331,7 @@ when run interactively.`,
 			if err != nil {
 				return err
 			}
-			ent, err := client.Entitlements.Create(cmd.Context(), projectID, api.EntitlementCreate{
+			ent, err := client.Entitlements.Create(cmd.Context(), projectID, api.CreateEntitlementRequest{
 				LookupKey:   lookupKey,
 				DisplayName: displayName,
 			})
@@ -357,6 +357,9 @@ func newEntitlementsUpdateCmd() *cobra.Command {
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
+			if displayName == "" {
+				return fmt.Errorf("--display-name is required")
+			}
 			projectID, err := requireProject(rt)
 			if err != nil {
 				return err
@@ -371,11 +374,7 @@ func newEntitlementsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body := api.EntitlementUpdate{}
-			if cmd.Flags().Changed("display-name") {
-				body.DisplayName = &displayName
-			}
-			ent, err := client.Entitlements.Update(cmd.Context(), projectID, entID, body)
+			ent, err := client.Entitlements.Update(cmd.Context(), projectID, entID, api.UpdateEntitlementRequest{DisplayName: displayName})
 			if err != nil {
 				return err
 			}
@@ -383,7 +382,7 @@ func newEntitlementsUpdateCmd() *cobra.Command {
 			return rt.Out.Render(ent)
 		},
 	}
-	cmd.Flags().StringVar(&displayName, "display-name", "", "new display name")
+	cmd.Flags().StringVar(&displayName, "display-name", "", "new display name (required)")
 	return cmd
 }
 

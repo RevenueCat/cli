@@ -24,7 +24,7 @@ func TestCatalogLivePaths(t *testing.T) {
 			response: `{"id":"prod","app_id":"app","created_at":1,"display_name":"Updated","object":"product","state":"active","store_identifier":"store_id","type":"subscription"}`,
 			call: func(c *api.Client) error {
 				name := "Updated"
-				_, err := c.Products.Update(context.Background(), "proj", "prod", api.ProductUpdate{DisplayName: &name})
+				_, err := c.Products.Update(context.Background(), "proj", "prod", api.UpdateProductRequest{DisplayName: &name})
 				return err
 			},
 		},
@@ -72,7 +72,7 @@ func TestCatalogLivePaths(t *testing.T) {
 			response: `{"id":"pkg","lookup_key":"monthly","display_name":"Updated","created_at":1,"object":"package"}`,
 			call: func(c *api.Client) error {
 				name := "Updated"
-				_, err := c.Packages.Update(context.Background(), "proj", "pkg", api.PackageUpdate{DisplayName: &name})
+				_, err := c.Packages.Update(context.Background(), "proj", "pkg", api.UpdatePackageRequest{DisplayName: &name})
 				return err
 			},
 		},

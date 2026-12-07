@@ -41,7 +41,7 @@ func newTargetingListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.TargetingRules.List(cmd.Context(), projectID, api.ListTargetingRulesOptions{State: state, Limit: limit, StartingAfter: cursor})
+			page, err := client.TargetingRules.List(cmd.Context(), projectID, api.ListTargetingRulesOptions{State: state, ListOptions: api.ListOptions{Limit: limit, StartingAfter: cursor}})
 			if err != nil {
 				return err
 			}

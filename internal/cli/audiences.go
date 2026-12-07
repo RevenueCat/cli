@@ -158,9 +158,9 @@ func audienceCard(projectID string, a *api.Audience) output.Card {
 
 	if a.CustomerSample != nil {
 		section := output.CardSection{Heading: "Sample customers", Empty: "no matching customers"}
-		if len(a.CustomerSample) > 0 {
+		if len(*a.CustomerSample) > 0 {
 			tab := &output.CardTable{Columns: []string{"APP USER ID", "STATUS", "TOTAL SPENT", "LAST SEEN"}}
-			for _, c := range a.CustomerSample {
+			for _, c := range *a.CustomerSample {
 				spent := "—"
 				if c.TotalSpent != nil {
 					spent = fmt.Sprintf("%.2f %s", *c.TotalSpent, c.Currency)
@@ -177,10 +177,10 @@ func audienceCard(projectID string, a *api.Audience) output.Card {
 		if len(a.UsedBy.TargetingRules)+len(a.UsedBy.Experiments) > 0 {
 			tab := &output.CardTable{Columns: []string{"TYPE", "ID", "NAME", "STATE"}}
 			for _, r := range a.UsedBy.TargetingRules {
-				tab.Rows = append(tab.Rows, []string{"Targeting rule", r.ID, r.DisplayName, r.State})
+				tab.Rows = append(tab.Rows, []string{"Targeting rule", r.ID, r.DisplayName, string(r.State)})
 			}
 			for _, e := range a.UsedBy.Experiments {
-				tab.Rows = append(tab.Rows, []string{"Experiment", e.ID, e.DisplayName, e.Status})
+				tab.Rows = append(tab.Rows, []string{"Experiment", e.ID, e.DisplayName, string(e.Status)})
 			}
 			section.Table = tab
 		}
@@ -235,12 +235,12 @@ func audienceRuleLines(rules api.AudienceRules) []output.CardLine {
 func audienceGroupSummary(group api.AudienceRuleGroup) string {
 	conditions := make([]string, len(group.Conditions))
 	for i, c := range group.Conditions {
-		parts := []string{c.Field, c.Operator}
-		if c.Value != "" {
-			parts = append(parts, c.Value)
+		parts := []string{c.Field, string(c.Operator)}
+		if v := derefStr(c.Value); v != "" {
+			parts = append(parts, v)
 		}
-		if c.Currency != "" {
-			parts = append(parts, c.Currency)
+		if v := derefStr(c.Currency); v != "" {
+			parts = append(parts, v)
 		}
 		conditions[i] = strings.Join(parts, " ")
 	}
@@ -272,7 +272,7 @@ func audienceToItem(projectID string, a api.Audience) tui.BrowserItem {
 }
 
 func audiencePickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
-	page, err := client.Audiences.ListAll(ctx, projectID)
+	page, err := client.Audiences.List(ctx, projectID)
 	if err != nil {
 		return nil, err
 	}

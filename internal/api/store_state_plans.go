@@ -2,10 +2,16 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/url"
+
+	"github.com/google/uuid"
 )
 
+// StoreStatePlansService stays on c.do: desired states are a store-discriminated
+// oneOf and diff values are free-form, which the generated types model as opaque
+// unions.
 type StoreStatePlansService struct{ c *Client }
 
 type StoreStatePlanDesiredState struct {
@@ -79,44 +85,80 @@ type StoreStatePlanWarning struct {
 }
 
 func (s *StoreStatePlansService) Create(ctx context.Context, projectID string, body StoreStatePlanCreate) (*StoreStatePlanActionResponse, error) {
+	path, err := createProductStoreStatePlanPath(projectID)
+	if err != nil {
+		return nil, err
+	}
 	var out StoreStatePlanActionResponse
-	err := s.c.do(ctx, http.MethodPost, pathStoreStatePlans(projectID), body, &out)
-	return &out, err
+	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (s *StoreStatePlansService) List(ctx context.Context, projectID, status string) (*Page[StoreStatePlan], error) {
-	var out Page[StoreStatePlan]
-	path := pathStoreStatePlans(projectID)
+	path, err := listProductStoreStatePlansPath(projectID)
+	if err != nil {
+		return nil, err
+	}
 	if status != "" {
 		path += "?status=" + url.QueryEscape(status)
 	}
-	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
-	return &out, err
+	var out Page[StoreStatePlan]
+	if err := s.c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (s *StoreStatePlansService) Get(ctx context.Context, projectID, planID string) (*StoreStatePlan, error) {
+	id, err := parsePlanID(planID)
+	if err != nil {
+		return nil, err
+	}
+	path, err := getProductStoreStatePlanPath(projectID, id)
+	if err != nil {
+		return nil, err
+	}
 	var out StoreStatePlan
-	err := s.c.do(ctx, http.MethodGet, pathStoreStatePlan(projectID, planID), nil, &out)
-	return &out, err
+	if err := s.c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (s *StoreStatePlansService) Plan(ctx context.Context, projectID, planID string) (*StoreStatePlanActionResponse, error) {
-	return s.action(ctx, projectID, planID, "plan")
+	return s.action(ctx, projectID, planID, planProductStoreStatePlanPath)
 }
 
 func (s *StoreStatePlansService) Apply(ctx context.Context, projectID, planID string) (*StoreStatePlanActionResponse, error) {
-	return s.action(ctx, projectID, planID, "apply")
+	return s.action(ctx, projectID, planID, applyProductStoreStatePlanPath)
 }
 
 func (s *StoreStatePlansService) Discard(ctx context.Context, projectID, planID string) (*StoreStatePlanActionResponse, error) {
-	return s.action(ctx, projectID, planID, "discard")
+	return s.action(ctx, projectID, planID, discardProductStoreStatePlanPath)
 }
 
-func (s *StoreStatePlansService) action(ctx context.Context, projectID, planID, action string) (*StoreStatePlanActionResponse, error) {
+func (s *StoreStatePlansService) action(ctx context.Context, projectID, planID string, actionPath func(string, uuid.UUID) (string, error)) (*StoreStatePlanActionResponse, error) {
+	id, err := parsePlanID(planID)
+	if err != nil {
+		return nil, err
+	}
+	path, err := actionPath(projectID, id)
+	if err != nil {
+		return nil, err
+	}
 	var out StoreStatePlanActionResponse
-	// Inline path: the spec models each action as a fixed path; this dispatches a
-	// dynamic action, so there's no single generated builder to use.
-	path := encodePath("projects", projectID, "store_state", "plans", planID, "actions", action)
-	err := s.c.do(ctx, http.MethodPost, path, struct{}{}, &out)
-	return &out, err
+	if err := s.c.do(ctx, http.MethodPost, path, struct{}{}, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func parsePlanID(planID string) (uuid.UUID, error) {
+	id, err := uuid.Parse(planID)
+	if err != nil {
+		return uuid.UUID{}, fmt.Errorf("invalid plan ID %q: %w", planID, err)
+	}
+	return id, nil
 }

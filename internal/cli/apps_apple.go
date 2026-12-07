@@ -356,10 +356,7 @@ func newAppsAppleWorkflowCmd(checkOnly bool, factory appleConnectFactory) *cobra
 				return fmt.Errorf("app %s is not an App Store app", appID)
 			}
 
-			existingVendor := ""
-			if extras, err := rc.Apps.GetExtras(cmd.Context(), projectID, appID); err == nil {
-				existingVendor = extras.AppStoreVendorNumber()
-			}
+			existingVendor := app.AppStoreVendorNumber()
 			fl := tui.NewFlow(rt.Out.Stderr(), !rt.CanPrompt(), rt.Out.NoColor(), rt.Globals.Quiet)
 			if checkOnly {
 				fl.Intro("App Store Connect check — " + app.Name)
@@ -479,7 +476,7 @@ func newAppsAppleWorkflowCmd(checkOnly bool, factory appleConnectFactory) *cobra
 				}
 			}
 
-			update := api.AppUpdate{AppStore: &api.AppStoreAppConfig{}}
+			update := api.UpdateAppRequest{AppStore: &api.UpdateAppRequestAppStore{}}
 			result := appleConfigurationResult{
 				AppID: appID,
 				Mode:  "setup",

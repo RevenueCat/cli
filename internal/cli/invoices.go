@@ -3,6 +3,7 @@ package cli
 import (
 	"github.com/spf13/cobra"
 
+	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/output"
 )
 
@@ -76,7 +77,7 @@ func newInvoicesForCustomerCmd() *cobra.Command {
 			}
 			rows := make([][]string, 0, len(page.Items))
 			for _, inv := range page.Items {
-				rows = append(rows, []string{inv.ID, inv.Status, formatMillis(int64(inv.IssuedAt))})
+				rows = append(rows, []string{inv.ID, invoiceStatus(inv), formatMillis(inv.IssuedAt)})
 			}
 			return rt.Out.RenderTable(output.Table{
 				Columns: []string{"ID", "STATUS", "ISSUED"},
@@ -85,4 +86,11 @@ func newInvoicesForCustomerCmd() *cobra.Command {
 			})
 		},
 	}
+}
+
+func invoiceStatus(inv api.Invoice) string {
+	if inv.PaidAt != nil {
+		return "paid"
+	}
+	return "unpaid"
 }

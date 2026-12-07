@@ -2,13 +2,12 @@ package api
 
 import (
 	"context"
-	"net/http"
 )
 
 type AppsService struct{ c *Client }
 
-// AppCreate and AppUpdate are request bodies used by Create/Update methods.
-// The App, AppType etc. response types are generated in types_gen.go.
+// AppCreate is hand-written for the same reason as App (apps_types.go): the
+// spec models it as a oneOf union over app types.
 
 type AppCreate struct {
 	Name        string              `json:"name"`
@@ -21,37 +20,6 @@ type AppCreate struct {
 	RCBilling   *RCBillingConfig    `json:"rc_billing,omitempty"`
 	Roku        *RokuAppConfig      `json:"roku,omitempty"`
 	Stripe      *StripeAppConfig    `json:"stripe,omitempty"`
-}
-
-type AppUpdate struct {
-	Name      *string             `json:"name,omitempty"`
-	AppStore  *AppStoreAppConfig  `json:"app_store,omitempty"`
-	PlayStore *PlayStoreAppConfig `json:"play_store,omitempty"`
-}
-
-// AppExtras carries App read-model fields added after the generated types
-// were last regenerated: the custom URL scheme used for paywall preview /
-// redemption deep links, and the App Store vendor number.
-// Both are empty when unset or when the server predates the fields.
-type AppExtras struct {
-	CustomURLScheme string `json:"custom_url_scheme,omitempty"`
-	AppStore        *struct {
-		VendorNumber string `json:"app_store_connect_vendor_number,omitempty"`
-	} `json:"app_store,omitempty"`
-}
-
-func (e *AppExtras) AppStoreVendorNumber() string {
-	if e == nil || e.AppStore == nil {
-		return ""
-	}
-	return e.AppStore.VendorNumber
-}
-
-// GetExtras fetches the newer read-model fields for an app.
-func (s *AppsService) GetExtras(ctx context.Context, projectID, id string) (*AppExtras, error) {
-	var out AppExtras
-	err := s.c.do(ctx, http.MethodGet, pathApp(projectID, id), nil, &out)
-	return &out, err
 }
 
 type AmazonAppConfig struct {
@@ -83,10 +51,6 @@ type PaddleAppConfig struct {
 
 type PlayStoreAppConfig struct {
 	PackageName string `json:"package_name,omitempty"`
-	// PlayServiceAccountCredentialsJSON is the Google service-account key JSON,
-	// write-only. Set on an app update to upload the Play credential. The read
-	// model never returns it — see PlayServiceAccountCredentialsConfigured.
-	PlayServiceAccountCredentialsJSON *string `json:"play_service_account_credentials_json,omitempty"`
 }
 
 type RCBillingConfig struct {
@@ -108,40 +72,32 @@ type StripeAppConfig struct {
 
 // ListAll drains every page of the project's apps.
 func (s *AppsService) ListAll(ctx context.Context, projectID string) (*Page[App], error) {
-	return listAll[App](ctx, s.c, pathApps(projectID), 0)
+	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[App], error) {
+		return s.c.ListApps(ctx, projectID, &ListAppsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+	})
 }
 
 func (s *AppsService) Get(ctx context.Context, projectID, id string) (*App, error) {
-	var out App
-	err := s.c.do(ctx, http.MethodGet, pathApp(projectID, id), nil, &out)
-	return &out, err
+	return s.c.GetApp(ctx, projectID, id)
 }
 
 func (s *AppsService) Create(ctx context.Context, projectID string, body AppCreate) (*App, error) {
-	var out App
-	err := s.c.do(ctx, http.MethodPost, pathApps(projectID), body, &out)
-	return &out, err
+	return s.c.CreateApp(ctx, projectID, body)
 }
 
-func (s *AppsService) Update(ctx context.Context, projectID, id string, body AppUpdate) (*App, error) {
-	var out App
-	err := s.c.do(ctx, http.MethodPost, pathApp(projectID, id), body, &out)
-	return &out, err
+func (s *AppsService) Update(ctx context.Context, projectID, id string, body UpdateAppRequest) (*App, error) {
+	return s.c.UpdateApp(ctx, projectID, id, body)
 }
 
 func (s *AppsService) Delete(ctx context.Context, projectID, id string) error {
-	return s.c.do(ctx, http.MethodDelete, pathApp(projectID, id), nil, nil)
+	_, err := s.c.DeleteApp(ctx, projectID, id)
+	return err
 }
 
 func (s *AppsService) PublicAPIKeys(ctx context.Context, projectID, appID string) (*ListPublicAPIKeys, error) {
-	var out ListPublicAPIKeys
-	err := s.c.do(ctx, http.MethodGet, pathAppPublicAPIKeys(projectID, appID), nil, &out)
-	return &out, err
+	return s.c.ListAppPublicAPIKeys(ctx, projectID, appID)
 }
 
-// GET /projects/{project_id}/apps/{app_id}/store_kit_config
 func (s *AppsService) StoreKitConfig(ctx context.Context, projectID, appID string) (*StoreKitConfigFile, error) {
-	var out StoreKitConfigFile
-	err := s.c.do(ctx, http.MethodGet, pathAppStoreKitConfig(projectID, appID), nil, &out)
-	return &out, err
+	return s.c.GetAppStorekitConfig(ctx, projectID, appID)
 }

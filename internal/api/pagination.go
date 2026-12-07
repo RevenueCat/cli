@@ -3,10 +3,7 @@ package api
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"net/url"
-	"strconv"
-	"strings"
 )
 
 // ListOptions are shared cursor-pagination params.
@@ -15,21 +12,18 @@ type ListOptions struct {
 	StartingAfter string
 }
 
-func (o *ListOptions) query() string {
+// cursor returns the options as generated list params; zero values are omitted.
+func (o *ListOptions) cursor() (limit *int, startingAfter *string) {
 	if o == nil {
-		return ""
+		return nil, nil
 	}
-	v := url.Values{}
 	if o.Limit > 0 {
-		v.Set("limit", strconv.Itoa(o.Limit))
+		limit = &o.Limit
 	}
 	if o.StartingAfter != "" {
-		v.Set("starting_after", o.StartingAfter)
+		startingAfter = &o.StartingAfter
 	}
-	if len(v) == 0 {
-		return ""
-	}
-	return "?" + v.Encode()
+	return limit, startingAfter
 }
 
 // NextCursor is the starting_after cursor for the next page, read from the
@@ -48,40 +42,50 @@ func (p Page[T]) NextCursor() string {
 // maxPageSize is the largest limit the API accepts; drains use it to minimise round trips.
 const maxPageSize = 100
 
-// listAll GETs path and follows next_page until drained, so callers that need
-// the complete set (pickers, lookups) don't silently truncate at the first
-// page. path may already carry a query string. pageSize > 0 sends it as limit;
-// 0 omits it for endpoints without pagination params. Object/URL come from the
-// first page; NextPage is always empty on return.
-func listAll[T any](ctx context.Context, c *Client, path string, pageSize int) (*Page[T], error) {
-	sep := "?"
-	if strings.Contains(path, "?") {
-		sep = "&"
+// optional returns nil for the zero value, so unset options are omitted.
+func optional[T comparable](v T) *T {
+	var zero T
+	if v == zero {
+		return nil
 	}
-	if pageSize > 0 {
-		path += sep + "limit=" + strconv.Itoa(pageSize)
-		sep = "&"
+	return &v
+}
+
+// enumSlice converts string options into a generated enum slice, nil when empty.
+func enumSlice[T ~string](values []string) *[]T {
+	if len(values) == 0 {
+		return nil
 	}
-	// Non-nil so an empty collection still encodes as "items": [].
+	out := make([]T, len(values))
+	for i, v := range values {
+		out[i] = T(v)
+	}
+	return &out
+}
+
+// drain follows next_page until exhausted, so callers that need the complete
+// set (pickers, lookups) don't silently truncate at the first page. fetch is
+// called with the starting_after cursor (nil for the first page). Object/URL
+// come from the first page; NextPage is always empty on return.
+func drain[T any](ctx context.Context, fetch func(ctx context.Context, startingAfter *string) (*Page[T], error)) (*Page[T], error) {
 	out := Page[T]{Items: []T{}}
-	next, prev := path, ""
+	var cursor *string
 	for {
-		var page Page[T]
-		if err := c.do(ctx, http.MethodGet, next, nil, &page); err != nil {
+		page, err := fetch(ctx, cursor)
+		if err != nil {
 			return nil, err
 		}
 		if out.Object == "" {
 			out.Object, out.URL = page.Object, page.URL
 		}
 		out.Items = append(out.Items, page.Items...)
-		cursor := page.NextCursor()
-		if cursor == "" {
+		next := page.NextCursor()
+		if next == "" {
 			return &out, nil
 		}
-		if cursor == prev {
-			return nil, fmt.Errorf("pagination did not advance: next_page repeated cursor %q", cursor)
+		if cursor != nil && next == *cursor {
+			return nil, fmt.Errorf("pagination did not advance: next_page repeated cursor %q", next)
 		}
-		prev = cursor
-		next = path + sep + "starting_after=" + url.QueryEscape(cursor)
+		cursor = &next
 	}
 }

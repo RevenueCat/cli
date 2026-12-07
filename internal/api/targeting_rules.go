@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"net/url"
-	"strconv"
 )
 
 type TargetingRulesService struct{ c *Client }
 
+// TargetingRule stays hand-written: --json must pass frequency_cap through
+// as sent, where null (uncapped) differs from omitted.
 type TargetingRule struct {
 	Object       string          `json:"object"`
 	ID           string          `json:"id"`
@@ -27,42 +27,32 @@ type TargetingRule struct {
 }
 
 type ListTargetingRulesOptions struct {
-	State         string
-	Limit         int
-	StartingAfter string
+	ListOptions
+	State string
 }
 
 func (s *TargetingRulesService) List(ctx context.Context, projectID string, opts ListTargetingRulesOptions) (*Page[TargetingRule], error) {
-	q := url.Values{}
-	if opts.State != "" {
-		q.Set("state", opts.State)
-	}
-	if opts.Limit > 0 {
-		q.Set("limit", strconv.Itoa(opts.Limit))
-	}
-	if opts.StartingAfter != "" {
-		q.Set("starting_after", opts.StartingAfter)
-	}
-	path := pathTargetingRules(projectID)
-	if len(q) > 0 {
-		path += "?" + q.Encode()
-	}
-	var out Page[TargetingRule]
-	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
-	return &out, err
+	limit, after := opts.cursor()
+	return s.c.ListTargetingRules(ctx, projectID, &ListTargetingRulesParams{
+		Limit:         limit,
+		StartingAfter: after,
+		State:         optional(ListTargetingRulesParamsState(opts.State)),
+	})
 }
 
 // ListAll follows next_page until every targeting rule is loaded, for pickers.
 func (s *TargetingRulesService) ListAll(ctx context.Context, projectID string) (*Page[TargetingRule], error) {
-	return listAll[TargetingRule](ctx, s.c, pathTargetingRules(projectID), maxPageSize)
+	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[TargetingRule], error) {
+		return s.c.ListTargetingRules(ctx, projectID, &ListTargetingRulesParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+	})
 }
 
 func (s *TargetingRulesService) Get(ctx context.Context, projectID, id string) (*TargetingRule, error) {
-	var out TargetingRule
-	err := s.c.do(ctx, http.MethodGet, pathTargetingRule(projectID, id), nil, &out)
-	return &out, err
+	return s.c.GetTargetingRule(ctx, projectID, id)
 }
 
+// TargetingRuleCreate and TargetingRuleUpdate pass rule bodies through as raw
+// JSON, so they post via c.do rather than the generated request types.
 type TargetingRuleCreate struct {
 	RuleType     string          `json:"rule_type,omitempty"`
 	Position     *int            `json:"position,omitempty"`
@@ -82,17 +72,30 @@ type TargetingRuleCreate struct {
 type TargetingRuleUpdate map[string]json.RawMessage
 
 func (s *TargetingRulesService) Create(ctx context.Context, projectID string, body TargetingRuleCreate) (*TargetingRule, error) {
+	path, err := createTargetingRulePath(projectID)
+	if err != nil {
+		return nil, err
+	}
 	var out TargetingRule
-	err := s.c.do(ctx, http.MethodPost, pathTargetingRules(projectID), body, &out)
-	return &out, err
+	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (s *TargetingRulesService) Update(ctx context.Context, projectID, id string, body TargetingRuleUpdate) (*TargetingRule, error) {
+	path, err := updateTargetingRulePath(projectID, id)
+	if err != nil {
+		return nil, err
+	}
 	var out TargetingRule
-	err := s.c.do(ctx, http.MethodPost, pathTargetingRule(projectID, id), body, &out)
-	return &out, err
+	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (s *TargetingRulesService) Delete(ctx context.Context, projectID, id string) error {
-	return s.c.do(ctx, http.MethodDelete, pathTargetingRule(projectID, id), nil, nil)
+	_, err := s.c.DeleteTargetingRule(ctx, projectID, id)
+	return err
 }

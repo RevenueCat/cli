@@ -256,21 +256,21 @@ func TestDesiredStates_EqualizeBaseTerritory(t *testing.T) {
 }
 
 func TestProductsStoreApply_ReportsIncompleteReadiness(t *testing.T) {
-	planJSON := `{"id":"plan_123","object":"product_store_state_plan","status":%q,"has_changes":true,"actions":["apply","discard"],"summary":{"products_added":0,"products_modified":1,"products_unchanged":0},"desired_states":[],"plan_items":[{"product_id":"prod_1","app_id":"app","store_identifier":"com.example.pro","action":"update","diff":[],"warnings":[],"error_message":null,"apply_status":%q,"apply_error_message":null}],"error_message":null,"warnings":[]}`
+	planJSON := `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":%q,"has_changes":true,"actions":["apply","discard"],"summary":{"products_added":0,"products_modified":1,"products_unchanged":0},"desired_states":[],"plan_items":[{"product_id":"prod_1","app_id":"app","store_identifier":"com.example.pro","action":"update","diff":[],"warnings":[],"error_message":null,"apply_status":%q,"apply_error_message":null}],"error_message":null,"warnings":[]}`
 	getCount := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
-		case "/projects/proj/store_state/plans/plan_123":
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01":
 			getCount++
 			if getCount == 1 {
-				_, _ = io.WriteString(w, `{"id":"plan_123","object":"product_store_state_plan","status":"planned","has_changes":true,"actions":["apply","discard"],"summary":{"products_added":0,"products_modified":1,"products_unchanged":0},"desired_states":[],"plan_items":[{"product_id":"prod_1","app_id":"app","store_identifier":"com.example.pro","action":"update","diff":[],"warnings":[],"error_message":null,"apply_status":"pending","apply_error_message":null}],"error_message":null,"warnings":[]}`)
+				_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"planned","has_changes":true,"actions":["apply","discard"],"summary":{"products_added":0,"products_modified":1,"products_unchanged":0},"desired_states":[],"plan_items":[{"product_id":"prod_1","app_id":"app","store_identifier":"com.example.pro","action":"update","diff":[],"warnings":[],"error_message":null,"apply_status":"pending","apply_error_message":null}],"error_message":null,"warnings":[]}`)
 			} else {
 				_, _ = io.WriteString(w, fmt.Sprintf(planJSON, "applied", "applied"))
 			}
-		case "/projects/proj/store_state/plans/plan_123/actions/apply":
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01/actions/apply":
 			w.WriteHeader(http.StatusAccepted)
-			_, _ = io.WriteString(w, `{"id":"plan_123","object":"product_store_state_plan","status":"apply_queued","polling_url":"/poll"}`)
+			_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"apply_queued","polling_url":"/poll"}`)
 		case "/projects/proj/products/prod_1/store_state":
 			_, _ = io.WriteString(w, `{"project_id":"proj","product_id":"prod_1","store":"app_store","store_status":{"status":"needs_action","raw_store_status":"MISSING_METADATA"},"common":{},"store_state":{}}`)
 		default:
@@ -280,7 +280,7 @@ func TestProductsStoreApply_ReportsIncompleteReadiness(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	out, _, err := runStoreLifecycleCommand(t, server.URL, "",
-		"products", "store", "apply", "plan_123", "--yes", "--json", "--no-input")
+		"products", "store", "apply", "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01", "--yes", "--json", "--no-input")
 	if err != nil {
 		t.Fatal(err)
 	}

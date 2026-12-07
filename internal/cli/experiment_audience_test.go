@@ -43,7 +43,7 @@ func TestExperimentAudienceLines(t *testing.T) {
 }
 
 func TestAudienceRulesSkipGroupsWithoutConditions(t *testing.T) {
-	us := api.AudienceRuleGroup{Conditions: []api.AudienceRuleCondition{{Field: "country", Operator: "isAnyOf", Value: "US"}}}
+	us := api.AudienceRuleGroup{Conditions: []api.AudienceRuleCondition{{Field: "country", Operator: "isAnyOf", Value: new("US")}}}
 	empty := api.AudienceRuleGroup{Conditions: []api.AudienceRuleCondition{}}
 	for _, tc := range []struct {
 		label  string

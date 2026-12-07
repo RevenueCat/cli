@@ -2,21 +2,30 @@ package api
 
 import "testing"
 
-func TestListOptionsQuery(t *testing.T) {
+func TestListOptionsCursor(t *testing.T) {
 	cases := map[string]struct {
-		opts *ListOptions
-		want string
+		opts      *ListOptions
+		wantLimit any
+		wantAfter any
 	}{
-		"nil":         {nil, ""},
-		"empty":       {&ListOptions{}, ""},
-		"limit only":  {&ListOptions{Limit: 5}, "?limit=5"},
-		"cursor only": {&ListOptions{StartingAfter: "x"}, "?starting_after=x"},
-		"both":        {&ListOptions{Limit: 5, StartingAfter: "x"}, "?limit=5&starting_after=x"},
+		"nil":         {nil, nil, nil},
+		"empty":       {&ListOptions{}, nil, nil},
+		"limit only":  {&ListOptions{Limit: 5}, 5, nil},
+		"cursor only": {&ListOptions{StartingAfter: "x"}, nil, "x"},
+		"both":        {&ListOptions{Limit: 5, StartingAfter: "x"}, 5, "x"},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
-			if got := c.opts.query(); got != c.want {
-				t.Fatalf("query() = %q, want %q", got, c.want)
+			limit, after := c.opts.cursor()
+			var gotLimit, gotAfter any
+			if limit != nil {
+				gotLimit = *limit
+			}
+			if after != nil {
+				gotAfter = *after
+			}
+			if gotLimit != c.wantLimit || gotAfter != c.wantAfter {
+				t.Fatalf("cursor() = (%v, %v), want (%v, %v)", gotLimit, gotAfter, c.wantLimit, c.wantAfter)
 			}
 		})
 	}

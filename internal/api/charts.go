@@ -69,7 +69,10 @@ type ChartShowOptions struct {
 }
 
 func (s *ChartsService) Show(ctx context.Context, projectID, name string, opts ChartShowOptions) (*ChartData, error) {
-	path := pathChart(projectID, name)
+	path, err := getChartDataPath(projectID, GetChartDataParamsChartName(name))
+	if err != nil {
+		return nil, err
+	}
 	q := url.Values{}
 	if opts.Resolution != "" {
 		q.Set("resolution", opts.Resolution)
@@ -87,13 +90,17 @@ func (s *ChartsService) Show(ctx context.Context, projectID, name string, opts C
 		path += "?" + q.Encode()
 	}
 	var out ChartData
-	err := s.c.do(ctx, http.MethodGet, path, nil, &out)
+	err = s.c.do(ctx, http.MethodGet, path, nil, &out)
 	return &out, err
 }
 
 func (s *ChartsService) Options(ctx context.Context, projectID, name string) (map[string]any, error) {
+	path, err := getChartOptionsPath(projectID, GetChartOptionsParamsChartName(name))
+	if err != nil {
+		return nil, err
+	}
 	var out map[string]any
-	err := s.c.do(ctx, http.MethodGet, pathChartOptions(projectID, name), nil, &out)
+	err = s.c.do(ctx, http.MethodGet, path, nil, &out)
 	return out, err
 }
 
