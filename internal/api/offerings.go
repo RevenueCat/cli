@@ -34,6 +34,10 @@ func (s *OfferingsService) Delete(ctx context.Context, projectID, id string) err
 	return err
 }
 
+func (s *OfferingsService) Duplicate(ctx context.Context, projectID, id string, body DuplicateOfferingRequest) (*Offering, error) {
+	return s.c.DuplicateOffering(ctx, projectID, id, body)
+}
+
 func (s *OfferingsService) Archive(ctx context.Context, projectID, id string) (*Offering, error) {
 	return s.c.ArchiveOffering(ctx, projectID, id)
 }

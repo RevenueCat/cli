@@ -148,6 +148,7 @@ rc offerings show <id>
 rc offerings verify [id]                                 # graph: packages → products/prices → entitlements + paywall state
 rc offerings preview [app-id]                           # SDK-eye v1 offerings response; --app-user-id/--public-api-key
 rc offerings create
+rc offerings duplicate <id>                              # server-side copy: packages + paywall draft; --no-paywall for packages only
 rc offerings update <id>
 rc offerings set-current <id>                            # make this the SDK's current offering; confirmation/--yes
 rc offerings delete <id>
