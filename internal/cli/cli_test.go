@@ -549,6 +549,34 @@ func TestRicoChatCommandRemoved(t *testing.T) {
 	}
 }
 
+func TestSchema_AcceptsCommandArguments(t *testing.T) {
+	for _, tc := range []struct {
+		group string
+		id    string
+	}{
+		{group: "customers", id: "cust_example"},
+		{group: "entitlements", id: "entl_example"},
+	} {
+		t.Run(tc.group, func(t *testing.T) {
+			out, _, err := runCmd(t, "schema", tc.group, "show", tc.id, "--json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got struct {
+				Data struct {
+					Path string `json:"path"`
+				} `json:"data"`
+			}
+			if err := json.Unmarshal([]byte(out), &got); err != nil {
+				t.Fatal(err)
+			}
+			if want := "rc " + tc.group + " show"; got.Data.Path != want {
+				t.Errorf("schema path = %q, want %q", got.Data.Path, want)
+			}
+		})
+	}
+}
+
 func TestSchema_IncludesPositionalArgs(t *testing.T) {
 	out, _, err := runCmd(t, "schema", "entitlements", "attach", "--json")
 	if err != nil {

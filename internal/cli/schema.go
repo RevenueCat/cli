@@ -33,7 +33,8 @@ Use this from an agent rather than scraping the human --help output.`,
 			if err != nil {
 				return err
 			}
-			if len(remaining) > 0 {
+			// Find leaves positional arguments behind after resolving a command.
+			if target == root && len(remaining) > 0 {
 				return &unknownSubcommandError{parent: target.CommandPath(), name: remaining[0]}
 			}
 			return rt.Out.RenderJSON(commandSchema(target))
