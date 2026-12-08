@@ -2,8 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
-	"net/http"
 )
 
 type TargetingRulesService struct{ c *Client }
@@ -33,23 +31,12 @@ func (s *TargetingRulesService) Get(ctx context.Context, projectID, id string) (
 	return s.c.GetTargetingRule(ctx, projectID, id)
 }
 
-// TargetingRuleUpdate retains explicit nulls in partial updates.
-type TargetingRuleUpdate map[string]json.RawMessage
-
 func (s *TargetingRulesService) Create(ctx context.Context, projectID string, body CreateTargetingRule) (*TargetingRule, error) {
 	return s.c.CreateTargetingRule(ctx, projectID, body)
 }
 
-func (s *TargetingRulesService) Update(ctx context.Context, projectID, id string, body TargetingRuleUpdate) (*TargetingRule, error) {
-	path, err := updateTargetingRulePath(projectID, id)
-	if err != nil {
-		return nil, err
-	}
-	var out TargetingRule
-	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+func (s *TargetingRulesService) Update(ctx context.Context, projectID, id string, body UpdateTargetingRule) (*TargetingRule, error) {
+	return s.c.UpdateTargetingRule(ctx, projectID, id, body)
 }
 
 func (s *TargetingRulesService) Delete(ctx context.Context, projectID, id string) error {

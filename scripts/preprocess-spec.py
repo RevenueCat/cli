@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Preprocess the CLI's vendored v2 spec for oapi-codegen.
 
-The spec arrives already trimmed and reshaped for client generation. This
-maps list envelopes ({items, next_page, ...}) onto Page[T], which is Go-specific.
+The spec arrives already trimmed for client generation. Add Go type hints
+for list envelopes and fields whose default generated form loses information.
 
 Usage: python3 scripts/preprocess-spec.py INPUT OUTPUT
 """
@@ -42,41 +42,27 @@ def map_list_envelopes_to_page(spec):
         schema["x-go-type"] = f"Page[{go_type_name(ref[len(prefix):])}]"
 
 
-def preserve_cli_model_shapes(spec):
+def configure_go_models(spec):
     schemas = spec["components"]["schemas"]
 
-    # Keep the version 1 JSON shape and accept legacy experiment responses.
-    experiment = schemas["Experiment"]
-    for name in ("offering_a", "offering_b", "offering_c", "offering_d", "placements"):
-        experiment["properties"].pop(name, None)
-    if "iteration" not in experiment["required"]:
-        experiment["required"].append("iteration")
+    # The CLI validates partial-update keys and passes their original JSON through.
+    for name in ("UpdateExperimentRequest", "UpdateTargetingRule"):
+        schemas[name]["x-go-type"] = "map[string]json.RawMessage"
 
-    create = schemas["CreateExperimentRequest"]
-    if "primary_metric" in create["required"]:
-        create["required"].remove("primary_metric")
     schemas["ExperimentResults"]["properties"]["control_variant"]["x-omitempty"] = True
-
-    experiment["properties"]["targeting_conditions"]["x-go-type"] = "[]ExperimentCondition"
-    create["properties"]["secondary_metrics"]["x-go-type"] = "[]string"
-    conflict = schemas["ExperimentConflict"]
-    conflict["required"] = ["id"]
+    schemas["ExperimentConflict"]["properties"]["id"]["x-omitempty"] = False
+    schemas["Experiment"]["properties"]["targeting_conditions"]["x-go-type"] = "[]ExperimentCondition"
+    schemas["CreateExperimentRequest"]["properties"]["secondary_metrics"]["x-go-type"] = "[]string"
     for schema, names in {
         "Experiment": ("conflicts", "secondary_metrics", "targeting_conditions"),
         "CreateExperimentRequest": ("secondary_metrics",),
-        "ExperimentConflict": ("display_name",),
+        "ExperimentConflict": ("id", "display_name"),
         "ExperimentResultsSectionMetricsItem": ("effect", "unit"),
         "OfferingSummary": ("display_name", "identifier", "paywall_id"),
         "TargetingRule": ("flow_id", "offering_id"),
     }.items():
         for name in names:
             schemas[schema]["properties"][name]["x-go-type-skip-optional-pointer"] = True
-    for name in (
-        "ExperimentIteration", "ExperimentIterationAudienceChange", "ExperimentIterationChange",
-        "ExperimentIterationVariantChange", "ExperimentResultsSegment", "ExperimentResultsValue",
-        "ExperimentVariant", "ExperimentVariantPlacementOffering", "ExperimentVariantPlacements", "PinnedAudience",
-    ):
-        schemas[name]["additionalProperties"] = False
 
     # Keep opaque fields intact, including future keys and explicit JSON nulls.
     raw_fields = {
@@ -93,18 +79,7 @@ def preserve_cli_model_shapes(spec):
 
     statistic = schemas["ExperimentResultsStatistic"]["properties"]["variants"]
     statistic["items"]["x-go-type"] = "json.RawMessage"
-    for schema, names in {
-        "ExperimentResultsValue": ("change", "value"),
-        "ExperimentResultsVariantStatistic": (
-            "chance_to_win", "credible_interval_lower", "credible_interval_upper",
-            "lift_credible_interval_lower", "lift_credible_interval_upper",
-        ),
-    }.items():
-        for name in names:
-            schemas[schema]["properties"][name]["format"] = "double"
-
     targeting = schemas["TargetingRule"]["properties"]
-    targeting.pop("audience_rules", None)
     for name in ("conditions", "checkpoints"):
         targeting[name]["x-go-type"] = "[]any"
         targeting[name]["x-go-type-skip-optional-pointer"] = True
@@ -123,23 +98,17 @@ def preserve_cli_model_shapes(spec):
         props[name]["x-go-type-skip-optional-pointer"] = True
 
     plan = schemas["ProductStoreStatePlan"]
-    plan["properties"]["desired_states"]["items"] = {"$ref": "#/components/schemas/ProductStoreStatePlanDesiredState"}
-    plan["properties"].pop("timestamps", None)
-    if "timestamps" in plan["required"]:
-        plan["required"].remove("timestamps")
+    plan["properties"]["desired_states"]["items"]["x-go-type"] = "ProductStoreStatePlanDesiredState"
     plan["properties"]["actions"]["items"]["x-go-type"] = "string"
     for name in (
         "ProductStoreStatePlan", "ProductStoreStatePlanCreated", "ProductStoreStatePlanPlanQueued",
         "ProductStoreStatePlanApplyQueued", "ProductStoreStatePlanDiscarded",
     ):
         schemas[name]["properties"]["id"]["x-go-type"] = "string"
-    schemas["ProductStoreStatePlanDiscarded"]["properties"]["polling_url"] = {
-        "type": "string", "x-go-type-skip-optional-pointer": True,
-    }
     plan["properties"]["plan_items"]["x-go-type-skip-optional-pointer"] = True
     item = schemas["ProductStoreStatePlanPlanItemsItem"]["properties"]
     item["apply_status"]["x-go-type"] = "string"
-    item["warnings"]["items"] = {"$ref": "#/components/schemas/ProductStoreStatePlanWarning"}
+    item["warnings"]["items"]["x-go-type"] = "ProductStoreStatePlanWarning"
     for name in ("from_value", "to_value"):
         diff = schemas["ProductStoreStatePlanPlanItemsItemDiffItem"]["properties"][name]
         diff["x-go-type"] = "any"
@@ -156,7 +125,7 @@ def main():
         spec = yaml.load(f, Loader=Loader)
 
     map_list_envelopes_to_page(spec)
-    preserve_cli_model_shapes(spec)
+    configure_go_models(spec)
 
     with open(output_path, "w") as f:
         yaml.dump(spec, f, Dumper=Dumper, allow_unicode=True, sort_keys=False, default_flow_style=False)

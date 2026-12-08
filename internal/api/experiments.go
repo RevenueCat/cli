@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"encoding/json"
-	"net/http"
 )
 
 type ExperimentsService struct{ c *Client }
@@ -83,23 +82,12 @@ type ExperimentResultsOptions struct {
 	IterationID    string
 }
 
-// ExperimentUpdate retains explicit nulls in partial updates.
-type ExperimentUpdate map[string]json.RawMessage
-
 func (s *ExperimentsService) Create(ctx context.Context, projectID string, body CreateExperimentRequest) (*Experiment, error) {
 	return s.c.CreateExperiment(ctx, projectID, body)
 }
 
-func (s *ExperimentsService) Update(ctx context.Context, projectID, id string, body ExperimentUpdate) (*Experiment, error) {
-	path, err := updateExperimentPath(projectID, id)
-	if err != nil {
-		return nil, err
-	}
-	var out Experiment
-	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+func (s *ExperimentsService) Update(ctx context.Context, projectID, id string, body UpdateExperimentRequest) (*Experiment, error) {
+	return s.c.UpdateExperiment(ctx, projectID, id, body)
 }
 
 func (s *ExperimentsService) Delete(ctx context.Context, projectID, id string) error {

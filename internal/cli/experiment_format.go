@@ -11,9 +11,21 @@ import (
 	"github.com/revenuecat/cli/internal/output"
 )
 
+// Experiment JSON exposes offerings and placements through variants and
+// includes iteration even for drafts.
+type experimentOutput struct {
+	*api.Experiment
+	Iteration  *api.ExperimentIteration `json:"iteration"`
+	OfferingA  *struct{}                `json:"offering_a,omitempty"`
+	OfferingB  *struct{}                `json:"offering_b,omitempty"`
+	OfferingC  *struct{}                `json:"offering_c,omitempty"`
+	OfferingD  *struct{}                `json:"offering_d,omitempty"`
+	Placements *struct{}                `json:"placements,omitempty"`
+}
+
 func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 	if rt.Globals.JSON {
-		return rt.Out.Render(experiment)
+		return rt.Out.Render(experimentOutput{Experiment: experiment, Iteration: experiment.Iteration})
 	}
 
 	variants := []output.CardLine{}

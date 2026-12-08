@@ -54,7 +54,7 @@ func TestTargetingRuleRoutes(t *testing.T) {
 	if _, err := client.TargetingRules.Create(ctx, "proj", create); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := client.TargetingRules.Update(ctx, "proj", "trle1", api.TargetingRuleUpdate{"state": json.RawMessage(`"active"`)}); err != nil {
+	if _, err := client.TargetingRules.Update(ctx, "proj", "trle1", api.UpdateTargetingRule{"state": json.RawMessage(`"active"`)}); err != nil {
 		t.Fatal(err)
 	}
 	if err := client.TargetingRules.Delete(ctx, "proj", "trle1"); err != nil {

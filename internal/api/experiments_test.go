@@ -17,17 +17,14 @@ func TestExperimentLifecycleRoutes(t *testing.T) {
 		requests = append(requests, r.Method+" "+r.URL.Path)
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodPost && r.URL.Path == "/projects/proj/experiments" {
-			var body struct {
-				api.CreateExperimentRequest
-				PrimaryMetric json.RawMessage `json:"primary_metric"`
-			}
+			var body api.CreateExperimentRequest
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				t.Fatal(err)
 			}
 			if body.OfferingAId != "ofrng_a" || body.OfferingBId != "ofrng_b" || body.EnrollmentPercentage != 50 {
 				t.Fatalf("unexpected create request: %+v", body)
 			}
-			if body.PrimaryMetric != nil || string(body.Placements) != "null" || body.ExperimentDurationSettings != nil {
+			if body.PrimaryMetric != "initial_conversion_rate" || string(body.Placements) != "null" || body.ExperimentDurationSettings != nil {
 				t.Errorf("unexpected optional create fields: primary_metric=%s placements=%s experiment_duration_settings=%s", body.PrimaryMetric, body.Placements, body.ExperimentDurationSettings)
 			}
 		}
@@ -42,12 +39,12 @@ func TestExperimentLifecycleRoutes(t *testing.T) {
 	ctx := context.Background()
 	_, err := client.Experiments.Create(ctx, "proj", api.CreateExperimentRequest{
 		DisplayName: "Test", OfferingAId: "ofrng_a", OfferingBId: "ofrng_b", EnrollmentPercentage: 50,
-		Placements: json.RawMessage(`null`),
+		PrimaryMetric: "initial_conversion_rate", Placements: json.RawMessage(`null`),
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = client.Experiments.Update(ctx, "proj", "exp1", api.ExperimentUpdate{"notes": json.RawMessage(`"reviewed"`)})
+	_, err = client.Experiments.Update(ctx, "proj", "exp1", api.UpdateExperimentRequest{"notes": json.RawMessage(`"reviewed"`)})
 	if err != nil {
 		t.Fatal(err)
 	}

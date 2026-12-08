@@ -8614,213 +8614,6 @@ func (e UIConfigColorInfo3Type) Valid() bool {
 	}
 }
 
-// Defines values for UpdateExperimentRequestEnrollmentMode.
-const (
-	UpdateExperimentRequestEnrollmentModeLessThanNil    UpdateExperimentRequestEnrollmentMode = "<nil>"
-	UpdateExperimentRequestEnrollmentModeNewAndExisting UpdateExperimentRequestEnrollmentMode = "new_and_existing"
-	UpdateExperimentRequestEnrollmentModeOnlyNew        UpdateExperimentRequestEnrollmentMode = "only_new"
-)
-
-// Valid indicates whether the value is a known member of the UpdateExperimentRequestEnrollmentMode enum.
-func (e UpdateExperimentRequestEnrollmentMode) Valid() bool {
-	switch e {
-	case UpdateExperimentRequestEnrollmentModeLessThanNil:
-		return true
-	case UpdateExperimentRequestEnrollmentModeNewAndExisting:
-		return true
-	case UpdateExperimentRequestEnrollmentModeOnlyNew:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for UpdateExperimentRequestExperimentType.
-const (
-	UpdateExperimentRequestExperimentTypeFreeTrialOffer       UpdateExperimentRequestExperimentType = "free_trial_offer"
-	UpdateExperimentRequestExperimentTypeIntroductoryOffer    UpdateExperimentRequestExperimentType = "introductory_offer"
-	UpdateExperimentRequestExperimentTypeLessThanNil          UpdateExperimentRequestExperimentType = "<nil>"
-	UpdateExperimentRequestExperimentTypeOther                UpdateExperimentRequestExperimentType = "other"
-	UpdateExperimentRequestExperimentTypePaywallDesign        UpdateExperimentRequestExperimentType = "paywall_design"
-	UpdateExperimentRequestExperimentTypePricePoint           UpdateExperimentRequestExperimentType = "price_point"
-	UpdateExperimentRequestExperimentTypeSubscriptionDuration UpdateExperimentRequestExperimentType = "subscription_duration"
-	UpdateExperimentRequestExperimentTypeSubscriptionOrdering UpdateExperimentRequestExperimentType = "subscription_ordering"
-)
-
-// Valid indicates whether the value is a known member of the UpdateExperimentRequestExperimentType enum.
-func (e UpdateExperimentRequestExperimentType) Valid() bool {
-	switch e {
-	case UpdateExperimentRequestExperimentTypeFreeTrialOffer:
-		return true
-	case UpdateExperimentRequestExperimentTypeIntroductoryOffer:
-		return true
-	case UpdateExperimentRequestExperimentTypeLessThanNil:
-		return true
-	case UpdateExperimentRequestExperimentTypeOther:
-		return true
-	case UpdateExperimentRequestExperimentTypePaywallDesign:
-		return true
-	case UpdateExperimentRequestExperimentTypePricePoint:
-		return true
-	case UpdateExperimentRequestExperimentTypeSubscriptionDuration:
-		return true
-	case UpdateExperimentRequestExperimentTypeSubscriptionOrdering:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for UpdateExperimentRequestPrimaryMetric.
-const (
-	UpdateExperimentRequestPrimaryMetricActiveSubscribers            UpdateExperimentRequestPrimaryMetric = "active_subscribers"
-	UpdateExperimentRequestPrimaryMetricChurnedSubscribers           UpdateExperimentRequestPrimaryMetric = "churned_subscribers"
-	UpdateExperimentRequestPrimaryMetricConversionToPaying           UpdateExperimentRequestPrimaryMetric = "conversion_to_paying"
-	UpdateExperimentRequestPrimaryMetricInitialConversionRate        UpdateExperimentRequestPrimaryMetric = "initial_conversion_rate"
-	UpdateExperimentRequestPrimaryMetricInitialConversions           UpdateExperimentRequestPrimaryMetric = "initial_conversions"
-	UpdateExperimentRequestPrimaryMetricMrrPerCustomer               UpdateExperimentRequestPrimaryMetric = "mrr_per_customer"
-	UpdateExperimentRequestPrimaryMetricMrrPerPayingCustomer         UpdateExperimentRequestPrimaryMetric = "mrr_per_paying_customer"
-	UpdateExperimentRequestPrimaryMetricPaidCustomers                UpdateExperimentRequestPrimaryMetric = "paid_customers"
-	UpdateExperimentRequestPrimaryMetricRealizedLtvPerCustomer       UpdateExperimentRequestPrimaryMetric = "realized_ltv_per_customer"
-	UpdateExperimentRequestPrimaryMetricRealizedLtvPerPayingCustomer UpdateExperimentRequestPrimaryMetric = "realized_ltv_per_paying_customer"
-	UpdateExperimentRequestPrimaryMetricRealizedLtvRevenue           UpdateExperimentRequestPrimaryMetric = "realized_ltv_revenue"
-	UpdateExperimentRequestPrimaryMetricRefundedCustomers            UpdateExperimentRequestPrimaryMetric = "refunded_customers"
-	UpdateExperimentRequestPrimaryMetricTotalMrr                     UpdateExperimentRequestPrimaryMetric = "total_mrr"
-	UpdateExperimentRequestPrimaryMetricTrialConversionRate          UpdateExperimentRequestPrimaryMetric = "trial_conversion_rate"
-	UpdateExperimentRequestPrimaryMetricTrialsCompleted              UpdateExperimentRequestPrimaryMetric = "trials_completed"
-	UpdateExperimentRequestPrimaryMetricTrialsConverted              UpdateExperimentRequestPrimaryMetric = "trials_converted"
-	UpdateExperimentRequestPrimaryMetricTrialsStarted                UpdateExperimentRequestPrimaryMetric = "trials_started"
-)
-
-// Valid indicates whether the value is a known member of the UpdateExperimentRequestPrimaryMetric enum.
-func (e UpdateExperimentRequestPrimaryMetric) Valid() bool {
-	switch e {
-	case UpdateExperimentRequestPrimaryMetricActiveSubscribers:
-		return true
-	case UpdateExperimentRequestPrimaryMetricChurnedSubscribers:
-		return true
-	case UpdateExperimentRequestPrimaryMetricConversionToPaying:
-		return true
-	case UpdateExperimentRequestPrimaryMetricInitialConversionRate:
-		return true
-	case UpdateExperimentRequestPrimaryMetricInitialConversions:
-		return true
-	case UpdateExperimentRequestPrimaryMetricMrrPerCustomer:
-		return true
-	case UpdateExperimentRequestPrimaryMetricMrrPerPayingCustomer:
-		return true
-	case UpdateExperimentRequestPrimaryMetricPaidCustomers:
-		return true
-	case UpdateExperimentRequestPrimaryMetricRealizedLtvPerCustomer:
-		return true
-	case UpdateExperimentRequestPrimaryMetricRealizedLtvPerPayingCustomer:
-		return true
-	case UpdateExperimentRequestPrimaryMetricRealizedLtvRevenue:
-		return true
-	case UpdateExperimentRequestPrimaryMetricRefundedCustomers:
-		return true
-	case UpdateExperimentRequestPrimaryMetricTotalMrr:
-		return true
-	case UpdateExperimentRequestPrimaryMetricTrialConversionRate:
-		return true
-	case UpdateExperimentRequestPrimaryMetricTrialsCompleted:
-		return true
-	case UpdateExperimentRequestPrimaryMetricTrialsConverted:
-		return true
-	case UpdateExperimentRequestPrimaryMetricTrialsStarted:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for UpdateExperimentRequestSecondaryMetrics.
-const (
-	UpdateExperimentRequestSecondaryMetricsActiveSubscribers            UpdateExperimentRequestSecondaryMetrics = "active_subscribers"
-	UpdateExperimentRequestSecondaryMetricsChurnedSubscribers           UpdateExperimentRequestSecondaryMetrics = "churned_subscribers"
-	UpdateExperimentRequestSecondaryMetricsConversionToPaying           UpdateExperimentRequestSecondaryMetrics = "conversion_to_paying"
-	UpdateExperimentRequestSecondaryMetricsExposedCustomers             UpdateExperimentRequestSecondaryMetrics = "exposed_customers"
-	UpdateExperimentRequestSecondaryMetricsInitialConversionRate        UpdateExperimentRequestSecondaryMetrics = "initial_conversion_rate"
-	UpdateExperimentRequestSecondaryMetricsInitialConversions           UpdateExperimentRequestSecondaryMetrics = "initial_conversions"
-	UpdateExperimentRequestSecondaryMetricsMrrPerCustomer               UpdateExperimentRequestSecondaryMetrics = "mrr_per_customer"
-	UpdateExperimentRequestSecondaryMetricsMrrPerPayingCustomer         UpdateExperimentRequestSecondaryMetrics = "mrr_per_paying_customer"
-	UpdateExperimentRequestSecondaryMetricsPaidCustomers                UpdateExperimentRequestSecondaryMetrics = "paid_customers"
-	UpdateExperimentRequestSecondaryMetricsRealizedLtvPerCustomer       UpdateExperimentRequestSecondaryMetrics = "realized_ltv_per_customer"
-	UpdateExperimentRequestSecondaryMetricsRealizedLtvPerPayingCustomer UpdateExperimentRequestSecondaryMetrics = "realized_ltv_per_paying_customer"
-	UpdateExperimentRequestSecondaryMetricsRealizedLtvRevenue           UpdateExperimentRequestSecondaryMetrics = "realized_ltv_revenue"
-	UpdateExperimentRequestSecondaryMetricsRefundedCustomers            UpdateExperimentRequestSecondaryMetrics = "refunded_customers"
-	UpdateExperimentRequestSecondaryMetricsTotalMrr                     UpdateExperimentRequestSecondaryMetrics = "total_mrr"
-	UpdateExperimentRequestSecondaryMetricsTrialConversionRate          UpdateExperimentRequestSecondaryMetrics = "trial_conversion_rate"
-	UpdateExperimentRequestSecondaryMetricsTrialsCompleted              UpdateExperimentRequestSecondaryMetrics = "trials_completed"
-	UpdateExperimentRequestSecondaryMetricsTrialsConverted              UpdateExperimentRequestSecondaryMetrics = "trials_converted"
-	UpdateExperimentRequestSecondaryMetricsTrialsStarted                UpdateExperimentRequestSecondaryMetrics = "trials_started"
-)
-
-// Valid indicates whether the value is a known member of the UpdateExperimentRequestSecondaryMetrics enum.
-func (e UpdateExperimentRequestSecondaryMetrics) Valid() bool {
-	switch e {
-	case UpdateExperimentRequestSecondaryMetricsActiveSubscribers:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsChurnedSubscribers:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsConversionToPaying:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsExposedCustomers:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsInitialConversionRate:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsInitialConversions:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsMrrPerCustomer:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsMrrPerPayingCustomer:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsPaidCustomers:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsRealizedLtvPerCustomer:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsRealizedLtvPerPayingCustomer:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsRealizedLtvRevenue:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsRefundedCustomers:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsTotalMrr:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsTrialConversionRate:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsTrialsCompleted:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsTrialsConverted:
-		return true
-	case UpdateExperimentRequestSecondaryMetricsTrialsStarted:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for UpdateTargetingRuleState.
-const (
-	UpdateTargetingRuleStateActive    UpdateTargetingRuleState = "active"
-	UpdateTargetingRuleStateInactive  UpdateTargetingRuleState = "inactive"
-	UpdateTargetingRuleStateScheduled UpdateTargetingRuleState = "scheduled"
-)
-
-// Valid indicates whether the value is a known member of the UpdateTargetingRuleState enum.
-func (e UpdateTargetingRuleState) Valid() bool {
-	switch e {
-	case UpdateTargetingRuleStateActive:
-		return true
-	case UpdateTargetingRuleStateInactive:
-		return true
-	case UpdateTargetingRuleStateScheduled:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for UpdateWebhookIntegrationInputEnvironment.
 const (
 	UpdateWebhookIntegrationInputEnvironmentLessThanNil UpdateWebhookIntegrationInputEnvironment = "<nil>"
@@ -10946,7 +10739,7 @@ type CreateExperimentRequest struct {
 	Placements json.RawMessage `json:"placements,omitempty"`
 
 	// PrimaryMetric Primary metric for the experiment. Required to create and start an experiment.
-	PrimaryMetric *CreateExperimentRequestPrimaryMetric `json:"primary_metric,omitempty"`
+	PrimaryMetric CreateExperimentRequestPrimaryMetric `json:"primary_metric"`
 
 	// SecondaryMetrics Secondary metrics for the experiment
 	SecondaryMetrics []string `json:"secondary_metrics,omitempty"`
@@ -11553,7 +11346,7 @@ type Experiment struct {
 	ID string `json:"id"`
 
 	// Iteration The selected iteration: the current one, or the one that `iteration_id` selects. The variants, targeting, audience, enrollment percentage and placements belong to this iteration. `null` before the experiment starts, or when the experiment does not support iterations.
-	Iteration *ExperimentIteration `json:"iteration"`
+	Iteration *ExperimentIteration `json:"iteration,omitempty"`
 
 	// Notes Notes about the experiment
 	Notes *string `json:"notes,omitempty"`
@@ -11561,11 +11354,26 @@ type Experiment struct {
 	// Object String representing the object's type. Objects of the same type share the same value.
 	Object ExperimentObject `json:"object"`
 
+	// OfferingA Control offering details. Omitted when not set.
+	OfferingA *OfferingSummary `json:"offering_a,omitempty"`
+
+	// OfferingB Treatment offering details. Omitted when not set.
+	OfferingB *OfferingSummary `json:"offering_b,omitempty"`
+
+	// OfferingC Treatment C offering details. Omitted when not set.
+	OfferingC *OfferingSummary `json:"offering_c,omitempty"`
+
+	// OfferingD Treatment D offering details. Omitted when not set.
+	OfferingD *OfferingSummary `json:"offering_d,omitempty"`
+
 	// PausedAt The date the experiment was last paused at in ms since epoch
 	PausedAt *int64 `json:"paused_at,omitempty"`
 
 	// PinnedAudience The frozen Audience rules of the experiment, or of the selected iteration when it has iterations (see `iteration`). `null` when no Audience rules were pinned.
 	PinnedAudience *PinnedAudience `json:"pinned_audience,omitempty"`
+
+	// Placements Experiment placements configuration
+	Placements *ExperimentPlacement `json:"placements,omitempty"`
 
 	// PrimaryMetric Primary metric for the experiment. Offering experiments use one of `initial_conversions`, `initial_conversion_rate`, `trials_started`, `trials_completed`, `trials_converted`, `trial_conversion_rate`, `paid_customers`, `conversion_to_paying`, `active_subscribers`, `churned_subscribers`, `refunded_customers`, `realized_ltv_revenue`, `realized_ltv_per_customer`, `realized_ltv_per_paying_customer`, `total_mrr`, `mrr_per_customer` or `mrr_per_paying_customer`. Flow, funnel and retention messaging experiments use their own metrics, e.g. `paywall_conversion_rate` or `save_rate`.
 	PrimaryMetric *string `json:"primary_metric,omitempty"`
@@ -11676,7 +11484,8 @@ type ExperimentIteration struct {
 	Object ExperimentIterationObject `json:"object"`
 
 	// StartedAt The date the iteration started at in ms since epoch
-	StartedAt int64 `json:"started_at"`
+	StartedAt            int64                  `json:"started_at"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // ExperimentIterationObject String representing the object's type. Objects of the same type share the same value.
@@ -11688,7 +11497,8 @@ type ExperimentIterationAudienceChange struct {
 	Current *PinnedAudience `json:"current"`
 
 	// Previous The audience pinned for the previous iteration. `null` when it targeted everyone.
-	Previous *PinnedAudience `json:"previous"`
+	Previous             *PinnedAudience        `json:"previous"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // ExperimentIterationChange A change from the previous iteration. The field named after `type` holds the details.
@@ -11703,7 +11513,8 @@ type ExperimentIterationChange struct {
 	VariantAdded *ExperimentIterationVariantChange `json:"variant_added,omitempty"`
 
 	// VariantRemoved The removed variant. Present when `type` is `variant_removed`.
-	VariantRemoved *ExperimentIterationVariantChange `json:"variant_removed,omitempty"`
+	VariantRemoved       *ExperimentIterationVariantChange `json:"variant_removed,omitempty"`
+	AdditionalProperties map[string]interface{}            `json:"-"`
 }
 
 // ExperimentIterationChangeType The kind of change.
@@ -11742,7 +11553,8 @@ type ExperimentIterationVariantChange struct {
 	Key string `json:"key"`
 
 	// Offering The variant's offering. `null` when the offering no longer exists.
-	Offering *OfferingSummary `json:"offering"`
+	Offering             *OfferingSummary       `json:"offering"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // ExperimentPlacement Placement configuration for the experiment
@@ -11850,19 +11662,19 @@ type ExperimentResultsObject string
 // ExperimentResultsCredibleInterval defines model for ExperimentResultsCredibleInterval.
 type ExperimentResultsCredibleInterval struct {
 	// Credibility Probability mass the interval covers. `0.95` means a 95% credible interval.
-	Credibility float32 `json:"credibility"`
+	Credibility float64 `json:"credibility"`
 
 	// Lower Lower bound of the interval.
-	Lower float32 `json:"lower"`
+	Lower float64 `json:"lower"`
 
 	// Median Median of the posterior distribution.
-	Median float32 `json:"median"`
+	Median float64 `json:"median"`
 
 	// Object String representing the object's type. Objects of the same type share the same value.
 	Object ExperimentResultsCredibleIntervalObject `json:"object"`
 
 	// Upper Upper bound of the interval.
-	Upper                float32                `json:"upper"`
+	Upper                float64                `json:"upper"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
@@ -11912,7 +11724,8 @@ type ExperimentResultsSegment struct {
 	IsTotal bool `json:"is_total"`
 
 	// Object String representing the object's type. Objects of the same type share the same value.
-	Object ExperimentResultsSegmentObject `json:"object"`
+	Object               ExperimentResultsSegmentObject `json:"object"`
+	AdditionalProperties map[string]interface{}         `json:"-"`
 }
 
 // ExperimentResultsSegmentObject String representing the object's type. Objects of the same type share the same value.
@@ -11957,7 +11770,8 @@ type ExperimentResultsValue struct {
 	Value *float64 `json:"value"`
 
 	// Variant Key of the variant this value belongs to (`a`, `b`, `c`, ...).
-	Variant string `json:"variant"`
+	Variant              string                 `json:"variant"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // ExperimentResultsValueObject String representing the object's type. Objects of the same type share the same value.
@@ -12023,7 +11837,8 @@ type ExperimentVariant struct {
 	Offering *OfferingSummary `json:"offering"`
 
 	// Placements The variant's placement offerings. `null` when the experiment's placements do not apply to this variant.
-	Placements *ExperimentVariantPlacements `json:"placements"`
+	Placements           *ExperimentVariantPlacements `json:"placements"`
+	AdditionalProperties map[string]interface{}       `json:"-"`
 }
 
 // ExperimentVariantObject String representing the object's type. Objects of the same type share the same value.
@@ -12035,7 +11850,8 @@ type ExperimentVariantPlacementOffering struct {
 	Offering *OfferingSummary `json:"offering"`
 
 	// PlacementIdentifier Identifier of the placement.
-	PlacementIdentifier string `json:"placement_identifier"`
+	PlacementIdentifier  string                 `json:"placement_identifier"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // ExperimentVariantPlacements The offerings a variant shows in placements.
@@ -12044,7 +11860,8 @@ type ExperimentVariantPlacements struct {
 	FallbackOffering *OfferingSummary `json:"fallback_offering"`
 
 	// PlacementOfferings The offering for each placement.
-	PlacementOfferings []ExperimentVariantPlacementOffering `json:"placement_offerings"`
+	PlacementOfferings   []ExperimentVariantPlacementOffering `json:"placement_offerings"`
+	AdditionalProperties map[string]interface{}               `json:"-"`
 }
 
 // ExtendSubscriptionByDuration defines model for ExtendSubscriptionByDuration.
@@ -14340,6 +14157,7 @@ type ProductStoreStatePlan struct {
 	PlanItems     []ProductStoreStatePlanPlanItemsItem `json:"plan_items"`
 	Status        ProductStoreStatePlanStatus          `json:"status"`
 	Summary       *ProductStoreStatePlanSummary        `json:"summary"`
+	Timestamps    ProductStoreStatePlanTimestamps      `json:"timestamps"`
 
 	// Warnings Top-level warnings about the plan as a whole.
 	Warnings []ProductStoreStatePlanWarning `json:"warnings"`
@@ -14642,10 +14460,9 @@ type ProductStoreStatePlanDesiredStateResponse_StoreState struct {
 
 // ProductStoreStatePlanDiscarded defines model for ProductStoreStatePlanDiscarded.
 type ProductStoreStatePlanDiscarded struct {
-	ID         string                               `json:"id"`
-	Object     ProductStoreStatePlanDiscardedObject `json:"object"`
-	PollingURL string                               `json:"polling_url,omitempty"`
-	Status     ProductStoreStatePlanDiscardedStatus `json:"status"`
+	ID     string                               `json:"id"`
+	Object ProductStoreStatePlanDiscardedObject `json:"object"`
+	Status ProductStoreStatePlanDiscardedStatus `json:"status"`
 }
 
 // ProductStoreStatePlanDiscardedObject defines model for ProductStoreStatePlanDiscarded.Object.
@@ -16081,6 +15898,9 @@ type TargetingRule struct {
 	// AudienceID The ID of the Audience used by the Targeting rule, if any
 	AudienceID *string `json:"audience_id,omitempty"`
 
+	// AudienceRules The rules of the rule's custom Audience. Only present when the rule serves a custom Audience; a rule serving a saved Audience only has audience_id. `{"groups": []}` means the rule targets every customer.
+	AudienceRules *AudienceRules `json:"audience_rules,omitempty"`
+
 	// Checkpoints The Checkpoints the rule is assigned to, with its evaluation position in each. Only present for `checkpoint` rules.
 	Checkpoints []any `json:"checkpoints,omitempty"`
 
@@ -16527,65 +16347,7 @@ type UpdateEntitlementRequest struct {
 }
 
 // UpdateExperimentRequest defines model for UpdateExperimentRequest.
-type UpdateExperimentRequest struct {
-	// AudienceID ID of the Audience to use for targeting. Create one with `POST /v2/projects/{project_id}/audiences`. Set it to null to target everyone, which also removes any legacy targeting conditions. Leave it out to keep the current targeting. Only for draft experiments: the targeting of a started experiment cannot change, so leave this field out when you update one.
-	AudienceID *string `json:"audience_id,omitempty"`
-
-	// DisplayName The display name of the experiment
-	DisplayName *string `json:"display_name,omitempty"`
-
-	// EnrollmentMode Enrollment mode for the experiment
-	EnrollmentMode *UpdateExperimentRequestEnrollmentMode `json:"enrollment_mode,omitempty"`
-
-	// EnrollmentPercentage Percentage of eligible users to enroll in the experiment
-	EnrollmentPercentage *int `json:"enrollment_percentage,omitempty"`
-
-	// ExperimentDurationSettings Settings used to determine the experiment length
-	ExperimentDurationSettings *ExperimentDurationSettings `json:"experiment_duration_settings,omitempty"`
-
-	// ExperimentType Type of experiment
-	ExperimentType *UpdateExperimentRequestExperimentType `json:"experiment_type,omitempty"`
-
-	// Notes Notes about the experiment
-	Notes *string `json:"notes,omitempty"`
-
-	// OfferingAId ID of the control offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one.
-	OfferingAId *string `json:"offering_a_id,omitempty"`
-
-	// OfferingBId ID of the treatment offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one.
-	OfferingBId *string `json:"offering_b_id,omitempty"`
-
-	// OfferingCId ID of the treatment C offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one.
-	OfferingCId *string `json:"offering_c_id,omitempty"`
-
-	// OfferingDId ID of the treatment D offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one.
-	OfferingDId *string `json:"offering_d_id,omitempty"`
-
-	// Placements Placement configuration for the experiment. Only for draft experiments: the placements of a started experiment cannot change, so leave this field out when you update one.
-	Placements *ExperimentPlacementInput `json:"placements,omitempty"`
-
-	// PrimaryMetric Primary metric for the experiment. It cannot be cleared.
-	PrimaryMetric *UpdateExperimentRequestPrimaryMetric `json:"primary_metric,omitempty"`
-
-	// SecondaryMetrics Secondary metrics for the experiment
-	SecondaryMetrics *[]UpdateExperimentRequestSecondaryMetrics `json:"secondary_metrics,omitempty"`
-
-	// TargetingConditions No longer supported. Sending a list, even an empty one, fails with a 422 error. To target an Audience, create one with `POST /v2/projects/{project_id}/audiences` and pass its ID as `audience_id`. To target everyone, including to remove the legacy targeting conditions of a draft, set `audience_id` to null.
-	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	TargetingConditions *[]TargetingCondition `json:"targeting_conditions,omitempty"`
-}
-
-// UpdateExperimentRequestEnrollmentMode Enrollment mode for the experiment
-type UpdateExperimentRequestEnrollmentMode string
-
-// UpdateExperimentRequestExperimentType Type of experiment
-type UpdateExperimentRequestExperimentType string
-
-// UpdateExperimentRequestPrimaryMetric Primary metric for the experiment. It cannot be cleared.
-type UpdateExperimentRequestPrimaryMetric string
-
-// UpdateExperimentRequestSecondaryMetrics defines model for UpdateExperimentRequest.SecondaryMetrics.
-type UpdateExperimentRequestSecondaryMetrics string
+type UpdateExperimentRequest = map[string]json.RawMessage
 
 // UpdateFlowMetadata Display and consent settings for the Flow. Replaces the whole object when provided; `null` clears it.
 type UpdateFlowMetadata struct {
@@ -16645,43 +16407,7 @@ type UpdateProductRequest struct {
 }
 
 // UpdateTargetingRule defines model for UpdateTargetingRule.
-type UpdateTargetingRule struct {
-	// AudienceID The ID of a saved Audience the Targeting rule serves. Cannot be combined with audience_rules.
-	AudienceID *string `json:"audience_id,omitempty"`
-
-	// AudienceRules The rules of a custom Audience for this Targeting rule only, replacing the rule's current Audience or conditions. Send `{"groups": []}` to target every customer. Cannot be combined with audience_id or conditions. Only applies to `legacy` rules.
-	AudienceRules *AudienceRules `json:"audience_rules,omitempty"`
-
-	// Checkpoints The Checkpoints to assign the rule to, replacing its current set. Only applies to Checkpoint rules. Each Checkpoint can only be listed once. A Checkpoint the rule is already assigned to keeps its position, a new one places the rule after its existing rules, and a Checkpoint left out unassigns the rule from it.
-	Checkpoints *[]UpdateTargetingRuleCheckpointsItem `json:"checkpoints,omitempty"`
-
-	// Conditions Legacy targeting conditions that must match for the rule to apply. Prefer audience_rules, which accepts every Audience filter. Must be empty when audience_id is set.
-	Conditions *[]TargetingCondition `json:"conditions,omitempty"`
-
-	// DisplayName The display name of the Targeting rule
-	DisplayName *string `json:"display_name,omitempty"`
-
-	// FlowID The ID of the Flow served when the rule matches. Only applies to Checkpoint rules.
-	FlowID *string `json:"flow_id,omitempty"`
-
-	// OfferingID The ID of the offering served when the Targeting rule matches
-	OfferingID *string `json:"offering_id,omitempty"`
-
-	// Placements Optional per-placement offering overrides for the rule
-	Placements *UpdateTargetingRulePlacements `json:"placements,omitempty"`
-
-	// Position The one-based position within the active or inactive rules, as selected by state. Active rules are evaluated in order, with the first match winning. Positions beyond the end append the rule. If omitted, the current position is preserved when the state is unchanged; when the state changes, the rule is appended to the destination list.
-	Position *int `json:"position,omitempty"`
-
-	// Schedule The optional time window when the rule is active
-	Schedule *UpdateTargetingRuleSchedule `json:"schedule,omitempty"`
-
-	// State The state of the Targeting rule. `scheduled` only applies to Checkpoint rules and requires `schedule.start_date`.
-	State *UpdateTargetingRuleState `json:"state,omitempty"`
-}
-
-// UpdateTargetingRuleState The state of the Targeting rule. `scheduled` only applies to Checkpoint rules and requires `schedule.start_date`.
-type UpdateTargetingRuleState string
+type UpdateTargetingRule = map[string]json.RawMessage
 
 // UpdateTargetingRuleCheckpointsItem defines model for UpdateTargetingRuleCheckpointsItem.
 type UpdateTargetingRuleCheckpointsItem struct {
@@ -19101,6 +18827,406 @@ func (a CurrencyPricedProductStoreStateResponse) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for ExperimentIteration. Returns the specified
+// element and whether it was found
+func (a ExperimentIteration) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ExperimentIteration
+func (a *ExperimentIteration) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ExperimentIteration to handle AdditionalProperties
+func (a *ExperimentIteration) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ended_at"]; found {
+		err = json.Unmarshal(raw, &a.EndedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'ended_at': %w", err)
+		}
+		delete(object, "ended_at")
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.ID)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["is_current"]; found {
+		err = json.Unmarshal(raw, &a.IsCurrent)
+		if err != nil {
+			return fmt.Errorf("error reading 'is_current': %w", err)
+		}
+		delete(object, "is_current")
+	}
+
+	if raw, found := object["iteration_number"]; found {
+		err = json.Unmarshal(raw, &a.IterationNumber)
+		if err != nil {
+			return fmt.Errorf("error reading 'iteration_number': %w", err)
+		}
+		delete(object, "iteration_number")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["started_at"]; found {
+		err = json.Unmarshal(raw, &a.StartedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'started_at': %w", err)
+		}
+		delete(object, "started_at")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ExperimentIteration to handle AdditionalProperties
+func (a ExperimentIteration) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["ended_at"], err = json.Marshal(a.EndedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ended_at': %w", err)
+	}
+
+	object["id"], err = json.Marshal(a.ID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["is_current"], err = json.Marshal(a.IsCurrent)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'is_current': %w", err)
+	}
+
+	object["iteration_number"], err = json.Marshal(a.IterationNumber)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'iteration_number': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["started_at"], err = json.Marshal(a.StartedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'started_at': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ExperimentIterationAudienceChange. Returns the specified
+// element and whether it was found
+func (a ExperimentIterationAudienceChange) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ExperimentIterationAudienceChange
+func (a *ExperimentIterationAudienceChange) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ExperimentIterationAudienceChange to handle AdditionalProperties
+func (a *ExperimentIterationAudienceChange) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["current"]; found {
+		err = json.Unmarshal(raw, &a.Current)
+		if err != nil {
+			return fmt.Errorf("error reading 'current': %w", err)
+		}
+		delete(object, "current")
+	}
+
+	if raw, found := object["previous"]; found {
+		err = json.Unmarshal(raw, &a.Previous)
+		if err != nil {
+			return fmt.Errorf("error reading 'previous': %w", err)
+		}
+		delete(object, "previous")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ExperimentIterationAudienceChange to handle AdditionalProperties
+func (a ExperimentIterationAudienceChange) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["current"], err = json.Marshal(a.Current)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'current': %w", err)
+	}
+
+	object["previous"], err = json.Marshal(a.Previous)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'previous': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ExperimentIterationChange. Returns the specified
+// element and whether it was found
+func (a ExperimentIterationChange) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ExperimentIterationChange
+func (a *ExperimentIterationChange) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ExperimentIterationChange to handle AdditionalProperties
+func (a *ExperimentIterationChange) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["audience_changed"]; found {
+		err = json.Unmarshal(raw, &a.AudienceChanged)
+		if err != nil {
+			return fmt.Errorf("error reading 'audience_changed': %w", err)
+		}
+		delete(object, "audience_changed")
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if raw, found := object["variant_added"]; found {
+		err = json.Unmarshal(raw, &a.VariantAdded)
+		if err != nil {
+			return fmt.Errorf("error reading 'variant_added': %w", err)
+		}
+		delete(object, "variant_added")
+	}
+
+	if raw, found := object["variant_removed"]; found {
+		err = json.Unmarshal(raw, &a.VariantRemoved)
+		if err != nil {
+			return fmt.Errorf("error reading 'variant_removed': %w", err)
+		}
+		delete(object, "variant_removed")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ExperimentIterationChange to handle AdditionalProperties
+func (a ExperimentIterationChange) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.AudienceChanged != nil {
+		object["audience_changed"], err = json.Marshal(a.AudienceChanged)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'audience_changed': %w", err)
+		}
+	}
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	if a.VariantAdded != nil {
+		object["variant_added"], err = json.Marshal(a.VariantAdded)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'variant_added': %w", err)
+		}
+	}
+
+	if a.VariantRemoved != nil {
+		object["variant_removed"], err = json.Marshal(a.VariantRemoved)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'variant_removed': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ExperimentIterationVariantChange. Returns the specified
+// element and whether it was found
+func (a ExperimentIterationVariantChange) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ExperimentIterationVariantChange
+func (a *ExperimentIterationVariantChange) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ExperimentIterationVariantChange to handle AdditionalProperties
+func (a *ExperimentIterationVariantChange) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["key"]; found {
+		err = json.Unmarshal(raw, &a.Key)
+		if err != nil {
+			return fmt.Errorf("error reading 'key': %w", err)
+		}
+		delete(object, "key")
+	}
+
+	if raw, found := object["offering"]; found {
+		err = json.Unmarshal(raw, &a.Offering)
+		if err != nil {
+			return fmt.Errorf("error reading 'offering': %w", err)
+		}
+		delete(object, "offering")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ExperimentIterationVariantChange to handle AdditionalProperties
+func (a ExperimentIterationVariantChange) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["key"], err = json.Marshal(a.Key)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'key': %w", err)
+	}
+
+	object["offering"], err = json.Marshal(a.Offering)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'offering': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for ExperimentResultsCredibleInterval. Returns the specified
 // element and whether it was found
 func (a ExperimentResultsCredibleInterval) Get(fieldName string) (value interface{}, found bool) {
@@ -19208,6 +19334,546 @@ func (a ExperimentResultsCredibleInterval) MarshalJSON() ([]byte, error) {
 	object["upper"], err = json.Marshal(a.Upper)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'upper': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ExperimentResultsSegment. Returns the specified
+// element and whether it was found
+func (a ExperimentResultsSegment) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ExperimentResultsSegment
+func (a *ExperimentResultsSegment) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ExperimentResultsSegment to handle AdditionalProperties
+func (a *ExperimentResultsSegment) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["display_name"]; found {
+		err = json.Unmarshal(raw, &a.DisplayName)
+		if err != nil {
+			return fmt.Errorf("error reading 'display_name': %w", err)
+		}
+		delete(object, "display_name")
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.ID)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["is_total"]; found {
+		err = json.Unmarshal(raw, &a.IsTotal)
+		if err != nil {
+			return fmt.Errorf("error reading 'is_total': %w", err)
+		}
+		delete(object, "is_total")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ExperimentResultsSegment to handle AdditionalProperties
+func (a ExperimentResultsSegment) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["display_name"], err = json.Marshal(a.DisplayName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'display_name': %w", err)
+	}
+
+	object["id"], err = json.Marshal(a.ID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["is_total"], err = json.Marshal(a.IsTotal)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'is_total': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ExperimentResultsValue. Returns the specified
+// element and whether it was found
+func (a ExperimentResultsValue) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ExperimentResultsValue
+func (a *ExperimentResultsValue) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ExperimentResultsValue to handle AdditionalProperties
+func (a *ExperimentResultsValue) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["change"]; found {
+		err = json.Unmarshal(raw, &a.Change)
+		if err != nil {
+			return fmt.Errorf("error reading 'change': %w", err)
+		}
+		delete(object, "change")
+	}
+
+	if raw, found := object["credible_interval"]; found {
+		err = json.Unmarshal(raw, &a.CredibleInterval)
+		if err != nil {
+			return fmt.Errorf("error reading 'credible_interval': %w", err)
+		}
+		delete(object, "credible_interval")
+	}
+
+	if raw, found := object["lift_credible_interval"]; found {
+		err = json.Unmarshal(raw, &a.LiftCredibleInterval)
+		if err != nil {
+			return fmt.Errorf("error reading 'lift_credible_interval': %w", err)
+		}
+		delete(object, "lift_credible_interval")
+	}
+
+	if raw, found := object["metric"]; found {
+		err = json.Unmarshal(raw, &a.Metric)
+		if err != nil {
+			return fmt.Errorf("error reading 'metric': %w", err)
+		}
+		delete(object, "metric")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["segment"]; found {
+		err = json.Unmarshal(raw, &a.Segment)
+		if err != nil {
+			return fmt.Errorf("error reading 'segment': %w", err)
+		}
+		delete(object, "segment")
+	}
+
+	if raw, found := object["value"]; found {
+		err = json.Unmarshal(raw, &a.Value)
+		if err != nil {
+			return fmt.Errorf("error reading 'value': %w", err)
+		}
+		delete(object, "value")
+	}
+
+	if raw, found := object["variant"]; found {
+		err = json.Unmarshal(raw, &a.Variant)
+		if err != nil {
+			return fmt.Errorf("error reading 'variant': %w", err)
+		}
+		delete(object, "variant")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ExperimentResultsValue to handle AdditionalProperties
+func (a ExperimentResultsValue) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["change"], err = json.Marshal(a.Change)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'change': %w", err)
+	}
+
+	object["credible_interval"], err = json.Marshal(a.CredibleInterval)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'credible_interval': %w", err)
+	}
+
+	object["lift_credible_interval"], err = json.Marshal(a.LiftCredibleInterval)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'lift_credible_interval': %w", err)
+	}
+
+	object["metric"], err = json.Marshal(a.Metric)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'metric': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["segment"], err = json.Marshal(a.Segment)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'segment': %w", err)
+	}
+
+	object["value"], err = json.Marshal(a.Value)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'value': %w", err)
+	}
+
+	object["variant"], err = json.Marshal(a.Variant)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'variant': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ExperimentVariant. Returns the specified
+// element and whether it was found
+func (a ExperimentVariant) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ExperimentVariant
+func (a *ExperimentVariant) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ExperimentVariant to handle AdditionalProperties
+func (a *ExperimentVariant) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["is_control"]; found {
+		err = json.Unmarshal(raw, &a.IsControl)
+		if err != nil {
+			return fmt.Errorf("error reading 'is_control': %w", err)
+		}
+		delete(object, "is_control")
+	}
+
+	if raw, found := object["key"]; found {
+		err = json.Unmarshal(raw, &a.Key)
+		if err != nil {
+			return fmt.Errorf("error reading 'key': %w", err)
+		}
+		delete(object, "key")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["offering"]; found {
+		err = json.Unmarshal(raw, &a.Offering)
+		if err != nil {
+			return fmt.Errorf("error reading 'offering': %w", err)
+		}
+		delete(object, "offering")
+	}
+
+	if raw, found := object["placements"]; found {
+		err = json.Unmarshal(raw, &a.Placements)
+		if err != nil {
+			return fmt.Errorf("error reading 'placements': %w", err)
+		}
+		delete(object, "placements")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ExperimentVariant to handle AdditionalProperties
+func (a ExperimentVariant) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["is_control"], err = json.Marshal(a.IsControl)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'is_control': %w", err)
+	}
+
+	object["key"], err = json.Marshal(a.Key)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'key': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["offering"], err = json.Marshal(a.Offering)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'offering': %w", err)
+	}
+
+	object["placements"], err = json.Marshal(a.Placements)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'placements': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ExperimentVariantPlacementOffering. Returns the specified
+// element and whether it was found
+func (a ExperimentVariantPlacementOffering) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ExperimentVariantPlacementOffering
+func (a *ExperimentVariantPlacementOffering) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ExperimentVariantPlacementOffering to handle AdditionalProperties
+func (a *ExperimentVariantPlacementOffering) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["offering"]; found {
+		err = json.Unmarshal(raw, &a.Offering)
+		if err != nil {
+			return fmt.Errorf("error reading 'offering': %w", err)
+		}
+		delete(object, "offering")
+	}
+
+	if raw, found := object["placement_identifier"]; found {
+		err = json.Unmarshal(raw, &a.PlacementIdentifier)
+		if err != nil {
+			return fmt.Errorf("error reading 'placement_identifier': %w", err)
+		}
+		delete(object, "placement_identifier")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ExperimentVariantPlacementOffering to handle AdditionalProperties
+func (a ExperimentVariantPlacementOffering) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["offering"], err = json.Marshal(a.Offering)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'offering': %w", err)
+	}
+
+	object["placement_identifier"], err = json.Marshal(a.PlacementIdentifier)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'placement_identifier': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ExperimentVariantPlacements. Returns the specified
+// element and whether it was found
+func (a ExperimentVariantPlacements) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ExperimentVariantPlacements
+func (a *ExperimentVariantPlacements) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ExperimentVariantPlacements to handle AdditionalProperties
+func (a *ExperimentVariantPlacements) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["fallback_offering"]; found {
+		err = json.Unmarshal(raw, &a.FallbackOffering)
+		if err != nil {
+			return fmt.Errorf("error reading 'fallback_offering': %w", err)
+		}
+		delete(object, "fallback_offering")
+	}
+
+	if raw, found := object["placement_offerings"]; found {
+		err = json.Unmarshal(raw, &a.PlacementOfferings)
+		if err != nil {
+			return fmt.Errorf("error reading 'placement_offerings': %w", err)
+		}
+		delete(object, "placement_offerings")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ExperimentVariantPlacements to handle AdditionalProperties
+func (a ExperimentVariantPlacements) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["fallback_offering"], err = json.Marshal(a.FallbackOffering)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'fallback_offering': %w", err)
+	}
+
+	if a.PlacementOfferings != nil {
+		object["placement_offerings"], err = json.Marshal(a.PlacementOfferings)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'placement_offerings': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {

@@ -209,7 +209,7 @@ func experimentConfigFields(create bool) map[string]any {
 		"experiment_duration_settings": duration,
 	}
 	if create {
-		return map[string]any{"type": "object", "properties": fields, "required": []string{"display_name", "enrollment_percentage", "offering_a_id", "offering_b_id"}}
+		return map[string]any{"type": "object", "properties": fields, "required": []string{"display_name", "enrollment_percentage", "offering_a_id", "offering_b_id", "primary_metric"}}
 	}
 	audience["description"] = "Omit to keep current targeting. Set null to clear the audience and any legacy conditions so the experiment targets all eligible customers. A string selects an audience. Targeting can change only on drafts; targeting_conditions is no longer supported."
 	audience["examples"] = []any{"aud_123", nil}

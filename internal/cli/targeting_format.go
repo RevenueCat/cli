@@ -118,7 +118,7 @@ func targetingConditionsSummary(conditions []any) (string, error) {
 	return targetingConfigSummary("conditions", raw)
 }
 
-func showTargetingUpdateChanges(rt *Runtime, changes api.TargetingRuleUpdate) error {
+func showTargetingUpdateChanges(rt *Runtime, changes api.UpdateTargetingRule) error {
 	keys := make([]string, 0, len(changes))
 	for key := range changes {
 		keys = append(keys, key)
@@ -156,9 +156,15 @@ type targetingDisplay struct {
 	} `json:"checkpoints"`
 }
 
+// The command's JSON exposes the audience by its reference, audience_id.
+type targetingRuleOutput struct {
+	*api.TargetingRule
+	AudienceRules *struct{} `json:"audience_rules,omitempty"`
+}
+
 func renderTargetingShow(rt *Runtime, rule *api.TargetingRule) error {
 	if rt.Globals.JSON {
-		return rt.Out.Render(rule)
+		return rt.Out.Render(targetingRuleOutput{TargetingRule: rule})
 	}
 
 	data, err := json.Marshal(rule)

@@ -96,7 +96,9 @@ func newExperimentsListCmd() *cobra.Command {
 			}
 			if err := rt.Out.RenderTable(output.Table{
 				Columns: columns,
-				Rows:    rows, Raw: page,
+				Rows:    rows, Raw: mapPageOutput(page, func(experiment *api.Experiment) experimentOutput {
+					return experimentOutput{Experiment: experiment, Iteration: experiment.Iteration}
+				}),
 			}); err != nil {
 				return err
 			}

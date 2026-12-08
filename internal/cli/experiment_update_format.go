@@ -9,7 +9,7 @@ import (
 	"github.com/revenuecat/cli/internal/api"
 )
 
-func showExperimentUpdateChanges(rt *Runtime, changes api.ExperimentUpdate) {
+func showExperimentUpdateChanges(rt *Runtime, changes api.UpdateExperimentRequest) {
 	keys := make([]string, 0, len(changes))
 	for key := range changes {
 		keys = append(keys, key)

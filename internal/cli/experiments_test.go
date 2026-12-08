@@ -615,10 +615,33 @@ func TestExperimentCreateListsMissingFlags(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected missing input error")
 	}
-	for _, flag := range []string{"--name", "--control", "--treatment", "--enrollment"} {
+	for _, flag := range []string{"--name", "--control", "--treatment", "--enrollment", "--primary-metric"} {
 		if !strings.Contains(err.Error(), flag) {
 			t.Fatalf("missing %s from error: %v", flag, err)
 		}
+	}
+}
+
+func TestExperimentJSONKeepsDerivedFieldsInVariants(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		experiment := `{"id":"exp1","offering_a":{"id":"ofrng_a"},"placements":{},"variants":[{"offering":{"id":"ofrng_a"}}]}`
+		_, _ = io.WriteString(w, experiment)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("RC_BASE_URL", srv.URL)
+	out, _, err := runAgentCmd(t, "experiments", "show", "exp1", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var result struct {
+		Data map[string]json.RawMessage
+	}
+	if err := json.Unmarshal([]byte(out), &result); err != nil {
+		t.Fatal(err)
+	}
+	if result.Data["offering_a"] != nil || result.Data["placements"] != nil || string(result.Data["iteration"]) != "null" || !strings.Contains(string(result.Data["variants"]), "ofrng_a") {
+		t.Fatalf("unexpected experiment JSON: %s", out)
 	}
 }
 
@@ -667,7 +690,7 @@ func TestExperimentDuplicateWithoutPlacementsSendsNone(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodGet {
-			_, _ = io.WriteString(w, `{"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"},"placements":null},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"},"placements":null}]}`)
+			_, _ = io.WriteString(w, `{"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"primary_metric":"initial_conversion_rate","variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"},"placements":null},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"},"placements":null}]}`)
 			return
 		}
 		if err := json.NewDecoder(r.Body).Decode(&posted); err != nil {
@@ -788,9 +811,22 @@ func TestExperimentCreateAndApprovedUpdate(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("RC_BASE_URL", srv.URL)
-	_, _, err := runAgentCmd(t, "experiments", "create", "--name", "Test", "--control", "ofrng_a", "--treatment", "ofrng_b", "--enrollment", "50", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input")
-	if err != nil || created["enrollment_percentage"] != float64(50) {
+	args := []string{"experiments", "create", "--name", "Test", "--control", "ofrng_a", "--treatment", "ofrng_b", "--enrollment", "50", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input"}
+	_, _, err := runAgentCmd(t, args...)
+	if err == nil || !strings.Contains(err.Error(), "--primary-metric") || created != nil {
+		t.Fatalf("expected the missing metric to fail before making a request: err=%v body=%v", err, created)
+	}
+	_, _, err = runAgentCmd(t, append(args, "--primary-metric", "initial_conversion_rate")...)
+	if err != nil || created["enrollment_percentage"] != float64(50) || created["primary_metric"] != "initial_conversion_rate" {
 		t.Fatalf("create failed: err=%v body=%v", err, created)
+	}
+	createConfig := filepath.Join(t.TempDir(), "create.json")
+	if err := os.WriteFile(createConfig, []byte(`{"primary_metric":"trial_conversion_rate"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, _, err = runAgentCmd(t, append(args, "--config", createConfig)...)
+	if err != nil || created["primary_metric"] != "trial_conversion_rate" {
+		t.Fatalf("create from config failed: err=%v body=%v", err, created)
 	}
 	configPath := filepath.Join(t.TempDir(), "update.json")
 	if err := os.WriteFile(configPath, []byte(`{"enrollment_percentage":60}`), 0o600); err != nil {
@@ -957,7 +993,7 @@ func TestExperimentPlacementsRejectIgnoredFallbacksBeforeMutation(t *testing.T) 
 				config := `{"placements":` + placement + `}`
 				args := []string{"experiments", command}
 				if command == "create" {
-					args = append(args, "--name", "Test", "--control", "a", "--treatment", "b", "--enrollment", "50")
+					args = append(args, "--name", "Test", "--control", "a", "--treatment", "b", "--enrollment", "50", "--primary-metric", "initial_conversion_rate")
 				} else {
 					args = append(args, "exp1")
 				}

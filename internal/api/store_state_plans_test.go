@@ -34,6 +34,8 @@ func TestStoreStatePlanLifecyclePathsAndBodies(t *testing.T) {
 			_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"draft"}`)
 		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01":
 			_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"planned","plan_items":[{"diff":[{"field":"store_state","from_value":null,"to_value":`+storeSettings+`}],"warnings":[{"severity":"blocker","field":"store_state","message":"review store settings"}]}]}`)
+		case "/projects/proj/store_state/plans/3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01/actions/discard":
+			_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","object":"product_store_state_plan","status":"discarded"}`)
 		default:
 			if r.Method != http.MethodPost {
 				t.Fatalf("unexpected request: %s %s", r.Method, r.URL.Path)

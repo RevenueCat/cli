@@ -53,7 +53,10 @@ func newTargetingListCmd() *cobra.Command {
 				}
 				rows = append(rows, []string{rule.ID, rule.DisplayName, string(rule.RuleType), string(rule.State), serves})
 			}
-			if err := rt.Out.RenderTable(output.Table{Columns: []string{"ID", "NAME", "TYPE", "STATE", "SERVES"}, Rows: rows, Raw: page}); err != nil {
+			raw := mapPageOutput(page, func(rule *api.TargetingRule) targetingRuleOutput {
+				return targetingRuleOutput{TargetingRule: rule}
+			})
+			if err := rt.Out.RenderTable(output.Table{Columns: []string{"ID", "NAME", "TYPE", "STATE", "SERVES"}, Rows: rows, Raw: raw}); err != nil {
 				return err
 			}
 			if state == "" || state == "active" {
@@ -411,7 +414,7 @@ func newTargetingUpdateCmd() *cobra.Command {
 			if config == "" {
 				return fmt.Errorf("pass --config <file> or --config - for stdin")
 			}
-			body := api.TargetingRuleUpdate{}
+			body := api.UpdateTargetingRule{}
 			if err := readJSONConfig(config, &body); err != nil {
 				return err
 			}
@@ -496,7 +499,7 @@ func newTargetingUpdateCmd() *cobra.Command {
 	return cmd
 }
 
-func validTargetingUpdate(body api.TargetingRuleUpdate) error {
+func validTargetingUpdate(body api.UpdateTargetingRule) error {
 	if len(body) == 0 {
 		return fmt.Errorf("config must contain at least one field")
 	}
@@ -509,7 +512,7 @@ func validTargetingUpdate(body api.TargetingRuleUpdate) error {
 	return nil
 }
 
-func validTargetingUpdateForRule(ruleType string, body api.TargetingRuleUpdate) error {
+func validTargetingUpdateForRule(ruleType string, body api.UpdateTargetingRule) error {
 	if ruleType != "checkpoint" {
 		for _, field := range []string{"flow_id", "checkpoints"} {
 			if _, ok := body[field]; ok {
@@ -532,7 +535,7 @@ func validTargetingUpdateForRule(ruleType string, body api.TargetingRuleUpdate) 
 	return nil
 }
 
-func targetingAudienceAfterUpdate(current *api.TargetingRule, body api.TargetingRuleUpdate) (string, bool, error) {
+func targetingAudienceAfterUpdate(current *api.TargetingRule, body api.UpdateTargetingRule) (string, bool, error) {
 	audienceID := ""
 	if current.AudienceID != nil {
 		audienceID = *current.AudienceID

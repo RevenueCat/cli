@@ -34,6 +34,12 @@ that exact plan. Files are optional; pass --file - to read CSV or JSON stdin.`,
 	return cmd
 }
 
+// Plan timestamps are absent from the version 1 command output.
+type storeStatePlanOutput struct {
+	*api.ProductStoreStatePlan
+	Timestamps *struct{} `json:"timestamps,omitempty"`
+}
+
 func newProductsStoreListCmd() *cobra.Command {
 	var status string
 	cmd := &cobra.Command{
@@ -70,7 +76,9 @@ apply_errored, discarded, ...).`,
 			return rt.Out.RenderTable(output.Table{
 				Columns: []string{"PLAN ID", "STATUS", "CHANGES"},
 				Rows:    rows,
-				Raw:     page,
+				Raw: mapPageOutput(page, func(plan *api.ProductStoreStatePlan) storeStatePlanOutput {
+					return storeStatePlanOutput{ProductStoreStatePlan: plan}
+				}),
 			})
 		},
 	}
@@ -477,7 +485,7 @@ func renderStoreStatePlanResult(rt *Runtime, plan *api.ProductStoreStatePlan) er
 	return rt.Out.RenderTable(output.Table{
 		Columns: []string{"PRODUCT", "ACTION", "CHANGES", "WARNINGS", "APPLY STATUS"},
 		Rows:    rows,
-		Raw:     plan,
+		Raw:     storeStatePlanOutput{ProductStoreStatePlan: plan},
 	})
 }
 

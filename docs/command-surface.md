@@ -213,7 +213,7 @@ rc experiments show <id> [--iteration <iteration-id>]  # human detail view shows
 rc experiments results <id> [--iteration <iteration-id>] [--platform <p>] [--country <code>] [--exposure-status exposed|not_exposed] [--currency <code>]  # human totals and decision signals; unknown platforms warn before passing through
 rc experiments iterations <id> [--limit <n>] [--cursor <id>]  # newest first: number, ID, dates, and changes from the previous iteration
 # Enrollment is 1–100 in the development API and backend validator; the dashboard guide currently says 10% minimum.
-rc experiments create (--name <name> --control <offering-id> --treatment <offering-id> --enrollment <percent> | --config <json-file>)
+rc experiments create (--name <name> --control <offering-id> --treatment <offering-id> --enrollment <percent> --primary-metric <metric> | --config <json-file>)
 rc experiments duplicate <id> [--name <name>]          # copy configuration into a new draft; never copies results or status
 rc experiments update <id> --config <json-file>         # partial update; file or - for stdin
 rc experiments delete <id>                              # draft only; confirmation/--yes

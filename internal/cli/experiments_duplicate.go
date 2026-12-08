@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -89,11 +90,14 @@ func duplicateExperimentConfig(source *api.Experiment) (api.CreateExperimentRequ
 		OfferingBId:          offeringIDs["b"],
 		Notes:                source.Notes,
 		ExperimentType:       (*api.CreateExperimentRequestExperimentType)(source.ExperimentType),
-		PrimaryMetric:        (*api.CreateExperimentRequestPrimaryMetric)(source.PrimaryMetric),
 		SecondaryMetrics:     source.SecondaryMetrics,
 		EnrollmentMode:       (*api.CreateExperimentRequestEnrollmentMode)(source.EnrollmentMode),
 		AudienceID:           source.AudienceID,
 	}
+	if source.PrimaryMetric == nil || strings.TrimSpace(*source.PrimaryMetric) == "" {
+		return api.CreateExperimentRequest{}, fmt.Errorf("experiment %s has no primary metric to duplicate", source.ID)
+	}
+	body.PrimaryMetric = api.CreateExperimentRequestPrimaryMetric(*source.PrimaryMetric)
 	if id, ok := offeringIDs["c"]; ok {
 		body.OfferingCId = &id
 	}
