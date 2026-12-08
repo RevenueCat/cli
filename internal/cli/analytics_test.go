@@ -12,7 +12,6 @@ import (
 	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/config"
 	"github.com/revenuecat/cli/internal/paywallai"
-	"github.com/revenuecat/cli/internal/rico"
 )
 
 func TestCommandPath(t *testing.T) {
@@ -259,20 +258,6 @@ func TestNonV2AnalyticsHeadersReachTheWire(t *testing.T) {
 			if _, err := sdk.SimulatePurchase(ctx, "public-key", api.SimulatedPurchase{}); err != nil {
 				t.Fatal(err)
 			}
-			rc, err := ricoClient(rt, srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := rc.PostFeedback(ctx, rico.FeedbackRequest{}); err != nil {
-				t.Fatal(err)
-			}
-			rs, err := rc.Stream(ctx, rico.RunAgentInput{})
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := rs.Close(); err != nil {
-				t.Fatal(err)
-			}
 			pc, err := paywallAIClient(rt, srv.URL)
 			if err != nil {
 				t.Fatal(err)
@@ -287,8 +272,8 @@ func TestNonV2AnalyticsHeadersReachTheWire(t *testing.T) {
 			if err := ps.Close(); err != nil {
 				t.Fatal(err)
 			}
-			if len(paths) != 7 {
-				t.Fatalf("requests = %v, want 7 requests", paths)
+			if len(paths) != 5 {
+				t.Fatalf("requests = %v, want 5 requests", paths)
 			}
 		})
 	}
