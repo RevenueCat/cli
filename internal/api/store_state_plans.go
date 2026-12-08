@@ -9,94 +9,15 @@ import (
 	"github.com/google/uuid"
 )
 
-// StoreStatePlansService stays on c.do: desired states are a store-discriminated
-// oneOf and diff values are free-form, which the generated types model as opaque
-// unions.
 type StoreStatePlansService struct{ c *Client }
 
-type StoreStatePlanDesiredState struct {
-	ProductID               string                       `json:"product_id,omitempty"`
-	CreateRevenueCatProduct *StoreStatePlanProductCreate `json:"create_revenuecat_product,omitempty"`
-	Store                   string                       `json:"store"`
-	Common                  map[string]any               `json:"common,omitempty"`
-	StoreState              map[string]any               `json:"store_state,omitempty"`
+func (s *StoreStatePlansService) Create(ctx context.Context, projectID string, body CreateProductStoreStatePlanRequest) (*ProductStoreStatePlanCreated, error) {
+	return s.c.CreateProductStoreStatePlan(ctx, projectID, body)
 }
 
-type StoreStatePlanProductCreate struct {
-	AppID           string `json:"app_id"`
-	StoreIdentifier string `json:"store_identifier"`
-	Type            string `json:"type"`
-	DisplayName     string `json:"display_name"`
-	Title           string `json:"title"`
-}
-
-type StoreStatePlanCreate struct {
-	DesiredStates []StoreStatePlanDesiredState `json:"desired_states"`
-}
-
-type StoreStatePlanActionResponse struct {
-	ID         string `json:"id"`
-	Object     string `json:"object"`
-	Status     string `json:"status"`
-	PollingURL string `json:"polling_url,omitempty"`
-}
-
-type StoreStatePlan struct {
-	ID            string                       `json:"id"`
-	Object        string                       `json:"object"`
-	Status        string                       `json:"status"`
-	HasChanges    *bool                        `json:"has_changes"`
-	Actions       []string                     `json:"actions"`
-	Summary       *StoreStatePlanSummary       `json:"summary"`
-	DesiredStates []StoreStatePlanDesiredState `json:"desired_states"`
-	PlanItems     []StoreStatePlanItem         `json:"plan_items"`
-	ErrorMessage  *string                      `json:"error_message"`
-	Warnings      []StoreStatePlanWarning      `json:"warnings"`
-}
-
-type StoreStatePlanSummary struct {
-	ProductsAdded     int64 `json:"products_added"`
-	ProductsModified  int64 `json:"products_modified"`
-	ProductsUnchanged int64 `json:"products_unchanged"`
-}
-
-type StoreStatePlanItem struct {
-	ProductID         *string                 `json:"product_id"`
-	AppID             *string                 `json:"app_id"`
-	StoreIdentifier   *string                 `json:"store_identifier"`
-	Action            string                  `json:"action"`
-	Diff              []StoreStatePlanDiff    `json:"diff"`
-	Warnings          []StoreStatePlanWarning `json:"warnings"`
-	ErrorMessage      *string                 `json:"error_message"`
-	ApplyStatus       *string                 `json:"apply_status"`
-	ApplyErrorMessage *string                 `json:"apply_error_message"`
-}
-
-type StoreStatePlanDiff struct {
-	Field     string `json:"field"`
-	FromValue any    `json:"from_value"`
-	ToValue   any    `json:"to_value"`
-}
-
-type StoreStatePlanWarning struct {
-	Severity string `json:"severity"`
-	Field    string `json:"field"`
-	Message  string `json:"message"`
-}
-
-func (s *StoreStatePlansService) Create(ctx context.Context, projectID string, body StoreStatePlanCreate) (*StoreStatePlanActionResponse, error) {
-	path, err := createProductStoreStatePlanPath(projectID)
-	if err != nil {
-		return nil, err
-	}
-	var out StoreStatePlanActionResponse
-	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (s *StoreStatePlansService) List(ctx context.Context, projectID, status string) (*Page[StoreStatePlan], error) {
+// List decodes into full plans to preserve the existing list JSON shape and
+// retain detail fields when the server provides them.
+func (s *StoreStatePlansService) List(ctx context.Context, projectID, status string) (*Page[ProductStoreStatePlan], error) {
 	path, err := listProductStoreStatePlansPath(projectID)
 	if err != nil {
 		return nil, err
@@ -104,55 +25,43 @@ func (s *StoreStatePlansService) List(ctx context.Context, projectID, status str
 	if status != "" {
 		path += "?status=" + url.QueryEscape(status)
 	}
-	var out Page[StoreStatePlan]
+	var out Page[ProductStoreStatePlan]
 	if err := s.c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-func (s *StoreStatePlansService) Get(ctx context.Context, projectID, planID string) (*StoreStatePlan, error) {
+func (s *StoreStatePlansService) Get(ctx context.Context, projectID, planID string) (*ProductStoreStatePlan, error) {
 	id, err := parsePlanID(planID)
 	if err != nil {
 		return nil, err
 	}
-	path, err := getProductStoreStatePlanPath(projectID, id)
-	if err != nil {
-		return nil, err
-	}
-	var out StoreStatePlan
-	if err := s.c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+	return s.c.GetProductStoreStatePlan(ctx, projectID, id)
 }
 
-func (s *StoreStatePlansService) Plan(ctx context.Context, projectID, planID string) (*StoreStatePlanActionResponse, error) {
-	return s.action(ctx, projectID, planID, planProductStoreStatePlanPath)
-}
-
-func (s *StoreStatePlansService) Apply(ctx context.Context, projectID, planID string) (*StoreStatePlanActionResponse, error) {
-	return s.action(ctx, projectID, planID, applyProductStoreStatePlanPath)
-}
-
-func (s *StoreStatePlansService) Discard(ctx context.Context, projectID, planID string) (*StoreStatePlanActionResponse, error) {
-	return s.action(ctx, projectID, planID, discardProductStoreStatePlanPath)
-}
-
-func (s *StoreStatePlansService) action(ctx context.Context, projectID, planID string, actionPath func(string, uuid.UUID) (string, error)) (*StoreStatePlanActionResponse, error) {
+func (s *StoreStatePlansService) Plan(ctx context.Context, projectID, planID string) (*ProductStoreStatePlanPlanQueued, error) {
 	id, err := parsePlanID(planID)
 	if err != nil {
 		return nil, err
 	}
-	path, err := actionPath(projectID, id)
+	return s.c.PlanProductStoreStatePlan(ctx, projectID, id, PlanProductStoreStatePlanRequest{})
+}
+
+func (s *StoreStatePlansService) Apply(ctx context.Context, projectID, planID string) (*ProductStoreStatePlanApplyQueued, error) {
+	id, err := parsePlanID(planID)
 	if err != nil {
 		return nil, err
 	}
-	var out StoreStatePlanActionResponse
-	if err := s.c.do(ctx, http.MethodPost, path, struct{}{}, &out); err != nil {
+	return s.c.ApplyProductStoreStatePlan(ctx, projectID, id, ApplyProductStoreStatePlanRequest{})
+}
+
+func (s *StoreStatePlansService) Discard(ctx context.Context, projectID, planID string) (*ProductStoreStatePlanDiscarded, error) {
+	id, err := parsePlanID(planID)
+	if err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return s.c.DiscardProductStoreStatePlan(ctx, projectID, id, DiscardProductStoreStatePlanRequest{})
 }
 
 func parsePlanID(planID string) (uuid.UUID, error) {

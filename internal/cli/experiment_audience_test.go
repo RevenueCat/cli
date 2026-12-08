@@ -10,8 +10,8 @@ import (
 )
 
 func TestExperimentAudienceLines(t *testing.T) {
-	pinned := func(name, rules string) *api.ExperimentPinnedAudience {
-		return &api.ExperimentPinnedAudience{Name: &name, PinnedAt: 1785000000000, Rules: json.RawMessage(rules)}
+	pinned := func(name, rules string) *api.PinnedAudience {
+		return &api.PinnedAudience{Name: &name, PinnedAt: 1785000000000, Rules: json.RawMessage(rules)}
 	}
 	versionLine := output.CardLine{Key: "Version", Value: "2026-07-25"}
 	for _, tc := range []struct {
@@ -29,7 +29,7 @@ func TestExperimentAudienceLines(t *testing.T) {
 			[]output.CardLine{{Key: "Audience", Value: "All customers"}, {Key: "Rules", Value: "everyone"}, versionLine}},
 		{"saved audience", api.Experiment{AudienceID: strPtr("aud_123"), PinnedAudience: pinned("US users", `{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"US"}]}]}`)},
 			[]output.CardLine{{Key: "Audience", Value: "US users"}, {Key: "Rules", Value: "country isAnyOf US"}, versionLine, {Key: "Saved audience", Value: "aud_123"}}},
-		{"custom rules hide the hidden audience ID", api.Experiment{AudienceID: strPtr("aud_hidden"), PinnedAudience: &api.ExperimentPinnedAudience{PinnedAt: 1785000000000, Rules: json.RawMessage(`{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"US"}]}]}`)}},
+		{"custom rules hide the hidden audience ID", api.Experiment{AudienceID: strPtr("aud_hidden"), PinnedAudience: &api.PinnedAudience{PinnedAt: 1785000000000, Rules: json.RawMessage(`{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"US"}]}]}`)}},
 			[]output.CardLine{{Key: "Audience", Value: "custom rules"}, {Key: "Rules", Value: "country isAnyOf US"}, versionLine}},
 		{"saved audience with a blank name", api.Experiment{AudienceID: strPtr("aud_legacy"), PinnedAudience: pinned(" ", `{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"US"}]}]}`)},
 			[]output.CardLine{{Key: "Audience", Value: "unnamed saved audience"}, {Key: "Rules", Value: "country isAnyOf US"}, versionLine, {Key: "Saved audience", Value: "aud_legacy"}}},

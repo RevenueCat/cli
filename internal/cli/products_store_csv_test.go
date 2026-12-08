@@ -24,7 +24,7 @@ localization,app_store,com.example.pro,subscription,Pro Monthly,Premium,P1M,,,,,
 		t.Fatalf("states = %d, want 1", len(states))
 	}
 	state := states[0]
-	if state.Store != "app_store" || state.CreateRevenueCatProduct.AppID != "app_abc" || state.CreateRevenueCatProduct.StoreIdentifier != "com.example.pro" {
+	if state.Store != "app_store" || state.CreateRevenuecatProduct.AppID != "app_abc" || state.CreateRevenuecatProduct.StoreIdentifier != "com.example.pro" {
 		t.Fatalf("unexpected identity: %+v", state)
 	}
 	pricing := state.Common["pricing"].(map[string]any)

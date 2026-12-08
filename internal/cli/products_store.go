@@ -65,7 +65,7 @@ apply_errored, discarded, ...).`,
 				if plan.Summary != nil {
 					changes = fmt.Sprintf("%d create, %d modify", plan.Summary.ProductsAdded, plan.Summary.ProductsModified)
 				}
-				rows = append(rows, []string{plan.ID, plan.Status, changes})
+				rows = append(rows, []string{plan.ID, string(plan.Status), changes})
 			}
 			return rt.Out.RenderTable(output.Table{
 				Columns: []string{"PLAN ID", "STATUS", "CHANGES"},
@@ -340,9 +340,9 @@ func resolveStoreStateApp(cmd *cobra.Command, args []string) (string, *api.App, 
 	return projectID, app, client, nil
 }
 
-func createAndWaitForStoreStatePlan(ctx context.Context, rt *Runtime, client *api.Client, projectID string, states []api.StoreStatePlanDesiredState, timeout time.Duration) (*api.StoreStatePlan, error) {
+func createAndWaitForStoreStatePlan(ctx context.Context, rt *Runtime, client *api.Client, projectID string, states []api.ProductStoreStatePlanDesiredState, timeout time.Duration) (*api.ProductStoreStatePlan, error) {
 	rt.Out.Info(fmt.Sprintf("Loaded %d product desired state(s)", len(states)))
-	created, err := client.StoreStatePlans.Create(ctx, projectID, api.StoreStatePlanCreate{DesiredStates: states})
+	created, err := client.StoreStatePlans.Create(ctx, projectID, api.CreateProductStoreStatePlanRequest{DesiredStates: states})
 	if err != nil {
 		return nil, err
 	}
@@ -353,14 +353,14 @@ func createAndWaitForStoreStatePlan(ctx context.Context, rt *Runtime, client *ap
 	return waitForStoreStatePlan(ctx, client.StoreStatePlans, projectID, created.ID, timeout, planningFinished)
 }
 
-func validatePlannedStoreState(plan *api.StoreStatePlan) error {
+func validatePlannedStoreState(plan *api.ProductStoreStatePlan) error {
 	if plan.Status == "plan_errored" {
 		return fmt.Errorf("store-state plan %s failed: %s", plan.ID, optionalString(plan.ErrorMessage, "inspect plan items for details"))
 	}
 	return nil
 }
 
-func applyStoreStatePlan(ctx context.Context, rt *Runtime, client *api.Client, projectID string, plan *api.StoreStatePlan, timeout time.Duration) error {
+func applyStoreStatePlan(ctx context.Context, rt *Runtime, client *api.Client, projectID string, plan *api.ProductStoreStatePlan, timeout time.Duration) error {
 	if hasStoreStateBlocker(plan) {
 		return fmt.Errorf("store-state plan %s has blocker warnings and cannot be applied", plan.ID)
 	}
@@ -392,10 +392,10 @@ func applyStoreStatePlan(ctx context.Context, rt *Runtime, client *api.Client, p
 }
 
 type storeStatePlansAPI interface {
-	Get(context.Context, string, string) (*api.StoreStatePlan, error)
+	Get(context.Context, string, string) (*api.ProductStoreStatePlan, error)
 }
 
-func waitForStoreStatePlan(ctx context.Context, service storeStatePlansAPI, projectID, planID string, timeout time.Duration, finished func(string) bool) (*api.StoreStatePlan, error) {
+func waitForStoreStatePlan(ctx context.Context, service storeStatePlansAPI, projectID, planID string, timeout time.Duration, finished func(string) bool) (*api.ProductStoreStatePlan, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	for {
@@ -403,10 +403,10 @@ func waitForStoreStatePlan(ctx context.Context, service storeStatePlansAPI, proj
 		if err != nil {
 			return nil, err
 		}
-		if finished(plan.Status) {
+		if finished(string(plan.Status)) {
 			return plan, nil
 		}
-		if terminalStoreStateStatus(plan.Status) {
+		if terminalStoreStateStatus(string(plan.Status)) {
 			return nil, fmt.Errorf("store-state plan %s reached terminal status %s", planID, plan.Status)
 		}
 		select {
@@ -429,13 +429,13 @@ func terminalStoreStateStatus(status string) bool {
 	return status == "discarded" || status == "cancelled" || status == "expired"
 }
 
-func printStoreStatePlanPreview(rt *Runtime, plan *api.StoreStatePlan) {
+func printStoreStatePlanPreview(rt *Runtime, plan *api.ProductStoreStatePlan) {
 	if plan.Summary != nil {
 		rt.Out.Info(fmt.Sprintf("Plan %s: %d create, %d modify, %d unchanged", plan.ID, plan.Summary.ProductsAdded, plan.Summary.ProductsModified, plan.Summary.ProductsUnchanged))
 	}
 	for _, item := range plan.PlanItems {
 		identifier := optionalString(item.StoreIdentifier, optionalString(item.ProductID, "unknown product"))
-		rt.Out.Info(fmt.Sprintf("%s %s", strings.ToUpper(item.Action), identifier))
+		rt.Out.Info(fmt.Sprintf("%s %s", strings.ToUpper(string(item.Action)), identifier))
 		for _, diff := range item.Diff {
 			rt.Out.Info(fmt.Sprintf("  %s: %v -> %v", diff.Field, diff.FromValue, diff.ToValue))
 		}
@@ -454,7 +454,7 @@ var submissionWarningHints = map[string]string{
 	"store_state.subscription_group_localizations": "needed for App Store submission — set app_store_subscription_group_localized_name (+ locale) in CSV or store_state.subscription_group_localizations.<locale>.name in JSON",
 }
 
-func printStoreStateWarnings(rt *Runtime, warnings []api.StoreStatePlanWarning) {
+func printStoreStateWarnings(rt *Runtime, warnings []api.ProductStoreStatePlanWarning) {
 	for _, warning := range warnings {
 		rt.Out.Warn(fmt.Sprintf("%s [%s]: %s", warning.Severity, warning.Field, warning.Message))
 		if hint, ok := submissionWarningHints[warning.Field]; ok {
@@ -463,12 +463,12 @@ func printStoreStateWarnings(rt *Runtime, warnings []api.StoreStatePlanWarning) 
 	}
 }
 
-func renderStoreStatePlanResult(rt *Runtime, plan *api.StoreStatePlan) error {
+func renderStoreStatePlanResult(rt *Runtime, plan *api.ProductStoreStatePlan) error {
 	rows := make([][]string, 0, len(plan.PlanItems))
 	for _, item := range plan.PlanItems {
 		rows = append(rows, []string{
 			optionalString(item.StoreIdentifier, optionalString(item.ProductID, "")),
-			item.Action,
+			string(item.Action),
 			fmt.Sprintf("%d", len(item.Diff)),
 			fmt.Sprintf("%d", len(item.Warnings)),
 			optionalString(item.ApplyStatus, ""),
@@ -481,7 +481,7 @@ func renderStoreStatePlanResult(rt *Runtime, plan *api.StoreStatePlan) error {
 	})
 }
 
-func hasStoreStateBlocker(plan *api.StoreStatePlan) bool {
+func hasStoreStateBlocker(plan *api.ProductStoreStatePlan) bool {
 	for _, warning := range plan.Warnings {
 		if warning.Severity == "blocker" {
 			return true
@@ -497,7 +497,7 @@ func hasStoreStateBlocker(plan *api.StoreStatePlan) bool {
 	return false
 }
 
-func storeStateApplyErrors(plan *api.StoreStatePlan) string {
+func storeStateApplyErrors(plan *api.ProductStoreStatePlan) string {
 	messages := make([]string, 0)
 	for _, item := range plan.PlanItems {
 		if item.ApplyErrorMessage != nil {

@@ -28,7 +28,7 @@ type storeCSVProduct struct {
 	storeState      map[string]any
 }
 
-func readStoreStateCSV(path, appID string) ([]api.StoreStatePlanDesiredState, error) {
+func readStoreStateCSV(path, appID string) ([]api.ProductStoreStatePlanDesiredState, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf("open store-state CSV: %w", err)
@@ -37,7 +37,7 @@ func readStoreStateCSV(path, appID string) ([]api.StoreStatePlanDesiredState, er
 	return readStoreStateCSVReader(f, appID)
 }
 
-func readStoreStateCSVReader(input io.Reader, appID string) ([]api.StoreStatePlanDesiredState, error) {
+func readStoreStateCSVReader(input io.Reader, appID string) ([]api.ProductStoreStatePlanDesiredState, error) {
 	r := csv.NewReader(input)
 	r.TrimLeadingSpace = true
 	header, err := r.Read()
@@ -110,7 +110,7 @@ func readStoreStateCSVReader(input io.Reader, appID string) ([]api.StoreStatePla
 		return nil, fmt.Errorf("store-state CSV contains no product rows")
 	}
 
-	states := make([]api.StoreStatePlanDesiredState, 0, len(order))
+	states := make([]api.ProductStoreStatePlanDesiredState, 0, len(order))
 	for _, key := range order {
 		p := products[key]
 		if p.productType == "" || p.displayName == "" || p.title == "" {
@@ -120,10 +120,10 @@ func readStoreStateCSVReader(input io.Reader, appID string) ([]api.StoreStatePla
 		if p.duration != "" {
 			p.common["duration"] = p.duration
 		}
-		state := api.StoreStatePlanDesiredState{
-			Store: p.store,
-			CreateRevenueCatProduct: &api.StoreStatePlanProductCreate{
-				AppID: appID, StoreIdentifier: p.storeIdentifier, Type: p.productType,
+		state := api.ProductStoreStatePlanDesiredState{
+			Store: api.ProductStoreStatePlanDesiredStateStore(p.store),
+			CreateRevenuecatProduct: &api.ProductStoreStatePlanCreateRevenueCatProduct{
+				AppID: appID, StoreIdentifier: p.storeIdentifier, Type: api.ProductStoreStatePlanCreateRevenueCatProductType(p.productType),
 				DisplayName: p.displayName, Title: p.title,
 			},
 			Common: p.common,

@@ -238,7 +238,7 @@ func renderTargetingShow(rt *Runtime, rule *api.TargetingRule) error {
 	}
 	if err := rt.Out.RenderCard(output.Card{
 		Title:    rule.DisplayName,
-		Subtitle: rule.ID + " · " + rule.RuleType + " · " + rule.State,
+		Subtitle: rule.ID + " · " + string(rule.RuleType) + " · " + string(rule.State),
 		Sections: sections,
 		Raw:      rule,
 	}); err != nil {

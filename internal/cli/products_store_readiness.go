@@ -39,7 +39,7 @@ type readinessReport struct {
 // storeStateApplyResult inlines the applied plan and appends the live readiness
 // verdict so --json consumers get both in one envelope.
 type storeStateApplyResult struct {
-	*api.StoreStatePlan
+	*api.ProductStoreStatePlan
 	Readiness *readinessReport `json:"readiness,omitempty"`
 }
 
@@ -229,7 +229,7 @@ type storeStateReader interface {
 // how ready it is. It is best-effort: a read that errors for reasons other than
 // not-found is recorded as UNKNOWN so a successful apply is never reported as a
 // failure.
-func verifyStoreStateReadiness(ctx context.Context, rt *Runtime, reader storeStateReader, projectID string, plan *api.StoreStatePlan) *readinessReport {
+func verifyStoreStateReadiness(ctx context.Context, rt *Runtime, reader storeStateReader, projectID string, plan *api.ProductStoreStatePlan) *readinessReport {
 	report := &readinessReport{}
 	for _, item := range plan.PlanItems {
 		displayID := optionalString(item.ProductID, optionalString(item.StoreIdentifier, ""))
@@ -295,9 +295,9 @@ func formatProductReadiness(p productReadiness) string {
 	return line
 }
 
-func renderStoreStateApplyResult(rt *Runtime, plan *api.StoreStatePlan, report *readinessReport) error {
+func renderStoreStateApplyResult(rt *Runtime, plan *api.ProductStoreStatePlan, report *readinessReport) error {
 	if rt.Out.IsJSON() {
-		return rt.Out.Render(storeStateApplyResult{StoreStatePlan: plan, Readiness: report})
+		return rt.Out.Render(storeStateApplyResult{ProductStoreStatePlan: plan, Readiness: report})
 	}
 	return renderStoreStatePlanResult(rt, plan)
 }

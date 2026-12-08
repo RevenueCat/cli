@@ -1564,72 +1564,6 @@ func (e CreateExperimentRequestPrimaryMetric) Valid() bool {
 	}
 }
 
-// Defines values for CreateExperimentRequestSecondaryMetrics.
-const (
-	CreateExperimentRequestSecondaryMetricsActiveSubscribers            CreateExperimentRequestSecondaryMetrics = "active_subscribers"
-	CreateExperimentRequestSecondaryMetricsChurnedSubscribers           CreateExperimentRequestSecondaryMetrics = "churned_subscribers"
-	CreateExperimentRequestSecondaryMetricsConversionToPaying           CreateExperimentRequestSecondaryMetrics = "conversion_to_paying"
-	CreateExperimentRequestSecondaryMetricsExposedCustomers             CreateExperimentRequestSecondaryMetrics = "exposed_customers"
-	CreateExperimentRequestSecondaryMetricsInitialConversionRate        CreateExperimentRequestSecondaryMetrics = "initial_conversion_rate"
-	CreateExperimentRequestSecondaryMetricsInitialConversions           CreateExperimentRequestSecondaryMetrics = "initial_conversions"
-	CreateExperimentRequestSecondaryMetricsMrrPerCustomer               CreateExperimentRequestSecondaryMetrics = "mrr_per_customer"
-	CreateExperimentRequestSecondaryMetricsMrrPerPayingCustomer         CreateExperimentRequestSecondaryMetrics = "mrr_per_paying_customer"
-	CreateExperimentRequestSecondaryMetricsPaidCustomers                CreateExperimentRequestSecondaryMetrics = "paid_customers"
-	CreateExperimentRequestSecondaryMetricsRealizedLtvPerCustomer       CreateExperimentRequestSecondaryMetrics = "realized_ltv_per_customer"
-	CreateExperimentRequestSecondaryMetricsRealizedLtvPerPayingCustomer CreateExperimentRequestSecondaryMetrics = "realized_ltv_per_paying_customer"
-	CreateExperimentRequestSecondaryMetricsRealizedLtvRevenue           CreateExperimentRequestSecondaryMetrics = "realized_ltv_revenue"
-	CreateExperimentRequestSecondaryMetricsRefundedCustomers            CreateExperimentRequestSecondaryMetrics = "refunded_customers"
-	CreateExperimentRequestSecondaryMetricsTotalMrr                     CreateExperimentRequestSecondaryMetrics = "total_mrr"
-	CreateExperimentRequestSecondaryMetricsTrialConversionRate          CreateExperimentRequestSecondaryMetrics = "trial_conversion_rate"
-	CreateExperimentRequestSecondaryMetricsTrialsCompleted              CreateExperimentRequestSecondaryMetrics = "trials_completed"
-	CreateExperimentRequestSecondaryMetricsTrialsConverted              CreateExperimentRequestSecondaryMetrics = "trials_converted"
-	CreateExperimentRequestSecondaryMetricsTrialsStarted                CreateExperimentRequestSecondaryMetrics = "trials_started"
-)
-
-// Valid indicates whether the value is a known member of the CreateExperimentRequestSecondaryMetrics enum.
-func (e CreateExperimentRequestSecondaryMetrics) Valid() bool {
-	switch e {
-	case CreateExperimentRequestSecondaryMetricsActiveSubscribers:
-		return true
-	case CreateExperimentRequestSecondaryMetricsChurnedSubscribers:
-		return true
-	case CreateExperimentRequestSecondaryMetricsConversionToPaying:
-		return true
-	case CreateExperimentRequestSecondaryMetricsExposedCustomers:
-		return true
-	case CreateExperimentRequestSecondaryMetricsInitialConversionRate:
-		return true
-	case CreateExperimentRequestSecondaryMetricsInitialConversions:
-		return true
-	case CreateExperimentRequestSecondaryMetricsMrrPerCustomer:
-		return true
-	case CreateExperimentRequestSecondaryMetricsMrrPerPayingCustomer:
-		return true
-	case CreateExperimentRequestSecondaryMetricsPaidCustomers:
-		return true
-	case CreateExperimentRequestSecondaryMetricsRealizedLtvPerCustomer:
-		return true
-	case CreateExperimentRequestSecondaryMetricsRealizedLtvPerPayingCustomer:
-		return true
-	case CreateExperimentRequestSecondaryMetricsRealizedLtvRevenue:
-		return true
-	case CreateExperimentRequestSecondaryMetricsRefundedCustomers:
-		return true
-	case CreateExperimentRequestSecondaryMetricsTotalMrr:
-		return true
-	case CreateExperimentRequestSecondaryMetricsTrialConversionRate:
-		return true
-	case CreateExperimentRequestSecondaryMetricsTrialsCompleted:
-		return true
-	case CreateExperimentRequestSecondaryMetricsTrialsConverted:
-		return true
-	case CreateExperimentRequestSecondaryMetricsTrialsStarted:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for CreateFontRequestContentType.
 const (
 	CreateFontRequestContentTypeFontOtf CreateFontRequestContentType = "font/otf"
@@ -2965,6 +2899,102 @@ func (e ErrorType) Valid() bool {
 	}
 }
 
+// Defines values for ExperimentEnrollmentMode.
+const (
+	ExperimentEnrollmentModeLessThanNil    ExperimentEnrollmentMode = "<nil>"
+	ExperimentEnrollmentModeNewAndExisting ExperimentEnrollmentMode = "new_and_existing"
+	ExperimentEnrollmentModeOnlyNew        ExperimentEnrollmentMode = "only_new"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentEnrollmentMode enum.
+func (e ExperimentEnrollmentMode) Valid() bool {
+	switch e {
+	case ExperimentEnrollmentModeLessThanNil:
+		return true
+	case ExperimentEnrollmentModeNewAndExisting:
+		return true
+	case ExperimentEnrollmentModeOnlyNew:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExperimentExperimentType.
+const (
+	ExperimentExperimentTypeFreeTrialOffer       ExperimentExperimentType = "free_trial_offer"
+	ExperimentExperimentTypeIntroductoryOffer    ExperimentExperimentType = "introductory_offer"
+	ExperimentExperimentTypeLessThanNil          ExperimentExperimentType = "<nil>"
+	ExperimentExperimentTypeOther                ExperimentExperimentType = "other"
+	ExperimentExperimentTypePaywallDesign        ExperimentExperimentType = "paywall_design"
+	ExperimentExperimentTypePricePoint           ExperimentExperimentType = "price_point"
+	ExperimentExperimentTypeSubscriptionDuration ExperimentExperimentType = "subscription_duration"
+	ExperimentExperimentTypeSubscriptionOrdering ExperimentExperimentType = "subscription_ordering"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentExperimentType enum.
+func (e ExperimentExperimentType) Valid() bool {
+	switch e {
+	case ExperimentExperimentTypeFreeTrialOffer:
+		return true
+	case ExperimentExperimentTypeIntroductoryOffer:
+		return true
+	case ExperimentExperimentTypeLessThanNil:
+		return true
+	case ExperimentExperimentTypeOther:
+		return true
+	case ExperimentExperimentTypePaywallDesign:
+		return true
+	case ExperimentExperimentTypePricePoint:
+		return true
+	case ExperimentExperimentTypeSubscriptionDuration:
+		return true
+	case ExperimentExperimentTypeSubscriptionOrdering:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExperimentObject.
+const (
+	ExperimentObjectExperiment ExperimentObject = "experiment"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentObject enum.
+func (e ExperimentObject) Valid() bool {
+	switch e {
+	case ExperimentObjectExperiment:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExperimentStatus.
+const (
+	ExperimentStatusDraft   ExperimentStatus = "draft"
+	ExperimentStatusPaused  ExperimentStatus = "paused"
+	ExperimentStatusRunning ExperimentStatus = "running"
+	ExperimentStatusStopped ExperimentStatus = "stopped"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentStatus enum.
+func (e ExperimentStatus) Valid() bool {
+	switch e {
+	case ExperimentStatusDraft:
+		return true
+	case ExperimentStatusPaused:
+		return true
+	case ExperimentStatusRunning:
+		return true
+	case ExperimentStatusStopped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExperimentEnrollmentObject.
 const (
 	ExperimentEnrollmentObjectExperimentEnrollment ExperimentEnrollmentObject = "experiment_enrollment"
@@ -2980,6 +3010,162 @@ func (e ExperimentEnrollmentObject) Valid() bool {
 	}
 }
 
+// Defines values for ExperimentIterationObject.
+const (
+	ExperimentIterationObjectExperimentIteration ExperimentIterationObject = "experiment_iteration"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentIterationObject enum.
+func (e ExperimentIterationObject) Valid() bool {
+	switch e {
+	case ExperimentIterationObjectExperimentIteration:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExperimentIterationChangeType.
+const (
+	ExperimentIterationChangeTypeAudienceChanged ExperimentIterationChangeType = "audience_changed"
+	ExperimentIterationChangeTypeVariantAdded    ExperimentIterationChangeType = "variant_added"
+	ExperimentIterationChangeTypeVariantRemoved  ExperimentIterationChangeType = "variant_removed"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentIterationChangeType enum.
+func (e ExperimentIterationChangeType) Valid() bool {
+	switch e {
+	case ExperimentIterationChangeTypeAudienceChanged:
+		return true
+	case ExperimentIterationChangeTypeVariantAdded:
+		return true
+	case ExperimentIterationChangeTypeVariantRemoved:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExperimentIterationSummaryObject.
+const (
+	ExperimentIterationSummaryObjectExperimentIterationSummary ExperimentIterationSummaryObject = "experiment_iteration_summary"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentIterationSummaryObject enum.
+func (e ExperimentIterationSummaryObject) Valid() bool {
+	switch e {
+	case ExperimentIterationSummaryObjectExperimentIterationSummary:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExperimentResultsCurrency.
+const (
+	ExperimentResultsCurrencyAUD ExperimentResultsCurrency = "AUD"
+	ExperimentResultsCurrencyBRL ExperimentResultsCurrency = "BRL"
+	ExperimentResultsCurrencyCAD ExperimentResultsCurrency = "CAD"
+	ExperimentResultsCurrencyCHF ExperimentResultsCurrency = "CHF"
+	ExperimentResultsCurrencyCNY ExperimentResultsCurrency = "CNY"
+	ExperimentResultsCurrencyDKK ExperimentResultsCurrency = "DKK"
+	ExperimentResultsCurrencyEUR ExperimentResultsCurrency = "EUR"
+	ExperimentResultsCurrencyGBP ExperimentResultsCurrency = "GBP"
+	ExperimentResultsCurrencyHKD ExperimentResultsCurrency = "HKD"
+	ExperimentResultsCurrencyIDR ExperimentResultsCurrency = "IDR"
+	ExperimentResultsCurrencyINR ExperimentResultsCurrency = "INR"
+	ExperimentResultsCurrencyJPY ExperimentResultsCurrency = "JPY"
+	ExperimentResultsCurrencyKES ExperimentResultsCurrency = "KES"
+	ExperimentResultsCurrencyKRW ExperimentResultsCurrency = "KRW"
+	ExperimentResultsCurrencyMXN ExperimentResultsCurrency = "MXN"
+	ExperimentResultsCurrencyMYR ExperimentResultsCurrency = "MYR"
+	ExperimentResultsCurrencyNOK ExperimentResultsCurrency = "NOK"
+	ExperimentResultsCurrencyNZD ExperimentResultsCurrency = "NZD"
+	ExperimentResultsCurrencyPKR ExperimentResultsCurrency = "PKR"
+	ExperimentResultsCurrencyPLN ExperimentResultsCurrency = "PLN"
+	ExperimentResultsCurrencySEK ExperimentResultsCurrency = "SEK"
+	ExperimentResultsCurrencySGD ExperimentResultsCurrency = "SGD"
+	ExperimentResultsCurrencyTRY ExperimentResultsCurrency = "TRY"
+	ExperimentResultsCurrencyTWD ExperimentResultsCurrency = "TWD"
+	ExperimentResultsCurrencyUSD ExperimentResultsCurrency = "USD"
+	ExperimentResultsCurrencyZAR ExperimentResultsCurrency = "ZAR"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentResultsCurrency enum.
+func (e ExperimentResultsCurrency) Valid() bool {
+	switch e {
+	case ExperimentResultsCurrencyAUD:
+		return true
+	case ExperimentResultsCurrencyBRL:
+		return true
+	case ExperimentResultsCurrencyCAD:
+		return true
+	case ExperimentResultsCurrencyCHF:
+		return true
+	case ExperimentResultsCurrencyCNY:
+		return true
+	case ExperimentResultsCurrencyDKK:
+		return true
+	case ExperimentResultsCurrencyEUR:
+		return true
+	case ExperimentResultsCurrencyGBP:
+		return true
+	case ExperimentResultsCurrencyHKD:
+		return true
+	case ExperimentResultsCurrencyIDR:
+		return true
+	case ExperimentResultsCurrencyINR:
+		return true
+	case ExperimentResultsCurrencyJPY:
+		return true
+	case ExperimentResultsCurrencyKES:
+		return true
+	case ExperimentResultsCurrencyKRW:
+		return true
+	case ExperimentResultsCurrencyMXN:
+		return true
+	case ExperimentResultsCurrencyMYR:
+		return true
+	case ExperimentResultsCurrencyNOK:
+		return true
+	case ExperimentResultsCurrencyNZD:
+		return true
+	case ExperimentResultsCurrencyPKR:
+		return true
+	case ExperimentResultsCurrencyPLN:
+		return true
+	case ExperimentResultsCurrencySEK:
+		return true
+	case ExperimentResultsCurrencySGD:
+		return true
+	case ExperimentResultsCurrencyTRY:
+		return true
+	case ExperimentResultsCurrencyTWD:
+		return true
+	case ExperimentResultsCurrencyUSD:
+		return true
+	case ExperimentResultsCurrencyZAR:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExperimentResultsObject.
+const (
+	ExperimentResultsObjectExperimentResults ExperimentResultsObject = "experiment_results"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentResultsObject enum.
+func (e ExperimentResultsObject) Valid() bool {
+	switch e {
+	case ExperimentResultsObjectExperimentResults:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExperimentResultsCredibleIntervalObject.
 const (
 	ExperimentResultsCredibleIntervalObjectExperimentResultsCredibleInterval ExperimentResultsCredibleIntervalObject = "experiment_results_credible_interval"
@@ -2989,6 +3175,21 @@ const (
 func (e ExperimentResultsCredibleIntervalObject) Valid() bool {
 	switch e {
 	case ExperimentResultsCredibleIntervalObjectExperimentResultsCredibleInterval:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExperimentResultsSectionObject.
+const (
+	ExperimentResultsSectionObjectExperimentResultsSection ExperimentResultsSectionObject = "experiment_results_section"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentResultsSectionObject enum.
+func (e ExperimentResultsSectionObject) Valid() bool {
+	switch e {
+	case ExperimentResultsSectionObjectExperimentResultsSection:
 		return true
 	default:
 		return false
@@ -3109,6 +3310,21 @@ const (
 func (e ExperimentResultsVariantStatisticObject) Valid() bool {
 	switch e {
 	case ExperimentResultsVariantStatisticObjectExperimentResultsVariantStatistic:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExperimentVariantObject.
+const (
+	ExperimentVariantObjectExperimentVariant ExperimentVariantObject = "experiment_variant"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentVariantObject enum.
+func (e ExperimentVariantObject) Valid() bool {
+	switch e {
+	case ExperimentVariantObjectExperimentVariant:
 		return true
 	default:
 		return false
@@ -5758,30 +5974,6 @@ func (e ProductStoreStateOperationAcceptedStatus) Valid() bool {
 	}
 }
 
-// Defines values for ProductStoreStatePlanActions.
-const (
-	ProductStoreStatePlanActionsApply   ProductStoreStatePlanActions = "apply"
-	ProductStoreStatePlanActionsDiscard ProductStoreStatePlanActions = "discard"
-	ProductStoreStatePlanActionsEdit    ProductStoreStatePlanActions = "edit"
-	ProductStoreStatePlanActionsPlan    ProductStoreStatePlanActions = "plan"
-)
-
-// Valid indicates whether the value is a known member of the ProductStoreStatePlanActions enum.
-func (e ProductStoreStatePlanActions) Valid() bool {
-	switch e {
-	case ProductStoreStatePlanActionsApply:
-		return true
-	case ProductStoreStatePlanActionsDiscard:
-		return true
-	case ProductStoreStatePlanActionsEdit:
-		return true
-	case ProductStoreStatePlanActionsPlan:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for ProductStoreStatePlanObject.
 const (
 	ProductStoreStatePlanObjectProductStoreStatePlan ProductStoreStatePlanObject = "product_store_state_plan"
@@ -6157,36 +6349,6 @@ func (e ProductStoreStatePlanPlanItemsItemAction) Valid() bool {
 	case ProductStoreStatePlanPlanItemsItemActionModify:
 		return true
 	case ProductStoreStatePlanPlanItemsItemActionUnchanged:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ProductStoreStatePlanPlanItemsItemApplyStatus.
-const (
-	ProductStoreStatePlanPlanItemsItemApplyStatusApplied     ProductStoreStatePlanPlanItemsItemApplyStatus = "applied"
-	ProductStoreStatePlanPlanItemsItemApplyStatusFailed      ProductStoreStatePlanPlanItemsItemApplyStatus = "failed"
-	ProductStoreStatePlanPlanItemsItemApplyStatusLessThanNil ProductStoreStatePlanPlanItemsItemApplyStatus = "<nil>"
-	ProductStoreStatePlanPlanItemsItemApplyStatusPending     ProductStoreStatePlanPlanItemsItemApplyStatus = "pending"
-	ProductStoreStatePlanPlanItemsItemApplyStatusRunning     ProductStoreStatePlanPlanItemsItemApplyStatus = "running"
-	ProductStoreStatePlanPlanItemsItemApplyStatusSkipped     ProductStoreStatePlanPlanItemsItemApplyStatus = "skipped"
-)
-
-// Valid indicates whether the value is a known member of the ProductStoreStatePlanPlanItemsItemApplyStatus enum.
-func (e ProductStoreStatePlanPlanItemsItemApplyStatus) Valid() bool {
-	switch e {
-	case ProductStoreStatePlanPlanItemsItemApplyStatusApplied:
-		return true
-	case ProductStoreStatePlanPlanItemsItemApplyStatusFailed:
-		return true
-	case ProductStoreStatePlanPlanItemsItemApplyStatusLessThanNil:
-		return true
-	case ProductStoreStatePlanPlanItemsItemApplyStatusPending:
-		return true
-	case ProductStoreStatePlanPlanItemsItemApplyStatusRunning:
-		return true
-	case ProductStoreStatePlanPlanItemsItemApplyStatusSkipped:
 		return true
 	default:
 		return false
@@ -8155,6 +8317,60 @@ func (e TargetingConditionSdkVersionVariantOperator) Valid() bool {
 	case TargetingConditionSdkVersionVariantOperatorLessThan:
 		return true
 	case TargetingConditionSdkVersionVariantOperatorLessThanEqual:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TargetingRuleObject.
+const (
+	TargetingRuleObjectTargetingRule TargetingRuleObject = "targeting_rule"
+)
+
+// Valid indicates whether the value is a known member of the TargetingRuleObject enum.
+func (e TargetingRuleObject) Valid() bool {
+	switch e {
+	case TargetingRuleObjectTargetingRule:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TargetingRuleRuleType.
+const (
+	TargetingRuleRuleTypeCheckpoint TargetingRuleRuleType = "checkpoint"
+	TargetingRuleRuleTypeLegacy     TargetingRuleRuleType = "legacy"
+)
+
+// Valid indicates whether the value is a known member of the TargetingRuleRuleType enum.
+func (e TargetingRuleRuleType) Valid() bool {
+	switch e {
+	case TargetingRuleRuleTypeCheckpoint:
+		return true
+	case TargetingRuleRuleTypeLegacy:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TargetingRuleState.
+const (
+	TargetingRuleStateActive    TargetingRuleState = "active"
+	TargetingRuleStateInactive  TargetingRuleState = "inactive"
+	TargetingRuleStateScheduled TargetingRuleState = "scheduled"
+)
+
+// Valid indicates whether the value is a known member of the TargetingRuleState enum.
+func (e TargetingRuleState) Valid() bool {
+	switch e {
+	case TargetingRuleStateActive:
+		return true
+	case TargetingRuleStateInactive:
+		return true
+	case TargetingRuleStateScheduled:
 		return true
 	default:
 		return false
@@ -10706,7 +10922,7 @@ type CreateExperimentRequest struct {
 	EnrollmentPercentage int `json:"enrollment_percentage"`
 
 	// ExperimentDurationSettings Settings used to determine the experiment length
-	ExperimentDurationSettings *ExperimentDurationSettings `json:"experiment_duration_settings,omitempty"`
+	ExperimentDurationSettings json.RawMessage `json:"experiment_duration_settings,omitempty"`
 
 	// ExperimentType Type of experiment
 	ExperimentType *CreateExperimentRequestExperimentType `json:"experiment_type,omitempty"`
@@ -10727,13 +10943,13 @@ type CreateExperimentRequest struct {
 	OfferingDId *string `json:"offering_d_id,omitempty"`
 
 	// Placements Placement configuration for the experiment
-	Placements *ExperimentPlacementInput `json:"placements,omitempty"`
+	Placements json.RawMessage `json:"placements,omitempty"`
 
 	// PrimaryMetric Primary metric for the experiment. Required to create and start an experiment.
-	PrimaryMetric CreateExperimentRequestPrimaryMetric `json:"primary_metric"`
+	PrimaryMetric *CreateExperimentRequestPrimaryMetric `json:"primary_metric,omitempty"`
 
 	// SecondaryMetrics Secondary metrics for the experiment
-	SecondaryMetrics *[]CreateExperimentRequestSecondaryMetrics `json:"secondary_metrics,omitempty"`
+	SecondaryMetrics []string `json:"secondary_metrics,omitempty"`
 
 	// TargetingConditions No longer supported. Sending a list, even an empty one, fails with a 422 error. To target an Audience, create one with `POST /v2/projects/{project_id}/audiences` and pass its ID as `audience_id`. To target everyone, leave `audience_id` out.
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
@@ -10748,9 +10964,6 @@ type CreateExperimentRequestExperimentType string
 
 // CreateExperimentRequestPrimaryMetric Primary metric for the experiment. Required to create and start an experiment.
 type CreateExperimentRequestPrimaryMetric string
-
-// CreateExperimentRequestSecondaryMetrics defines model for CreateExperimentRequest.SecondaryMetrics.
-type CreateExperimentRequestSecondaryMetrics string
 
 // CreateFlowMetadata Flow settings of the web funnel. Keys that are omitted use their defaults.
 type CreateFlowMetadata struct {
@@ -11310,6 +11523,126 @@ type ErrorObject string
 // ErrorType The error type
 type ErrorType string
 
+// Experiment defines model for Experiment.
+type Experiment struct {
+	// AudienceID ID of the Audience used for targeting, if set
+	AudienceID *string `json:"audience_id,omitempty"`
+
+	// Conflicts Running experiments whose targeting conflicts with this experiment's current targeting. Empty while this experiment is running. Uses the current targeting also when `iteration_id` selects an earlier iteration.
+	Conflicts []ExperimentConflict `json:"conflicts,omitempty"`
+
+	// CreatedAt The date the experiment was created at in ms since epoch
+	CreatedAt int64 `json:"created_at"`
+
+	// DisplayName The display name of the experiment
+	DisplayName string `json:"display_name"`
+
+	// EnrollmentMode Enrollment mode for the experiment. Defaults to only_new.
+	EnrollmentMode *ExperimentEnrollmentMode `json:"enrollment_mode,omitempty"`
+
+	// EnrollmentPercentage Percentage of eligible users enrolled in the experiment
+	EnrollmentPercentage *int `json:"enrollment_percentage,omitempty"`
+
+	// ExperimentDurationSettings Settings used to determine the experiment length
+	ExperimentDurationSettings *ExperimentDurationSettings `json:"experiment_duration_settings,omitempty"`
+
+	// ExperimentType Type of experiment
+	ExperimentType *ExperimentExperimentType `json:"experiment_type,omitempty"`
+
+	// ID ID of the experiment
+	ID string `json:"id"`
+
+	// Iteration The selected iteration: the current one, or the one that `iteration_id` selects. The variants, targeting, audience, enrollment percentage and placements belong to this iteration. `null` before the experiment starts, or when the experiment does not support iterations.
+	Iteration *ExperimentIteration `json:"iteration"`
+
+	// Notes Notes about the experiment
+	Notes *string `json:"notes,omitempty"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object ExperimentObject `json:"object"`
+
+	// PausedAt The date the experiment was last paused at in ms since epoch
+	PausedAt *int64 `json:"paused_at,omitempty"`
+
+	// PinnedAudience The frozen Audience rules of the experiment, or of the selected iteration when it has iterations (see `iteration`). `null` when no Audience rules were pinned.
+	PinnedAudience *PinnedAudience `json:"pinned_audience,omitempty"`
+
+	// PrimaryMetric Primary metric for the experiment. Offering experiments use one of `initial_conversions`, `initial_conversion_rate`, `trials_started`, `trials_completed`, `trials_converted`, `trial_conversion_rate`, `paid_customers`, `conversion_to_paying`, `active_subscribers`, `churned_subscribers`, `refunded_customers`, `realized_ltv_revenue`, `realized_ltv_per_customer`, `realized_ltv_per_paying_customer`, `total_mrr`, `mrr_per_customer` or `mrr_per_paying_customer`. Flow, funnel and retention messaging experiments use their own metrics, e.g. `paywall_conversion_rate` or `save_rate`.
+	PrimaryMetric *string `json:"primary_metric,omitempty"`
+
+	// Priority 1-based position of this experiment in the project's price-experiment priority list. `null` when the experiment is not part of the priority list (e.g. condition-based experiments, draft/stopped experiments, or projects that have not switched to Audience-based experiments).
+	Priority *int `json:"priority,omitempty"`
+
+	// ResumedAt The date the experiment was last resumed at in ms since epoch. When this is later than `paused_at`, the experiment has been resumed after a pause; rely on `status` for the current state.
+	ResumedAt *int64 `json:"resumed_at,omitempty"`
+
+	// SecondaryMetrics Secondary metrics for the experiment. Offering experiments use the metrics listed for `primary_metric` plus `exposed_customers`. Flow, funnel and retention messaging experiments use their own metrics, e.g. `paywall_views` or `offer_acceptance_rate`.
+	SecondaryMetrics []string `json:"secondary_metrics,omitempty"`
+
+	// StartedAt The date the experiment was started at in ms since epoch
+	StartedAt *int64 `json:"started_at,omitempty"`
+
+	// Status The current status of the experiment. `draft` means the experiment has been created but never started. `running` means it is actively enrolling customers. `paused` means enrollment is paused but the experiment is still active. `stopped` means the experiment has been stopped.
+	Status ExperimentStatus `json:"status"`
+
+	// StoppedAt The date the experiment was stopped at in ms since epoch
+	StoppedAt *int64 `json:"stopped_at,omitempty"`
+
+	// TargetingConditions Legacy targeting conditions of the experiment, if it has any. They can no longer be set through this API: experiments target an Audience through `audience_id` instead.
+	TargetingConditions []ExperimentCondition `json:"targeting_conditions,omitempty"`
+
+	// TotalRunningTimeSeconds Total running time in seconds
+	TotalRunningTimeSeconds *int `json:"total_running_time_seconds,omitempty"`
+
+	// UpdatedAt The date the experiment was last updated at in ms since epoch
+	UpdatedAt int64 `json:"updated_at"`
+
+	// Variants The experiment's variants in key order. When the experiment has iterations, the variants of the selected iteration (see `iteration`). An alternative representation of `offering_a` to `offering_d` and their placements.
+	Variants []ExperimentVariant `json:"variants"`
+}
+
+// ExperimentEnrollmentMode Enrollment mode for the experiment. Defaults to only_new.
+type ExperimentEnrollmentMode string
+
+// ExperimentExperimentType Type of experiment
+type ExperimentExperimentType string
+
+// ExperimentObject String representing the object's type. Objects of the same type share the same value.
+type ExperimentObject string
+
+// ExperimentStatus The current status of the experiment. `draft` means the experiment has been created but never started. `running` means it is actively enrolling customers. `paused` means enrollment is paused but the experiment is still active. `stopped` means the experiment has been stopped.
+type ExperimentStatus string
+
+// ExperimentConflict defines model for ExperimentConflict.
+type ExperimentConflict struct {
+	// DisplayName Display name of the conflicting experiment
+	DisplayName string `json:"display_name,omitempty"`
+
+	// ID ID of the conflicting experiment
+	ID string `json:"id"`
+}
+
+// ExperimentDurationSettings Settings used to determine the experiment length
+type ExperimentDurationSettings struct {
+	// ChanceToWinPercentage Required confidence level as a percentage
+	ChanceToWinPercentage *int `json:"chance_to_win_percentage,omitempty"`
+
+	// ConversionRatePercentage Expected conversion rate as a percentage
+	ConversionRatePercentage *float64 `json:"conversion_rate_percentage,omitempty"`
+
+	// ConversionRatePercentageIsOverride Whether the conversion rate was manually overridden
+	ConversionRatePercentageIsOverride *bool `json:"conversion_rate_percentage_is_override,omitempty"`
+
+	// DailyEnrolledCustomers Estimated number of customers enrolled per day
+	DailyEnrolledCustomers *int `json:"daily_enrolled_customers,omitempty"`
+
+	// DailyEnrolledCustomersIsOverride Whether the daily enrolled customers count was manually overridden
+	DailyEnrolledCustomersIsOverride *bool `json:"daily_enrolled_customers_is_override,omitempty"`
+
+	// MinimumDetectableEffectPercentage Minimum detectable effect as a percentage
+	MinimumDetectableEffectPercentage *int `json:"minimum_detectable_effect_percentage,omitempty"`
+}
+
 // ExperimentEnrollment defines model for ExperimentEnrollment.
 type ExperimentEnrollment struct {
 	ID   string `json:"id"`
@@ -11324,6 +11657,93 @@ type ExperimentEnrollment struct {
 
 // ExperimentEnrollmentObject String representing the object's type. Objects of the same type share the same value.
 type ExperimentEnrollmentObject string
+
+// ExperimentIteration An iteration of an experiment. A new iteration starts when the variants or the audience of a started experiment change. Results of different iterations are not comparable.
+type ExperimentIteration struct {
+	// EndedAt The date the iteration ended at in ms since epoch. `null` until the experiment is stopped or a new iteration replaces it.
+	EndedAt *int64 `json:"ended_at"`
+
+	// ID ID of the iteration
+	ID string `json:"id"`
+
+	// IsCurrent Whether this is the experiment's current iteration: the latest one, which changes to the experiment apply to.
+	IsCurrent bool `json:"is_current"`
+
+	// IterationNumber Number of the iteration in its experiment, starting at 1
+	IterationNumber int `json:"iteration_number"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object ExperimentIterationObject `json:"object"`
+
+	// StartedAt The date the iteration started at in ms since epoch
+	StartedAt int64 `json:"started_at"`
+}
+
+// ExperimentIterationObject String representing the object's type. Objects of the same type share the same value.
+type ExperimentIterationObject string
+
+// ExperimentIterationAudienceChange The audience of the previous iteration and of this one. An iteration pins its audience when it starts, saved or custom rules, so `null` means it targets everyone.
+type ExperimentIterationAudienceChange struct {
+	// Current The audience pinned for this iteration. `null` when it targets everyone.
+	Current *PinnedAudience `json:"current"`
+
+	// Previous The audience pinned for the previous iteration. `null` when it targeted everyone.
+	Previous *PinnedAudience `json:"previous"`
+}
+
+// ExperimentIterationChange A change from the previous iteration. The field named after `type` holds the details.
+type ExperimentIterationChange struct {
+	// AudienceChanged The previous and the new audience. Present when `type` is `audience_changed`.
+	AudienceChanged *ExperimentIterationAudienceChange `json:"audience_changed,omitempty"`
+
+	// Type The kind of change.
+	Type ExperimentIterationChangeType `json:"type"`
+
+	// VariantAdded The added variant. Present when `type` is `variant_added`.
+	VariantAdded *ExperimentIterationVariantChange `json:"variant_added,omitempty"`
+
+	// VariantRemoved The removed variant. Present when `type` is `variant_removed`.
+	VariantRemoved *ExperimentIterationVariantChange `json:"variant_removed,omitempty"`
+}
+
+// ExperimentIterationChangeType The kind of change.
+type ExperimentIterationChangeType string
+
+// ExperimentIterationSummary An iteration of an experiment, as listed in the experiment's iterations. It has the fields of the experiment's `iteration`.
+type ExperimentIterationSummary struct {
+	// Changes Changes from the previous iteration: variants added or removed, and a changed audience. Empty for the first iteration, and when the setup of this or the previous iteration is missing.
+	Changes []ExperimentIterationChange `json:"changes"`
+
+	// EndedAt The date the iteration ended at in ms since epoch. `null` until the experiment is stopped or a new iteration replaces it.
+	EndedAt *int64 `json:"ended_at"`
+
+	// ID ID of the iteration
+	ID string `json:"id"`
+
+	// IsCurrent Whether this is the experiment's current iteration: the latest one, which changes to the experiment apply to.
+	IsCurrent bool `json:"is_current"`
+
+	// IterationNumber Number of the iteration in its experiment, starting at 1
+	IterationNumber int `json:"iteration_number"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object ExperimentIterationSummaryObject `json:"object"`
+
+	// StartedAt The date the iteration started at in ms since epoch
+	StartedAt int64 `json:"started_at"`
+}
+
+// ExperimentIterationSummaryObject String representing the object's type. Objects of the same type share the same value.
+type ExperimentIterationSummaryObject string
+
+// ExperimentIterationVariantChange A variant that an iteration added or removed.
+type ExperimentIterationVariantChange struct {
+	// Key Key of the variant, such as `e`.
+	Key string `json:"key"`
+
+	// Offering The variant's offering. `null` when the offering no longer exists.
+	Offering *OfferingSummary `json:"offering"`
+}
 
 // ExperimentPlacement Placement configuration for the experiment
 type ExperimentPlacement struct {
@@ -11397,6 +11817,36 @@ type ExperimentPlacementPlacementOfferingsItem struct {
 	PlacementIdentifier *string `json:"placement_identifier,omitempty"`
 }
 
+// ExperimentResults defines model for ExperimentResults.
+type ExperimentResults struct {
+	// ControlVariant Key of the control variant (for example `a`). `change`, the lift credible intervals and the chance to win compare every other variant against this variant. Variants in `sections` and `statistics` use the same key form (`a`, `b`, `c`, ...).
+	ControlVariant string `json:"control_variant,omitempty"`
+
+	// Currency The currency that monetary metric values in the sections are expressed in. Defaults to USD. When the request is authenticated with a developer JWT/OAuth token and no `currency` query parameter is provided, this reflects the developer's saved dashboard display currency.
+	Currency ExperimentResultsCurrency `json:"currency"`
+
+	// Iteration The iteration that the results cover: the one that `iteration_id` selects, or the current iteration. `null` for an experiment without iterations.
+	Iteration *ExperimentIteration `json:"iteration"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object ExperimentResultsObject `json:"object"`
+
+	// PredictedLtv Predicted 12-month LTV winner based on machine learning modeling. Null when no prediction is available (e.g. not enough data, guardrails not met, or no clear winner).
+	PredictedLtv *PredictedLTV `json:"predicted_ltv"`
+
+	// Sections Result sections for the experiment
+	Sections []ExperimentResultsSection `json:"sections"`
+
+	// Statistics Bayesian statistics for supported rate metrics (chance to beat control and conversion-rate credible intervals).
+	Statistics []ExperimentResultsStatistic `json:"statistics"`
+}
+
+// ExperimentResultsCurrency The currency that monetary metric values in the sections are expressed in. Defaults to USD. When the request is authenticated with a developer JWT/OAuth token and no `currency` query parameter is provided, this reflects the developer's saved dashboard display currency.
+type ExperimentResultsCurrency string
+
+// ExperimentResultsObject String representing the object's type. Objects of the same type share the same value.
+type ExperimentResultsObject string
+
 // ExperimentResultsCredibleInterval defines model for ExperimentResultsCredibleInterval.
 type ExperimentResultsCredibleInterval struct {
 	// Credibility Probability mass the interval covers. `0.95` means a 95% credible interval.
@@ -11419,11 +11869,35 @@ type ExperimentResultsCredibleInterval struct {
 // ExperimentResultsCredibleIntervalObject String representing the object's type. Objects of the same type share the same value.
 type ExperimentResultsCredibleIntervalObject string
 
+// ExperimentResultsSection defines model for ExperimentResultsSection.
+type ExperimentResultsSection struct {
+	// Description Section description
+	Description *string `json:"description,omitempty"`
+
+	// Metrics Metrics included in the section
+	Metrics []ExperimentResultsSectionMetricsItem `json:"metrics"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object ExperimentResultsSectionObject `json:"object"`
+
+	// Section Section name
+	Section string `json:"section"`
+
+	// Segments One total row for the section and a breakdown by the requested segment.
+	Segments []ExperimentResultsSegment `json:"segments"`
+
+	// Values One entry per (metric, segment, variant) combination that has data. `metric` and `segment` index into the arrays above.
+	Values []ExperimentResultsValue `json:"values"`
+}
+
+// ExperimentResultsSectionObject String representing the object's type. Objects of the same type share the same value.
+type ExperimentResultsSectionObject string
+
 // ExperimentResultsSectionMetricsItem defines model for ExperimentResultsSectionMetricsItem.
 type ExperimentResultsSectionMetricsItem struct {
-	Effect *string `json:"effect,omitempty"`
-	Name   string  `json:"name"`
-	Unit   *string `json:"unit,omitempty"`
+	Effect string `json:"effect,omitempty"`
+	Name   string `json:"name"`
+	Unit   string `json:"unit,omitempty"`
 }
 
 // ExperimentResultsSegment defines model for ExperimentResultsSegment.
@@ -11438,8 +11912,7 @@ type ExperimentResultsSegment struct {
 	IsTotal bool `json:"is_total"`
 
 	// Object String representing the object's type. Objects of the same type share the same value.
-	Object               ExperimentResultsSegmentObject `json:"object"`
-	AdditionalProperties map[string]interface{}         `json:"-"`
+	Object ExperimentResultsSegmentObject `json:"object"`
 }
 
 // ExperimentResultsSegmentObject String representing the object's type. Objects of the same type share the same value.
@@ -11454,7 +11927,7 @@ type ExperimentResultsStatistic struct {
 	Object ExperimentResultsStatisticObject `json:"object"`
 
 	// Variants Per-variant chance to win and credible intervals for this rate metric, including per-field status values.
-	Variants []ExperimentResultsVariantStatistic `json:"variants"`
+	Variants []json.RawMessage `json:"variants"`
 }
 
 // ExperimentResultsStatisticObject String representing the object's type. Objects of the same type share the same value.
@@ -11463,13 +11936,13 @@ type ExperimentResultsStatisticObject string
 // ExperimentResultsValue defines model for ExperimentResultsValue.
 type ExperimentResultsValue struct {
 	// Change Percentage change of this variant against control. Set on every non-control variant, and null on the control variant, for customer counts, or when either side is zero.
-	Change *float32 `json:"change"`
+	Change *float64 `json:"change"`
 
 	// CredibleInterval Credible interval on the rate itself. Only set for supported rate metrics.
-	CredibleInterval *ExperimentResultsCredibleInterval `json:"credible_interval"`
+	CredibleInterval json.RawMessage `json:"credible_interval"`
 
 	// LiftCredibleInterval Credible interval on the relative lift over control, in percentage points to match `change`. Null on the control variant and for metrics that are not supported rate metrics.
-	LiftCredibleInterval *ExperimentResultsCredibleInterval `json:"lift_credible_interval"`
+	LiftCredibleInterval json.RawMessage `json:"lift_credible_interval"`
 
 	// Metric Index into the section's `metrics` array.
 	Metric int `json:"metric"`
@@ -11481,11 +11954,10 @@ type ExperimentResultsValue struct {
 	Segment int `json:"segment"`
 
 	// Value The metric value. Null when the metric has no data for this segment and variant.
-	Value *float32 `json:"value"`
+	Value *float64 `json:"value"`
 
 	// Variant Key of the variant this value belongs to (`a`, `b`, `c`, ...).
-	Variant              string                 `json:"variant"`
-	AdditionalProperties map[string]interface{} `json:"-"`
+	Variant string `json:"variant"`
 }
 
 // ExperimentResultsValueObject String representing the object's type. Objects of the same type share the same value.
@@ -11494,28 +11966,28 @@ type ExperimentResultsValueObject string
 // ExperimentResultsVariantStatistic defines model for ExperimentResultsVariantStatistic.
 type ExperimentResultsVariantStatistic struct {
 	// ChanceToWin Posterior probability this variant beats the control on the metric (Beta-Binomial, Beta(1,1) prior). Null when the estimate cannot be computed (invalid or insufficient counts). Chance to win is `null` for the control variant since it is only defined for variants.
-	ChanceToWin *float32 `json:"chance_to_win"`
+	ChanceToWin *float64 `json:"chance_to_win"`
 
 	// ChanceToWinStatus Status for chance_to_win computation. `ok` means computed successfully; `insufficient_data` means counts are below minimum threshold; `unavailable` means chance to win is not applicable or input data is invalid.
 	ChanceToWinStatus ExperimentResultsVariantStatisticChanceToWinStatus `json:"chance_to_win_status"`
 
 	// CredibleIntervalLower Lower bound of the equal-tailed credible interval for the conversion rate
-	CredibleIntervalLower *float32 `json:"credible_interval_lower"`
+	CredibleIntervalLower *float64 `json:"credible_interval_lower"`
 
 	// CredibleIntervalStatus Status for credible interval computation. `ok` means computed successfully; `unavailable` means the interval could not be computed due to invalid data.
 	CredibleIntervalStatus ExperimentResultsVariantStatisticCredibleIntervalStatus `json:"credible_interval_status"`
 
 	// CredibleIntervalUpper Upper bound of the equal-tailed credible interval for the conversion rate
-	CredibleIntervalUpper *float32 `json:"credible_interval_upper"`
+	CredibleIntervalUpper *float64 `json:"credible_interval_upper"`
 
 	// LiftCredibleIntervalLower Lower bound of the equal-tailed 95% credible interval for the relative lift over control (e.g. -0.05 means −5%). Null for the control variant or when data is insufficient.
-	LiftCredibleIntervalLower *float32 `json:"lift_credible_interval_lower"`
+	LiftCredibleIntervalLower *float64 `json:"lift_credible_interval_lower"`
 
 	// LiftCredibleIntervalStatus Status for lift credible interval computation. `ok` means computed successfully; `insufficient_data` means counts are below minimum threshold; `unavailable` means lift is not applicable (control variant) or input data is invalid.
 	LiftCredibleIntervalStatus ExperimentResultsVariantStatisticLiftCredibleIntervalStatus `json:"lift_credible_interval_status"`
 
 	// LiftCredibleIntervalUpper Upper bound of the equal-tailed 95% credible interval for the relative lift over control (e.g. 0.22 means +22%). Null for the control variant or when data is insufficient.
-	LiftCredibleIntervalUpper *float32 `json:"lift_credible_interval_upper"`
+	LiftCredibleIntervalUpper *float64 `json:"lift_credible_interval_upper"`
 
 	// Name Variant key (`a`, `b`, `c`, ...).
 	Name string `json:"name"`
@@ -11535,6 +12007,45 @@ type ExperimentResultsVariantStatisticLiftCredibleIntervalStatus string
 
 // ExperimentResultsVariantStatisticObject String representing the object's type. Objects of the same type share the same value.
 type ExperimentResultsVariantStatisticObject string
+
+// ExperimentVariant A variant of the experiment. When the experiment has iterations, a variant of the selected iteration (see `iteration`).
+type ExperimentVariant struct {
+	// IsControl Whether this variant is the control that the others are compared with.
+	IsControl bool `json:"is_control"`
+
+	// Key Key of the variant, such as `a`, `b` or `c`. Experiment results use the same keys.
+	Key string `json:"key"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object ExperimentVariantObject `json:"object"`
+
+	// Offering The variant's offering. `null` when the offering no longer exists.
+	Offering *OfferingSummary `json:"offering"`
+
+	// Placements The variant's placement offerings. `null` when the experiment's placements do not apply to this variant.
+	Placements *ExperimentVariantPlacements `json:"placements"`
+}
+
+// ExperimentVariantObject String representing the object's type. Objects of the same type share the same value.
+type ExperimentVariantObject string
+
+// ExperimentVariantPlacementOffering The offering a variant shows in one placement.
+type ExperimentVariantPlacementOffering struct {
+	// Offering The offering the variant shows in this placement. `null` means it shows no paywall here.
+	Offering *OfferingSummary `json:"offering"`
+
+	// PlacementIdentifier Identifier of the placement.
+	PlacementIdentifier string `json:"placement_identifier"`
+}
+
+// ExperimentVariantPlacements The offerings a variant shows in placements.
+type ExperimentVariantPlacements struct {
+	// FallbackOffering The offering the variant shows in placements that are not in `placement_offerings`. `null` when there is none: those placements show no offering.
+	FallbackOffering *OfferingSummary `json:"fallback_offering"`
+
+	// PlacementOfferings The offering for each placement.
+	PlacementOfferings []ExperimentVariantPlacementOffering `json:"placement_offerings"`
+}
 
 // ExtendSubscriptionByDuration defines model for ExtendSubscriptionByDuration.
 type ExtendSubscriptionByDuration struct {
@@ -12356,19 +12867,19 @@ type OfferingPackages = Page[Package]
 // OfferingSummary Summary of an offering
 type OfferingSummary struct {
 	// DisplayName Display name of the offering
-	DisplayName *string `json:"display_name,omitempty"`
+	DisplayName string `json:"display_name,omitempty"`
 
 	// ID ID of the offering
 	ID string `json:"id"`
 
 	// Identifier Identifier of the offering
-	Identifier *string `json:"identifier,omitempty"`
+	Identifier string `json:"identifier,omitempty"`
 
 	// Packages The offering's packages. Only present when expanded via `offering.package` (optionally with `offering.package.product` to embed each package's products).
 	Packages *OfferingSummaryPackages `json:"packages,omitempty"`
 
 	// PaywallID ID of the paywall attached to this offering, or null if none. Only present when expanded via `offering.paywall`.
-	PaywallID *string `json:"paywall_id,omitempty"`
+	PaywallID string `json:"paywall_id,omitempty"`
 }
 
 // OfferingSummaryPackages The offering's packages. Only present when expanded via `offering.package` (optionally with `offering.package.product` to embed each package's products).
@@ -12587,7 +13098,7 @@ type PinnedAudience struct {
 	PinnedAt int64 `json:"pinned_at"`
 
 	// Rules Frozen Audience rules captured from the Audience at pin time.
-	Rules AudienceRules `json:"rules"`
+	Rules json.RawMessage `json:"rules"`
 }
 
 // PinnedAudienceObject String representing the object's type. Objects of the same type share the same value.
@@ -13820,23 +14331,19 @@ type ProductStoreStateOperationAcceptedStatus string
 
 // ProductStoreStatePlan defines model for ProductStoreStatePlan.
 type ProductStoreStatePlan struct {
-	Actions       []ProductStoreStatePlanActions              `json:"actions"`
-	DesiredStates []ProductStoreStatePlanDesiredStateResponse `json:"desired_states"`
-	ErrorMessage  *string                                     `json:"error_message"`
-	HasChanges    *bool                                       `json:"has_changes"`
-	ID            openapi_types.UUID                          `json:"id"`
-	Object        ProductStoreStatePlanObject                 `json:"object"`
-	PlanItems     *[]ProductStoreStatePlanPlanItemsItem       `json:"plan_items"`
-	Status        ProductStoreStatePlanStatus                 `json:"status"`
-	Summary       *ProductStoreStatePlanSummary               `json:"summary"`
-	Timestamps    ProductStoreStatePlanTimestamps             `json:"timestamps"`
+	Actions       []string                             `json:"actions"`
+	DesiredStates []ProductStoreStatePlanDesiredState  `json:"desired_states"`
+	ErrorMessage  *string                              `json:"error_message"`
+	HasChanges    *bool                                `json:"has_changes"`
+	ID            string                               `json:"id"`
+	Object        ProductStoreStatePlanObject          `json:"object"`
+	PlanItems     []ProductStoreStatePlanPlanItemsItem `json:"plan_items"`
+	Status        ProductStoreStatePlanStatus          `json:"status"`
+	Summary       *ProductStoreStatePlanSummary        `json:"summary"`
 
 	// Warnings Top-level warnings about the plan as a whole.
 	Warnings []ProductStoreStatePlanWarning `json:"warnings"`
 }
-
-// ProductStoreStatePlanActions defines model for ProductStoreStatePlan.Actions.
-type ProductStoreStatePlanActions string
 
 // ProductStoreStatePlanObject defines model for ProductStoreStatePlan.Object.
 type ProductStoreStatePlanObject string
@@ -13846,7 +14353,7 @@ type ProductStoreStatePlanStatus string
 
 // ProductStoreStatePlanApplyQueued defines model for ProductStoreStatePlanApplyQueued.
 type ProductStoreStatePlanApplyQueued struct {
-	ID         openapi_types.UUID                     `json:"id"`
+	ID         string                                 `json:"id"`
 	Object     ProductStoreStatePlanApplyQueuedObject `json:"object"`
 	PollingURL string                                 `json:"polling_url"`
 	Status     ProductStoreStatePlanApplyQueuedStatus `json:"status"`
@@ -14062,7 +14569,7 @@ type ProductStoreStatePlanCreateRevenueCatProductResponseType string
 type ProductStoreStatePlanCreated struct {
 	// DiscardedPlan The previous plan discarded automatically so this draft could be created. Null when no plan was auto-discarded.
 	DiscardedPlan *ProductStoreStatePlanCreatedDiscardedPlan `json:"discarded_plan"`
-	ID            openapi_types.UUID                         `json:"id"`
+	ID            string                                     `json:"id"`
 	Object        ProductStoreStatePlanCreatedObject         `json:"object"`
 	Status        ProductStoreStatePlanCreatedStatus         `json:"status"`
 }
@@ -14087,35 +14594,23 @@ type ProductStoreStatePlanCreatedDiscardedPlanStatus string
 
 // ProductStoreStatePlanDesiredState defines model for ProductStoreStatePlanDesiredState.
 type ProductStoreStatePlanDesiredState struct {
-	Common *ProductStoreStatePlanCommon `json:"common,omitempty"`
+	Common map[string]any `json:"common,omitempty"`
 
 	// CreateRevenuecatProduct RevenueCat product target and creation parameters. If a RevenueCat product already exists for the provided app and store identifier, the plan targets that existing product. Otherwise, the plan keeps these parameters for creating a new RevenueCat product when applied.
 	CreateRevenuecatProduct *ProductStoreStatePlanCreateRevenueCatProduct `json:"create_revenuecat_product,omitempty"`
 
 	// ProductID The ID of the product.
-	ProductID *string `json:"product_id,omitempty"`
+	ProductID string `json:"product_id,omitempty"`
 
 	// Store The target store for this desired state.
 	Store ProductStoreStatePlanDesiredStateStore `json:"store"`
 
 	// StoreState Store-specific desired state. Must match the `store` discriminator. App Store / Play Store use territory-keyed pricing in `common`; RC Billing / Test Store use currency-keyed pricing in `common`.
-	StoreState *ProductStoreStatePlanDesiredState_StoreState `json:"store_state,omitempty"`
-	union      json.RawMessage
+	StoreState map[string]any `json:"store_state,omitempty"`
 }
 
 // ProductStoreStatePlanDesiredStateStore The target store for this desired state.
 type ProductStoreStatePlanDesiredStateStore string
-
-// ProductStoreStatePlanDesiredState_StoreState Store-specific desired state. Must match the `store` discriminator. App Store / Play Store use territory-keyed pricing in `common`; RC Billing / Test Store use currency-keyed pricing in `common`.
-type ProductStoreStatePlanDesiredState_StoreState struct {
-	union json.RawMessage
-}
-
-// ProductStoreStatePlanDesiredState0 defines model for ProductStoreStatePlanDesiredState.0.
-type ProductStoreStatePlanDesiredState0 = interface{}
-
-// ProductStoreStatePlanDesiredState1 defines model for ProductStoreStatePlanDesiredState.1.
-type ProductStoreStatePlanDesiredState1 = interface{}
 
 // ProductStoreStatePlanDesiredStateResponse defines model for ProductStoreStatePlanDesiredStateResponse.
 type ProductStoreStatePlanDesiredStateResponse struct {
@@ -14147,9 +14642,10 @@ type ProductStoreStatePlanDesiredStateResponse_StoreState struct {
 
 // ProductStoreStatePlanDiscarded defines model for ProductStoreStatePlanDiscarded.
 type ProductStoreStatePlanDiscarded struct {
-	ID     openapi_types.UUID                   `json:"id"`
-	Object ProductStoreStatePlanDiscardedObject `json:"object"`
-	Status ProductStoreStatePlanDiscardedStatus `json:"status"`
+	ID         string                               `json:"id"`
+	Object     ProductStoreStatePlanDiscardedObject `json:"object"`
+	PollingURL string                               `json:"polling_url,omitempty"`
+	Status     ProductStoreStatePlanDiscardedStatus `json:"status"`
 }
 
 // ProductStoreStatePlanDiscardedObject defines model for ProductStoreStatePlanDiscarded.Object.
@@ -14163,59 +14659,28 @@ type ProductStoreStatePlanPlanItemsItem struct {
 	Action ProductStoreStatePlanPlanItemsItemAction `json:"action"`
 
 	// AppID The app ID for a future product targeted by this plan item.
-	AppID             *string                                        `json:"app_id"`
-	ApplyErrorMessage *string                                        `json:"apply_error_message"`
-	ApplyStatus       *ProductStoreStatePlanPlanItemsItemApplyStatus `json:"apply_status"`
-	Diff              []ProductStoreStatePlanPlanItemsItemDiffItem   `json:"diff"`
+	AppID             *string                                      `json:"app_id"`
+	ApplyErrorMessage *string                                      `json:"apply_error_message"`
+	ApplyStatus       *string                                      `json:"apply_status"`
+	Diff              []ProductStoreStatePlanPlanItemsItemDiffItem `json:"diff"`
 
 	// ErrorMessage Per-item planning error, when planning failed for this item.
 	ErrorMessage *string `json:"error_message"`
 	ProductID    *string `json:"product_id"`
 
 	// StoreIdentifier The store identifier for the product targeted by this plan item, whether it already exists in RevenueCat or will be created by the plan.
-	StoreIdentifier *string                                          `json:"store_identifier"`
-	Warnings        []ProductStoreStatePlanPlanItemsItemWarningsItem `json:"warnings"`
+	StoreIdentifier *string                        `json:"store_identifier"`
+	Warnings        []ProductStoreStatePlanWarning `json:"warnings"`
 }
 
 // ProductStoreStatePlanPlanItemsItemAction defines model for ProductStoreStatePlanPlanItemsItem.Action.
 type ProductStoreStatePlanPlanItemsItemAction string
 
-// ProductStoreStatePlanPlanItemsItemApplyStatus defines model for ProductStoreStatePlanPlanItemsItem.ApplyStatus.
-type ProductStoreStatePlanPlanItemsItemApplyStatus string
-
 // ProductStoreStatePlanPlanItemsItemDiffItem defines model for ProductStoreStatePlanPlanItemsItemDiffItem.
 type ProductStoreStatePlanPlanItemsItemDiffItem struct {
-	Field     string                                               `json:"field"`
-	FromValue ProductStoreStatePlanPlanItemsItemDiffItem_FromValue `json:"from_value"`
-	ToValue   ProductStoreStatePlanPlanItemsItemDiffItem_ToValue   `json:"to_value"`
-}
-
-// ProductStoreStatePlanPlanItemsItemDiffItemFromValue0 defines model for ProductStoreStatePlanPlanItemsItemDiffItem.FromValue.0.
-type ProductStoreStatePlanPlanItemsItemDiffItemFromValue0 = string
-
-// ProductStoreStatePlanPlanItemsItemDiffItemFromValue1 defines model for ProductStoreStatePlanPlanItemsItemDiffItem.FromValue.1.
-type ProductStoreStatePlanPlanItemsItemDiffItemFromValue1 = float32
-
-// ProductStoreStatePlanPlanItemsItemDiffItemFromValue2 defines model for ProductStoreStatePlanPlanItemsItemDiffItem.FromValue.2.
-type ProductStoreStatePlanPlanItemsItemDiffItemFromValue2 = bool
-
-// ProductStoreStatePlanPlanItemsItemDiffItem_FromValue defines model for ProductStoreStatePlanPlanItemsItemDiffItem.FromValue.
-type ProductStoreStatePlanPlanItemsItemDiffItem_FromValue struct {
-	union json.RawMessage
-}
-
-// ProductStoreStatePlanPlanItemsItemDiffItemToValue0 defines model for ProductStoreStatePlanPlanItemsItemDiffItem.ToValue.0.
-type ProductStoreStatePlanPlanItemsItemDiffItemToValue0 = string
-
-// ProductStoreStatePlanPlanItemsItemDiffItemToValue1 defines model for ProductStoreStatePlanPlanItemsItemDiffItem.ToValue.1.
-type ProductStoreStatePlanPlanItemsItemDiffItemToValue1 = float32
-
-// ProductStoreStatePlanPlanItemsItemDiffItemToValue2 defines model for ProductStoreStatePlanPlanItemsItemDiffItem.ToValue.2.
-type ProductStoreStatePlanPlanItemsItemDiffItemToValue2 = bool
-
-// ProductStoreStatePlanPlanItemsItemDiffItem_ToValue defines model for ProductStoreStatePlanPlanItemsItemDiffItem.ToValue.
-type ProductStoreStatePlanPlanItemsItemDiffItem_ToValue struct {
-	union json.RawMessage
+	Field     string `json:"field"`
+	FromValue any    `json:"from_value"`
+	ToValue   any    `json:"to_value"`
 }
 
 // ProductStoreStatePlanPlanItemsItemWarningsItem defines model for ProductStoreStatePlanPlanItemsItemWarningsItem.
@@ -14230,7 +14695,7 @@ type ProductStoreStatePlanPlanItemsItemWarningsItemSeverity string
 
 // ProductStoreStatePlanPlanQueued defines model for ProductStoreStatePlanPlanQueued.
 type ProductStoreStatePlanPlanQueued struct {
-	ID         openapi_types.UUID                    `json:"id"`
+	ID         string                                `json:"id"`
 	Object     ProductStoreStatePlanPlanQueuedObject `json:"object"`
 	PollingURL string                                `json:"polling_url"`
 	Status     ProductStoreStatePlanPlanQueuedStatus `json:"status"`
@@ -15610,6 +16075,57 @@ type TargetingConditionSdkVersionVariantField string
 
 // TargetingConditionSdkVersionVariantOperator The comparison operator, applied to semantic versions.
 type TargetingConditionSdkVersionVariantOperator string
+
+// TargetingRule defines model for TargetingRule.
+type TargetingRule struct {
+	// AudienceID The ID of the Audience used by the Targeting rule, if any
+	AudienceID *string `json:"audience_id,omitempty"`
+
+	// Checkpoints The Checkpoints the rule is assigned to, with its evaluation position in each. Only present for `checkpoint` rules.
+	Checkpoints []any `json:"checkpoints,omitempty"`
+
+	// Conditions Legacy targeting conditions that must match for the rule to apply. Empty when the rule has an Audience. Only present for `legacy` rules.
+	Conditions []any `json:"conditions,omitempty"`
+
+	// DisplayName The display name of the Targeting rule
+	DisplayName string `json:"display_name"`
+
+	// FlowID The ID of the Flow served by the rule. Only present for `checkpoint` rules.
+	FlowID string `json:"flow_id,omitempty"`
+
+	// FrequencyCap The published delivery cap returned by list, get, and update for `checkpoint` rules. Null means the rule has no published cap. Omitted if the stored cap is unavailable.
+	FrequencyCap json.RawMessage `json:"frequency_cap,omitempty"`
+
+	// ID The ID of the Targeting rule
+	ID string `json:"id"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object TargetingRuleObject `json:"object"`
+
+	// OfferingID The ID of the offering served when the Targeting rule matches. Only present for `legacy` rules.
+	OfferingID string `json:"offering_id,omitempty"`
+
+	// Placements Optional per-placement offering overrides for the rule. Only present for `legacy` rules.
+	Placements any `json:"placements,omitempty"`
+
+	// RuleType The kind of Targeting rule. `legacy` rules serve an offering; `checkpoint` rules serve a Flow at one or more Checkpoints.
+	RuleType TargetingRuleRuleType `json:"rule_type"`
+
+	// Schedule The optional time window when the rule is active
+	Schedule any `json:"schedule,omitempty"`
+
+	// State The state of the Targeting rule. `scheduled` only applies to `checkpoint` rules.
+	State TargetingRuleState `json:"state"`
+}
+
+// TargetingRuleObject String representing the object's type. Objects of the same type share the same value.
+type TargetingRuleObject string
+
+// TargetingRuleRuleType The kind of Targeting rule. `legacy` rules serve an offering; `checkpoint` rules serve a Flow at one or more Checkpoints.
+type TargetingRuleRuleType string
+
+// TargetingRuleState The state of the Targeting rule. `scheduled` only applies to `checkpoint` rules.
+type TargetingRuleState string
 
 // TargetingRuleCheckpointsItem defines model for TargetingRuleCheckpointsItem.
 type TargetingRuleCheckpointsItem struct {
@@ -18692,268 +19208,6 @@ func (a ExperimentResultsCredibleInterval) MarshalJSON() ([]byte, error) {
 	object["upper"], err = json.Marshal(a.Upper)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'upper': %w", err)
-	}
-
-	for fieldName, field := range a.AdditionalProperties {
-		object[fieldName], err = json.Marshal(field)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
-		}
-	}
-	return json.Marshal(object)
-}
-
-// Getter for additional properties for ExperimentResultsSegment. Returns the specified
-// element and whether it was found
-func (a ExperimentResultsSegment) Get(fieldName string) (value interface{}, found bool) {
-	if a.AdditionalProperties != nil {
-		value, found = a.AdditionalProperties[fieldName]
-	}
-	return
-}
-
-// Setter for additional properties for ExperimentResultsSegment
-func (a *ExperimentResultsSegment) Set(fieldName string, value interface{}) {
-	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
-	}
-	a.AdditionalProperties[fieldName] = value
-}
-
-// Override default JSON handling for ExperimentResultsSegment to handle AdditionalProperties
-func (a *ExperimentResultsSegment) UnmarshalJSON(b []byte) error {
-	object := make(map[string]json.RawMessage)
-	err := json.Unmarshal(b, &object)
-	if err != nil {
-		return err
-	}
-
-	if raw, found := object["display_name"]; found {
-		err = json.Unmarshal(raw, &a.DisplayName)
-		if err != nil {
-			return fmt.Errorf("error reading 'display_name': %w", err)
-		}
-		delete(object, "display_name")
-	}
-
-	if raw, found := object["id"]; found {
-		err = json.Unmarshal(raw, &a.ID)
-		if err != nil {
-			return fmt.Errorf("error reading 'id': %w", err)
-		}
-		delete(object, "id")
-	}
-
-	if raw, found := object["is_total"]; found {
-		err = json.Unmarshal(raw, &a.IsTotal)
-		if err != nil {
-			return fmt.Errorf("error reading 'is_total': %w", err)
-		}
-		delete(object, "is_total")
-	}
-
-	if raw, found := object["object"]; found {
-		err = json.Unmarshal(raw, &a.Object)
-		if err != nil {
-			return fmt.Errorf("error reading 'object': %w", err)
-		}
-		delete(object, "object")
-	}
-
-	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
-		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
-			err := json.Unmarshal(fieldBuf, &fieldVal)
-			if err != nil {
-				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
-			}
-			a.AdditionalProperties[fieldName] = fieldVal
-		}
-	}
-	return nil
-}
-
-// Override default JSON handling for ExperimentResultsSegment to handle AdditionalProperties
-func (a ExperimentResultsSegment) MarshalJSON() ([]byte, error) {
-	var err error
-	object := make(map[string]json.RawMessage)
-
-	object["display_name"], err = json.Marshal(a.DisplayName)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'display_name': %w", err)
-	}
-
-	object["id"], err = json.Marshal(a.ID)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'id': %w", err)
-	}
-
-	object["is_total"], err = json.Marshal(a.IsTotal)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'is_total': %w", err)
-	}
-
-	object["object"], err = json.Marshal(a.Object)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'object': %w", err)
-	}
-
-	for fieldName, field := range a.AdditionalProperties {
-		object[fieldName], err = json.Marshal(field)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
-		}
-	}
-	return json.Marshal(object)
-}
-
-// Getter for additional properties for ExperimentResultsValue. Returns the specified
-// element and whether it was found
-func (a ExperimentResultsValue) Get(fieldName string) (value interface{}, found bool) {
-	if a.AdditionalProperties != nil {
-		value, found = a.AdditionalProperties[fieldName]
-	}
-	return
-}
-
-// Setter for additional properties for ExperimentResultsValue
-func (a *ExperimentResultsValue) Set(fieldName string, value interface{}) {
-	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
-	}
-	a.AdditionalProperties[fieldName] = value
-}
-
-// Override default JSON handling for ExperimentResultsValue to handle AdditionalProperties
-func (a *ExperimentResultsValue) UnmarshalJSON(b []byte) error {
-	object := make(map[string]json.RawMessage)
-	err := json.Unmarshal(b, &object)
-	if err != nil {
-		return err
-	}
-
-	if raw, found := object["change"]; found {
-		err = json.Unmarshal(raw, &a.Change)
-		if err != nil {
-			return fmt.Errorf("error reading 'change': %w", err)
-		}
-		delete(object, "change")
-	}
-
-	if raw, found := object["credible_interval"]; found {
-		err = json.Unmarshal(raw, &a.CredibleInterval)
-		if err != nil {
-			return fmt.Errorf("error reading 'credible_interval': %w", err)
-		}
-		delete(object, "credible_interval")
-	}
-
-	if raw, found := object["lift_credible_interval"]; found {
-		err = json.Unmarshal(raw, &a.LiftCredibleInterval)
-		if err != nil {
-			return fmt.Errorf("error reading 'lift_credible_interval': %w", err)
-		}
-		delete(object, "lift_credible_interval")
-	}
-
-	if raw, found := object["metric"]; found {
-		err = json.Unmarshal(raw, &a.Metric)
-		if err != nil {
-			return fmt.Errorf("error reading 'metric': %w", err)
-		}
-		delete(object, "metric")
-	}
-
-	if raw, found := object["object"]; found {
-		err = json.Unmarshal(raw, &a.Object)
-		if err != nil {
-			return fmt.Errorf("error reading 'object': %w", err)
-		}
-		delete(object, "object")
-	}
-
-	if raw, found := object["segment"]; found {
-		err = json.Unmarshal(raw, &a.Segment)
-		if err != nil {
-			return fmt.Errorf("error reading 'segment': %w", err)
-		}
-		delete(object, "segment")
-	}
-
-	if raw, found := object["value"]; found {
-		err = json.Unmarshal(raw, &a.Value)
-		if err != nil {
-			return fmt.Errorf("error reading 'value': %w", err)
-		}
-		delete(object, "value")
-	}
-
-	if raw, found := object["variant"]; found {
-		err = json.Unmarshal(raw, &a.Variant)
-		if err != nil {
-			return fmt.Errorf("error reading 'variant': %w", err)
-		}
-		delete(object, "variant")
-	}
-
-	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
-		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
-			err := json.Unmarshal(fieldBuf, &fieldVal)
-			if err != nil {
-				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
-			}
-			a.AdditionalProperties[fieldName] = fieldVal
-		}
-	}
-	return nil
-}
-
-// Override default JSON handling for ExperimentResultsValue to handle AdditionalProperties
-func (a ExperimentResultsValue) MarshalJSON() ([]byte, error) {
-	var err error
-	object := make(map[string]json.RawMessage)
-
-	object["change"], err = json.Marshal(a.Change)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'change': %w", err)
-	}
-
-	object["credible_interval"], err = json.Marshal(a.CredibleInterval)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'credible_interval': %w", err)
-	}
-
-	object["lift_credible_interval"], err = json.Marshal(a.LiftCredibleInterval)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'lift_credible_interval': %w", err)
-	}
-
-	object["metric"], err = json.Marshal(a.Metric)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'metric': %w", err)
-	}
-
-	object["object"], err = json.Marshal(a.Object)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'object': %w", err)
-	}
-
-	object["segment"], err = json.Marshal(a.Segment)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'segment': %w", err)
-	}
-
-	object["value"], err = json.Marshal(a.Value)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'value': %w", err)
-	}
-
-	object["variant"], err = json.Marshal(a.Variant)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'variant': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -24539,270 +24793,6 @@ func (t *ProductStoreState) UnmarshalJSON(b []byte) error {
 	return err
 }
 
-// AsProductStoreStatePlanDesiredState0 returns the union data inside the ProductStoreStatePlanDesiredState as a ProductStoreStatePlanDesiredState0
-func (t ProductStoreStatePlanDesiredState) AsProductStoreStatePlanDesiredState0() (ProductStoreStatePlanDesiredState0, error) {
-	var body ProductStoreStatePlanDesiredState0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStatePlanDesiredState0 overwrites any union data inside the ProductStoreStatePlanDesiredState as the provided ProductStoreStatePlanDesiredState0
-func (t *ProductStoreStatePlanDesiredState) FromProductStoreStatePlanDesiredState0(v ProductStoreStatePlanDesiredState0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStatePlanDesiredState0 performs a merge with any union data inside the ProductStoreStatePlanDesiredState, using the provided ProductStoreStatePlanDesiredState0
-func (t *ProductStoreStatePlanDesiredState) MergeProductStoreStatePlanDesiredState0(v ProductStoreStatePlanDesiredState0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsProductStoreStatePlanDesiredState1 returns the union data inside the ProductStoreStatePlanDesiredState as a ProductStoreStatePlanDesiredState1
-func (t ProductStoreStatePlanDesiredState) AsProductStoreStatePlanDesiredState1() (ProductStoreStatePlanDesiredState1, error) {
-	var body ProductStoreStatePlanDesiredState1
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStatePlanDesiredState1 overwrites any union data inside the ProductStoreStatePlanDesiredState as the provided ProductStoreStatePlanDesiredState1
-func (t *ProductStoreStatePlanDesiredState) FromProductStoreStatePlanDesiredState1(v ProductStoreStatePlanDesiredState1) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStatePlanDesiredState1 performs a merge with any union data inside the ProductStoreStatePlanDesiredState, using the provided ProductStoreStatePlanDesiredState1
-func (t *ProductStoreStatePlanDesiredState) MergeProductStoreStatePlanDesiredState1(v ProductStoreStatePlanDesiredState1) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t ProductStoreStatePlanDesiredState) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	if err != nil {
-		return nil, err
-	}
-	object := make(map[string]json.RawMessage)
-	if t.union != nil {
-		err = json.Unmarshal(b, &object)
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	if t.Common != nil {
-		object["common"], err = json.Marshal(t.Common)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'common': %w", err)
-		}
-	}
-
-	if t.CreateRevenuecatProduct != nil {
-		object["create_revenuecat_product"], err = json.Marshal(t.CreateRevenuecatProduct)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'create_revenuecat_product': %w", err)
-		}
-	}
-
-	if t.ProductID != nil {
-		object["product_id"], err = json.Marshal(t.ProductID)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'product_id': %w", err)
-		}
-	}
-
-	object["store"], err = json.Marshal(t.Store)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'store': %w", err)
-	}
-
-	if t.StoreState != nil {
-		object["store_state"], err = json.Marshal(t.StoreState)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'store_state': %w", err)
-		}
-	}
-	b, err = json.Marshal(object)
-	return b, err
-}
-
-func (t *ProductStoreStatePlanDesiredState) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	if err != nil {
-		return err
-	}
-	object := make(map[string]json.RawMessage)
-	err = json.Unmarshal(b, &object)
-	if err != nil {
-		return err
-	}
-
-	if raw, found := object["common"]; found {
-		err = json.Unmarshal(raw, &t.Common)
-		if err != nil {
-			return fmt.Errorf("error reading 'common': %w", err)
-		}
-	}
-
-	if raw, found := object["create_revenuecat_product"]; found {
-		err = json.Unmarshal(raw, &t.CreateRevenuecatProduct)
-		if err != nil {
-			return fmt.Errorf("error reading 'create_revenuecat_product': %w", err)
-		}
-	}
-
-	if raw, found := object["product_id"]; found {
-		err = json.Unmarshal(raw, &t.ProductID)
-		if err != nil {
-			return fmt.Errorf("error reading 'product_id': %w", err)
-		}
-	}
-
-	if raw, found := object["store"]; found {
-		err = json.Unmarshal(raw, &t.Store)
-		if err != nil {
-			return fmt.Errorf("error reading 'store': %w", err)
-		}
-	}
-
-	if raw, found := object["store_state"]; found {
-		err = json.Unmarshal(raw, &t.StoreState)
-		if err != nil {
-			return fmt.Errorf("error reading 'store_state': %w", err)
-		}
-	}
-
-	return err
-}
-
-// AsProductStoreStateAppStoreState returns the union data inside the ProductStoreStatePlanDesiredState_StoreState as a ProductStoreStateAppStoreState
-func (t ProductStoreStatePlanDesiredState_StoreState) AsProductStoreStateAppStoreState() (ProductStoreStateAppStoreState, error) {
-	var body ProductStoreStateAppStoreState
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStateAppStoreState overwrites any union data inside the ProductStoreStatePlanDesiredState_StoreState as the provided ProductStoreStateAppStoreState
-func (t *ProductStoreStatePlanDesiredState_StoreState) FromProductStoreStateAppStoreState(v ProductStoreStateAppStoreState) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStateAppStoreState performs a merge with any union data inside the ProductStoreStatePlanDesiredState_StoreState, using the provided ProductStoreStateAppStoreState
-func (t *ProductStoreStatePlanDesiredState_StoreState) MergeProductStoreStateAppStoreState(v ProductStoreStateAppStoreState) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsProductStoreStatePlayStoreState returns the union data inside the ProductStoreStatePlanDesiredState_StoreState as a ProductStoreStatePlayStoreState
-func (t ProductStoreStatePlanDesiredState_StoreState) AsProductStoreStatePlayStoreState() (ProductStoreStatePlayStoreState, error) {
-	var body ProductStoreStatePlayStoreState
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStatePlayStoreState overwrites any union data inside the ProductStoreStatePlanDesiredState_StoreState as the provided ProductStoreStatePlayStoreState
-func (t *ProductStoreStatePlanDesiredState_StoreState) FromProductStoreStatePlayStoreState(v ProductStoreStatePlayStoreState) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStatePlayStoreState performs a merge with any union data inside the ProductStoreStatePlanDesiredState_StoreState, using the provided ProductStoreStatePlayStoreState
-func (t *ProductStoreStatePlanDesiredState_StoreState) MergeProductStoreStatePlayStoreState(v ProductStoreStatePlayStoreState) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsProductStoreStateRcBillingState returns the union data inside the ProductStoreStatePlanDesiredState_StoreState as a ProductStoreStateRcBillingState
-func (t ProductStoreStatePlanDesiredState_StoreState) AsProductStoreStateRcBillingState() (ProductStoreStateRcBillingState, error) {
-	var body ProductStoreStateRcBillingState
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStateRcBillingState overwrites any union data inside the ProductStoreStatePlanDesiredState_StoreState as the provided ProductStoreStateRcBillingState
-func (t *ProductStoreStatePlanDesiredState_StoreState) FromProductStoreStateRcBillingState(v ProductStoreStateRcBillingState) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStateRcBillingState performs a merge with any union data inside the ProductStoreStatePlanDesiredState_StoreState, using the provided ProductStoreStateRcBillingState
-func (t *ProductStoreStatePlanDesiredState_StoreState) MergeProductStoreStateRcBillingState(v ProductStoreStateRcBillingState) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsProductStoreStateTestStoreState returns the union data inside the ProductStoreStatePlanDesiredState_StoreState as a ProductStoreStateTestStoreState
-func (t ProductStoreStatePlanDesiredState_StoreState) AsProductStoreStateTestStoreState() (ProductStoreStateTestStoreState, error) {
-	var body ProductStoreStateTestStoreState
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStateTestStoreState overwrites any union data inside the ProductStoreStatePlanDesiredState_StoreState as the provided ProductStoreStateTestStoreState
-func (t *ProductStoreStatePlanDesiredState_StoreState) FromProductStoreStateTestStoreState(v ProductStoreStateTestStoreState) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStateTestStoreState performs a merge with any union data inside the ProductStoreStatePlanDesiredState_StoreState, using the provided ProductStoreStateTestStoreState
-func (t *ProductStoreStatePlanDesiredState_StoreState) MergeProductStoreStateTestStoreState(v ProductStoreStateTestStoreState) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t ProductStoreStatePlanDesiredState_StoreState) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *ProductStoreStatePlanDesiredState_StoreState) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
 // AsProductStoreStateAppStoreStateResponse returns the union data inside the ProductStoreStatePlanDesiredStateResponse_StoreState as a ProductStoreStateAppStoreStateResponse
 func (t ProductStoreStatePlanDesiredStateResponse_StoreState) AsProductStoreStateAppStoreStateResponse() (ProductStoreStateAppStoreStateResponse, error) {
 	var body ProductStoreStateAppStoreStateResponse
@@ -24913,182 +24903,6 @@ func (t ProductStoreStatePlanDesiredStateResponse_StoreState) MarshalJSON() ([]b
 }
 
 func (t *ProductStoreStatePlanDesiredStateResponse_StoreState) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsProductStoreStatePlanPlanItemsItemDiffItemFromValue0 returns the union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_FromValue as a ProductStoreStatePlanPlanItemsItemDiffItemFromValue0
-func (t ProductStoreStatePlanPlanItemsItemDiffItem_FromValue) AsProductStoreStatePlanPlanItemsItemDiffItemFromValue0() (ProductStoreStatePlanPlanItemsItemDiffItemFromValue0, error) {
-	var body ProductStoreStatePlanPlanItemsItemDiffItemFromValue0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStatePlanPlanItemsItemDiffItemFromValue0 overwrites any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_FromValue as the provided ProductStoreStatePlanPlanItemsItemDiffItemFromValue0
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_FromValue) FromProductStoreStatePlanPlanItemsItemDiffItemFromValue0(v ProductStoreStatePlanPlanItemsItemDiffItemFromValue0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStatePlanPlanItemsItemDiffItemFromValue0 performs a merge with any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_FromValue, using the provided ProductStoreStatePlanPlanItemsItemDiffItemFromValue0
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_FromValue) MergeProductStoreStatePlanPlanItemsItemDiffItemFromValue0(v ProductStoreStatePlanPlanItemsItemDiffItemFromValue0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsProductStoreStatePlanPlanItemsItemDiffItemFromValue1 returns the union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_FromValue as a ProductStoreStatePlanPlanItemsItemDiffItemFromValue1
-func (t ProductStoreStatePlanPlanItemsItemDiffItem_FromValue) AsProductStoreStatePlanPlanItemsItemDiffItemFromValue1() (ProductStoreStatePlanPlanItemsItemDiffItemFromValue1, error) {
-	var body ProductStoreStatePlanPlanItemsItemDiffItemFromValue1
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStatePlanPlanItemsItemDiffItemFromValue1 overwrites any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_FromValue as the provided ProductStoreStatePlanPlanItemsItemDiffItemFromValue1
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_FromValue) FromProductStoreStatePlanPlanItemsItemDiffItemFromValue1(v ProductStoreStatePlanPlanItemsItemDiffItemFromValue1) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStatePlanPlanItemsItemDiffItemFromValue1 performs a merge with any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_FromValue, using the provided ProductStoreStatePlanPlanItemsItemDiffItemFromValue1
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_FromValue) MergeProductStoreStatePlanPlanItemsItemDiffItemFromValue1(v ProductStoreStatePlanPlanItemsItemDiffItemFromValue1) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsProductStoreStatePlanPlanItemsItemDiffItemFromValue2 returns the union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_FromValue as a ProductStoreStatePlanPlanItemsItemDiffItemFromValue2
-func (t ProductStoreStatePlanPlanItemsItemDiffItem_FromValue) AsProductStoreStatePlanPlanItemsItemDiffItemFromValue2() (ProductStoreStatePlanPlanItemsItemDiffItemFromValue2, error) {
-	var body ProductStoreStatePlanPlanItemsItemDiffItemFromValue2
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStatePlanPlanItemsItemDiffItemFromValue2 overwrites any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_FromValue as the provided ProductStoreStatePlanPlanItemsItemDiffItemFromValue2
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_FromValue) FromProductStoreStatePlanPlanItemsItemDiffItemFromValue2(v ProductStoreStatePlanPlanItemsItemDiffItemFromValue2) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStatePlanPlanItemsItemDiffItemFromValue2 performs a merge with any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_FromValue, using the provided ProductStoreStatePlanPlanItemsItemDiffItemFromValue2
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_FromValue) MergeProductStoreStatePlanPlanItemsItemDiffItemFromValue2(v ProductStoreStatePlanPlanItemsItemDiffItemFromValue2) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t ProductStoreStatePlanPlanItemsItemDiffItem_FromValue) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_FromValue) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsProductStoreStatePlanPlanItemsItemDiffItemToValue0 returns the union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_ToValue as a ProductStoreStatePlanPlanItemsItemDiffItemToValue0
-func (t ProductStoreStatePlanPlanItemsItemDiffItem_ToValue) AsProductStoreStatePlanPlanItemsItemDiffItemToValue0() (ProductStoreStatePlanPlanItemsItemDiffItemToValue0, error) {
-	var body ProductStoreStatePlanPlanItemsItemDiffItemToValue0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStatePlanPlanItemsItemDiffItemToValue0 overwrites any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_ToValue as the provided ProductStoreStatePlanPlanItemsItemDiffItemToValue0
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_ToValue) FromProductStoreStatePlanPlanItemsItemDiffItemToValue0(v ProductStoreStatePlanPlanItemsItemDiffItemToValue0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStatePlanPlanItemsItemDiffItemToValue0 performs a merge with any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_ToValue, using the provided ProductStoreStatePlanPlanItemsItemDiffItemToValue0
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_ToValue) MergeProductStoreStatePlanPlanItemsItemDiffItemToValue0(v ProductStoreStatePlanPlanItemsItemDiffItemToValue0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsProductStoreStatePlanPlanItemsItemDiffItemToValue1 returns the union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_ToValue as a ProductStoreStatePlanPlanItemsItemDiffItemToValue1
-func (t ProductStoreStatePlanPlanItemsItemDiffItem_ToValue) AsProductStoreStatePlanPlanItemsItemDiffItemToValue1() (ProductStoreStatePlanPlanItemsItemDiffItemToValue1, error) {
-	var body ProductStoreStatePlanPlanItemsItemDiffItemToValue1
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStatePlanPlanItemsItemDiffItemToValue1 overwrites any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_ToValue as the provided ProductStoreStatePlanPlanItemsItemDiffItemToValue1
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_ToValue) FromProductStoreStatePlanPlanItemsItemDiffItemToValue1(v ProductStoreStatePlanPlanItemsItemDiffItemToValue1) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStatePlanPlanItemsItemDiffItemToValue1 performs a merge with any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_ToValue, using the provided ProductStoreStatePlanPlanItemsItemDiffItemToValue1
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_ToValue) MergeProductStoreStatePlanPlanItemsItemDiffItemToValue1(v ProductStoreStatePlanPlanItemsItemDiffItemToValue1) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsProductStoreStatePlanPlanItemsItemDiffItemToValue2 returns the union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_ToValue as a ProductStoreStatePlanPlanItemsItemDiffItemToValue2
-func (t ProductStoreStatePlanPlanItemsItemDiffItem_ToValue) AsProductStoreStatePlanPlanItemsItemDiffItemToValue2() (ProductStoreStatePlanPlanItemsItemDiffItemToValue2, error) {
-	var body ProductStoreStatePlanPlanItemsItemDiffItemToValue2
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromProductStoreStatePlanPlanItemsItemDiffItemToValue2 overwrites any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_ToValue as the provided ProductStoreStatePlanPlanItemsItemDiffItemToValue2
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_ToValue) FromProductStoreStatePlanPlanItemsItemDiffItemToValue2(v ProductStoreStatePlanPlanItemsItemDiffItemToValue2) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeProductStoreStatePlanPlanItemsItemDiffItemToValue2 performs a merge with any union data inside the ProductStoreStatePlanPlanItemsItemDiffItem_ToValue, using the provided ProductStoreStatePlanPlanItemsItemDiffItemToValue2
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_ToValue) MergeProductStoreStatePlanPlanItemsItemDiffItemToValue2(v ProductStoreStatePlanPlanItemsItemDiffItemToValue2) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t ProductStoreStatePlanPlanItemsItemDiffItem_ToValue) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *ProductStoreStatePlanPlanItemsItemDiffItem_ToValue) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

@@ -29,10 +29,10 @@ func newExperimentsCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body := api.ExperimentCreate{}
+			body := api.CreateExperimentRequest{}
 			if config != "" {
 				var input struct {
-					api.ExperimentCreate
+					api.CreateExperimentRequest
 					TargetingConditions json.RawMessage `json:"targeting_conditions"`
 				}
 				if err := readJSONConfig(config, &input); err != nil {
@@ -41,16 +41,16 @@ func newExperimentsCreateCmd() *cobra.Command {
 				if input.TargetingConditions != nil {
 					return errTargetingConditionsUnsupported
 				}
-				body = input.ExperimentCreate
+				body = input.CreateExperimentRequest
 			}
 			if cmd.Flags().Changed("name") {
 				body.DisplayName = name
 			}
 			if cmd.Flags().Changed("control") {
-				body.OfferingAID = control
+				body.OfferingAId = control
 			}
 			if cmd.Flags().Changed("treatment") {
-				body.OfferingBID = treatment
+				body.OfferingBId = treatment
 			}
 			if cmd.Flags().Changed("enrollment") {
 				body.EnrollmentPercentage = enrollment
@@ -60,10 +60,10 @@ func newExperimentsCreateCmd() *cobra.Command {
 				if body.DisplayName == "" {
 					missing = append(missing, "--name")
 				}
-				if body.OfferingAID == "" {
+				if body.OfferingAId == "" {
 					missing = append(missing, "--control")
 				}
-				if body.OfferingBID == "" {
+				if body.OfferingBId == "" {
 					missing = append(missing, "--treatment")
 				}
 				if body.EnrollmentPercentage == 0 {
@@ -90,7 +90,7 @@ func newExperimentsCreateCmd() *cobra.Command {
 				} else if err := form.Run(); err != nil {
 					return err
 				}
-				if body.OfferingAID == "" || body.OfferingBID == "" {
+				if body.OfferingAId == "" || body.OfferingBId == "" {
 					client, err := rt.API()
 					if err != nil {
 						return err
@@ -98,21 +98,21 @@ func newExperimentsCreateCmd() *cobra.Command {
 					fetch := func() ([]PickerItem, error) {
 						return offeringPickerItems(cmd.Context(), client, projectID)
 					}
-					if body.OfferingAID == "" {
-						body.OfferingAID, err = requireID(rt, "", "control offering", fetch)
+					if body.OfferingAId == "" {
+						body.OfferingAId, err = requireID(rt, "", "control offering", fetch)
 						if err != nil {
 							return err
 						}
 					}
-					if body.OfferingBID == "" {
-						body.OfferingBID, err = requireID(rt, "", "treatment offering", fetch)
+					if body.OfferingBId == "" {
+						body.OfferingBId, err = requireID(rt, "", "treatment offering", fetch)
 						if err != nil {
 							return err
 						}
 					}
 				}
 			}
-			if body.OfferingAID == body.OfferingBID {
+			if body.OfferingAId == body.OfferingBId {
 				return fmt.Errorf("control and treatment must use different Offerings")
 			}
 			if body.EnrollmentPercentage < 1 || body.EnrollmentPercentage > 100 {
@@ -254,7 +254,7 @@ func newExperimentsStartCmd() *cobra.Command {
 			rt.Out.Success("Started experiment " + experiment.ID)
 			if err := rt.Out.RenderCard(output.Card{
 				Title:    experiment.DisplayName,
-				Sections: []output.CardSection{{Lines: []output.CardLine{{Key: "ID", Value: experiment.ID}, {Key: "Status", Value: experiment.Status}}}},
+				Sections: []output.CardSection{{Lines: []output.CardLine{{Key: "ID", Value: experiment.ID}, {Key: "Status", Value: string(experiment.Status)}}}},
 				Raw:      experiment,
 			}); err != nil {
 				return err
@@ -268,15 +268,15 @@ func newExperimentsStartCmd() *cobra.Command {
 func showExperimentEnrollmentState(rt *Runtime, current *api.Experiment, lead string) {
 	rt.Out.Title("Experiment — " + current.DisplayName)
 	rt.Out.Lead(lead)
-	rt.Out.Field("Status", current.Status)
+	rt.Out.Field("Status", string(current.Status))
 	if current.Iteration != nil {
-		rt.Out.Field("Iteration", experimentIterationNumberLabel(current.Iteration))
+		rt.Out.Field("Iteration", experimentIterationNumberLabel(current.Iteration.IterationNumber, current.Iteration.IsCurrent))
 	}
 	for _, variant := range current.Variants {
 		rt.Out.Field(experimentVariantLabel(variant.Key, variant.IsControl), experimentOfferingLabel(variant.Offering))
 	}
-	if current.EnrollmentPercent != nil {
-		rt.Out.Field("Enrollment", fmt.Sprintf("%d%%", *current.EnrollmentPercent))
+	if current.EnrollmentPercentage != nil {
+		rt.Out.Field("Enrollment", fmt.Sprintf("%d%%", *current.EnrollmentPercentage))
 	}
 	for _, line := range experimentAudienceLines(current) {
 		rt.Out.Field(line.Key, line.Value)
@@ -285,7 +285,7 @@ func showExperimentEnrollmentState(rt *Runtime, current *api.Experiment, lead st
 		rt.Out.Field("Placement: "+placement.Key, placement.Value)
 	}
 	if current.ExperimentType != nil {
-		rt.Out.Field("Type", *current.ExperimentType)
+		rt.Out.Field("Type", string(*current.ExperimentType))
 	}
 	if current.PrimaryMetric != nil {
 		rt.Out.Field("Primary metric", *current.PrimaryMetric)
@@ -294,10 +294,10 @@ func showExperimentEnrollmentState(rt *Runtime, current *api.Experiment, lead st
 		rt.Out.Field("Secondary metrics", strings.Join(current.SecondaryMetrics, ", "))
 	}
 	if current.EnrollmentMode != nil {
-		rt.Out.Field("Enrollment mode", *current.EnrollmentMode)
+		rt.Out.Field("Enrollment mode", string(*current.EnrollmentMode))
 	}
-	if current.DurationSettings != nil {
-		rt.Out.Field("Duration", experimentDurationSummary(current.DurationSettings))
+	if current.ExperimentDurationSettings != nil {
+		rt.Out.Field("Duration", experimentDurationSummary(current.ExperimentDurationSettings))
 	}
 	if current.Priority != nil {
 		rt.Out.Field("Priority", strconv.Itoa(*current.Priority))

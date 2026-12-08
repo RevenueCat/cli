@@ -2,8 +2,8 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
-	"net/http"
 
 	"github.com/google/uuid"
 )
@@ -17,8 +17,8 @@ type StoreStateService struct {
 
 // LiveStoreState is the live read of a product's state in its store. Pricing
 // is the next effective price per territory (scheduled changes carry
-// start_date). It flattens the spec's store-discriminated ProductStoreState
-// oneOf, so Get and Set stay on c.do.
+// start_date). The CLI uses this view across the generated response's store
+// variants, including store-specific fields that it passes through as JSON.
 type LiveStoreState struct {
 	ProjectID   string            `json:"project_id"`
 	ProductID   string            `json:"product_id"`
@@ -60,12 +60,16 @@ type TerritoryPrice struct {
 }
 
 func (s *StoreStateService) Get(ctx context.Context, projectID, productID string) (*LiveStoreState, error) {
-	path, err := getProductStoreStatePath(projectID, productID)
+	state, err := s.c.GetProductStoreState(ctx, projectID, productID, nil)
+	if err != nil {
+		return nil, err
+	}
+	raw, err := state.MarshalJSON()
 	if err != nil {
 		return nil, err
 	}
 	var out LiveStoreState
-	if err := s.c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+	if err := json.Unmarshal(raw, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -77,16 +81,8 @@ func (s *StoreStateService) ReserveScreenshotUpload(ctx context.Context, project
 
 // Set enqueues a partial store-state update for a product; omitted fields
 // leave App Store Connect unchanged.
-func (s *StoreStateService) Set(ctx context.Context, projectID, productID string, body map[string]any) (*ProductStoreStateOperationAccepted, error) {
-	path, err := setProductStoreStatePath(projectID, productID)
-	if err != nil {
-		return nil, err
-	}
-	var out ProductStoreStateOperationAccepted
-	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+func (s *StoreStateService) Set(ctx context.Context, projectID, productID string, body SetProductStoreStateRequest) (*ProductStoreStateOperationAccepted, error) {
+	return s.c.SetProductStoreState(ctx, projectID, productID, body)
 }
 
 func (s *StoreStateService) GetOperation(ctx context.Context, projectID, productID, operationID string) (*ProductStoreStateOperation, error) {

@@ -201,7 +201,7 @@ func TestVerifyStoreStateReadiness_CreateWithNilProductID(t *testing.T) {
 		t.Fatalf("live state must not be read for a nil product ID, got %q", productID)
 		return nil, nil
 	})
-	plan := &api.StoreStatePlan{PlanItems: []api.StoreStatePlanItem{
+	plan := &api.ProductStoreStatePlan{PlanItems: []api.ProductStoreStatePlanPlanItemsItem{
 		{ProductID: nil, StoreIdentifier: strPtr("com.example.pro"), Action: "create", ApplyStatus: strPtr("applied")},
 	}}
 	report := verifyStoreStateReadiness(context.Background(), rt, reader, "proj", plan)

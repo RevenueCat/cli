@@ -29,7 +29,7 @@ func (o *storeStateInputOptions) addFlags(cmd *cobra.Command) {
 	flags.StringVar(&o.equalizeBaseTerritory, "equalize-base-territory", "", "equalize missing subscription prices from this base territory (e.g. US); App Store only")
 }
 
-func (o *storeStateInputOptions) desiredStates(rt *Runtime, app *api.App, stdin io.Reader) ([]api.StoreStatePlanDesiredState, error) {
+func (o *storeStateInputOptions) desiredStates(rt *Runtime, app *api.App, stdin io.Reader) ([]api.ProductStoreStatePlanDesiredState, error) {
 	states, err := o.gatherDesiredStates(rt, app, stdin)
 	if err != nil {
 		return nil, err
@@ -51,7 +51,7 @@ func (o *storeStateInputOptions) desiredStates(rt *Runtime, app *api.App, stdin 
 
 // injectEqualizeBaseTerritory adds an equalization directive under
 // common.pricing without disturbing any territory_prices already set there.
-func injectEqualizeBaseTerritory(state *api.StoreStatePlanDesiredState, base string) {
+func injectEqualizeBaseTerritory(state *api.ProductStoreStatePlanDesiredState, base string) {
 	if state.Common == nil {
 		state.Common = map[string]any{}
 	}
@@ -63,7 +63,7 @@ func injectEqualizeBaseTerritory(state *api.StoreStatePlanDesiredState, base str
 	pricing["equalize_missing_subscription_prices"] = map[string]any{"base_territory": base}
 }
 
-func (o *storeStateInputOptions) gatherDesiredStates(rt *Runtime, app *api.App, stdin io.Reader) ([]api.StoreStatePlanDesiredState, error) {
+func (o *storeStateInputOptions) gatherDesiredStates(rt *Runtime, app *api.App, stdin io.Reader) ([]api.ProductStoreStatePlanDesiredState, error) {
 	if o.file == "" {
 		o.file = os.Getenv("RC_STORE_STATE_FILE")
 	}
@@ -102,14 +102,14 @@ func (o *storeStateInputOptions) gatherDesiredStates(rt *Runtime, app *api.App, 
 	return readStoreStateJSON(input, app.ID)
 }
 
-func readStoreStateJSON(input io.Reader, appID string) ([]api.StoreStatePlanDesiredState, error) {
+func readStoreStateJSON(input io.Reader, appID string) ([]api.ProductStoreStatePlanDesiredState, error) {
 	data, err := io.ReadAll(input)
 	if err != nil {
 		return nil, fmt.Errorf("read store-state JSON: %w", err)
 	}
-	var envelope api.StoreStatePlanCreate
+	var envelope api.CreateProductStoreStatePlanRequest
 	if err := json.Unmarshal(data, &envelope); err != nil || len(envelope.DesiredStates) == 0 {
-		var states []api.StoreStatePlanDesiredState
+		var states []api.ProductStoreStatePlanDesiredState
 		if arrayErr := json.Unmarshal(data, &states); arrayErr != nil {
 			if err != nil {
 				return nil, fmt.Errorf("parse store-state JSON: %w", err)
@@ -123,14 +123,14 @@ func readStoreStateJSON(input io.Reader, appID string) ([]api.StoreStatePlanDesi
 	}
 	for i := range envelope.DesiredStates {
 		state := &envelope.DesiredStates[i]
-		state.Store = strings.TrimSpace(state.Store)
+		state.Store = api.ProductStoreStatePlanDesiredStateStore(strings.TrimSpace(string(state.Store)))
 		if state.Store == "" {
 			return nil, fmt.Errorf("desired_states[%d].store is required", i)
 		}
-		if state.ProductID == "" && state.CreateRevenueCatProduct == nil {
+		if state.ProductID == "" && state.CreateRevenuecatProduct == nil {
 			return nil, fmt.Errorf("desired_states[%d] requires product_id or create_revenuecat_product", i)
 		}
-		if create := state.CreateRevenueCatProduct; create != nil {
+		if create := state.CreateRevenuecatProduct; create != nil {
 			if create.AppID == "" {
 				create.AppID = appID
 			}
@@ -142,8 +142,8 @@ func readStoreStateJSON(input io.Reader, appID string) ([]api.StoreStatePlanDesi
 	return envelope.DesiredStates, nil
 }
 
-func promptStoreState(app *api.App) ([]api.StoreStatePlanDesiredState, error) {
-	states := make([]api.StoreStatePlanDesiredState, 0, 1)
+func promptStoreState(app *api.App) ([]api.ProductStoreStatePlanDesiredState, error) {
+	states := make([]api.ProductStoreStatePlanDesiredState, 0, 1)
 	// The desired state's store mirrors the app's store type; never coerce
 	// unknown app types to app_store. Stores known to price per currency skip
 	// the territory question, but the price shape follows the answer either
@@ -216,10 +216,10 @@ func promptStoreState(app *api.App) ([]api.StoreStatePlanDesiredState, error) {
 				}}
 			}
 		}
-		states = append(states, api.StoreStatePlanDesiredState{
-			Store: store,
-			CreateRevenueCatProduct: &api.StoreStatePlanProductCreate{
-				AppID: app.ID, StoreIdentifier: identifier, Type: productType,
+		states = append(states, api.ProductStoreStatePlanDesiredState{
+			Store: api.ProductStoreStatePlanDesiredStateStore(store),
+			CreateRevenuecatProduct: &api.ProductStoreStatePlanCreateRevenueCatProduct{
+				AppID: app.ID, StoreIdentifier: identifier, Type: api.ProductStoreStatePlanCreateRevenueCatProductType(productType),
 				DisplayName: displayName, Title: title,
 			},
 			Common: common, StoreState: storeState,

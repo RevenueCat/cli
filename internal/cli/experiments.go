@@ -88,7 +88,7 @@ func newExperimentsListCmd() *cobra.Command {
 				case experiment.Status != "draft":
 					iteration = "—"
 				}
-				row := []string{experiment.ID, experiment.DisplayName, experiment.Status, iteration, control}
+				row := []string{experiment.ID, experiment.DisplayName, string(experiment.Status), iteration, control}
 				for _, key := range keys {
 					row = append(row, offeringByKey[key])
 				}
@@ -303,9 +303,9 @@ func experimentExposureStatus(value string) (string, error) {
 
 func renderExperimentResults(rt *Runtime, experimentID string, results *api.ExperimentResults) error {
 	if results.Iteration != nil {
-		rt.Out.Field("Iteration", experimentIterationNumberLabel(results.Iteration)+" · "+results.Iteration.ID+" · "+experimentIterationDates(results.Iteration))
+		rt.Out.Field("Iteration", experimentIterationNumberLabel(results.Iteration.IterationNumber, results.Iteration.IsCurrent)+" · "+results.Iteration.ID+" · "+experimentIterationDates(results.Iteration))
 	}
-	rt.Out.Field("Currency", results.Currency)
+	rt.Out.Field("Currency", string(results.Currency))
 	control := experimentResultVariantKey(results.ControlVariant)
 	if control == "" {
 		// Legacy responses omit control_variant and always use A as control.
@@ -313,14 +313,14 @@ func renderExperimentResults(rt *Runtime, experimentID string, results *api.Expe
 	}
 	shownSections := 0
 	for _, section := range results.Sections {
-		valuesByMetric := make(map[int]map[string]api.ExperimentResultValue)
+		valuesByMetric := make(map[int]map[string]api.ExperimentResultsValue)
 		present := make(map[string]bool)
 		for _, value := range section.Values {
 			if value.Metric < 0 || value.Metric >= len(section.Metrics) || value.Segment < 0 || value.Segment >= len(section.Segments) || !section.Segments[value.Segment].IsTotal {
 				continue
 			}
 			if valuesByMetric[value.Metric] == nil {
-				valuesByMetric[value.Metric] = make(map[string]api.ExperimentResultValue)
+				valuesByMetric[value.Metric] = make(map[string]api.ExperimentResultsValue)
 			}
 			key := experimentResultVariantKey(value.Variant)
 			valuesByMetric[value.Metric][key] = value
@@ -368,7 +368,7 @@ func renderExperimentResults(rt *Runtime, experimentID string, results *api.Expe
 	statistics := [][]string{}
 	for _, metric := range results.Statistics {
 		for _, raw := range metric.Variants {
-			var variant api.ExperimentResultVariantStatistic
+			var variant api.ExperimentResultsVariantStatistic
 			if err := json.Unmarshal(raw, &variant); err != nil {
 				return err
 			}
@@ -389,10 +389,10 @@ func renderExperimentResults(rt *Runtime, experimentID string, results *api.Expe
 			return err
 		}
 	}
-	if results.PredictedLTV != nil {
-		winner := experimentResultVariantLabel(results.PredictedLTV.PredictedWinnerVariant, control)
+	if results.PredictedLtv != nil {
+		winner := experimentResultVariantLabel(string(results.PredictedLtv.PredictedWinnerVariant), control)
 		rt.Out.Field("Predicted winner", winner)
-		rt.Out.Field("Confidence", fmt.Sprintf("%d%%", results.PredictedLTV.Confidence))
+		rt.Out.Field("Confidence", fmt.Sprintf("%d%%", results.PredictedLtv.Confidence))
 	}
 	if iteration := results.Iteration; iteration != nil {
 		switch {
@@ -427,7 +427,7 @@ func experimentResultVariantLabel(variant, control string) string {
 	return experimentVariantLabel(key, key == control)
 }
 
-func chanceToWinLabel(stat api.ExperimentResultVariantStatistic) string {
+func chanceToWinLabel(stat api.ExperimentResultsVariantStatistic) string {
 	if stat.ChanceToWin != nil {
 		return fmt.Sprintf("%.1f%%", *stat.ChanceToWin*100)
 	}
@@ -437,7 +437,7 @@ func chanceToWinLabel(stat api.ExperimentResultVariantStatistic) string {
 	return "—"
 }
 
-func liftIntervalLabel(stat api.ExperimentResultVariantStatistic) string {
+func liftIntervalLabel(stat api.ExperimentResultsVariantStatistic) string {
 	if stat.LiftCredibleIntervalLower != nil && stat.LiftCredibleIntervalUpper != nil {
 		return fmt.Sprintf("%+.1f%% to %+.1f%%", *stat.LiftCredibleIntervalLower, *stat.LiftCredibleIntervalUpper)
 	}
@@ -447,14 +447,14 @@ func liftIntervalLabel(stat api.ExperimentResultVariantStatistic) string {
 	return "—"
 }
 
-func resultValue(value api.ExperimentResultValue) string {
+func resultValue(value api.ExperimentResultsValue) string {
 	if value.Value == nil {
 		return "—"
 	}
 	return strconv.FormatFloat(*value.Value, 'f', -1, 64)
 }
 
-func resultChange(value api.ExperimentResultValue) string {
+func resultChange(value api.ExperimentResultsValue) string {
 	if value.Change == nil {
 		return "—"
 	}
