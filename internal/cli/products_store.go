@@ -84,7 +84,7 @@ func newProductsStoreSyncCmd() *cobra.Command {
 	var timeout time.Duration
 	cmd := &cobra.Command{
 		Use:         "sync [app-id]",
-		Annotations: requiresConfirmationWhen("Only when the plan has changes to apply; skipped with --plan-only."),
+		Annotations: requiresConfirmationWhen("Unless --plan-only is set, non-interactive runs require --yes before saving and interactive runs ask before applying changes."),
 		Short:       "Gather desired state, review its plan, and optionally apply it",
 		Long: `Runs the complete human workflow in one rc process: gather desired state
 interactively or from CSV/JSON, persist it as a RevenueCat plan, wait for its
