@@ -165,6 +165,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 
 func newProductsListCmd() *cobra.Command {
 	var appID string
+	var opts api.ListOptions
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List Products",
@@ -182,7 +183,7 @@ func newProductsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Products.List(cmd.Context(), projectID, api.ProductListOptions{AppID: appID})
+			page, err := client.Products.List(cmd.Context(), projectID, api.ProductListOptions{ListOptions: opts, AppID: appID})
 			if err != nil {
 				return err
 			}
@@ -203,14 +204,14 @@ func newProductsListCmd() *cobra.Command {
 				}
 				rows = append(rows, []string{p.ID, derefStr(p.DisplayName), string(p.Type), p.StoreIdentifier, dur, string(p.State)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "DISPLAY NAME", "TYPE", "STORE ID", "DURATION", "STATE"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
 	cmd.Flags().StringVar(&appID, "app-id", "", "filter by app ID")
+	addListFlags(cmd, &opts)
 	return cmd
 }
 

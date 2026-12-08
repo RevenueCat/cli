@@ -24,7 +24,7 @@ func TestFlowsList_ShowsTypeAndPublishState(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 
-	out, stderr, err := runProjectSetupCommand(t, server.URL, "flows", "list", "--exclude-type", "general", "--no-input")
+	out, stderr, err := runProjectSetupCommand(t, server.URL, "flows", "list", "--exclude-type", "general", "--limit", "2", "--no-input")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +36,7 @@ func TestFlowsList_ShowsTypeAndPublishState(t *testing.T) {
 			t.Errorf("output missing %q:\n%s", want, out)
 		}
 	}
-	if !strings.Contains(stderr, "--cursor wf_2") {
+	if !strings.Contains(stderr, "--cursor wf_2 to continue") {
 		t.Errorf("expected next-page hint on stderr, got:\n%s", stderr)
 	}
 }

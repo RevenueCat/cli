@@ -66,7 +66,7 @@ func runPackagesList(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return err
 	}
-	offerings, err := client.Offerings.List(cmd.Context(), projectID, api.ListOptions{All: true})
+	offerings, err := client.Offerings.ListWithPackages(cmd.Context(), projectID, api.ListOptions{All: true})
 	if err != nil {
 		return err
 	}
@@ -77,15 +77,11 @@ func runPackagesList(cmd *cobra.Command, _ []string) error {
 	}
 	var all []flatPkg
 	for _, o := range offerings.Items {
-		pkgs, err := client.Packages.List(cmd.Context(), projectID, o.ID, api.ListOptions{All: true})
-		if err != nil {
-			return fmt.Errorf("listing packages for offering %s: %w", o.ID, err)
-		}
 		key := o.LookupKey
 		if key == "" {
 			key = o.ID
 		}
-		for _, p := range pkgs.Items {
+		for _, p := range o.Packages.Items {
 			all = append(all, flatPkg{o.ID, key, p})
 		}
 	}
@@ -299,7 +295,8 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 }
 
 func newPackagesProductsCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "products [package-id]",
 		Short: "List Products attached to a Package",
 		Long: `Lists the Products attached to a Package, with each store identifier and
@@ -323,7 +320,7 @@ eligibility criteria. Omit the ID in a terminal to pick from a list.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Packages.ListProducts(cmd.Context(), projectID, packageID, api.ListOptions{})
+			page, err := client.Packages.ListProducts(cmd.Context(), projectID, packageID, opts)
 			if err != nil {
 				return err
 			}
@@ -332,33 +329,30 @@ eligibility criteria. Omit the ID in a terminal to pick from a list.`,
 				p := association.Product
 				rows = append(rows, []string{p.ID, derefStr(p.DisplayName), p.StoreIdentifier, string(association.EligibilityCriteria)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "DISPLAY NAME", "STORE ID", "ELIGIBILITY"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 // ── picker helpers ───────────────────────────────────────────────────────────
 
 func allPackagePickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
-	offerings, err := pickerPage(client.Offerings.List(ctx, projectID, pickerListOptions))
+	offerings, err := pickerPage(client.Offerings.ListWithPackages(ctx, projectID, pickerListOptions))
 	if err != nil {
 		return nil, err
 	}
 	var items []PickerItem
 	for _, o := range offerings.Items {
-		pkgs, err := pickerPage(client.Packages.List(ctx, projectID, o.ID, pickerListOptions))
-		if err != nil {
-			return nil, fmt.Errorf("listing packages for offering %s: %w", o.ID, err)
-		}
 		offeringLabel := o.LookupKey
 		if offeringLabel == "" {
 			offeringLabel = o.ID
 		}
-		for _, p := range pkgs.Items {
+		for _, p := range o.Packages.Items {
 			label := p.LookupKey
 			if p.DisplayName != "" {
 				label = fmt.Sprintf("%s  (%s)", p.DisplayName, p.LookupKey)

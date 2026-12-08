@@ -90,7 +90,8 @@ func ensureAuthInteractive(cmd *cobra.Command) error {
 }
 
 func newPaywallsListCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List Paywalls",
 		Example: `  rc paywalls list
@@ -105,7 +106,7 @@ func newPaywallsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Paywalls.List(cmd.Context(), projectID, api.ListOptions{})
+			page, err := client.Paywalls.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}
@@ -117,13 +118,14 @@ func newPaywallsListCmd() *cobra.Command {
 				}
 				rows = append(rows, []string{p.ID, p.OfferingID, formatMillis(int64(p.CreatedAt)), published})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "OFFERING", "CREATED", "PUBLISHED"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newPaywallsPublishCmd() *cobra.Command {

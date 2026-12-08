@@ -81,18 +81,13 @@ func newFontsListCmd() *cobra.Command {
 			for _, f := range page.Items {
 				rows = append(rows, []string{f.ID, f.Name, f.FamilyName, string(f.Style), strconv.Itoa(f.Weight), f.FontKey})
 			}
-			if err := rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "NAME", "FAMILY", "STYLE", "WEIGHT", "FONT KEY"},
 				Rows:    rows,
-				Raw:     page,
-			}); err != nil {
-				return err
-			}
-			hintMoreResults(rt, page)
-			return nil
+			})
 		},
 	}
-	addListPaginationFlags(cmd, &opts)
+	addListFlags(cmd, &opts)
 	return cmd
 }
 

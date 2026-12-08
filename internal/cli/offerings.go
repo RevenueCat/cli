@@ -110,7 +110,7 @@ func verifyOffering(ctx context.Context, client *api.Client, projectID, offering
 	result := &offeringVerification{Offering: *offering, Packages: []verifiedPackage{}, Paywalls: []api.Paywall{}, Entitlements: []verifiedEntitlement{}, Issues: []string{}}
 	productIDs := map[string]bool{}
 
-	packages, err := client.Packages.List(ctx, projectID, offeringID, api.ListOptions{All: true})
+	packages, err := client.Packages.ListWithProducts(ctx, projectID, offeringID, api.ListOptions{All: true})
 	if err != nil {
 		return nil, err
 	}
@@ -118,15 +118,13 @@ func verifyOffering(ctx context.Context, client *api.Client, projectID, offering
 		result.Issues = append(result.Issues, "offering has no packages")
 	}
 	for _, pkg := range packages.Items {
+		attached := pkg.Products.Items
+		pkg.Products = nil // reported under entry.Products, not nested in the package
 		entry := verifiedPackage{Package: pkg, Products: []verifiedProduct{}}
-		associations, err := client.Packages.ListProducts(ctx, projectID, pkg.ID, api.ListOptions{All: true})
-		if err != nil {
-			return nil, err
-		}
-		if len(associations.Items) == 0 {
+		if len(attached) == 0 {
 			result.Issues = append(result.Issues, fmt.Sprintf("package %s has no attached products", pkg.ID))
 		}
-		for _, association := range associations.Items {
+		for _, association := range attached {
 			productIDs[association.Product.ID] = true
 			product := verifiedProduct{Product: association.Product, EligibilityCriteria: association.EligibilityCriteria}
 			prices, priceErr := client.Products.ListPrices(ctx, projectID, association.Product.ID)
@@ -156,18 +154,16 @@ func verifyOffering(ctx context.Context, client *api.Client, projectID, offering
 		result.Issues = append(result.Issues, "offering has no attached paywall")
 	}
 
-	entitlements, err := client.Entitlements.List(ctx, projectID, api.ListOptions{All: true})
+	entitlements, err := client.Entitlements.ListWithProducts(ctx, projectID, api.ListOptions{All: true})
 	if err != nil {
 		return nil, err
 	}
 	coveredProducts := map[string]bool{}
 	for _, entitlement := range entitlements.Items {
-		products, err := client.Entitlements.ListProducts(ctx, projectID, entitlement.ID, api.ListOptions{All: true})
-		if err != nil {
-			return nil, err
-		}
+		attached := entitlement.Products.Items
+		entitlement.Products = nil // reported under entry.Products, not nested in the entitlement
 		entry := verifiedEntitlement{Entitlement: entitlement, Products: []api.Product{}}
-		for _, product := range products.Items {
+		for _, product := range attached {
 			if productIDs[product.ID] {
 				entry.Products = append(entry.Products, product)
 				coveredProducts[product.ID] = true
@@ -381,7 +377,8 @@ Confirmation: no prompt.`,
 }
 
 func newOfferingsListCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List Offerings",
 		Long:  `Lists the Offerings in the active project. The current Offering is marked with an asterisk.`,
@@ -397,7 +394,7 @@ func newOfferingsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Offerings.List(cmd.Context(), projectID, api.ListOptions{})
+			page, err := client.Offerings.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}
@@ -419,13 +416,14 @@ func newOfferingsListCmd() *cobra.Command {
 				}
 				rows = append(rows, []string{current, o.ID, o.LookupKey, o.DisplayName, string(o.State), formatMillis(o.CreatedAt)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"", "ID", "LOOKUP KEY", "DISPLAY NAME", "STATE", "CREATED"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newOfferingsShowCmd() *cobra.Command {
@@ -724,7 +722,8 @@ func paywallToItem(projectID string, pw api.Paywall) tui.BrowserItem {
 }
 
 func newOfferingsPackagesCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "packages [offering-id]",
 		Short: "List Packages in an Offering",
 		Long: `Lists the Packages that belong to an Offering. Omit the Offering ID in a
@@ -748,7 +747,7 @@ terminal to pick from a list.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Packages.List(cmd.Context(), projectID, offeringID, api.ListOptions{})
+			page, err := client.Packages.List(cmd.Context(), projectID, offeringID, opts)
 			if err != nil {
 				return err
 			}
@@ -756,13 +755,14 @@ terminal to pick from a list.`,
 			for _, p := range page.Items {
 				rows = append(rows, []string{p.ID, p.LookupKey, p.DisplayName, formatMillis(p.CreatedAt)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 // ── picker helpers ───────────────────────────────────────────────────────────

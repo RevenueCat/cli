@@ -15,6 +15,7 @@ import (
 )
 
 func newProjectsCmd() *cobra.Command {
+	list := newProjectsListCmd()
 	cmd := &cobra.Command{
 		Use:     "projects",
 		Aliases: []string{"project"},
@@ -25,10 +26,11 @@ once with rc projects use so you don't pass --project-id every time.`,
 		Example: `  rc projects list
   rc projects use proj_x`,
 		// Bare `rc projects` runs `list` for convenience.
-		RunE: runProjectsList,
+		RunE: list.RunE,
 	}
+	cmd.Flags().AddFlagSet(list.Flags())
 	cmd.AddCommand(
-		newProjectsListCmd(),
+		list,
 		newProjectsShowCmd(),
 		newProjectsCreateCmd(),
 		newProjectsUseCmd(),
@@ -37,66 +39,71 @@ once with rc projects use so you don't pass --project-id every time.`,
 }
 
 func newProjectsListCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List projects",
 		Long:  `Lists the Projects on your account. The active Project is marked with an asterisk.`,
 		Example: `  rc projects list
   rc projects list --json | jq '.data.items[].id'`,
-		RunE: runProjectsList,
-	}
-}
-
-func runProjectsList(cmd *cobra.Command, _ []string) error {
-	rt := RuntimeFrom(cmd.Context())
-	client, err := rt.API()
-	if err != nil {
-		return err
-	}
-	page, err := client.Projects.List(cmd.Context(), api.ListOptions{All: true})
-	if err != nil {
-		return err
-	}
-
-	if rt.CanPrompt() {
-		items := make([]tui.BrowserItem, len(page.Items))
-		for i, p := range page.Items {
-			p := p
-			meta := formatMillis(p.CreatedAt)
-			if p.ID == rt.Config.ProjectID {
-				meta = "active · " + meta
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			client, err := rt.API()
+			if err != nil {
+				return err
 			}
-			items[i] = tui.BrowserItem{
-				ID:    p.ID,
-				Label: p.Name,
-				Meta:  meta,
-				Fields: []tui.BrowserField{
-					{Key: "ID", Value: p.ID},
-					{Key: "Name", Value: p.Name},
-					{Key: "Created", Value: formatMillis(p.CreatedAt)},
-				},
-				DirectLoad: func() (string, []string, []tui.BrowserItem, error) {
-					return p.Name, nil, browseHubItems(cmd.Context(), client, p.ID, rt.Globals.NoColor), nil
-				},
+			listOpts := opts
+			// The browser has no pagination, so it loads the largest page.
+			if rt.CanPrompt() {
+				listOpts.Limit = api.MaxListLimit
 			}
-		}
-		return tui.RunBrowser("Projects", items)
-	}
+			page, err := client.Projects.List(cmd.Context(), listOpts)
+			if err != nil {
+				return err
+			}
 
-	active := rt.Config.ProjectID
-	rows := make([][]string, 0, len(page.Items))
-	for _, p := range page.Items {
-		marker := " "
-		if p.ID == active {
-			marker = "*"
-		}
-		rows = append(rows, []string{marker, p.ID, p.Name, formatMillis(p.CreatedAt)})
+			if rt.CanPrompt() {
+				items := make([]tui.BrowserItem, len(page.Items))
+				for i, p := range page.Items {
+					p := p
+					meta := formatMillis(p.CreatedAt)
+					if p.ID == rt.Config.ProjectID {
+						meta = "active · " + meta
+					}
+					items[i] = tui.BrowserItem{
+						ID:    p.ID,
+						Label: p.Name,
+						Meta:  meta,
+						Fields: []tui.BrowserField{
+							{Key: "ID", Value: p.ID},
+							{Key: "Name", Value: p.Name},
+							{Key: "Created", Value: formatMillis(p.CreatedAt)},
+						},
+						DirectLoad: func() (string, []string, []tui.BrowserItem, error) {
+							return p.Name, nil, browseHubItems(cmd.Context(), client, p.ID, rt.Globals.NoColor), nil
+						},
+					}
+				}
+				return tui.RunBrowser("Projects", items)
+			}
+
+			active := rt.Config.ProjectID
+			rows := make([][]string, 0, len(page.Items))
+			for _, p := range page.Items {
+				marker := " "
+				if p.ID == active {
+					marker = "*"
+				}
+				rows = append(rows, []string{marker, p.ID, p.Name, formatMillis(p.CreatedAt)})
+			}
+			return renderList(rt, page, output.Table{
+				Columns: []string{"", "ID", "NAME", "CREATED"},
+				Rows:    rows,
+			})
+		},
 	}
-	return rt.Out.RenderTable(output.Table{
-		Columns: []string{"", "ID", "NAME", "CREATED"},
-		Rows:    rows,
-		Raw:     page,
-	})
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newProjectsShowCmd() *cobra.Command {

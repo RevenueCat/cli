@@ -76,7 +76,7 @@ func runFontsList(t *testing.T, extra ...string) (stdout, stderr string, err err
 	root := NewRootCmd("test")
 	root.SetOut(&out)
 	root.SetErr(&errb)
-	args := []string{"fonts", "list", "--no-input", "--api-key", "sk_test", "--project-id", "proj"}
+	args := []string{"fonts", "list", "--limit", "1", "--no-input", "--api-key", "sk_test", "--project-id", "proj"}
 	root.SetArgs(append(args, extra...))
 	err = root.ExecuteContext(context.Background())
 	return out.String(), errb.String(), err

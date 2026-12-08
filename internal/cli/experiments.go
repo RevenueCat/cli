@@ -30,12 +30,12 @@ func newExperimentsCmd() *cobra.Command {
 }
 
 func newExperimentsListCmd() *cobra.Command {
-	var status, cursor string
-	var limit int
+	var status string
+	var opts api.ListOptions
 	cmd := &cobra.Command{
 		Use:     "list",
 		Short:   "List experiments",
-		Long:    "Returns one page of experiments. Variants and the ITERATION number are from each experiment's current iteration. Use --limit to set the page size and --cursor for the next page. JSON includes next_page.",
+		Long:    "Variants and the ITERATION number are from each experiment's current iteration. Use --limit for more than the default and --cursor to continue; JSON includes pagination.next_cursor.",
 		Example: "  rc experiments list --status running\n  rc experiments list --cursor exp123 --json",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -48,7 +48,7 @@ func newExperimentsListCmd() *cobra.Command {
 				return err
 			}
 			page, err := client.Experiments.List(cmd.Context(), projectID, api.ListExperimentsOptions{
-				Status: status, ListOptions: api.ListOptions{Limit: limit, StartingAfter: cursor},
+				Status: status, ListOptions: opts,
 			})
 			if err != nil {
 				return err
@@ -94,19 +94,14 @@ func newExperimentsListCmd() *cobra.Command {
 				}
 				rows = append(rows, row)
 			}
-			if err := rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: columns,
-				Rows:    rows, Raw: page,
-			}); err != nil {
-				return err
-			}
-			hintMoreResults(rt, page)
-			return nil
+				Rows:    rows,
+			})
 		},
 	}
 	cmd.Flags().StringVar(&status, "status", "", "filter by draft, running, paused, or stopped")
-	cmd.Flags().IntVar(&limit, "limit", 20, "maximum experiments to return (1–100)")
-	cmd.Flags().StringVar(&cursor, "cursor", "", "item ID to start after (pagination)")
+	addListFlags(cmd, &opts)
 	return cmd
 }
 

@@ -64,10 +64,10 @@ func newAudiencesListCmd() *cobra.Command {
 			for _, a := range page.Items {
 				rows = append(rows, []string{a.ID, a.Name, audienceRulesSummary(a.Rules), formatMillis(int64(a.CreatedAt))})
 			}
-			return rt.Out.RenderTable(output.Table{
+			// The audiences endpoint returns every audience in one response, so there are no paging flags.
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "NAME", "RULES", "CREATED"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}

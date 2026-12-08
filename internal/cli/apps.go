@@ -54,6 +54,7 @@ client apps configure with.`,
 func newAppsListCmd() *cobra.Command {
 	var bundleID, packageName string
 	var allProjects bool
+	var opts api.ListOptions
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List apps",
@@ -102,7 +103,11 @@ names.`,
 				if err != nil {
 					return err
 				}
-				page, err = client.Apps.List(cmd.Context(), projectID, api.ListOptions{All: true})
+				if filtered {
+					// A store-identifier filter is a lookup: it must see every app, not one page.
+					opts = api.ListOptions{All: true}
+				}
+				page, err = client.Apps.List(cmd.Context(), projectID, opts)
 				if err != nil {
 					return err
 				}
@@ -147,10 +152,9 @@ names.`,
 				}
 				rows = append(rows, row)
 			}
-			if err := rt.Out.RenderTable(output.Table{
+			if err := renderList(rt, page, output.Table{
 				Columns: columns,
 				Rows:    rows,
-				Raw:     page,
 			}); err != nil {
 				return err
 			}
@@ -162,6 +166,12 @@ names.`,
 	cmd.Flags().StringVar(&packageName, "package-name", "", "only apps with this Play Store / Amazon package name")
 	cmd.Flags().BoolVar(&allProjects, "all-projects", false, "list apps across every project, not just the active one")
 	cmd.MarkFlagsMutuallyExclusive("bundle-id", "package-name")
+	addListFlags(cmd, &opts)
+	for _, filter := range []string{"all-projects", "bundle-id", "package-name"} {
+		for _, page := range []string{"limit", "cursor"} {
+			cmd.MarkFlagsMutuallyExclusive(filter, page)
+		}
+	}
 	return cmd
 }
 

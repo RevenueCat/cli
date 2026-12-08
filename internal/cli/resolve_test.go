@@ -20,3 +20,15 @@ func TestPickerPageOverflowsWhenTruncated(t *testing.T) {
 		t.Fatalf("err = %v, want passthrough", err)
 	}
 }
+
+func TestPromptIDTitleUsesTheRightArticle(t *testing.T) {
+	for noun, want := range map[string]string{
+		"offering": "1,000+ offerings — enter an offering ID",
+		"app":      "1,000+ apps — enter an app ID",
+		"product":  "1,000+ products — enter a product ID",
+	} {
+		if got := promptIDTitle(noun); got != want {
+			t.Errorf("promptIDTitle(%q) = %q, want %q", noun, got, want)
+		}
+	}
+}

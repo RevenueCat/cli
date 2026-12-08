@@ -56,18 +56,13 @@ func newFlowsListCmd() *cobra.Command {
 			for _, f := range page.Items {
 				rows = append(rows, []string{f.ID, f.Name, f.Type, flowPublishState(f), formatMillis(int64(f.CreatedAt))})
 			}
-			if err := rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "NAME", "TYPE", "PUBLISHED", "CREATED"},
 				Rows:    rows,
-				Raw:     page,
-			}); err != nil {
-				return err
-			}
-			hintMoreResults(rt, page)
-			return nil
+			})
 		},
 	}
-	addListPaginationFlags(cmd, &opts.ListOptions)
+	addListFlags(cmd, &opts.ListOptions)
 	cmd.Flags().StringSliceVar(&opts.Type, "type", nil, "only these types: paywall, web-funnel, general (repeatable)")
 	cmd.Flags().StringSliceVar(&opts.ExcludeType, "exclude-type", nil, "every type except these (repeatable)")
 	cmd.MarkFlagsMutuallyExclusive("type", "exclude-type")

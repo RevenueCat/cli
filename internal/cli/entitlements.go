@@ -121,7 +121,8 @@ Confirmation: no prompt.`,
 }
 
 func newEntitlementsProductsCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "products [id]",
 		Short: "List Products attached to an Entitlement",
 		Long: `Lists the Products whose purchase grants this Entitlement. Omit the ID in
@@ -145,7 +146,7 @@ a terminal to pick from a list.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Entitlements.ListProducts(cmd.Context(), projectID, entID, api.ListOptions{})
+			page, err := client.Entitlements.ListProducts(cmd.Context(), projectID, entID, opts)
 			if err != nil {
 				return err
 			}
@@ -153,13 +154,14 @@ a terminal to pick from a list.`,
 			for _, p := range page.Items {
 				rows = append(rows, []string{p.ID, derefStr(p.DisplayName), p.StoreIdentifier, string(p.Type)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "DISPLAY NAME", "STORE ID", "TYPE"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newEntitlementsAttachCmd() *cobra.Command {
@@ -227,7 +229,8 @@ longer grants it. The first argument accepts an Entitlement ID or lookup key.`,
 }
 
 func newEntitlementsListCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List Entitlements",
 		Long:  `Lists the Entitlements in the active project, with each lookup key and display name.`,
@@ -243,7 +246,7 @@ func newEntitlementsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Entitlements.List(cmd.Context(), projectID, api.ListOptions{})
+			page, err := client.Entitlements.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}
@@ -261,13 +264,14 @@ func newEntitlementsListCmd() *cobra.Command {
 			for _, e := range page.Items {
 				rows = append(rows, []string{e.ID, e.LookupKey, e.DisplayName, formatMillis(e.CreatedAt)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newEntitlementsShowCmd() *cobra.Command {

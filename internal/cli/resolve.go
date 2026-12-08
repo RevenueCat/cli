@@ -79,11 +79,19 @@ func pickID(rt *Runtime, noun string, fetch func() ([]PickerItem, error), standa
 	return selectID(rt, noun, items, defaultID)
 }
 
+func promptIDTitle(noun string) string {
+	article := "a"
+	if strings.ContainsRune("aeiou", rune(noun[0])) {
+		article = "an"
+	}
+	return fmt.Sprintf("%s+ %ss — enter %s %s ID", api.Thousands(api.MaxListLimit), noun, article, noun)
+}
+
 // promptID asks for an ID by typing it; the value is not validated here.
 func promptID(noun string) (string, error) {
 	var id string
 	in := huh.NewInput().
-		Title(fmt.Sprintf("%s+ %ss — enter a %s ID", api.Thousands(api.MaxListLimit), noun, noun)).
+		Title(promptIDTitle(noun)).
 		Value(&id).
 		Validate(tui.Required(noun + " ID"))
 	if err := tui.Form(false).Field(in).Run(); err != nil {

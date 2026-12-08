@@ -39,7 +39,8 @@ has a name and a delivery URL, scoped to the project.`,
 }
 
 func newWebhooksListCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List webhooks",
 		Long:  `Lists the webhook integrations configured for the project, with each delivery URL and environment.`,
@@ -55,7 +56,7 @@ func newWebhooksListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Webhooks.List(cmd.Context(), projectID, api.ListOptions{})
+			page, err := client.Webhooks.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}
@@ -72,13 +73,14 @@ func newWebhooksListCmd() *cobra.Command {
 			for _, w := range page.Items {
 				rows = append(rows, []string{w.ID, w.Name, w.URL, derefStr(w.Environment), formatMillis(w.CreatedAt)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "NAME", "URL", "ENVIRONMENT", "CREATED"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 // ── browser helpers ──────────────────────────────────────────────────────────

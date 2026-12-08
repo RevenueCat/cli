@@ -14,7 +14,7 @@ func newExperimentsIterationsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "iterations [id]",
 		Short:   "List an experiment's iterations",
-		Long:    "Lists an experiment's iterations, newest first, with the changes from the previous iteration. A new iteration starts when a variant is added or removed, or when the audience changes. Each iteration has its own results. Pass an iteration ID to show or results with --iteration. An experiment without iterations has an empty list. Use --limit to set the page size and --cursor for the next page.",
+		Long:    "Lists an experiment's iterations, newest first, with the changes from the previous iteration. A new iteration starts when a variant is added or removed, or when the audience changes. Each iteration has its own results. Pass an iteration ID to show or results with --iteration. An experiment without iterations has an empty list. Use --limit for more than the default and --cursor to continue.",
 		Example: "  rc experiments iterations exp123\n  rc experiments iterations exp123 --json",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -51,20 +51,19 @@ func newExperimentsIterationsCmd() *cobra.Command {
 			if opts.StartingAfter == "" {
 				empty = "This experiment has no iterations."
 			}
-			if err := rt.Out.RenderTable(output.Table{
+			if err := renderList(rt, page, output.Table{
 				Columns: []string{"ITERATION", "ID", "STARTED", "ENDED", "CHANGES"},
-				Rows:    rows, Raw: page, Empty: empty,
+				Rows:    rows, Empty: empty,
 			}); err != nil {
 				return err
 			}
 			if len(rows) > 0 {
 				rt.Out.Hint("rc experiments results " + output.SanitizeLine(id) + " --iteration <iteration-id>")
 			}
-			hintMoreResults(rt, page)
 			return nil
 		},
 	}
-	addListPaginationFlags(cmd, &opts)
+	addListFlags(cmd, &opts)
 	return cmd
 }
 

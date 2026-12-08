@@ -62,7 +62,8 @@ func newPurchasesShowCmd() *cobra.Command {
 }
 
 func newPurchasesEntitlementsCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:     "entitlements <id>",
 		Short:   "List Entitlements granted by a Purchase",
 		Long:    `Lists the Entitlements a Non-Subscription Purchase grants the Customer — lifetime access, for example.`,
@@ -78,7 +79,7 @@ func newPurchasesEntitlementsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Purchases.Entitlements(cmd.Context(), projectID, args[0], api.ListOptions{})
+			page, err := client.Purchases.Entitlements(cmd.Context(), projectID, args[0], opts)
 			if err != nil {
 				return err
 			}
@@ -86,13 +87,14 @@ func newPurchasesEntitlementsCmd() *cobra.Command {
 			for _, e := range page.Items {
 				rows = append(rows, []string{e.ID, e.LookupKey, e.DisplayName})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "LOOKUP KEY", "DISPLAY NAME"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newPurchasesRefundCmd() *cobra.Command {
