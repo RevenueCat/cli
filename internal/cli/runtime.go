@@ -121,6 +121,9 @@ func (r *Runtime) API() (*api.Client, error) {
 		BaseURL:          baseURL,
 		UserAgent:        userAgent(r.Globals.Version),
 		ExtraHeaders:     requestHeaders(r.Globals),
+		OnRetry: func(wait time.Duration) {
+			r.Out.Info(fmt.Sprintf("Rate limited, retrying in %s…", wait))
+		},
 	})
 	return r.client, nil
 }

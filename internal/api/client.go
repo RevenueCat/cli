@@ -34,6 +34,8 @@ type Options struct {
 	HTTPClient       *http.Client
 	UserAgent        string
 	ExtraHeaders     http.Header
+	// OnRetry is called before sleeping ahead of a retry of a rate-limited (429) request.
+	OnRetry func(wait time.Duration)
 }
 
 type cacheEntry struct {
@@ -89,10 +91,14 @@ func NewClient(opts Options) *Client {
 		// user input; this is the last-resort guard.
 		u, _ = url.Parse(DefaultBaseURL)
 	}
-	hc := opts.HTTPClient
-	if hc == nil {
-		hc = &http.Client{Timeout: 30 * time.Second}
+	hc := &http.Client{Timeout: 30 * time.Second}
+	if opts.HTTPClient != nil {
+		hc = opts.HTTPClient
 	}
+	// Copy so the caller's client keeps its own transport.
+	wrapped := *hc
+	wrapped.Transport = &retryTransport{base: hc.Transport, sleep: sleepCtx, onRetry: opts.OnRetry}
+	hc = &wrapped
 	ua := opts.UserAgent
 	if ua == "" {
 		ua = "revenuecat-cli/dev"
@@ -130,11 +136,11 @@ func NewClient(opts Options) *Client {
 func (c *Client) do(ctx context.Context, method, path string, body, out any) error {
 	var rdr io.Reader
 	if body != nil {
-		b, err := json.Marshal(body)
+		payload, err := json.Marshal(body)
 		if err != nil {
 			return err
 		}
-		rdr = bytes.NewReader(b)
+		rdr = bytes.NewReader(payload)
 	}
 
 	urlStr, err := c.buildURL(path)
@@ -148,7 +154,7 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any) err
 	req.Header.Set("Authorization", "Bearer "+c.apiKey)
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", c.userAgent)
-	if body != nil {
+	if rdr != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
 	httpx.Apply(req, c.extraHeaders)
