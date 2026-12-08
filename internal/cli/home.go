@@ -38,7 +38,6 @@ var homeMap = []homeGroup{
 	}},
 	{"ai", [][2]string{
 		{"rc skills install", "AI workflows for coding agents"},
-		{"rc rico", "ask RevenueCat's AI ✨"},
 	}},
 }
 

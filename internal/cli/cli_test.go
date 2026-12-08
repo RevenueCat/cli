@@ -538,6 +538,17 @@ func TestUnknownCommand_ReturnsUsageError(t *testing.T) {
 	}
 }
 
+func TestRicoChatCommandRemoved(t *testing.T) {
+	for _, args := range [][]string{
+		{"rico", "--json"},
+		{"schema", "rico"},
+	} {
+		if _, _, err := runCmd(t, args...); err == nil || !strings.Contains(err.Error(), `unknown command "rico"`) {
+			t.Errorf("rc %v: want unknown command error, got %v", args, err)
+		}
+	}
+}
+
 func TestSchema_IncludesPositionalArgs(t *testing.T) {
 	out, _, err := runCmd(t, "schema", "entitlements", "attach", "--json")
 	if err != nil {

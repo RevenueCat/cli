@@ -25,13 +25,16 @@ func newSchemaCmd(root *cobra.Command) *cobra.Command {
 Always emits JSON regardless of --json (the command is purely informational).
 Use this from an agent rather than scraping the human --help output.`,
 		Example: `  rc schema apps create
-  rc schema rico`,
+  rc schema paywalls generate`,
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
-			target, _, err := root.Find(args)
+			target, remaining, err := root.Find(args)
 			if err != nil {
 				return err
+			}
+			if len(remaining) > 0 {
+				return &unknownSubcommandError{parent: target.CommandPath(), name: remaining[0]}
 			}
 			return rt.Out.RenderJSON(commandSchema(target))
 		},

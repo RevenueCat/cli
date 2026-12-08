@@ -1,17 +1,20 @@
 package cli_test
 
 import (
+	"bytes"
 	"strings"
 	"testing"
+
+	"github.com/revenuecat/cli/internal/cli"
 )
 
 func TestSubcommandHelp_CollapsesGlobalFlags(t *testing.T) {
-	out, _, err := runCmd(t, "rico", "--help", "--no-color")
+	out, _, err := runCmd(t, "products", "--help", "--no-color")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"Available Commands:", "conversations",
+		"Available Commands:", "prices",
 		"Global flags: ", "--api-key", "--json",
 		"Run `rc --help` for what each global flag does.",
 	} {
@@ -28,13 +31,21 @@ func TestSubcommandHelp_CollapsesGlobalFlags(t *testing.T) {
 }
 
 func TestNestedSubcommandHelp_KeepsMidLevelInheritedFlags(t *testing.T) {
-	// rico conversations' persistent --base-url is inherited but isn't a root global
-	out, _, err := runCmd(t, "rico", "conversations", "show", "--help", "--no-color")
+	root := cli.NewRootCmd("test")
+	prices, _, err := root.Find([]string{"products", "prices"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, "--base-url") || !strings.Contains(out, "Rico endpoint") {
-		t.Fatalf("nested help dropped the mid-level inherited --base-url description:\n%s", out)
+	prices.PersistentFlags().String("storefront", "", "price storefront")
+	var stdout bytes.Buffer
+	root.SetOut(&stdout)
+	root.SetArgs([]string{"products", "prices", "set", "--help", "--no-color"})
+	if err := root.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	out := stdout.String()
+	if !strings.Contains(out, "--storefront") || !strings.Contains(out, "price storefront") {
+		t.Fatalf("nested help dropped the mid-level inherited flag description:\n%s", out)
 	}
 	if !strings.Contains(out, "Inherited flags:") {
 		t.Fatalf("mid-level inherited flags need a header, not an unlabeled block:\n%s", out)

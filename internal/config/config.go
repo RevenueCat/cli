@@ -640,7 +640,7 @@ func Save(profile string, cfg *Config) error {
 }
 
 // statePath returns the path of a named auxiliary state file stored beside
-// the profile files (e.g. the last Rico conversation per profile).
+// the profile files, such as the record of whether the skills hint was shown.
 func statePath(profile, name string) (string, error) {
 	pname := ProfileName(profile)
 	if err := validateProfileName(pname); err != nil {

@@ -75,9 +75,6 @@ linters:
       - path: internal/cli/projects\.go$
         linters:
           - forbidigo
-      - path: internal/cli/rico\.go$
-        linters:
-          - forbidigo
       - path: internal/cli/setup\.go$
         linters:
           - forbidigo
