@@ -159,8 +159,9 @@ func newSubsManagementURLCmd() *cobra.Command {
 
 func newSubsCancelCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "cancel <id>",
-		Short: "Cancel a Subscription",
+		Use:         "cancel <id>",
+		Annotations: requiresConfirmation(),
+		Short:       "Cancel a Subscription",
 		Long: `Cancels a subscription so it stops renewing at the end of the current period.
 Web Billing only — App Store and Play Store subscriptions must be
 cancelled through the store.
@@ -232,8 +233,9 @@ outage, say. Entitlement access lasts through the new period end.`,
 
 func newSubsRefundCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "refund <id>",
-		Short: "Refund a Subscription's latest payment",
+		Use:         "refund <id>",
+		Annotations: requiresConfirmation(),
+		Short:       "Refund a Subscription's latest payment",
 		Long: `Refunds the most recent payment on a subscription and emits a CANCELLATION.
 Only Google Play and Web Billing purchases can be refunded directly;
 App Store refunds must be issued through Apple. The refund immediately

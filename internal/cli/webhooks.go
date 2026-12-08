@@ -220,8 +220,9 @@ func newWebhooksUpdateCmd() *cobra.Command {
 
 func newWebhooksDeleteCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "delete [id]",
-		Short: "Delete a webhook",
+		Use:         "delete [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Delete a webhook",
 		Long: `Permanently deletes a webhook integration. Future events stop being
 delivered to the configured URL.
 

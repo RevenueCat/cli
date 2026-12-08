@@ -96,8 +96,9 @@ func newPurchasesEntitlementsCmd() *cobra.Command {
 
 func newPurchasesRefundCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "refund <id>",
-		Short: "Refund a Non-Subscription Purchase",
+		Use:         "refund <id>",
+		Annotations: requiresConfirmation(),
+		Short:       "Refund a Non-Subscription Purchase",
 		Long: `Refunds a Non-Subscription Purchase and emits a CANCELLATION, removing any
 Entitlement access it granted. Only Google Play and Web Billing
 purchases can be refunded directly; App Store refunds must be issued through

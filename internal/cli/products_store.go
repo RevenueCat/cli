@@ -83,8 +83,9 @@ func newProductsStoreSyncCmd() *cobra.Command {
 	var planOnly bool
 	var timeout time.Duration
 	cmd := &cobra.Command{
-		Use:   "sync [app-id]",
-		Short: "Gather desired state, review its plan, and optionally apply it",
+		Use:         "sync [app-id]",
+		Annotations: requiresConfirmationWhen("Only when the plan has changes to apply; skipped with --plan-only."),
+		Short:       "Gather desired state, review its plan, and optionally apply it",
 		Long: `Runs the complete human workflow in one rc process: gather desired state
 interactively or from CSV/JSON, persist it as a RevenueCat plan, wait for its
 diff, display warnings, and ask before applying the exact plan to the store
@@ -224,8 +225,9 @@ func newProductsStoreShowCmd() *cobra.Command {
 func newProductsStoreApplyCmd() *cobra.Command {
 	var timeout time.Duration
 	cmd := &cobra.Command{
-		Use:   "apply <plan-id>",
-		Short: "Apply an already-reviewed Product store-state plan",
+		Use:         "apply <plan-id>",
+		Annotations: requiresConfirmationWhen("Only when the plan has changes to apply."),
+		Short:       "Apply an already-reviewed Product store-state plan",
 		Long: `Fetches the persisted plan, displays its exact diff and warnings, and
 applies it to the store after confirmation. Automation must
 pass --yes. This command never reconstructs desired state from a local file; it
@@ -276,8 +278,9 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 
 func newProductsStoreDiscardCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "discard <plan-id>",
-		Short: "Discard a Product store-state plan without applying it",
+		Use:         "discard <plan-id>",
+		Annotations: requiresConfirmation(),
+		Short:       "Discard a Product store-state plan without applying it",
 		Long: `Discards a persisted plan so it can no longer be applied. Nothing is
 written to the store.
 

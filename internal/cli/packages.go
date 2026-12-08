@@ -259,8 +259,9 @@ func newPackagesUpdateCmd() *cobra.Command {
 
 func newPackagesDeleteCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "delete [package-id]",
-		Short: "Delete a Package",
+		Use:         "delete [package-id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Delete a Package",
 		Long: `Permanently deletes a Package from its Offering. Omit the ID in a terminal
 to pick from a list.
 

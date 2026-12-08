@@ -31,6 +31,18 @@ the code when adding/renaming a command.
      still present in `rc commands` / `rc schema` marked `"experimental": true`
      so agents can detect it and choose to skip it. Still runnable.
    Hidden never means disabled — a skill naming an experimental command still works.
+10. **Consent is discoverable before running.** Every command that asks
+    through `confirmOrAbort` carries the `requires_confirmation` annotation,
+    shown in `rc commands --json` / `rc schema` as `"requires_confirmation":
+    true`. It means the command *may* stop at the consent gate: under
+    `--no-input`, or `--json` without `--yes`, it refuses before acting. Get
+    human approval, then re-run with `--yes`. Commands that ask only in some
+    cases also carry `"requires_confirmation_reason"` saying when. The name is
+    deliberately not "destructive": publishing and granting are gated too.
+    `TestConfirmationAnnotationMatchesInventory` keeps the annotated set equal
+    to the consent inventory in `destructive_guard_test.go`, and under
+    `go test` `confirmOrAbort` fails any command that reaches it without the
+    annotation.
 
 ## Verified API truths (from `internal/api/testdata/v2/`)
 

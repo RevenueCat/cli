@@ -621,8 +621,9 @@ scope to a single Project.`,
 	}
 
 	del := &cobra.Command{
-		Use:   "delete <id>",
-		Short: "Delete a conversation",
+		Use:         "delete <id>",
+		Annotations: requiresConfirmation(),
+		Short:       "Delete a conversation",
 		Long: `Permanently deletes a conversation and its history.
 
 Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,

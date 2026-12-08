@@ -128,8 +128,9 @@ func newPaywallsListCmd() *cobra.Command {
 
 func newPaywallsPublishCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "publish [id]",
-		Short: "Publish the current Paywall draft",
+		Use:         "publish [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Publish the current Paywall draft",
 		Long: `Publishes the current draft and makes its components available to RevenueCat SDKs.
 
 This changes what customers see. Review the preview screenshot and the
@@ -170,8 +171,9 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 
 func newPaywallsUnpublishCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "unpublish [id]",
-		Short: "Unpublish a Paywall",
+		Use:         "unpublish [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Unpublish a Paywall",
 		Long: `Removes the published paywall so RevenueCat SDKs stop serving it to customers.
 
 Unpublishing can be blocked when the paywall's offering is used by an active experiment.
@@ -211,8 +213,9 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 
 func newPaywallsAttachCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "attach [paywall-id] [offering-id]",
-		Short: "Attach a Paywall to an Offering",
+		Use:         "attach [paywall-id] [offering-id]",
+		Annotations: requiresConfirmationWhen("Only when the paywall is published."),
+		Short:       "Attach a Paywall to an Offering",
 		Long: `Attaches a paywall to an offering, or moves it from its current offering.
 
 An offering holds one paywall: attach fails if the target offering already
@@ -416,8 +419,9 @@ builder URL instead — show returns metadata, not visuals.`,
 func newPaywallsDeleteCmd() *cobra.Command {
 	var force bool
 	cmd := &cobra.Command{
-		Use:   "delete [id]",
-		Short: "Delete a Paywall",
+		Use:         "delete [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Delete a Paywall",
 		Long: `Permanently deletes a paywall.
 
 Reversibility: irreversible. Recreate the paywall if it is deleted.

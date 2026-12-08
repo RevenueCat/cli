@@ -77,7 +77,11 @@ Every command must support both:
    core guided flows plus the basics). Mark it `surface: "punted"` if it isn't
    DX-tested enough to expose to agents yet. The split is by output channel:
    `--help` is scoped, schema is full, so agent discovery never breaks.
-3. Then follow the mechanical pattern below.
+3. If it asks consent, use `confirmOrAbort`, annotate it with
+   `requiresConfirmation()` (or `requiresConfirmationWhen(reason)` for a
+   conditional gate), and add a row to `consentGuardCases` in
+   `internal/cli/destructive_guard_test.go`.
+4. Then follow the mechanical pattern below.
 
 ## Adding a new resource (mechanical pattern)
 

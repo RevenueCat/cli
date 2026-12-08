@@ -138,8 +138,9 @@ func lastN(s string, n int) string {
 
 func newProfilesDeleteCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "delete <name>",
-		Short: "Delete a profile",
+		Use:         "delete <name>",
+		Annotations: requiresConfirmation(),
+		Short:       "Delete a profile",
 		Long: `Removes the profile's config file from disk. If the deleted profile was
 active, the .active pointer is cleared and subsequent commands fall back to
 "default".

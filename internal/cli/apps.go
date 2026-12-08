@@ -476,8 +476,9 @@ func newAppsUpdateCmd() *cobra.Command {
 
 func newAppsDeleteCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "delete [id]",
-		Short: "Delete an app",
+		Use:         "delete [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Delete an app",
 		Long: `Permanently deletes an app from the project. Disconnects RevenueCat
 from the underlying store integration; existing customer data is retained
 but no longer associated with this app.
