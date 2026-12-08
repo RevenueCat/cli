@@ -4534,6 +4534,68 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/offerings/{offering_id}/actions/duplicate:
+    post:
+      summary: Duplicate an offering
+      operationId: duplicate-offering
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:offerings:read_write
+      - project_configuration:packages:read_write
+      tags:
+      - Offering
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: offering_id
+        description: ID of the offering
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: ofrnge1a2b3c4d5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DuplicateOfferingRequest'
+      responses:
+        '201':
+          description: Success. The offering was duplicated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offering'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'Duplicates an offering and its related entities into a new, non-current
+        offering in the same project:
+
+        - Packages (attaching the same existing products, not creating new products).
+
+        - The attached paywall, copied as a new unpublished draft (unless `include_paywall`
+        is false, in which case the new offering won''t be attached to any paywall).
+        By default the paywall''s current draft is copied; set `source_paywall_version`
+        to `published` to copy its currently published version instead. Workflow-generated
+        paywalls are never copied.
+
+        - RC Billing Checkout Configuration, if the source offering has one (unless
+        `include_paywall` is false). This endpoint requires the following permission(s):
+        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:packages:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/offerings/{offering_id}/actions/unarchive:
     post:
       summary: Unarchive an offering
@@ -9533,9 +9595,12 @@ components:
       properties:
         type:
           type: string
-          description: Flow type.
+          description: 'Flow type: `paywall` for an in-app paywall, `general` for
+            an in-app Flow such as an onboarding that a targeting rule serves, `web-funnel`
+            for a web funnel.'
           example: web-funnel
           enum:
+          - paywall
           - web-funnel
           - general
           default: general
@@ -10558,6 +10623,52 @@ components:
           minLength: 1
           maxLength: 1500
           example: Onboarding Copy
+    DuplicateOfferingRequest:
+      type: object
+      required:
+      - lookup_key
+      - display_name
+      properties:
+        lookup_key:
+          description: The custom identifier of the duplicated offering
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: default
+        display_name:
+          description: The display name of the duplicated offering
+          type: string
+          minLength: 1
+          maxLength: 1500
+          example: The standard set of packages
+        include_paywall:
+          description: 'When true (the default), the source offering''s paywall is
+            copied as a new unpublished draft and its RC Billing checkout configuration
+            is duplicated. When false, only the packages are duplicated: the new offering
+            is not attached to a paywall and the checkout configuration is not copied.'
+          type: boolean
+          default: true
+          example: true
+        paywall_name:
+          description: Optional name for the duplicated paywall. Must be omitted when
+            `include_paywall` is false, since no paywall is duplicated in that case.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: Main Paywall Copy
+        source_paywall_version:
+          description: 'Which version of the source offering''s paywall to duplicate:
+            the current draft (default) or the currently published version. The duplicated
+            paywall is always created as an unpublished draft. Ignored when `include_paywall`
+            is false. Fails with a conflict if `published` is requested and the paywall
+            is not currently published.'
+          type: string
+          enum:
+          - draft
+          - published
+          default: draft
+          example: published
+      additionalProperties: false
     Duration:
       type: string
       description: The duration of the product subscription. This field is only supported

@@ -1809,6 +1809,26 @@ func (c *Client) ArchiveOffering(ctx context.Context, projectID string, offering
 	return &out, nil
 }
 
+// duplicateOfferingPath builds the POST /projects/{project_id}/offerings/{offering_id}/actions/duplicate path.
+func duplicateOfferingPath(projectID string, offeringID string) (string, error) {
+	return buildPath("/projects/%s/offerings/%s/actions/duplicate", pathParam{"project_id", projectID, "string", ""}, pathParam{"offering_id", offeringID, "string", ""})
+}
+
+// Duplicate an offering
+//
+// POST /projects/{project_id}/offerings/{offering_id}/actions/duplicate
+func (c *Client) DuplicateOffering(ctx context.Context, projectID string, offeringID string, body DuplicateOfferingJSONRequestBody) (*Offering, error) {
+	path, err := duplicateOfferingPath(projectID, offeringID)
+	if err != nil {
+		return nil, err
+	}
+	var out Offering
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // unarchiveOfferingPath builds the POST /projects/{project_id}/offerings/{offering_id}/actions/unarchive path.
 func unarchiveOfferingPath(projectID string, offeringID string) (string, error) {
 	return buildPath("/projects/%s/offerings/%s/actions/unarchive", pathParam{"project_id", projectID, "string", ""}, pathParam{"offering_id", offeringID, "string", ""})
