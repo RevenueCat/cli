@@ -50,5 +50,15 @@ func (c *Client) {{$opid}}(ctx context.Context{{genParamArgs .PathParams}}{{if $
 	return c.do(ctx, {{.Method | httpMethodConstant}}, path, {{if $body}}body{{else}}nil{{end}}, nil)
 {{- end}}
 }
+{{- $limit := "" -}}{{- $after := "" -}}
+{{- range .QueryParams}}{{if eq .ParamName "limit"}}{{$limit = .GoName}}{{end}}{{if eq .ParamName "starting_after"}}{{$after = .GoName}}{{end}}{{end}}
+{{- if and $limit $after}}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *{{$opid}}Params) setPage(limit *int, startingAfter *string) {
+	p.{{$limit}} = limit
+	p.{{$after}} = startingAfter
+}
+{{- end}}
 {{end}}
 {{- end}}

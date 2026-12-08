@@ -38,6 +38,12 @@ func (c *Client) ListProjects(ctx context.Context, params *ListProjectsParams) (
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListProjectsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // createProjectPath builds the POST /projects path.
 func createProjectPath() (string, error) {
 	return buildPath("/projects")
@@ -84,6 +90,12 @@ func (c *Client) ListApps(ctx context.Context, projectID string, params *ListApp
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListAppsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // createAppPath builds the POST /projects/{project_id}/apps path.
@@ -283,6 +295,12 @@ func (c *Client) ListAuditLogs(ctx context.Context, projectID string, params *Li
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListAuditLogsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // getChartDataPath builds the GET /projects/{project_id}/charts/{chart_name} path.
 func getChartDataPath(projectID string, chartName GetChartDataParamsChartName) (string, error) {
 	return buildPath("/projects/%s/charts/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"chart_name", chartName, "string", ""})
@@ -376,6 +394,12 @@ func (c *Client) ListCheckpoints(ctx context.Context, projectID string, params *
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListCheckpointsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // getProjectCustomerCenterPath builds the GET /projects/{project_id}/customer_center path.
 func getProjectCustomerCenterPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/customer_center", pathParam{"project_id", projectID, "string", ""})
@@ -457,6 +481,12 @@ func (c *Client) ListCustomers(ctx context.Context, projectID string, params *Li
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListCustomersParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // getCustomerPath builds the GET /projects/{project_id}/customers/{customer_id} path.
@@ -610,6 +640,12 @@ func (c *Client) ListCustomerActiveEntitlements(ctx context.Context, projectID s
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListCustomerActiveEntitlementsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // listCustomerAliasesPath builds the GET /projects/{project_id}/customers/{customer_id}/aliases path.
 func listCustomerAliasesPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/aliases", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -638,6 +674,12 @@ func (c *Client) ListCustomerAliases(ctx context.Context, projectID string, cust
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListCustomerAliasesParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // listCustomerAttributesPath builds the GET /projects/{project_id}/customers/{customer_id}/attributes path.
 func listCustomerAttributesPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/attributes", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -664,6 +706,12 @@ func (c *Client) ListCustomerAttributes(ctx context.Context, projectID string, c
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListCustomerAttributesParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // setCustomerAttributesPath builds the POST /projects/{project_id}/customers/{customer_id}/attributes path.
@@ -714,6 +762,12 @@ func (c *Client) ListCustomerInvoices(ctx context.Context, projectID string, cus
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListCustomerInvoicesParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // listPurchasesPath builds the GET /projects/{project_id}/customers/{customer_id}/purchases path.
 func listPurchasesPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/purchases", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -742,6 +796,12 @@ func (c *Client) ListPurchases(ctx context.Context, projectID string, customerID
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListPurchasesParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // listSubscriptionsPath builds the GET /projects/{project_id}/customers/{customer_id}/subscriptions path.
@@ -774,6 +834,12 @@ func (c *Client) ListSubscriptions(ctx context.Context, projectID string, custom
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListSubscriptionsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // listVirtualCurrenciesBalancesPath builds the GET /projects/{project_id}/customers/{customer_id}/virtual_currencies path.
 func listVirtualCurrenciesBalancesPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/virtual_currencies", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -801,6 +867,12 @@ func (c *Client) ListVirtualCurrenciesBalances(ctx context.Context, projectID st
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListVirtualCurrenciesBalancesParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // createVirtualCurrenciesTransactionPath builds the POST /projects/{project_id}/customers/{customer_id}/virtual_currencies/transactions path.
@@ -884,6 +956,12 @@ func (c *Client) ListEntitlements(ctx context.Context, projectID string, params 
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListEntitlementsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // createEntitlementPath builds the POST /projects/{project_id}/entitlements path.
@@ -1081,6 +1159,12 @@ func (c *Client) GetProductsFromEntitlement(ctx context.Context, projectID strin
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *GetProductsFromEntitlementParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // listExperimentsPath builds the GET /projects/{project_id}/experiments path.
 func listExperimentsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/experiments", pathParam{"project_id", projectID, "string", ""})
@@ -1108,6 +1192,12 @@ func (c *Client) ListExperiments(ctx context.Context, projectID string, params *
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListExperimentsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // createExperimentPath builds the POST /projects/{project_id}/experiments path.
@@ -1306,6 +1396,12 @@ func (c *Client) ListExperimentIterations(ctx context.Context, projectID string,
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListExperimentIterationsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // getExperimentResultsPath builds the GET /projects/{project_id}/experiments/{experiment_id}/results path.
 func getExperimentResultsPath(projectID string, experimentID string) (string, error) {
 	return buildPath("/projects/%s/experiments/%s/results", pathParam{"project_id", projectID, "string", ""}, pathParam{"experiment_id", experimentID, "string", ""})
@@ -1367,6 +1463,12 @@ func (c *Client) ListFlows(ctx context.Context, projectID string, params *ListFl
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListFlowsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // createFlowPath builds the POST /projects/{project_id}/flows path.
@@ -1524,6 +1626,12 @@ func (c *Client) ListFonts(ctx context.Context, projectID string, params *ListFo
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListFontsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // createFontPath builds the POST /projects/{project_id}/fonts path.
 func createFontPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/fonts", pathParam{"project_id", projectID, "string", ""})
@@ -1570,6 +1678,12 @@ func (c *Client) ListWebhookIntegrations(ctx context.Context, projectID string, 
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListWebhookIntegrationsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // createWebhookIntegrationPath builds the POST /projects/{project_id}/integrations/webhooks path.
@@ -1680,6 +1794,12 @@ func (c *Client) ListMediaAssets(ctx context.Context, projectID string, params *
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListMediaAssetsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // createMediaAssetPath builds the POST /projects/{project_id}/media_assets path.
 func createMediaAssetPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/media_assets", pathParam{"project_id", projectID, "string", ""})
@@ -1754,6 +1874,12 @@ func (c *Client) ListOfferings(ctx context.Context, projectID string, params *Li
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListOfferingsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // createOfferingPath builds the POST /projects/{project_id}/offerings path.
@@ -1932,6 +2058,12 @@ func (c *Client) ListPackages(ctx context.Context, projectID string, offeringID 
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListPackagesParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // createPackagesPath builds the POST /projects/{project_id}/offerings/{offering_id}/packages path.
 func createPackagesPath(projectID string, offeringID string) (string, error) {
 	return buildPath("/projects/%s/offerings/%s/packages", pathParam{"project_id", projectID, "string", ""}, pathParam{"offering_id", offeringID, "string", ""})
@@ -2087,6 +2219,12 @@ func (c *Client) GetProductsFromPackage(ctx context.Context, projectID string, p
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *GetProductsFromPackageParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // listPaywallsPath builds the GET /projects/{project_id}/paywalls path.
 func listPaywallsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/paywalls", pathParam{"project_id", projectID, "string", ""})
@@ -2114,6 +2252,12 @@ func (c *Client) ListPaywalls(ctx context.Context, projectID string, params *Lis
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListPaywallsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // createPaywallPath builds the POST /projects/{project_id}/paywalls path.
@@ -2271,6 +2415,12 @@ func (c *Client) ListProducts(ctx context.Context, projectID string, params *Lis
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListProductsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // createProductPath builds the POST /projects/{project_id}/products path.
@@ -2649,6 +2799,12 @@ func (c *Client) ListPurchaseEntitlements(ctx context.Context, projectID string,
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListPurchaseEntitlementsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // listProductStoreStatePlansPath builds the GET /projects/{project_id}/store_state/plans path.
 func listProductStoreStatePlansPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/store_state/plans", pathParam{"project_id", projectID, "string", ""})
@@ -2676,6 +2832,12 @@ func (c *Client) ListProductStoreStatePlans(ctx context.Context, projectID strin
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListProductStoreStatePlansParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // createProductStoreStatePlanPath builds the POST /projects/{project_id}/store_state/plans path.
@@ -2913,6 +3075,12 @@ func (c *Client) ListSubscriptionEntitlements(ctx context.Context, projectID str
 	return &out, nil
 }
 
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListSubscriptionEntitlementsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // getPlayStoreOrAppStoreSubscriptionTransactionsPath builds the GET /projects/{project_id}/subscriptions/{subscription_id}/transactions path.
 func getPlayStoreOrAppStoreSubscriptionTransactionsPath(projectID string, subscriptionID string) (string, error) {
 	return buildPath("/projects/%s/subscriptions/%s/transactions", pathParam{"project_id", projectID, "string", ""}, pathParam{"subscription_id", subscriptionID, "string", ""})
@@ -2941,6 +3109,12 @@ func (c *Client) GetPlayStoreOrAppStoreSubscriptionTransactions(ctx context.Cont
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *GetPlayStoreOrAppStoreSubscriptionTransactionsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // listTargetingRulesPath builds the GET /projects/{project_id}/targeting_rules path.
@@ -2973,6 +3147,12 @@ func (c *Client) ListTargetingRules(ctx context.Context, projectID string, param
 		return nil, err
 	}
 	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListTargetingRulesParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // createTargetingRulePath builds the POST /projects/{project_id}/targeting_rules path.
