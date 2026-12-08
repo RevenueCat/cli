@@ -53,7 +53,8 @@ var consentGuardCases = []struct {
 
 // consentGatedWithoutGuardCase lists commands that reach confirmOrAbort but
 // have no consentGuardCases row yet: they need fixtures, a local config dir or
-// an update seam rather than the shared fake server.
+// an update seam rather than the shared fake server. products store sync makes
+// several writes once approved; its own test covers refusing before the first.
 var consentGatedWithoutGuardCase = []string{
 	"customers simulate-purchase",
 	"offerings set-current",

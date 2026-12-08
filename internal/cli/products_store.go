@@ -120,6 +120,14 @@ each product's live readiness is reported (see rc products store apply --help).`
 			if err != nil {
 				return err
 			}
+			// A run that can't prompt can only apply with --yes. Settle that
+			// before the plan is saved, so a refusal leaves nothing behind.
+			// Interactive runs still ask after the preview.
+			if !planOnly && !rt.CanPrompt() {
+				if err := confirmOrAbort(rt, fmt.Sprintf("Apply a store-state plan for %s to the connected stores?", app.ID)); err != nil {
+					return err
+				}
+			}
 			plan, err := createAndWaitForStoreStatePlan(cmd.Context(), rt, client, projectID, states, timeout)
 			if err != nil {
 				return err
