@@ -464,6 +464,11 @@ func newOfferingsShowCmd() *cobra.Command {
 	}
 }
 
+const (
+	offeringLookupKeyHint   = "Identifier apps use to fetch this Offering, e.g. premium_v2. Unique in the project; can't be changed later."
+	offeringDisplayNameHint = "Label shown in the dashboard. Unique in the project."
+)
+
 func newOfferingsCreateCmd() *cobra.Command {
 	var lookupKey, displayName string
 	cmd := &cobra.Command{
@@ -480,8 +485,8 @@ interactively.`,
 				return err
 			}
 			if err := tui.Form(rt.Globals.NoInput).
-				Field(huh.NewInput().Title("Lookup key").Value(&lookupKey).Validate(tui.Required("lookup key"))).
-				Field(huh.NewInput().Title("Display name").Value(&displayName).Validate(tui.Required("display name"))).
+				Field(huh.NewInput().Title("Lookup key").Description(offeringLookupKeyHint).Value(&lookupKey).Validate(tui.Required("lookup key"))).
+				Field(huh.NewInput().Title("Display name").Description(offeringDisplayNameHint).Value(&displayName).Validate(tui.Required("display name"))).
 				Run(); err != nil {
 				return err
 			}
@@ -499,8 +504,8 @@ interactively.`,
 			return rt.Out.Render(o)
 		},
 	}
-	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key (required)")
-	cmd.Flags().StringVar(&displayName, "display-name", "", "display name (required)")
+	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "identifier apps use to fetch the Offering; unique, can't be changed (required)")
+	cmd.Flags().StringVar(&displayName, "display-name", "", "label shown in the dashboard; unique (required)")
 	return cmd
 }
 
@@ -538,8 +543,8 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 				return err
 			}
 			if err := tui.Form(rt.Globals.NoInput).
-				Field(huh.NewInput().Title("Lookup key").Value(&lookupKey).Validate(tui.Required("lookup key"))).
-				Field(huh.NewInput().Title("Display name").Value(&displayName).Validate(tui.Required("display name"))).
+				Field(huh.NewInput().Title("Lookup key").Description(offeringLookupKeyHint).Value(&lookupKey).Validate(tui.Required("lookup key"))).
+				Field(huh.NewInput().Title("Display name").Description(offeringDisplayNameHint).Value(&displayName).Validate(tui.Required("display name"))).
 				Run(); err != nil {
 				return err
 			}
@@ -558,8 +563,8 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 			return rt.Out.Render(o)
 		},
 	}
-	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key of the copy (required)")
-	cmd.Flags().StringVar(&displayName, "display-name", "", "display name of the copy (required)")
+	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "identifier apps use to fetch the copy; unique, can't be changed (required)")
+	cmd.Flags().StringVar(&displayName, "display-name", "", "label of the copy shown in the dashboard; unique (required)")
 	cmd.Flags().BoolVar(&noPaywall, "no-paywall", false, "copy only the Packages, not the paywall")
 	cmd.Flags().StringVar(&paywallName, "paywall-name", "", "name of the copied paywall (default: \"<source name> (copy)\")")
 	cmd.MarkFlagsMutuallyExclusive("no-paywall", "paywall-name")
