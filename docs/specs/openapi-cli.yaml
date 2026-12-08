@@ -11475,19 +11475,23 @@ components:
         lower:
           description: Lower bound of the interval.
           type: number
+          format: double
           example: 0.041
         median:
           description: Median of the posterior distribution.
           type: number
+          format: double
           example: 0.052
         upper:
           description: Upper bound of the interval.
           type: number
+          format: double
           example: 0.064
         credibility:
           description: Probability mass the interval covers. `0.95` means a 95% credible
             interval.
           type: number
+          format: double
           example: 0.95
       additionalProperties: true
     ExperimentResultsSection:
@@ -11620,6 +11624,7 @@ components:
           type:
           - number
           - 'null'
+          format: double
           example: 146
         change:
           description: Percentage change of this variant against control. Set on every
@@ -11628,6 +11633,7 @@ components:
           type:
           - number
           - 'null'
+          format: double
           example: -16.57
         credible_interval:
           description: Credible interval on the rate itself. Only set for supported
@@ -11674,7 +11680,7 @@ components:
           type:
           - number
           - 'null'
-          format: float
+          format: double
           example: 0.27
         chance_to_win_status:
           description: Status for chance_to_win computation. `ok` means computed successfully;
@@ -11692,7 +11698,7 @@ components:
           type:
           - number
           - 'null'
-          format: float
+          format: double
           example: 0.12
         credible_interval_upper:
           description: Upper bound of the equal-tailed credible interval for the conversion
@@ -11700,7 +11706,7 @@ components:
           type:
           - number
           - 'null'
-          format: float
+          format: double
           example: 0.18
         credible_interval_status:
           description: Status for credible interval computation. `ok` means computed
@@ -11718,7 +11724,7 @@ components:
           type:
           - number
           - 'null'
-          format: float
+          format: double
           example: -0.05
         lift_credible_interval_upper:
           description: Upper bound of the equal-tailed 95% credible interval for the
@@ -11727,7 +11733,7 @@ components:
           type:
           - number
           - 'null'
-          format: float
+          format: double
           example: 0.22
         lift_credible_interval_status:
           description: Status for lift credible interval computation. `ok` means computed
