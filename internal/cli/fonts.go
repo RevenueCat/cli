@@ -72,7 +72,7 @@ func newFontsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Fonts.List(cmd.Context(), projectID, &opts)
+			page, err := client.Fonts.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}

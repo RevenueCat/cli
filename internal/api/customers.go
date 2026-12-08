@@ -6,28 +6,33 @@ import (
 
 type CustomersService struct{ c *Client }
 
-type ListCustomersOptions = ListOptions
-
-func (s *CustomersService) List(ctx context.Context, projectID string, opts *ListCustomersOptions) (*Page[Customer], error) {
-	limit, after := opts.cursor()
-	return s.c.ListCustomers(ctx, projectID, &ListCustomersParams{Limit: limit, StartingAfter: after})
+func (s *CustomersService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[Customer], error) {
+	return listPages(ctx, opts, &ListCustomersParams{}, func(ctx context.Context, p *ListCustomersParams) (*Page[Customer], error) {
+		return s.c.ListCustomers(ctx, projectID, p)
+	})
 }
 
 func (s *CustomersService) Get(ctx context.Context, projectID, customerID string) (*Customer, error) {
 	return s.c.GetCustomer(ctx, projectID, customerID, nil)
 }
 
-func (s *CustomersService) Subscriptions(ctx context.Context, projectID, customerID string) (*Page[Subscription], error) {
-	return s.c.ListSubscriptions(ctx, projectID, customerID, nil)
+func (s *CustomersService) Subscriptions(ctx context.Context, projectID, customerID string, opts ListOptions) (*Page[Subscription], error) {
+	return listPages(ctx, opts, &ListSubscriptionsParams{}, func(ctx context.Context, p *ListSubscriptionsParams) (*Page[Subscription], error) {
+		return s.c.ListSubscriptions(ctx, projectID, customerID, p)
+	})
 }
 
-func (s *CustomersService) Purchases(ctx context.Context, projectID, customerID string) (*Page[Purchase], error) {
-	return s.c.ListPurchases(ctx, projectID, customerID, nil)
+func (s *CustomersService) Purchases(ctx context.Context, projectID, customerID string, opts ListOptions) (*Page[Purchase], error) {
+	return listPages(ctx, opts, &ListPurchasesParams{}, func(ctx context.Context, p *ListPurchasesParams) (*Page[Purchase], error) {
+		return s.c.ListPurchases(ctx, projectID, customerID, p)
+	})
 }
 
 // ActiveEntitlements is also embedded in the customer GET response.
-func (s *CustomersService) ActiveEntitlements(ctx context.Context, projectID, customerID string) (*Page[CustomerEntitlement], error) {
-	return s.c.ListCustomerActiveEntitlements(ctx, projectID, customerID, nil)
+func (s *CustomersService) ActiveEntitlements(ctx context.Context, projectID, customerID string, opts ListOptions) (*Page[CustomerEntitlement], error) {
+	return listPages(ctx, opts, &ListCustomerActiveEntitlementsParams{}, func(ctx context.Context, p *ListCustomerActiveEntitlementsParams) (*Page[CustomerEntitlement], error) {
+		return s.c.ListCustomerActiveEntitlements(ctx, projectID, customerID, p)
+	})
 }
 
 // GrantEntitlement takes expires_at (ms since epoch) and returns the full
@@ -44,12 +49,16 @@ func (s *CustomersService) RevokeEntitlement(ctx context.Context, projectID, cus
 	return err
 }
 
-func (s *CustomersService) Aliases(ctx context.Context, projectID, customerID string) (*Page[CustomerAlias], error) {
-	return s.c.ListCustomerAliases(ctx, projectID, customerID, nil)
+func (s *CustomersService) Aliases(ctx context.Context, projectID, customerID string, opts ListOptions) (*Page[CustomerAlias], error) {
+	return listPages(ctx, opts, &ListCustomerAliasesParams{}, func(ctx context.Context, p *ListCustomerAliasesParams) (*Page[CustomerAlias], error) {
+		return s.c.ListCustomerAliases(ctx, projectID, customerID, p)
+	})
 }
 
-func (s *CustomersService) Attributes(ctx context.Context, projectID, customerID string) (*Page[CustomerAttribute], error) {
-	return s.c.ListCustomerAttributes(ctx, projectID, customerID, nil)
+func (s *CustomersService) Attributes(ctx context.Context, projectID, customerID string, opts ListOptions) (*Page[CustomerAttribute], error) {
+	return listPages(ctx, opts, &ListCustomerAttributesParams{}, func(ctx context.Context, p *ListCustomerAttributesParams) (*Page[CustomerAttribute], error) {
+		return s.c.ListCustomerAttributes(ctx, projectID, customerID, p)
+	})
 }
 
 func (s *CustomersService) SetAttributes(ctx context.Context, projectID, customerID string, attrs map[string]string) error {
@@ -85,8 +94,10 @@ func (s *CustomersService) RestoreGooglePlay(ctx context.Context, projectID, cus
 	return err
 }
 
-func (s *CustomersService) VirtualCurrencies(ctx context.Context, projectID, customerID string) (*Page[VirtualCurrencyBalance], error) {
-	return s.c.ListVirtualCurrenciesBalances(ctx, projectID, customerID, nil)
+func (s *CustomersService) VirtualCurrencies(ctx context.Context, projectID, customerID string, opts ListOptions) (*Page[VirtualCurrencyBalance], error) {
+	return listPages(ctx, opts, &ListVirtualCurrenciesBalancesParams{}, func(ctx context.Context, p *ListVirtualCurrenciesBalancesParams) (*Page[VirtualCurrencyBalance], error) {
+		return s.c.ListVirtualCurrenciesBalances(ctx, projectID, customerID, p)
+	})
 }
 
 // VirtualCurrenciesUpdateBalance sets balances directly; adjustments maps

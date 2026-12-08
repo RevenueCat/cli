@@ -7,6 +7,7 @@ import (
 type ProductsService struct{ c *Client }
 
 type ProductListOptions struct {
+	ListOptions
 	AppID string
 }
 
@@ -21,27 +22,29 @@ type ProductPricesCreate struct {
 	Prices []ProductPriceInput `json:"prices"`
 }
 
-func (o *ProductListOptions) params() *ListProductsParams {
-	if o == nil || o.AppID == "" {
-		return nil
-	}
-	return &ListProductsParams{AppID: &o.AppID}
-}
-
-func (s *ProductsService) List(ctx context.Context, projectID string, opts *ProductListOptions) (*Page[Product], error) {
-	return s.c.ListProducts(ctx, projectID, opts.params())
-}
-
-// ListAll keeps opts' filters and follows next_page until every Product is loaded, for pickers.
-func (s *ProductsService) ListAll(ctx context.Context, projectID string, opts *ProductListOptions) (*Page[Product], error) {
-	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[Product], error) {
-		p := opts.params()
-		if p == nil {
-			p = &ListProductsParams{}
-		}
-		p.Limit, p.StartingAfter = new(maxPageSize), startingAfter
+func (s *ProductsService) List(ctx context.Context, projectID string, opts ProductListOptions) (*Page[Product], error) {
+	return listPages(ctx, opts.ListOptions, &ListProductsParams{AppID: optional(opts.AppID)}, func(ctx context.Context, p *ListProductsParams) (*Page[Product], error) {
 		return s.c.ListProducts(ctx, projectID, p)
 	})
+}
+
+// FindByStoreIdentifier returns the app's product with this store identifier,
+// or nil if there is none. It stops at the first match and returns
+// ErrTooManyItems if the app has more than 10,000 products before one matches.
+func (s *ProductsService) FindByStoreIdentifier(ctx context.Context, projectID, appID, storeIdentifier string) (*Product, error) {
+	var found *Product
+	_, err := scanPages(ctx, ListOptions{All: true}, &ListProductsParams{AppID: optional(appID)}, func(ctx context.Context, p *ListProductsParams) (*Page[Product], error) {
+		return s.c.ListProducts(ctx, projectID, p)
+	}, func(items []Product) bool {
+		for i := range items {
+			if items[i].StoreIdentifier == storeIdentifier {
+				found = &items[i]
+				return true
+			}
+		}
+		return false
+	})
+	return found, err
 }
 
 func (s *ProductsService) Create(ctx context.Context, projectID string, body CreateProductRequest) (*Product, error) {

@@ -40,7 +40,7 @@ func newCheckpointsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Checkpoints.List(cmd.Context(), projectID, &opts)
+			page, err := client.Checkpoints.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}

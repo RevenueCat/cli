@@ -110,7 +110,7 @@ func verifyOffering(ctx context.Context, client *api.Client, projectID, offering
 	result := &offeringVerification{Offering: *offering, Packages: []verifiedPackage{}, Paywalls: []api.Paywall{}, Entitlements: []verifiedEntitlement{}, Issues: []string{}}
 	productIDs := map[string]bool{}
 
-	packages, err := client.Packages.List(ctx, projectID, offeringID)
+	packages, err := client.Packages.List(ctx, projectID, offeringID, api.ListOptions{All: true})
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +119,7 @@ func verifyOffering(ctx context.Context, client *api.Client, projectID, offering
 	}
 	for _, pkg := range packages.Items {
 		entry := verifiedPackage{Package: pkg, Products: []verifiedProduct{}}
-		associations, err := client.Packages.ListProducts(ctx, projectID, pkg.ID)
+		associations, err := client.Packages.ListProducts(ctx, projectID, pkg.ID, api.ListOptions{All: true})
 		if err != nil {
 			return nil, err
 		}
@@ -140,7 +140,7 @@ func verifyOffering(ctx context.Context, client *api.Client, projectID, offering
 		result.Packages = append(result.Packages, entry)
 	}
 
-	paywalls, err := client.Paywalls.List(ctx, projectID)
+	paywalls, err := client.Paywalls.List(ctx, projectID, api.ListOptions{All: true})
 	if err != nil {
 		return nil, err
 	}
@@ -156,13 +156,13 @@ func verifyOffering(ctx context.Context, client *api.Client, projectID, offering
 		result.Issues = append(result.Issues, "offering has no attached paywall")
 	}
 
-	entitlements, err := client.Entitlements.List(ctx, projectID)
+	entitlements, err := client.Entitlements.List(ctx, projectID, api.ListOptions{All: true})
 	if err != nil {
 		return nil, err
 	}
 	coveredProducts := map[string]bool{}
 	for _, entitlement := range entitlements.Items {
-		products, err := client.Entitlements.ListProducts(ctx, projectID, entitlement.ID)
+		products, err := client.Entitlements.ListProducts(ctx, projectID, entitlement.ID, api.ListOptions{All: true})
 		if err != nil {
 			return nil, err
 		}
@@ -213,7 +213,7 @@ ID in a terminal to pick from a list.`,
 				return err
 			}
 			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				apps, err := client.Apps.ListAll(cmd.Context(), projectID)
+				apps, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -397,7 +397,7 @@ func newOfferingsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Offerings.List(cmd.Context(), projectID)
+			page, err := client.Offerings.List(cmd.Context(), projectID, api.ListOptions{})
 			if err != nil {
 				return err
 			}
@@ -613,7 +613,7 @@ func offeringToItem(ctx context.Context, client *api.Client, projectID string, o
 			var sections []tui.BrowserSection
 
 			// Packages — selectable, drills to package detail
-			pp, err := client.Packages.List(ctx, projectID, o.ID)
+			pp, err := client.Packages.List(ctx, projectID, o.ID, api.ListOptions{All: true})
 			if err != nil {
 				return nil, err
 			}
@@ -639,7 +639,7 @@ func offeringToItem(ctx context.Context, client *api.Client, projectID string, o
 			}
 
 			// Paywalls — selectable, drills to paywall detail (leaf)
-			pws, err := client.Paywalls.List(ctx, projectID)
+			pws, err := client.Paywalls.List(ctx, projectID, api.ListOptions{All: true})
 			if err == nil {
 				sec := tui.BrowserSection{
 					Title: "Paywalls",
@@ -680,7 +680,7 @@ func packageToItem(ctx context.Context, client *api.Client, projectID, offeringI
 			{Key: "Created", Value: formatMillis(p.CreatedAt)},
 		},
 		AutoLoad: func() ([]tui.BrowserSection, error) {
-			prods, err := client.Packages.ListProducts(ctx, projectID, p.ID)
+			prods, err := client.Packages.ListProducts(ctx, projectID, p.ID, api.ListOptions{All: true})
 			if err != nil {
 				return nil, err
 			}
@@ -748,7 +748,7 @@ terminal to pick from a list.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Packages.List(cmd.Context(), projectID, offeringID)
+			page, err := client.Packages.List(cmd.Context(), projectID, offeringID, api.ListOptions{})
 			if err != nil {
 				return err
 			}
@@ -768,7 +768,7 @@ terminal to pick from a list.`,
 // ── picker helpers ───────────────────────────────────────────────────────────
 
 func offeringPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
-	page, err := client.Offerings.ListAll(ctx, projectID)
+	page, err := pickerPage(client.Offerings.List(ctx, projectID, pickerListOptions))
 	if err != nil {
 		return nil, err
 	}

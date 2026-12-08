@@ -105,7 +105,7 @@ func newPaywallsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Paywalls.List(cmd.Context(), projectID)
+			page, err := client.Paywalls.List(cmd.Context(), projectID, api.ListOptions{})
 			if err != nil {
 				return err
 			}
@@ -343,7 +343,7 @@ func paywallRevision(paywall *api.Paywall) int {
 }
 
 func paywallPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
-	page, err := client.Paywalls.ListAll(ctx, projectID)
+	page, err := pickerPage(client.Paywalls.List(ctx, projectID, pickerListOptions))
 	if err != nil {
 		return nil, err
 	}

@@ -55,7 +55,7 @@ apply_errored, discarded, ...).`,
 			if err != nil {
 				return err
 			}
-			page, err := client.StoreStatePlans.List(cmd.Context(), projectID, status)
+			page, err := client.StoreStatePlans.List(cmd.Context(), projectID, api.StoreStatePlanListOptions{Status: status})
 			if err != nil {
 				return err
 			}
@@ -65,7 +65,7 @@ apply_errored, discarded, ...).`,
 				if plan.Summary != nil {
 					changes = fmt.Sprintf("%d create, %d modify", plan.Summary.ProductsAdded, plan.Summary.ProductsModified)
 				}
-				rows = append(rows, []string{plan.ID, plan.Status, changes})
+				rows = append(rows, []string{plan.ID.String(), string(plan.Status), changes})
 			}
 			return rt.Out.RenderTable(output.Table{
 				Columns: []string{"PLAN ID", "STATUS", "CHANGES"},
@@ -331,7 +331,7 @@ func resolveStoreStateApp(cmd *cobra.Command, args []string) (string, *api.App, 
 		return "", nil, nil, err
 	}
 	appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-		page, err := client.Apps.ListAll(cmd.Context(), projectID)
+		page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
 		if err != nil {
 			return nil, err
 		}

@@ -17,7 +17,7 @@ func TestEntitlementsList_DecodesEmptyPage(t *testing.T) {
 		"GET /projects/proj_test_001/entitlements": "projects_PROJ_entitlements.json",
 	})
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	page, err := c.Entitlements.List(context.Background(), "proj_test_001")
+	page, err := c.Entitlements.List(context.Background(), "proj_test_001", api.ListOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestClient_BuildURL_QueryNotInPath(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	_, err := c.Customers.List(context.Background(), "proj_x", &api.ListCustomersOptions{Limit: 5})
+	_, err := c.Customers.List(context.Background(), "proj_x", api.ListOptions{Limit: 5})
 	if err != nil {
 		t.Fatal(err)
 	}

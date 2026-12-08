@@ -50,14 +50,9 @@ type PaywallDraftUpdate struct {
 	AutomaticallyScaleFontSize *bool           `json:"automatically_scale_font_size,omitempty"`
 }
 
-func (s *PaywallsService) List(ctx context.Context, projectID string) (*Page[Paywall], error) {
-	return s.c.ListPaywalls(ctx, projectID, nil)
-}
-
-// ListAll follows next_page until every Paywall is loaded, for pickers.
-func (s *PaywallsService) ListAll(ctx context.Context, projectID string) (*Page[Paywall], error) {
-	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[Paywall], error) {
-		return s.c.ListPaywalls(ctx, projectID, &ListPaywallsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+func (s *PaywallsService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[Paywall], error) {
+	return listPages(ctx, opts, &ListPaywallsParams{}, func(ctx context.Context, p *ListPaywallsParams) (*Page[Paywall], error) {
+		return s.c.ListPaywalls(ctx, projectID, p)
 	})
 }
 

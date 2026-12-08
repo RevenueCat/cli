@@ -246,7 +246,7 @@ func TestTargetingListPreservesEvaluationOrder(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("RC_BASE_URL", srv.URL)
-	args := []string{"targeting", "list", "--state", "active", "--project-id", "proj", "--api-key", "sk_test", "--no-input"}
+	args := []string{"targeting", "list", "--state", "active", "--limit", "2", "--project-id", "proj", "--api-key", "sk_test", "--no-input"}
 	out, stderr, err := runAgentCmd(t, args...)
 	first, second := strings.Index(out, "trle_z"), strings.Index(out, "trle_a")
 	if err != nil || first < 0 || second < 0 || first > second || !strings.Contains(stderr, "evaluation order") || !strings.Contains(stderr, "--cursor trle_a") {

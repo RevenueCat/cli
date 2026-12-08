@@ -65,15 +65,9 @@ func pickOfferingOrStandalone(ctx context.Context, rt *Runtime, client *api.Clie
 	if !rt.CanPrompt() {
 		return "", nil
 	}
-	offerings, err := offeringPickerItems(ctx, client, projectID)
-	if err != nil {
-		return "", err
-	}
-	items := append([]PickerItem{{ID: "", Label: "Standalone (no offering)"}}, offerings...)
-	if len(items) == 1 {
-		return "", nil
-	}
-	return selectID(rt, "offering", items, "")
+	return pickID(rt, "offering", func() ([]PickerItem, error) {
+		return offeringPickerItems(ctx, client, projectID)
+	}, &PickerItem{Label: "Standalone (no offering)"})
 }
 
 // Minimal valid editor state for a brand-new paywall, mirroring the

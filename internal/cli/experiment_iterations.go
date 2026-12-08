@@ -33,7 +33,7 @@ func newExperimentsIterationsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Experiments.ListIterations(cmd.Context(), projectID, id, &opts)
+			page, err := client.Experiments.ListIterations(cmd.Context(), projectID, id, opts)
 			if err != nil {
 				return err
 			}

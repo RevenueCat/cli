@@ -1,11 +1,13 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
 	"github.com/charmbracelet/huh"
 
+	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
 )
@@ -14,6 +16,20 @@ import (
 type PickerItem struct {
 	ID    string
 	Label string // shown in the huh.Select; should be human-readable
+}
+
+// pickerListOptions bounds what a picker fetches; longer lists fall back to a typed ID.
+var pickerListOptions = api.ListOptions{Limit: api.MaxListLimit}
+
+// errPickerOverflow means a picker's list had more than pickerListOptions.Limit items.
+var errPickerOverflow = errors.New("too many items to pick from")
+
+// pickerPage passes through a picker's list call, turning a truncated page into errPickerOverflow.
+func pickerPage[T any](page *api.Page[T], err error) (*api.Page[T], error) {
+	if err == nil && page.NextPage != "" {
+		return nil, errPickerOverflow
+	}
+	return page, err
 }
 
 // requireID resolves a resource ID from an optional positional argument or an
@@ -32,18 +48,48 @@ func requireID(rt *Runtime, arg, noun string, fetch func() ([]PickerItem, error)
 	if !rt.CanPrompt() {
 		return "", fmt.Errorf("%s ID is required", noun)
 	}
+	return pickID(rt, noun, fetch, nil)
+}
+
+// pickID shows the picker for a fetched list, or prompts for a typed ID when
+// fetch reports errPickerOverflow. A non-nil standalone is offered first and
+// preselected, and is returned without prompting when the list is empty.
+func pickID(rt *Runtime, noun string, fetch func() ([]PickerItem, error), standalone *PickerItem) (string, error) {
 	items, err := fetch()
+	if errors.Is(err, errPickerOverflow) {
+		return promptID(noun)
+	}
 	if err != nil {
 		return "", fmt.Errorf("listing %ss: %w", noun, err)
 	}
-	if len(items) == 0 {
+	defaultID := ""
+	switch {
+	case standalone != nil:
+		if len(items) == 0 {
+			return standalone.ID, nil
+		}
+		items = append([]PickerItem{*standalone}, items...)
+		defaultID = standalone.ID
+	case len(items) == 0:
 		return "", fmt.Errorf("no %ss found — pass an ID explicitly", noun)
-	}
-	if len(items) == 1 {
+	case len(items) == 1:
 		rt.Out.Info(fmt.Sprintf("Only one %s available: %s", noun, items[0].Label))
 		return items[0].ID, nil
 	}
-	return selectID(rt, noun, items, "")
+	return selectID(rt, noun, items, defaultID)
+}
+
+// promptID asks for an ID by typing it; the value is not validated here.
+func promptID(noun string) (string, error) {
+	var id string
+	in := huh.NewInput().
+		Title(fmt.Sprintf("%s+ %ss — enter a %s ID", api.Thousands(api.MaxListLimit), noun, noun)).
+		Value(&id).
+		Validate(tui.Required(noun + " ID"))
+	if err := tui.Form(false).Field(in).Run(); err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(id), nil
 }
 
 // selectID shows the searchable picker for a fetched list and echoes the

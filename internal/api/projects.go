@@ -6,10 +6,9 @@ import (
 
 type ProjectsService struct{ c *Client }
 
-// ListAll is GET /projects, draining every page.
-func (s *ProjectsService) ListAll(ctx context.Context) (*Page[Project], error) {
-	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[Project], error) {
-		return s.c.ListProjects(ctx, &ListProjectsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+func (s *ProjectsService) List(ctx context.Context, opts ListOptions) (*Page[Project], error) {
+	return listPages(ctx, opts, &ListProjectsParams{}, func(ctx context.Context, p *ListProjectsParams) (*Page[Project], error) {
+		return s.c.ListProjects(ctx, p)
 	})
 }
 
@@ -20,7 +19,7 @@ func (s *ProjectsService) Create(ctx context.Context, body ProjectCreate) (*Proj
 // Get resolves a single project by ID. The v2 API has no per-project GET, so
 // this lists and filters.
 func (s *ProjectsService) Get(ctx context.Context, id string) (*Project, error) {
-	page, err := s.ListAll(ctx)
+	page, err := s.List(ctx, ListOptions{All: true})
 	if err != nil {
 		return nil, err
 	}

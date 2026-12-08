@@ -113,7 +113,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				return err
 			}
 			appID, err = requireID(rt, appID, "app", func() ([]PickerItem, error) {
-				apps, err := client.Apps.ListAll(cmd.Context(), projectID)
+				apps, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -127,7 +127,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				return err
 			}
 
-			products, err := client.Products.ListAll(cmd.Context(), projectID, &api.ProductListOptions{AppID: appID})
+			products, err := client.Products.List(cmd.Context(), projectID, api.ProductListOptions{ListOptions: api.ListOptions{All: true}, AppID: appID})
 			if err != nil {
 				return err
 			}
@@ -285,7 +285,7 @@ then logged-in, across devices, after a transfer).`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Customers.Aliases(cmd.Context(), projectID, args[0])
+			page, err := client.Customers.Aliases(cmd.Context(), projectID, args[0], api.ListOptions{})
 			if err != nil {
 				return err
 			}
@@ -313,7 +313,7 @@ reserved keys like $email and any custom keys you set.`,
 			if err != nil {
 				return err
 			}
-			attrs, err := client.Customers.Attributes(cmd.Context(), projectID, args[0])
+			attrs, err := client.Customers.Attributes(cmd.Context(), projectID, args[0], api.ListOptions{})
 			if err != nil {
 				return err
 			}
@@ -552,7 +552,7 @@ payload still say virtual_currencies.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Customers.VirtualCurrencies(cmd.Context(), projectID, args[0])
+			page, err := client.Customers.VirtualCurrencies(cmd.Context(), projectID, args[0], api.ListOptions{})
 			if err != nil {
 				return err
 			}
@@ -576,7 +576,7 @@ func pickProjectInteractive(ctx context.Context, rt *Runtime) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	page, err := client.Projects.ListAll(ctx)
+	page, err := client.Projects.List(ctx, api.ListOptions{All: true})
 	if err != nil {
 		return "", fmt.Errorf("fetching projects: %w", err)
 	}
@@ -657,7 +657,7 @@ pass --json for machine-readable output or --no-input to disable the browser.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Customers.List(cmd.Context(), projectID, &api.ListCustomersOptions{
+			page, err := client.Customers.List(cmd.Context(), projectID, api.ListOptions{
 				Limit:         limit,
 				StartingAfter: cursor,
 			})
@@ -735,8 +735,8 @@ with drill-down. Use --json for the raw merged document.`,
 				item := customerToItem(cmd.Context(), client, projectID, *customer)
 				return tui.RunBrowser("Customer", []tui.BrowserItem{item})
 			}
-			subs, subsErr := client.Customers.Subscriptions(cmd.Context(), projectID, id)
-			purs, pursErr := client.Customers.Purchases(cmd.Context(), projectID, id)
+			subs, subsErr := client.Customers.Subscriptions(cmd.Context(), projectID, id, api.ListOptions{All: true})
+			purs, pursErr := client.Customers.Purchases(cmd.Context(), projectID, id, api.ListOptions{All: true})
 			raw := map[string]any{
 				"customer":      customer,
 				"subscriptions": subs,
@@ -795,7 +795,7 @@ pick from the list interactively.`,
 			}
 			customerID := args[0]
 			entitlementID, err := requireID(rt, argAt(args, 1), "entitlement", func() ([]PickerItem, error) {
-				page, err := client.Entitlements.ListAll(cmd.Context(), projectID)
+				page, err := pickerPage(client.Entitlements.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -870,7 +870,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			}
 			customerID := args[0]
 			entitlementID, err := requireID(rt, argAt(args, 1), "entitlement", func() ([]PickerItem, error) {
-				page, err := client.Entitlements.ListAll(cmd.Context(), projectID)
+				page, err := pickerPage(client.Entitlements.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -1030,7 +1030,7 @@ func customerToItem(ctx context.Context, client *api.Client, projectID string, c
 			wg.Add(4)
 			go func() {
 				defer wg.Done()
-				p, err := client.Customers.ActiveEntitlements(ctx, projectID, c.ID)
+				p, err := client.Customers.ActiveEntitlements(ctx, projectID, c.ID, api.ListOptions{All: true})
 				if err != nil {
 					fetchErr(err)
 					return
@@ -1041,7 +1041,7 @@ func customerToItem(ctx context.Context, client *api.Client, projectID string, c
 			}()
 			go func() {
 				defer wg.Done()
-				p, err := client.Customers.Subscriptions(ctx, projectID, c.ID)
+				p, err := client.Customers.Subscriptions(ctx, projectID, c.ID, api.ListOptions{All: true})
 				if err != nil {
 					fetchErr(err)
 					return
@@ -1052,7 +1052,7 @@ func customerToItem(ctx context.Context, client *api.Client, projectID string, c
 			}()
 			go func() {
 				defer wg.Done()
-				p, err := client.Customers.Purchases(ctx, projectID, c.ID)
+				p, err := client.Customers.Purchases(ctx, projectID, c.ID, api.ListOptions{All: true})
 				if err != nil {
 					fetchErr(err)
 					return
@@ -1063,7 +1063,7 @@ func customerToItem(ctx context.Context, client *api.Client, projectID string, c
 			}()
 			go func() {
 				defer wg.Done()
-				p, err := client.Invoices.ListForCustomer(ctx, projectID, c.ID)
+				p, err := client.Invoices.ListForCustomer(ctx, projectID, c.ID, api.ListOptions{All: true})
 				if err != nil {
 					fetchErr(err)
 					return
@@ -1175,7 +1175,7 @@ func subscriptionToItem(ctx context.Context, client *api.Client, projectID, cust
 			var sections []tui.BrowserSection
 
 			// Transactions — display only (no sub-detail for a transaction)
-			txPage, txErr := client.Subscriptions.Transactions(ctx, projectID, s.ID)
+			txPage, txErr := client.Subscriptions.Transactions(ctx, projectID, s.ID, api.ListOptions{All: true})
 			if txErr == nil {
 				sec := tui.BrowserSection{Title: "Transactions", Cols: []string{"ID", "PURCHASED", "REVENUE USD"}, Empty: "no transactions"}
 				for _, t := range txPage.Items {
@@ -1191,7 +1191,7 @@ func subscriptionToItem(ctx context.Context, client *api.Client, projectID, cust
 			}
 
 			// Entitlements — selectable, drills to entitlement detail
-			entPage, entErr := client.Subscriptions.Entitlements(ctx, projectID, s.ID)
+			entPage, entErr := client.Subscriptions.Entitlements(ctx, projectID, s.ID, api.ListOptions{All: true})
 			if entErr == nil {
 				sec := tui.BrowserSection{Title: "Entitlements", Cols: []string{"LOOKUP KEY", "DISPLAY NAME"}, Empty: "no entitlements"}
 				for _, e := range entPage.Items {
@@ -1228,7 +1228,7 @@ func purchaseToItem(ctx context.Context, client *api.Client, projectID, customer
 			{Key: "Purchased", Value: formatMillis(p.PurchasedAt)},
 		},
 		AutoLoad: func() ([]tui.BrowserSection, error) {
-			entPage, err := client.Purchases.Entitlements(ctx, projectID, p.ID)
+			entPage, err := client.Purchases.Entitlements(ctx, projectID, p.ID, api.ListOptions{All: true})
 			if err != nil {
 				return nil, err
 			}

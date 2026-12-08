@@ -29,7 +29,7 @@ compliance review and debugging "who changed this?" questions.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Audit.List(cmd.Context(), projectID, &api.ListAuditOptions{
+			page, err := client.Audit.List(cmd.Context(), projectID, api.ListOptions{
 				Limit:         limit,
 				StartingAfter: cursor,
 			})

@@ -71,7 +71,7 @@ func newInvoicesForCustomerCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Invoices.ListForCustomer(cmd.Context(), projectID, args[0])
+			page, err := client.Invoices.ListForCustomer(cmd.Context(), projectID, args[0], api.ListOptions{})
 			if err != nil {
 				return err
 			}

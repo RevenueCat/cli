@@ -6,14 +6,9 @@ import (
 
 type EntitlementsService struct{ c *Client }
 
-func (s *EntitlementsService) List(ctx context.Context, projectID string) (*Page[Entitlement], error) {
-	return s.c.ListEntitlements(ctx, projectID, nil)
-}
-
-// ListAll follows next_page until every Entitlement is loaded, for pickers.
-func (s *EntitlementsService) ListAll(ctx context.Context, projectID string) (*Page[Entitlement], error) {
-	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[Entitlement], error) {
-		return s.c.ListEntitlements(ctx, projectID, &ListEntitlementsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+func (s *EntitlementsService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[Entitlement], error) {
+	return listPages(ctx, opts, &ListEntitlementsParams{}, func(ctx context.Context, p *ListEntitlementsParams) (*Page[Entitlement], error) {
+		return s.c.ListEntitlements(ctx, projectID, p)
 	})
 }
 
@@ -42,8 +37,10 @@ func (s *EntitlementsService) Restore(ctx context.Context, projectID, id string)
 	return s.c.UnarchiveEntitlement(ctx, projectID, id)
 }
 
-func (s *EntitlementsService) ListProducts(ctx context.Context, projectID, id string) (*Page[Product], error) {
-	return s.c.GetProductsFromEntitlement(ctx, projectID, id, nil)
+func (s *EntitlementsService) ListProducts(ctx context.Context, projectID, id string, opts ListOptions) (*Page[Product], error) {
+	return listPages(ctx, opts, &GetProductsFromEntitlementParams{}, func(ctx context.Context, p *GetProductsFromEntitlementParams) (*Page[Product], error) {
+		return s.c.GetProductsFromEntitlement(ctx, projectID, id, p)
+	})
 }
 
 func (s *EntitlementsService) AttachProducts(ctx context.Context, projectID, id string, productIDs []string) error {
@@ -54,4 +51,26 @@ func (s *EntitlementsService) AttachProducts(ctx context.Context, projectID, id 
 func (s *EntitlementsService) DetachProducts(ctx context.Context, projectID, id string, productIDs []string) error {
 	_, err := s.c.DetachProductsFromEntitlement(ctx, projectID, id, DetachProductsFromEntitlementRequest{ProductIds: productIDs})
 	return err
+}
+
+// ListWithProducts is List with each entitlement's products embedded, so
+// reading them costs one request per page of entitlements.
+func (s *EntitlementsService) ListWithProducts(ctx context.Context, projectID string, opts ListOptions) (*Page[Entitlement], error) {
+	params := &ListEntitlementsParams{Expand: &[]ListEntitlementsParamsExpand{ListEntitlementsParamsExpandItemsProduct}}
+	page, err := listPages(ctx, opts, params, func(ctx context.Context, p *ListEntitlementsParams) (*Page[Entitlement], error) {
+		return s.c.ListEntitlements(ctx, projectID, p)
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i := range page.Items {
+		e := &page.Items[i]
+		e.Products, err = completeNested(ctx, e.Products, func(ctx context.Context, after string) (*EntitlementProducts, error) {
+			return s.ListProducts(ctx, projectID, e.ID, ListOptions{All: true, StartingAfter: after})
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	return page, nil
 }

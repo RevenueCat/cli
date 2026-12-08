@@ -5,6 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
 )
@@ -77,7 +78,7 @@ func newPurchasesEntitlementsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Purchases.Entitlements(cmd.Context(), projectID, args[0])
+			page, err := client.Purchases.Entitlements(cmd.Context(), projectID, args[0], api.ListOptions{})
 			if err != nil {
 				return err
 			}

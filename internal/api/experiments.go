@@ -146,18 +146,9 @@ type ListExperimentsOptions struct {
 }
 
 func (s *ExperimentsService) List(ctx context.Context, projectID string, opts ListExperimentsOptions) (*Page[Experiment], error) {
-	limit, after := opts.cursor()
-	return s.c.ListExperiments(ctx, projectID, &ListExperimentsParams{
-		Limit:         limit,
-		StartingAfter: after,
-		Status:        optional(ListExperimentsParamsStatus(opts.Status)),
-	})
-}
-
-// ListAll follows next_page until every Experiment is loaded, for pickers.
-func (s *ExperimentsService) ListAll(ctx context.Context, projectID string) (*Page[Experiment], error) {
-	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[Experiment], error) {
-		return s.c.ListExperiments(ctx, projectID, &ListExperimentsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+	params := &ListExperimentsParams{Status: optional(ListExperimentsParamsStatus(opts.Status))}
+	return listPages(ctx, opts.ListOptions, params, func(ctx context.Context, p *ListExperimentsParams) (*Page[Experiment], error) {
+		return s.c.ListExperiments(ctx, projectID, p)
 	})
 }
 
@@ -179,9 +170,10 @@ func (s *ExperimentsService) Get(ctx context.Context, projectID, id string, opts
 	return s.c.GetExperiment(ctx, projectID, id, p)
 }
 
-func (s *ExperimentsService) ListIterations(ctx context.Context, projectID, id string, opts *ListOptions) (*Page[ExperimentIterationSummary], error) {
-	limit, after := opts.cursor()
-	return s.c.ListExperimentIterations(ctx, projectID, id, &ListExperimentIterationsParams{Limit: limit, StartingAfter: after})
+func (s *ExperimentsService) ListIterations(ctx context.Context, projectID, id string, opts ListOptions) (*Page[ExperimentIterationSummary], error) {
+	return listPages(ctx, opts, &ListExperimentIterationsParams{}, func(ctx context.Context, p *ListExperimentIterationsParams) (*Page[ExperimentIterationSummary], error) {
+		return s.c.ListExperimentIterations(ctx, projectID, id, p)
+	})
 }
 
 type ExperimentResults struct {

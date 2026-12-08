@@ -76,7 +76,7 @@ func newMediaAssetsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.MediaAssets.List(cmd.Context(), projectID, &opts)
+			page, err := client.MediaAssets.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}

@@ -55,7 +55,7 @@ func newWebhooksListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Webhooks.List(cmd.Context(), projectID)
+			page, err := client.Webhooks.List(cmd.Context(), projectID, api.ListOptions{})
 			if err != nil {
 				return err
 			}
@@ -262,7 +262,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 // ── picker helpers ───────────────────────────────────────────────────────────
 
 func webhookPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
-	page, err := client.Webhooks.ListAll(ctx, projectID)
+	page, err := pickerPage(client.Webhooks.List(ctx, projectID, pickerListOptions))
 	if err != nil {
 		return nil, err
 	}

@@ -66,7 +66,7 @@ func runPackagesList(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return err
 	}
-	offerings, err := client.Offerings.List(cmd.Context(), projectID)
+	offerings, err := client.Offerings.List(cmd.Context(), projectID, api.ListOptions{All: true})
 	if err != nil {
 		return err
 	}
@@ -77,7 +77,7 @@ func runPackagesList(cmd *cobra.Command, _ []string) error {
 	}
 	var all []flatPkg
 	for _, o := range offerings.Items {
-		pkgs, err := client.Packages.List(cmd.Context(), projectID, o.ID)
+		pkgs, err := client.Packages.List(cmd.Context(), projectID, o.ID, api.ListOptions{All: true})
 		if err != nil {
 			return fmt.Errorf("listing packages for offering %s: %w", o.ID, err)
 		}
@@ -323,7 +323,7 @@ eligibility criteria. Omit the ID in a terminal to pick from a list.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Packages.ListProducts(cmd.Context(), projectID, packageID)
+			page, err := client.Packages.ListProducts(cmd.Context(), projectID, packageID, api.ListOptions{})
 			if err != nil {
 				return err
 			}
@@ -344,13 +344,13 @@ eligibility criteria. Omit the ID in a terminal to pick from a list.`,
 // ── picker helpers ───────────────────────────────────────────────────────────
 
 func allPackagePickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
-	offerings, err := client.Offerings.ListAll(ctx, projectID)
+	offerings, err := pickerPage(client.Offerings.List(ctx, projectID, pickerListOptions))
 	if err != nil {
 		return nil, err
 	}
 	var items []PickerItem
 	for _, o := range offerings.Items {
-		pkgs, err := client.Packages.ListAll(ctx, projectID, o.ID)
+		pkgs, err := pickerPage(client.Packages.List(ctx, projectID, o.ID, pickerListOptions))
 		if err != nil {
 			return nil, fmt.Errorf("listing packages for offering %s: %w", o.ID, err)
 		}

@@ -41,7 +41,7 @@ func TestProjectsList(t *testing.T) {
 		"GET /projects": "projects.json",
 	})
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	page, err := c.Projects.ListAll(context.Background())
+	page, err := c.Projects.List(context.Background(), api.ListOptions{All: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func TestProjectsListAll_Paginates(t *testing.T) {
 	defer srv.Close()
 
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	page, err := c.Projects.ListAll(context.Background())
+	page, err := c.Projects.List(context.Background(), api.ListOptions{All: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -115,7 +115,7 @@ func TestNewClient_InvalidBaseURLDoesNotPanic(t *testing.T) {
 	c := api.NewClient(api.Options{APIKey: "x", BaseURL: "://not-a-url"})
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel() // fail fast at the transport, after buildURL has run
-	if _, err := c.Projects.ListAll(ctx); err == nil {
+	if _, err := c.Projects.List(ctx, api.ListOptions{All: true}); err == nil {
 		t.Skip("request unexpectedly succeeded; test only guards against a panic")
 	}
 }

@@ -133,6 +133,46 @@ func TestDetectSetupStage_EmptyPlatformDoesNotForceApple(t *testing.T) {
 	}
 }
 
+func TestDetectSetupStage_ChecksProductsPerApp(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/apps"):
+			_, _ = io.WriteString(w, `{"items":[{"id":"app_ios","type":"app_store","app_store":{"subscription_key_configured":true,"app_store_connect_api_key_configured":true}},{"id":"app_play","type":"play_store"}]}`)
+		case strings.HasSuffix(r.URL.Path, "/offerings"):
+			_, _ = io.WriteString(w, `{"items":[{"id":"ofrng_x"}]}`)
+		case strings.HasSuffix(r.URL.Path, "/products"):
+			if r.URL.Query().Get("limit") != "1" {
+				http.Error(w, "want limit=1", http.StatusBadRequest)
+				return
+			}
+			if r.URL.Query().Get("app_id") == "app_ios" {
+				_, _ = io.WriteString(w, `{"items":[{"id":"prod_x"}]}`)
+				return
+			}
+			_, _ = io.WriteString(w, `{"items":[]}`)
+		default:
+			http.Error(w, "unexpected "+r.URL.Path, http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	rt := &Runtime{
+		Globals: &Globals{NoInput: true, Version: "test"},
+		Config:  &config.Config{APIKey: "sk_test", ProjectID: "proj", BaseURL: srv.URL},
+		Out:     output.NewRenderer(io.Discard, io.Discard, false, false, false, ""),
+		client:  api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL}),
+	}
+	cmd := &cobra.Command{}
+	cmd.SetContext(context.Background())
+
+	// Only the Play app lacks products, so the stage must be the Play sync, not Apple's.
+	stage := detectSetupStage(cmd, rt, "cross")
+	if stage.Label != "Play Store app exists — catalog not synced" {
+		t.Fatalf("stage = %+v", stage)
+	}
+}
+
 func indexByte(s string, b byte) int {
 	for i := 0; i < len(s); i++ {
 		if s[i] == b {

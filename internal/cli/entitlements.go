@@ -145,7 +145,7 @@ a terminal to pick from a list.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Entitlements.ListProducts(cmd.Context(), projectID, entID)
+			page, err := client.Entitlements.ListProducts(cmd.Context(), projectID, entID, api.ListOptions{})
 			if err != nil {
 				return err
 			}
@@ -243,7 +243,7 @@ func newEntitlementsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Entitlements.List(cmd.Context(), projectID)
+			page, err := client.Entitlements.List(cmd.Context(), projectID, api.ListOptions{})
 			if err != nil {
 				return err
 			}
@@ -432,7 +432,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 // ── picker helpers ───────────────────────────────────────────────────────────
 
 func entitlementPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
-	page, err := client.Entitlements.ListAll(ctx, projectID)
+	page, err := pickerPage(client.Entitlements.List(ctx, projectID, pickerListOptions))
 	if err != nil {
 		return nil, err
 	}
@@ -469,7 +469,7 @@ func entitlementToItem(ctx context.Context, client *api.Client, projectID string
 			{Key: "Created", Value: formatMillis(e.CreatedAt)},
 		},
 		AutoLoad: func() ([]tui.BrowserSection, error) {
-			pp, err := client.Entitlements.ListProducts(ctx, projectID, e.ID)
+			pp, err := client.Entitlements.ListProducts(ctx, projectID, e.ID, api.ListOptions{All: true})
 			if err != nil {
 				return nil, err
 			}
@@ -495,7 +495,7 @@ func entitlementToItem(ctx context.Context, client *api.Client, projectID string
 // examples (and the skills) have always shown lookup keys, but the API wants
 // IDs — agents burned cycles on "Could not find entitlement 'pro'".
 func resolveEntitlementRef(ctx context.Context, client *api.Client, projectID, ref string) (string, error) {
-	page, err := client.Entitlements.ListAll(ctx, projectID)
+	page, err := client.Entitlements.List(ctx, projectID, api.ListOptions{All: true})
 	if err != nil {
 		return ref, nil // let the original call surface the real error
 	}

@@ -111,7 +111,7 @@ func newExperimentsListCmd() *cobra.Command {
 }
 
 func experimentPickerItems(cmd *cobra.Command, client *api.Client, projectID string) ([]PickerItem, error) {
-	page, err := client.Experiments.ListAll(cmd.Context(), projectID)
+	page, err := pickerPage(client.Experiments.List(cmd.Context(), projectID, api.ListExperimentsOptions{ListOptions: pickerListOptions}))
 	if err != nil {
 		return nil, err
 	}

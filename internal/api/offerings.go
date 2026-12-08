@@ -6,14 +6,9 @@ import (
 
 type OfferingsService struct{ c *Client }
 
-func (s *OfferingsService) List(ctx context.Context, projectID string) (*Page[Offering], error) {
-	return s.c.ListOfferings(ctx, projectID, nil)
-}
-
-// ListAll follows next_page until every Offering is loaded, for pickers.
-func (s *OfferingsService) ListAll(ctx context.Context, projectID string) (*Page[Offering], error) {
-	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[Offering], error) {
-		return s.c.ListOfferings(ctx, projectID, &ListOfferingsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+func (s *OfferingsService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[Offering], error) {
+	return listPages(ctx, opts, &ListOfferingsParams{}, func(ctx context.Context, p *ListOfferingsParams) (*Page[Offering], error) {
+		return s.c.ListOfferings(ctx, projectID, p)
 	})
 }
 
@@ -40,4 +35,26 @@ func (s *OfferingsService) Archive(ctx context.Context, projectID, id string) (*
 
 func (s *OfferingsService) Restore(ctx context.Context, projectID, id string) (*Offering, error) {
 	return s.c.UnarchiveOffering(ctx, projectID, id, UnarchiveOfferingRequest{})
+}
+
+// ListWithPackages is List with each offering's packages embedded, so reading
+// the packages of every offering costs one request per page of offerings.
+func (s *OfferingsService) ListWithPackages(ctx context.Context, projectID string, opts ListOptions) (*Page[Offering], error) {
+	params := &ListOfferingsParams{Expand: &[]ListOfferingsParamsExpand{ListOfferingsParamsExpandItemsPackage}}
+	page, err := listPages(ctx, opts, params, func(ctx context.Context, p *ListOfferingsParams) (*Page[Offering], error) {
+		return s.c.ListOfferings(ctx, projectID, p)
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i := range page.Items {
+		o := &page.Items[i]
+		o.Packages, err = completeNested(ctx, o.Packages, func(ctx context.Context, after string) (*Page[Package], error) {
+			return s.c.Packages.List(ctx, projectID, o.ID, ListOptions{All: true, StartingAfter: after})
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	return page, nil
 }

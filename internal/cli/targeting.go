@@ -70,7 +70,7 @@ func newTargetingListCmd() *cobra.Command {
 }
 
 func targetingPickerItems(cmd *cobra.Command, client *api.Client, projectID string) ([]PickerItem, error) {
-	page, err := client.TargetingRules.ListAll(cmd.Context(), projectID)
+	page, err := pickerPage(client.TargetingRules.List(cmd.Context(), projectID, api.ListTargetingRulesOptions{ListOptions: pickerListOptions}))
 	if err != nil {
 		return nil, err
 	}
