@@ -123,6 +123,13 @@ rc --help          # see everything
 rc customers --help # see subcommands for any noun
 ```
 
+Every list returns up to 100 items by default. `--limit N` (up to 1000) returns more; `--json` output includes `pagination.next_cursor` to continue with `--cursor`:
+
+```bash
+rc products list --limit 500 --json | jq '.pagination'
+rc products list --cursor "$(rc products list --json | jq -r '.pagination.next_cursor')"
+```
+
 ### Verify a Test Store setup
 
 Agents can inspect the complete offering graph, see the payload delivered to an
