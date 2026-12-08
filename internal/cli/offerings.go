@@ -547,7 +547,7 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 			if noPaywall {
 				body.IncludePaywall = new(false)
 			}
-			if paywallName != "" {
+			if cmd.Flags().Changed("paywall-name") {
 				body.PaywallName = &paywallName
 			}
 			o, err := client.Offerings.Duplicate(cmd.Context(), projectID, offeringID, body)
