@@ -2779,6 +2779,24 @@ func (e DeletedObjectObject) Valid() bool {
 	}
 }
 
+// Defines values for DuplicateOfferingRequestSourcePaywallVersion.
+const (
+	DuplicateOfferingRequestSourcePaywallVersionDraft     DuplicateOfferingRequestSourcePaywallVersion = "draft"
+	DuplicateOfferingRequestSourcePaywallVersionPublished DuplicateOfferingRequestSourcePaywallVersion = "published"
+)
+
+// Valid indicates whether the value is a known member of the DuplicateOfferingRequestSourcePaywallVersion enum.
+func (e DuplicateOfferingRequestSourcePaywallVersion) Valid() bool {
+	switch e {
+	case DuplicateOfferingRequestSourcePaywallVersionDraft:
+		return true
+	case DuplicateOfferingRequestSourcePaywallVersionPublished:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Duration.
 const (
 	DurationP1M Duration = "P1M"
@@ -11193,6 +11211,27 @@ type DuplicateFlow struct {
 	DisplayName *string `json:"display_name,omitempty"`
 }
 
+// DuplicateOfferingRequest defines model for DuplicateOfferingRequest.
+type DuplicateOfferingRequest struct {
+	// DisplayName The display name of the duplicated offering
+	DisplayName string `json:"display_name"`
+
+	// IncludePaywall When true (the default), the source offering's paywall is copied as a new unpublished draft and its RC Billing checkout configuration is duplicated. When false, only the packages are duplicated: the new offering is not attached to a paywall and the checkout configuration is not copied.
+	IncludePaywall *bool `json:"include_paywall,omitempty"`
+
+	// LookupKey The custom identifier of the duplicated offering
+	LookupKey string `json:"lookup_key"`
+
+	// PaywallName Optional name for the duplicated paywall. Must be omitted when `include_paywall` is false, since no paywall is duplicated in that case.
+	PaywallName *string `json:"paywall_name,omitempty"`
+
+	// SourcePaywallVersion Which version of the source offering's paywall to duplicate: the current draft (default) or the currently published version. The duplicated paywall is always created as an unpublished draft. Ignored when `include_paywall` is false. Fails with a conflict if `published` is requested and the paywall is not currently published.
+	SourcePaywallVersion *DuplicateOfferingRequestSourcePaywallVersion `json:"source_paywall_version,omitempty"`
+}
+
+// DuplicateOfferingRequestSourcePaywallVersion Which version of the source offering's paywall to duplicate: the current draft (default) or the currently published version. The duplicated paywall is always created as an unpublished draft. Ignored when `include_paywall` is false. Fails with a conflict if `published` is requested and the paywall is not currently published.
+type DuplicateOfferingRequestSourcePaywallVersion string
+
 // Duration The duration of the product subscription. This field is only supported for the test store and it is ignored for other stores.
 type Duration string
 
@@ -17025,6 +17064,9 @@ type CreateOfferingJSONRequestBody = CreateOfferingRequest
 
 // UpdateOfferingJSONRequestBody defines body for UpdateOffering for application/json ContentType.
 type UpdateOfferingJSONRequestBody = UpdateOfferingRequest
+
+// DuplicateOfferingJSONRequestBody defines body for DuplicateOffering for application/json ContentType.
+type DuplicateOfferingJSONRequestBody = DuplicateOfferingRequest
 
 // UnarchiveOfferingJSONRequestBody defines body for UnarchiveOffering for application/json ContentType.
 type UnarchiveOfferingJSONRequestBody = UnarchiveOfferingRequest

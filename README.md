@@ -113,7 +113,6 @@ rc charts show mrr
 | **Packages** | `list` (across all offerings) · `show` · `products` · `create` · `update` · `delete` · `attach` · `detach` |
 | **Products** | `list` · `show` · `create` · `archive` · `restore` · `delete` · `store sync` |
 | **Paywalls** | `list` · `show` · `create` · `generate` (AI) · `edit` (AI) · `rewind` · `publish` · `unpublish` · `attach` · `detach` · `delete` |
-| **Rico (AI assistant)** | `rico` (streaming chat, tool approvals) · `conversations list/show/delete` · `feedback` |
 | **Charts & metrics** | Interactive bar/line charts · daily/weekly/monthly/quarterly/yearly |
 | **Apps** | `list` · `show` · `create` · `update` · `delete` · `apple check` |
 | **Audit log** | `rc audit` with `--limit` and `--since` |
@@ -319,7 +318,7 @@ toolkit discovers every command with `rc commands --json` and
 ## Custom request headers
 
 `RC_HEADERS` sends extra HTTP headers on every CLI-originated RevenueCat request
-(v2 API, signup/OAuth, v1 SDK requests, Rico, and RevenueCat's AI Editor), as
+(v2 API, signup/OAuth, v1 SDK requests, and RevenueCat's AI Editor), as
 newline-separated `Name: Value` pairs. Use it to route or tag traffic without
 baking anything into the binary:
 
@@ -332,7 +331,7 @@ One header per line; supplied headers override the CLI's defaults, except `Autho
 ## Usage analytics
 
 Every CLI-originated RevenueCat API request carries a few headers, including
-signup, OAuth token exchange/refresh, v1 SDK requests, Rico, and RevenueCat's AI Editor.
+signup, OAuth token exchange/refresh, v1 SDK requests, and RevenueCat's AI Editor.
 RevenueCat can see which commands are used and the CLI invocation mode from
 normal request logs, with no separate telemetry or user/account identifiers:
 

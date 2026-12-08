@@ -170,7 +170,6 @@ Agent-friendly entrypoints:
 		{newFlowsCmd(), "design"},
 		{newMediaAssetsCmd(), "design"},
 		{newFontsCmd(), "design"},
-		{newRicoCmd(), "ai"},
 		{newChartsCmd(), "revenue"},
 		{newMetricsCmd(), "revenue"},
 		{newAuditCmd(), "advanced"},
@@ -217,7 +216,7 @@ Agent-friendly entrypoints:
 // does that for the root.) A non-runnable group short-circuits to help before
 // arg validation runs, so it also gets a help-only RunE to reach the check. A
 // bare group (no args) still falls through to help or the group's own RunE, and
-// groups that set their own Args (e.g. rico takes a message) are left alone.
+// groups that set their own Args are left alone.
 func guardUnknownSubcommands(cmd *cobra.Command) {
 	for _, sub := range cmd.Commands() {
 		guardUnknownSubcommands(sub)

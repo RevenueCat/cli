@@ -1,5 +1,4 @@
-// Package sse implements a streaming Server-Sent Events reader shared by the
-// Rico and AI Editor agent clients.
+// Package sse implements the AI Editor client's streaming Server-Sent Events reader.
 package sse
 
 import (

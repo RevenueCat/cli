@@ -52,8 +52,8 @@ var consentGuardCases = []struct {
 }
 
 // consentGatedWithoutGuardCase lists commands that reach confirmOrAbort but
-// have no consentGuardCases row yet: they need fixtures, a local config dir, the
-// Rico API or an update seam rather than the shared fake server.
+// have no consentGuardCases row yet: they need fixtures, a local config dir or
+// an update seam rather than the shared fake server.
 var consentGatedWithoutGuardCase = []string{
 	"customers simulate-purchase",
 	"offerings set-current",
@@ -62,7 +62,6 @@ var consentGatedWithoutGuardCase = []string{
 	"products store apply",
 	"products store sync",
 	"profiles delete",
-	"rico conversations delete",
 	"update",
 }
 

@@ -35,12 +35,9 @@ func TestDesignSystemBoundaries(t *testing.T) {
 			useThis: "use output.Style* / brand tokens instead of picking colors",
 		},
 		{
-			name:   "forms only through the themed tui layer",
-			needle: "huh.NewForm(",
-			roots:  []string{"internal/tui"},
-			allow: map[string]string{
-				"rico.go": "altscreen resume picker owns its full-screen theme",
-			},
+			name:    "forms only through the themed tui layer",
+			needle:  "huh.NewForm(",
+			roots:   []string{"internal/tui"},
 			useThis: "use tui.Form(...).Run() so theme and spacing apply",
 		},
 		{
@@ -54,7 +51,6 @@ func TestDesignSystemBoundaries(t *testing.T) {
 				"apps_apple.go":   "guided-flow prompt-eligibility checks",
 				"setup_google.go": "guided-flow prompt-eligibility checks",
 				"setup.go":        "guided-flow launch gate; --yes skips it on the rail",
-				"rico.go":         "tool-approval policy for destructive agent actions",
 			},
 			useThis: "use confirmOrAbort(rt, msg) so --yes/--no-input behave uniformly",
 		},
@@ -66,7 +62,6 @@ func TestDesignSystemBoundaries(t *testing.T) {
 			needle: "fmt.Print",
 			roots:  []string{"internal/output", "internal/tui"},
 			allow: map[string]string{
-				"rico.go":  "streaming sink; text passes output.Sanitize at the call site",
 				"scrub.go": "testdata generator, not shipped output",
 			},
 			useThis: "use rt.Out (Render*/Info/Warn/...) — or sanitize explicitly and add an allow entry",
@@ -77,7 +72,6 @@ func TestDesignSystemBoundaries(t *testing.T) {
 			roots:  []string{"internal/output", "internal/tui"},
 			allow: map[string]string{
 				"run.go":          "top-level error printer; sanitizes explicitly",
-				"rico.go":         "repl prompt glyphs; no API data",
 				"scrub.go":        "testdata generator, not shipped output",
 				"setup_google.go": "JSON-mode sign-in URL fallback; locally composed URL",
 			},

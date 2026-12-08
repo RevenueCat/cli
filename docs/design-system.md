@@ -9,7 +9,7 @@ a terminal.
 ```
 tokens      internal/output/brand.go            colors, semantic styles
 primitives  internal/output, internal/tui       one voice, one rhythm
-components  Card, Table, Plan, chat, browser    assembled primitives
+components  Card, Table, Plan, browser          assembled primitives
 patterns    AGENTS.md "guided commands"         how a whole flow reads
 ```
 
@@ -19,7 +19,7 @@ The only file in the repo that names a color. Everything else uses the
 semantic styles (`StyleTitle`, `StyleSuccess`, `StyleError`, `StyleDim`, …).
 
 - **Brand red** (`#F2545B` dark / `#D40017` light) — identity landmarks only:
-  title bars, the chat header. Never errors.
+  section title bars and card titles.
 - **Error red** — failures only. Red text in a terminal means danger; the
   brand doesn't get to dilute that.
 - **Accent violet** — the single interaction accent: focus, selection,

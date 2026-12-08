@@ -186,7 +186,6 @@ func TestInferCapabilities_NoActionableGroupIsBlank(t *testing.T) {
 		{"auth", "login"},
 		{"apps apple", "setup"},
 		{"apps apple", "check"},
-		{"rico", "rico"},
 	}
 	for _, tc := range cases {
 		caps := capsOf(t, root, tc.path)

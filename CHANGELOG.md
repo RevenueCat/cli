@@ -2,6 +2,11 @@
 
 All notable changes to the RevenueCat CLI are documented here. This project follows [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Removed
+- Removed `rc rico`, including conversation and feedback subcommands. Rico is available in the RevenueCat dashboard.
+
 ## [0.1.0] - 2026-08-25
 
 Initial public release of `rc`, the RevenueCat command line interface. It's built to be driven equally well by people and by AI coding agents.
