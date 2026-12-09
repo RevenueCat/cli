@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"net/url"
 
 	"github.com/google/uuid"
 )
@@ -96,19 +95,16 @@ func (s *StoreStatePlansService) Create(ctx context.Context, projectID string, b
 	return &out, nil
 }
 
-func (s *StoreStatePlansService) List(ctx context.Context, projectID, status string) (*Page[StoreStatePlan], error) {
-	path, err := listProductStoreStatePlansPath(projectID)
-	if err != nil {
-		return nil, err
-	}
-	if status != "" {
-		path += "?status=" + url.QueryEscape(status)
-	}
-	var out Page[StoreStatePlan]
-	if err := s.c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+type StoreStatePlanListOptions struct {
+	ListOptions
+	Status string
+}
+
+func (s *StoreStatePlansService) List(ctx context.Context, projectID string, opts StoreStatePlanListOptions) (*ListProductStoreStatePlans, error) {
+	params := &ListProductStoreStatePlansParams{Status: optional(ListProductStoreStatePlansParamsStatus(opts.Status))}
+	return listPages(ctx, opts.ListOptions, params, func(ctx context.Context, p *ListProductStoreStatePlansParams) (*ListProductStoreStatePlans, error) {
+		return s.c.ListProductStoreStatePlans(ctx, projectID, p)
+	})
 }
 
 func (s *StoreStatePlansService) Get(ctx context.Context, projectID, planID string) (*StoreStatePlan, error) {

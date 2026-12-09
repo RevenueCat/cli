@@ -68,7 +68,7 @@ func runMediaAssetsList(t *testing.T, extra ...string) (stdout, stderr string, e
 	root := NewRootCmd("test")
 	root.SetOut(&out)
 	root.SetErr(&errb)
-	args := []string{"media-assets", "list", "--no-input", "--api-key", "sk_test", "--project-id", "proj"}
+	args := []string{"media-assets", "list", "--limit", "1", "--no-input", "--api-key", "sk_test", "--project-id", "proj"}
 	root.SetArgs(append(args, extra...))
 	err = root.ExecuteContext(context.Background())
 	return out.String(), errb.String(), err

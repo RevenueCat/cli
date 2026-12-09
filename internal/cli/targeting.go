@@ -24,12 +24,12 @@ func newTargetingCmd() *cobra.Command {
 }
 
 func newTargetingListCmd() *cobra.Command {
-	var state, cursor string
-	var limit int
+	var state string
+	var opts api.ListOptions
 	cmd := &cobra.Command{
 		Use:     "list",
 		Short:   "List targeting rules",
-		Long:    "Returns one page in API order. Active Offering rules are listed in evaluation order; the first match wins. The API does not return absolute rule positions. Use --state active and --cursor to inspect subsequent pages before reordering.",
+		Long:    "Returns rules in API order. Active Offering rules are listed in evaluation order; the first match wins. The API does not return absolute rule positions. Use --state active and --cursor to inspect subsequent pages before reordering.",
 		Example: "  rc targeting list --state active\n  rc targeting list --json",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -41,7 +41,7 @@ func newTargetingListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.TargetingRules.List(cmd.Context(), projectID, api.ListTargetingRulesOptions{State: state, ListOptions: api.ListOptions{Limit: limit, StartingAfter: cursor}})
+			page, err := client.TargetingRules.List(cmd.Context(), projectID, api.ListTargetingRulesOptions{State: state, ListOptions: opts})
 			if err != nil {
 				return err
 			}
@@ -53,24 +53,22 @@ func newTargetingListCmd() *cobra.Command {
 				}
 				rows = append(rows, []string{rule.ID, rule.DisplayName, rule.RuleType, rule.State, serves})
 			}
-			if err := rt.Out.RenderTable(output.Table{Columns: []string{"ID", "NAME", "TYPE", "STATE", "SERVES"}, Rows: rows, Raw: page}); err != nil {
+			if err := renderList(rt, page, output.Table{Columns: []string{"ID", "NAME", "TYPE", "STATE", "SERVES"}, Rows: rows}); err != nil {
 				return err
 			}
 			if state == "" || state == "active" {
 				rt.Out.Info("Active Offering rules are listed in evaluation order; the first match wins.")
 			}
-			hintMoreResults(rt, page)
 			return nil
 		},
 	}
 	cmd.Flags().StringVar(&state, "state", "", "filter by active, scheduled (checkpoint only), or inactive; future-scheduled Offering rules are active")
-	cmd.Flags().IntVar(&limit, "limit", 20, "maximum rules to return (1–100)")
-	cmd.Flags().StringVar(&cursor, "cursor", "", "item ID to start after (pagination)")
+	addListFlags(cmd, &opts)
 	return cmd
 }
 
 func targetingPickerItems(cmd *cobra.Command, client *api.Client, projectID string) ([]PickerItem, error) {
-	page, err := client.TargetingRules.ListAll(cmd.Context(), projectID)
+	page, err := pickerPage(client.TargetingRules.List(cmd.Context(), projectID, api.ListTargetingRulesOptions{ListOptions: pickerListOptions}))
 	if err != nil {
 		return nil, err
 	}

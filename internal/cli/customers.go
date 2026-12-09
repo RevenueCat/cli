@@ -5,9 +5,11 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -88,6 +90,34 @@ one Customer are aliases.`,
 	return cmd
 }
 
+// findAppProduct resolves a product ID or store identifier within an app without
+// listing the app's whole catalog.
+func findAppProduct(ctx context.Context, client *api.Client, projectID, appID, ref string) (*api.Product, error) {
+	// A store identifier can also start with "prod", so a missing ID falls through to the scan.
+	if strings.HasPrefix(ref, "prod") {
+		product, err := client.Products.Get(ctx, projectID, ref)
+		switch {
+		case err == nil:
+			if product.AppID != appID {
+				return nil, fmt.Errorf("product %s belongs to app %s, not %s", ref, product.AppID, appID)
+			}
+			return product, nil
+		case !api.IsNotFound(err):
+			return nil, err
+		}
+	}
+	product, err := client.Products.FindByStoreIdentifier(ctx, projectID, appID, ref)
+	switch {
+	case errors.Is(err, api.ErrTooManyItems):
+		return nil, fmt.Errorf("product %q was not found in app %s after 10,000 products; pass the product ID (prod…) instead", ref, appID)
+	case err != nil:
+		return nil, err
+	case product == nil:
+		return nil, fmt.Errorf("product %q was not found in app %s", ref, appID)
+	}
+	return product, nil
+}
+
 func newCustomerSimulatePurchaseCmd() *cobra.Command {
 	var appID, productRef, appUserID, publicAPIKey string
 	cmd := &cobra.Command{
@@ -113,7 +143,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				return err
 			}
 			appID, err = requireID(rt, appID, "app", func() ([]PickerItem, error) {
-				apps, err := client.Apps.ListAll(cmd.Context(), projectID)
+				apps, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -127,12 +157,12 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				return err
 			}
 
-			products, err := client.Products.ListAll(cmd.Context(), projectID, &api.ProductListOptions{AppID: appID})
-			if err != nil {
-				return err
-			}
 			if productRef == "" {
 				productRef, err = requireID(rt, "", "product", func() ([]PickerItem, error) {
+					products, err := pickerPage(client.Products.List(cmd.Context(), projectID, api.ProductListOptions{ListOptions: pickerListOptions, AppID: appID}))
+					if err != nil {
+						return nil, err
+					}
 					items := make([]PickerItem, len(products.Items))
 					for i, product := range products.Items {
 						items[i] = PickerItem{ID: product.ID, Label: fmt.Sprintf("%s  (%s)", product.StoreIdentifier, derefStr(product.DisplayName))}
@@ -143,16 +173,9 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 					return err
 				}
 			}
-			var selected *api.Product
-			for i := range products.Items {
-				product := &products.Items[i]
-				if product.ID == productRef || product.StoreIdentifier == productRef {
-					selected = product
-					break
-				}
-			}
-			if selected == nil {
-				return fmt.Errorf("product %q was not found in app %s", productRef, appID)
+			selected, err := findAppProduct(cmd.Context(), client, projectID, appID, productRef)
+			if err != nil {
+				return err
 			}
 
 			if appUserID == "" {
@@ -266,7 +289,8 @@ func simulatedStoreFetchToken() (string, error) {
 }
 
 func newCustomerAliasesCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "aliases <customer-id>",
 		Short: "List a Customer's aliases",
 		Long: `Lists the App User IDs that resolve to one Customer. Aliases accumulate
@@ -285,17 +309,24 @@ then logged-in, across devices, after a transfer).`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Customers.Aliases(cmd.Context(), projectID, args[0])
+			page, err := client.Customers.Aliases(cmd.Context(), projectID, args[0], opts)
 			if err != nil {
 				return err
 			}
-			return rt.Out.Render(page)
+			rows := make([][]string, 0, len(page.Items))
+			for _, a := range page.Items {
+				rows = append(rows, []string{a.ID, formatMillis(a.CreatedAt)})
+			}
+			return renderList(rt, page, output.Table{Columns: []string{"ID", "CREATED"}, Rows: rows})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newCustomerAttributesCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "attributes <customer-id>",
 		Short: "List a Customer's attributes",
 		Long: `Lists the Customer Attributes (metadata) stored on a Customer, including
@@ -313,7 +344,7 @@ reserved keys like $email and any custom keys you set.`,
 			if err != nil {
 				return err
 			}
-			attrs, err := client.Customers.Attributes(cmd.Context(), projectID, args[0])
+			attrs, err := client.Customers.Attributes(cmd.Context(), projectID, args[0], opts)
 			if err != nil {
 				return err
 			}
@@ -321,13 +352,14 @@ reserved keys like $email and any custom keys you set.`,
 			for _, a := range attrs.Items {
 				rows = append(rows, []string{a.Name, derefStr(a.Value), formatMillis(a.UpdatedAt)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, attrs, output.Table{
 				Columns: []string{"NAME", "VALUE", "UPDATED"},
 				Rows:    rows,
-				Raw:     attrs,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newCustomerSetAttributeCmd() *cobra.Command {
@@ -531,7 +563,8 @@ Confirmation: no prompt — idempotent (re-running with the same order ID is saf
 }
 
 func newCustomerBalancesCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use: "balances <customer-id>",
 		// "wallet" was the original name; kept for muscle memory and old scripts.
 		Aliases: []string{"wallet"},
@@ -552,13 +585,19 @@ payload still say virtual_currencies.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Customers.VirtualCurrencies(cmd.Context(), projectID, args[0])
+			page, err := client.Customers.VirtualCurrencies(cmd.Context(), projectID, args[0], opts)
 			if err != nil {
 				return err
 			}
-			return rt.Out.Render(page)
+			rows := make([][]string, 0, len(page.Items))
+			for _, b := range page.Items {
+				rows = append(rows, []string{b.CurrencyCode, derefStr(b.Name), strconv.Itoa(b.Balance)})
+			}
+			return renderList(rt, page, output.Table{Columns: []string{"CURRENCY", "NAME", "BALANCE"}, Rows: rows})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func requireProject(rt *Runtime) (string, error) {
@@ -576,7 +615,7 @@ func pickProjectInteractive(ctx context.Context, rt *Runtime) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	page, err := client.Projects.ListAll(ctx)
+	page, err := client.Projects.List(ctx, api.ListOptions{All: true})
 	if err != nil {
 		return "", fmt.Errorf("fetching projects: %w", err)
 	}
@@ -637,8 +676,7 @@ func pickProjectInteractive(ctx context.Context, rt *Runtime) (string, error) {
 }
 
 func newCustomerListCmd() *cobra.Command {
-	var limit int
-	var cursor string
+	var opts api.ListOptions
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List Customers in the active project",
@@ -657,10 +695,7 @@ pass --json for machine-readable output or --no-input to disable the browser.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Customers.List(cmd.Context(), projectID, &api.ListCustomersOptions{
-				Limit:         limit,
-				StartingAfter: cursor,
-			})
+			page, err := client.Customers.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}
@@ -680,29 +715,14 @@ pass --json for machine-readable output or --no-input to disable the browser.`,
 					formatMillisPtr(c.LastSeenAt),
 				})
 			}
-			if err := rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "PLATFORM", "COUNTRY", "FIRST SEEN", "LAST SEEN"},
 				Rows:    rows,
-				Raw:     page,
-			}); err != nil {
-				return err
-			}
-			if page.NextPage != "" && !rt.Globals.JSON {
-				rt.Out.Info("more results — pass --cursor " + lastID(page.Items) + " for the next page")
-			}
-			return nil
+			})
 		},
 	}
-	cmd.Flags().IntVar(&limit, "limit", 0, "max results per page (server default if unset)")
-	cmd.Flags().StringVar(&cursor, "cursor", "", "customer ID to start after (pagination)")
+	addListFlags(cmd, &opts)
 	return cmd
-}
-
-func lastID(items []api.Customer) string {
-	if len(items) == 0 {
-		return ""
-	}
-	return items[len(items)-1].ID
 }
 
 func newCustomerShowCmd() *cobra.Command {
@@ -735,8 +755,8 @@ with drill-down. Use --json for the raw merged document.`,
 				item := customerToItem(cmd.Context(), client, projectID, *customer)
 				return tui.RunBrowser("Customer", []tui.BrowserItem{item})
 			}
-			subs, subsErr := client.Customers.Subscriptions(cmd.Context(), projectID, id)
-			purs, pursErr := client.Customers.Purchases(cmd.Context(), projectID, id)
+			subs, subsErr := client.Customers.Subscriptions(cmd.Context(), projectID, id, api.ListOptions{All: true})
+			purs, pursErr := client.Customers.Purchases(cmd.Context(), projectID, id, api.ListOptions{All: true})
 			raw := map[string]any{
 				"customer":      customer,
 				"subscriptions": subs,
@@ -795,7 +815,7 @@ pick from the list interactively.`,
 			}
 			customerID := args[0]
 			entitlementID, err := requireID(rt, argAt(args, 1), "entitlement", func() ([]PickerItem, error) {
-				page, err := client.Entitlements.ListAll(cmd.Context(), projectID)
+				page, err := pickerPage(client.Entitlements.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -870,7 +890,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			}
 			customerID := args[0]
 			entitlementID, err := requireID(rt, argAt(args, 1), "entitlement", func() ([]PickerItem, error) {
-				page, err := client.Entitlements.ListAll(cmd.Context(), projectID)
+				page, err := pickerPage(client.Entitlements.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -1030,7 +1050,7 @@ func customerToItem(ctx context.Context, client *api.Client, projectID string, c
 			wg.Add(4)
 			go func() {
 				defer wg.Done()
-				p, err := client.Customers.ActiveEntitlements(ctx, projectID, c.ID)
+				p, err := client.Customers.ActiveEntitlements(ctx, projectID, c.ID, api.ListOptions{All: true})
 				if err != nil {
 					fetchErr(err)
 					return
@@ -1041,7 +1061,7 @@ func customerToItem(ctx context.Context, client *api.Client, projectID string, c
 			}()
 			go func() {
 				defer wg.Done()
-				p, err := client.Customers.Subscriptions(ctx, projectID, c.ID)
+				p, err := client.Customers.Subscriptions(ctx, projectID, c.ID, api.ListOptions{All: true})
 				if err != nil {
 					fetchErr(err)
 					return
@@ -1052,7 +1072,7 @@ func customerToItem(ctx context.Context, client *api.Client, projectID string, c
 			}()
 			go func() {
 				defer wg.Done()
-				p, err := client.Customers.Purchases(ctx, projectID, c.ID)
+				p, err := client.Customers.Purchases(ctx, projectID, c.ID, api.ListOptions{All: true})
 				if err != nil {
 					fetchErr(err)
 					return
@@ -1063,7 +1083,7 @@ func customerToItem(ctx context.Context, client *api.Client, projectID string, c
 			}()
 			go func() {
 				defer wg.Done()
-				p, err := client.Invoices.ListForCustomer(ctx, projectID, c.ID)
+				p, err := client.Invoices.ListForCustomer(ctx, projectID, c.ID, api.ListOptions{All: true})
 				if err != nil {
 					fetchErr(err)
 					return
@@ -1175,7 +1195,7 @@ func subscriptionToItem(ctx context.Context, client *api.Client, projectID, cust
 			var sections []tui.BrowserSection
 
 			// Transactions — display only (no sub-detail for a transaction)
-			txPage, txErr := client.Subscriptions.Transactions(ctx, projectID, s.ID)
+			txPage, txErr := client.Subscriptions.Transactions(ctx, projectID, s.ID, api.ListOptions{All: true})
 			if txErr == nil {
 				sec := tui.BrowserSection{Title: "Transactions", Cols: []string{"ID", "PURCHASED", "REVENUE USD"}, Empty: "no transactions"}
 				for _, t := range txPage.Items {
@@ -1191,7 +1211,7 @@ func subscriptionToItem(ctx context.Context, client *api.Client, projectID, cust
 			}
 
 			// Entitlements — selectable, drills to entitlement detail
-			entPage, entErr := client.Subscriptions.Entitlements(ctx, projectID, s.ID)
+			entPage, entErr := client.Subscriptions.Entitlements(ctx, projectID, s.ID, api.ListOptions{All: true})
 			if entErr == nil {
 				sec := tui.BrowserSection{Title: "Entitlements", Cols: []string{"LOOKUP KEY", "DISPLAY NAME"}, Empty: "no entitlements"}
 				for _, e := range entPage.Items {
@@ -1228,7 +1248,7 @@ func purchaseToItem(ctx context.Context, client *api.Client, projectID, customer
 			{Key: "Purchased", Value: formatMillis(p.PurchasedAt)},
 		},
 		AutoLoad: func() ([]tui.BrowserSection, error) {
-			entPage, err := client.Purchases.Entitlements(ctx, projectID, p.ID)
+			entPage, err := client.Purchases.Entitlements(ctx, projectID, p.ID, api.ListOptions{All: true})
 			if err != nil {
 				return nil, err
 			}

@@ -36,6 +36,7 @@ that exact plan. Files are optional; pass --file - to read CSV or JSON stdin.`,
 
 func newProductsStoreListCmd() *cobra.Command {
 	var status string
+	var opts api.ListOptions
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List Product store-state plans",
@@ -55,7 +56,7 @@ apply_errored, discarded, ...).`,
 			if err != nil {
 				return err
 			}
-			page, err := client.StoreStatePlans.List(cmd.Context(), projectID, status)
+			page, err := client.StoreStatePlans.List(cmd.Context(), projectID, api.StoreStatePlanListOptions{ListOptions: opts, Status: status})
 			if err != nil {
 				return err
 			}
@@ -65,16 +66,16 @@ apply_errored, discarded, ...).`,
 				if plan.Summary != nil {
 					changes = fmt.Sprintf("%d create, %d modify", plan.Summary.ProductsAdded, plan.Summary.ProductsModified)
 				}
-				rows = append(rows, []string{plan.ID, plan.Status, changes})
+				rows = append(rows, []string{plan.ID.String(), string(plan.Status), changes})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"PLAN ID", "STATUS", "CHANGES"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
 	cmd.Flags().StringVar(&status, "status", "", "filter by plan status")
+	addListFlags(cmd, &opts)
 	return cmd
 }
 
@@ -331,7 +332,7 @@ func resolveStoreStateApp(cmd *cobra.Command, args []string) (string, *api.App, 
 		return "", nil, nil, err
 	}
 	appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-		page, err := client.Apps.ListAll(cmd.Context(), projectID)
+		page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
 		if err != nil {
 			return nil, err
 		}

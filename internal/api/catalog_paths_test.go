@@ -91,7 +91,7 @@ func TestCatalogLivePaths(t *testing.T) {
 			path:     "/projects/proj/packages/pkg/products",
 			response: `{"object":"list","items":[]}`,
 			call: func(c *api.Client) error {
-				_, err := c.Packages.ListProducts(context.Background(), "proj", "pkg")
+				_, err := c.Packages.ListProducts(context.Background(), "proj", "pkg", api.ListOptions{})
 				return err
 			},
 		},

@@ -47,7 +47,7 @@ func browseHubItems(ctx context.Context, client *api.Client, projectID string, n
 			Label: "Customers",
 			Meta:  "browse customer records",
 			DirectLoad: func() (string, []string, []tui.BrowserItem, error) {
-				page, err := client.Customers.List(ctx, projectID, nil)
+				page, err := client.Customers.List(ctx, projectID, api.ListOptions{})
 				if err != nil {
 					return "", nil, nil, err
 				}
@@ -60,7 +60,7 @@ func browseHubItems(ctx context.Context, client *api.Client, projectID string, n
 			Label: "Entitlements",
 			Meta:  "access-level definitions",
 			DirectLoad: func() (string, []string, []tui.BrowserItem, error) {
-				page, err := client.Entitlements.List(ctx, projectID)
+				page, err := client.Entitlements.List(ctx, projectID, api.ListOptions{})
 				if err != nil {
 					return "", nil, nil, err
 				}
@@ -78,7 +78,7 @@ func browseHubItems(ctx context.Context, client *api.Client, projectID string, n
 			Label: "Offerings",
 			Meta:  "product offerings and packages",
 			DirectLoad: func() (string, []string, []tui.BrowserItem, error) {
-				page, err := client.Offerings.List(ctx, projectID)
+				page, err := client.Offerings.List(ctx, projectID, api.ListOptions{})
 				if err != nil {
 					return "", nil, nil, err
 				}
@@ -96,7 +96,7 @@ func browseHubItems(ctx context.Context, client *api.Client, projectID string, n
 			Label: "Apps",
 			Meta:  "platform app integrations",
 			DirectLoad: func() (string, []string, []tui.BrowserItem, error) {
-				page, err := client.Apps.ListAll(ctx, projectID)
+				page, err := client.Apps.List(ctx, projectID, api.ListOptions{All: true})
 				if err != nil {
 					return "", nil, nil, err
 				}
@@ -113,7 +113,7 @@ func browseHubItems(ctx context.Context, client *api.Client, projectID string, n
 			Label: "Products",
 			Meta:  "store products catalog",
 			DirectLoad: func() (string, []string, []tui.BrowserItem, error) {
-				page, err := client.Products.List(ctx, projectID, nil)
+				page, err := client.Products.List(ctx, projectID, api.ProductListOptions{})
 				if err != nil {
 					return "", nil, nil, err
 				}
@@ -130,7 +130,7 @@ func browseHubItems(ctx context.Context, client *api.Client, projectID string, n
 			Label: "Webhooks",
 			Meta:  "event delivery integrations",
 			DirectLoad: func() (string, []string, []tui.BrowserItem, error) {
-				page, err := client.Webhooks.List(ctx, projectID)
+				page, err := client.Webhooks.List(ctx, projectID, api.ListOptions{})
 				if err != nil {
 					return "", nil, nil, err
 				}

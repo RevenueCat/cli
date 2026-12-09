@@ -157,7 +157,7 @@ func TestExperimentResultsPreservesPercentageUnitsAndShowsFilters(t *testing.T) 
 func TestExperimentsListIncludesEveryVariantAndPagination(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
-		if q.Get("limit") != "5" || q.Get("starting_after") != "exp0" || q.Get("status") != "running" {
+		if q.Get("limit") != "2" || q.Get("starting_after") != "exp0" || q.Get("status") != "running" {
 			t.Errorf("unexpected query: %s", r.URL.RawQuery)
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -165,7 +165,7 @@ func TestExperimentsListIncludesEveryVariantAndPagination(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("RC_BASE_URL", srv.URL)
-	args := []string{"experiments", "list", "--status", "running", "--limit", "5", "--cursor", "exp0", "--project-id", "proj", "--api-key", "sk_test", "--no-input"}
+	args := []string{"experiments", "list", "--status", "running", "--limit", "2", "--cursor", "exp0", "--project-id", "proj", "--api-key", "sk_test", "--no-input"}
 	out, stderr, err := runAgentCmd(t, args...)
 	if err != nil {
 		t.Fatal(err)

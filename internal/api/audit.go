@@ -6,9 +6,8 @@ import (
 
 type AuditService struct{ c *Client }
 
-type ListAuditOptions = ListOptions
-
-func (s *AuditService) List(ctx context.Context, projectID string, opts *ListAuditOptions) (*Page[AuditLog], error) {
-	limit, after := opts.cursor()
-	return s.c.ListAuditLogs(ctx, projectID, &ListAuditLogsParams{Limit: limit, StartingAfter: after})
+func (s *AuditService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[AuditLog], error) {
+	return listPages(ctx, opts, &ListAuditLogsParams{}, func(ctx context.Context, p *ListAuditLogsParams) (*Page[AuditLog], error) {
+		return s.c.ListAuditLogs(ctx, projectID, p)
+	})
 }

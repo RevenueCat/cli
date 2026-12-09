@@ -2,28 +2,25 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/url"
+	"strconv"
 )
 
-// ListOptions are shared cursor-pagination params.
+// ListOptions are shared cursor-pagination params; every List method embeds them.
 type ListOptions struct {
-	Limit         int
+	// Limit is the total number of items wanted. 0 sends no limit param (server default page size).
+	Limit int
+	// StartingAfter resumes the list after this ID.
 	StartingAfter string
+	// All follows next_page to the end of the list, erroring past maxDrainItems.
+	All bool
 }
 
-// cursor returns the options as generated list params; zero values are omitted.
-func (o *ListOptions) cursor() (limit *int, startingAfter *string) {
-	if o == nil {
-		return nil, nil
-	}
-	if o.Limit > 0 {
-		limit = &o.Limit
-	}
-	if o.StartingAfter != "" {
-		startingAfter = &o.StartingAfter
-	}
-	return limit, startingAfter
+// pageParams is implemented by codegen for every generated params struct with limit and starting_after.
+type pageParams interface {
+	setPage(limit *int, startingAfter *string)
 }
 
 // NextCursor is the starting_after cursor for the next page, read from the
@@ -39,8 +36,26 @@ func (p Page[T]) NextCursor() string {
 	return u.Query().Get("starting_after")
 }
 
-// maxPageSize is the largest limit the API accepts; drains use it to minimise round trips.
-const maxPageSize = 100
+const (
+	// maxPageSize is the largest limit the API accepts per request.
+	maxPageSize = 100
+	// MaxListLimit is the largest total Limit listPages accepts.
+	MaxListLimit = 1000
+	// maxDrainItems bounds ListOptions.All so a huge list can't run unbounded requests.
+	maxDrainItems = 10_000
+)
+
+// ErrTooManyItems is returned when a drain passes maxDrainItems.
+var ErrTooManyItems = errors.New("more than " + Thousands(maxDrainItems) + " items; narrow the request")
+
+// Thousands formats a non-negative n with comma separators, e.g. 10000 as "10,000".
+func Thousands(n int) string {
+	s := strconv.Itoa(n)
+	for i := len(s) - 3; i > 0; i -= 3 {
+		s = s[:i] + "," + s[i:]
+	}
+	return s
+}
 
 // optional returns nil for the zero value, so unset options are omitted.
 func optional[T comparable](v T) *T {
@@ -63,29 +78,81 @@ func enumSlice[T ~string](values []string) *[]T {
 	return &out
 }
 
-// drain follows next_page until exhausted, so callers that need the complete
-// set (pickers, lookups) don't silently truncate at the first page. fetch is
-// called with the starting_after cursor (nil for the first page). Object/URL
-// come from the first page; NextPage is always empty on return.
-func drain[T any](ctx context.Context, fetch func(ctx context.Context, startingAfter *string) (*Page[T], error)) (*Page[T], error) {
+// listPages is the only code that turns ListOptions into requests. params
+// must be non-nil; its filters are sent unchanged on every request. A Limit
+// request asks for exactly the remainder on its last call, so NextPage (from
+// the last server page) is the correct resume point.
+func listPages[T any, P pageParams](ctx context.Context, opts ListOptions, params P, call func(context.Context, P) (*Page[T], error)) (*Page[T], error) {
+	return scanPages(ctx, opts, params, call, nil)
+}
+
+// scanPages is listPages that also stops after the first page for which
+// stop(page.Items) is true, e.g. to find one item without draining the list.
+func scanPages[T any, P pageParams](ctx context.Context, opts ListOptions, params P, call func(context.Context, P) (*Page[T], error), stop func([]T) bool) (*Page[T], error) {
+	if opts.Limit > MaxListLimit {
+		return nil, fmt.Errorf("limit %d is above the maximum of %d", opts.Limit, MaxListLimit)
+	}
 	out := Page[T]{Items: []T{}}
-	var cursor *string
-	for {
-		page, err := fetch(ctx, cursor)
+	cursor := opts.StartingAfter
+	for first := true; ; first = false {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		var limit *int
+		switch {
+		case opts.All:
+			limit = new(maxPageSize)
+		case opts.Limit > 0:
+			limit = new(min(opts.Limit-len(out.Items), maxPageSize))
+		}
+		params.setPage(limit, optional(cursor))
+		page, err := call(ctx, params)
 		if err != nil {
 			return nil, err
 		}
-		if out.Object == "" {
+		if first {
 			out.Object, out.URL = page.Object, page.URL
 		}
 		out.Items = append(out.Items, page.Items...)
-		next := page.NextCursor()
-		if next == "" {
+		out.NextPage = page.NextPage
+		if stop != nil && stop(page.Items) {
 			return &out, nil
 		}
-		if cursor != nil && next == *cursor {
+		if opts.All && len(out.Items) > maxDrainItems {
+			return nil, ErrTooManyItems
+		}
+		next := page.NextCursor()
+		if next == "" || (!opts.All && (opts.Limit == 0 || len(out.Items) >= opts.Limit)) {
+			return &out, nil
+		}
+		if next == cursor {
 			return nil, fmt.Errorf("pagination did not advance: next_page repeated cursor %q", next)
 		}
-		cursor = &next
+		cursor = next
 	}
+}
+
+// completeNested returns an expanded nested list in full. Expansion embeds only
+// the first page of each nested list, so any remainder is fetched with list,
+// which resumes after the given cursor ("" lists from the start) and drains.
+func completeNested[T any](ctx context.Context, nested *Page[T], list func(ctx context.Context, startingAfter string) (*Page[T], error)) (*Page[T], error) {
+	cursor := ""
+	if nested != nil {
+		if nested.NextPage == "" {
+			return nested, nil
+		}
+		if cursor = nested.NextCursor(); cursor == "" {
+			return nested, nil
+		}
+	}
+	rest, err := list(ctx, cursor)
+	if err != nil {
+		return nil, err
+	}
+	if nested == nil {
+		return rest, nil
+	}
+	nested.Items = append(nested.Items, rest.Items...)
+	nested.NextPage = rest.NextPage
+	return nested, nil
 }

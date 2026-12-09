@@ -29,7 +29,7 @@ func TestAppsList_DecodesMultipleStoreTypes(t *testing.T) {
 		"GET /projects/" + projID + "/apps": "projects_PROJ_apps.json",
 	})
 	c := newClient(t, srv.URL)
-	page, err := c.Apps.ListAll(context.Background(), projID)
+	page, err := c.Apps.List(context.Background(), projID, api.ListOptions{All: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestOfferingsList_DecodesPage(t *testing.T) {
 		"GET /projects/" + projID + "/offerings": "projects_PROJ_offerings.json",
 	})
 	c := newClient(t, srv.URL)
-	page, err := c.Offerings.List(context.Background(), projID)
+	page, err := c.Offerings.List(context.Background(), projID, api.ListOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +123,7 @@ func TestPackagesList_DecodesPage(t *testing.T) {
 		"GET /projects/" + projID + "/offerings/" + offerID + "/packages": "projects_PROJ_offerings_OFFER_packages.json",
 	})
 	c := newClient(t, srv.URL)
-	page, err := c.Packages.List(context.Background(), projID, offerID)
+	page, err := c.Packages.List(context.Background(), projID, offerID, api.ListOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +142,7 @@ func TestProductsList_DecodesSubscriptionShape(t *testing.T) {
 		"GET /projects/" + projID + "/products": "projects_PROJ_products.json",
 	})
 	c := newClient(t, srv.URL)
-	page, err := c.Products.List(context.Background(), projID, nil)
+	page, err := c.Products.List(context.Background(), projID, api.ProductListOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -185,7 +185,7 @@ func TestPaywallsList_DecodesPage(t *testing.T) {
 		"GET /projects/" + projID + "/paywalls": "projects_PROJ_paywalls.json",
 	})
 	c := newClient(t, srv.URL)
-	page, err := c.Paywalls.List(context.Background(), projID)
+	page, err := c.Paywalls.List(context.Background(), projID, api.ListOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -211,7 +211,7 @@ func TestWebhooksList_DecodesEmptyPage(t *testing.T) {
 		"GET /projects/" + projID + "/integrations/webhooks": "projects_PROJ_integrations_webhooks.json",
 	})
 	c := newClient(t, srv.URL)
-	page, err := c.Webhooks.List(context.Background(), projID)
+	page, err := c.Webhooks.List(context.Background(), projID, api.ListOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -253,7 +253,7 @@ func TestAuditList_DecodesAdditionalData(t *testing.T) {
 		"GET /projects/" + projID + "/audit_logs": "projects_PROJ_audit_logs.json",
 	})
 	c := newClient(t, srv.URL)
-	page, err := c.Audit.List(context.Background(), projID, nil)
+	page, err := c.Audit.List(context.Background(), projID, api.ListOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}

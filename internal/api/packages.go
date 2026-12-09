@@ -6,14 +6,9 @@ import (
 
 type PackagesService struct{ c *Client }
 
-func (s *PackagesService) List(ctx context.Context, projectID, offeringID string) (*Page[Package], error) {
-	return s.c.ListPackages(ctx, projectID, offeringID, nil)
-}
-
-// ListAll follows next_page until every Package is loaded, for pickers.
-func (s *PackagesService) ListAll(ctx context.Context, projectID, offeringID string) (*Page[Package], error) {
-	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[Package], error) {
-		return s.c.ListPackages(ctx, projectID, offeringID, &ListPackagesParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+func (s *PackagesService) List(ctx context.Context, projectID, offeringID string, opts ListOptions) (*Page[Package], error) {
+	return listPages(ctx, opts, &ListPackagesParams{}, func(ctx context.Context, p *ListPackagesParams) (*Page[Package], error) {
+		return s.c.ListPackages(ctx, projectID, offeringID, p)
 	})
 }
 
@@ -34,8 +29,10 @@ func (s *PackagesService) Update(ctx context.Context, projectID, id string, body
 	return s.c.UpdatePackage(ctx, projectID, id, body)
 }
 
-func (s *PackagesService) ListProducts(ctx context.Context, projectID, id string) (*ProductsFromPackage, error) {
-	return s.c.GetProductsFromPackage(ctx, projectID, id, nil)
+func (s *PackagesService) ListProducts(ctx context.Context, projectID, id string, opts ListOptions) (*ProductsFromPackage, error) {
+	return listPages(ctx, opts, &GetProductsFromPackageParams{}, func(ctx context.Context, p *GetProductsFromPackageParams) (*ProductsFromPackage, error) {
+		return s.c.GetProductsFromPackage(ctx, projectID, id, p)
+	})
 }
 
 func (s *PackagesService) AttachProducts(ctx context.Context, projectID, id string, productIDs []string) error {
@@ -53,4 +50,26 @@ func (s *PackagesService) AttachProducts(ctx context.Context, projectID, id stri
 func (s *PackagesService) DetachProducts(ctx context.Context, projectID, id string, productIDs []string) error {
 	_, err := s.c.DetachProductsFromPackage(ctx, projectID, id, DetachProductsFromPackageRequest{ProductIds: productIDs})
 	return err
+}
+
+// ListWithProducts is List with each package's product associations embedded,
+// so reading them costs one request per page of packages.
+func (s *PackagesService) ListWithProducts(ctx context.Context, projectID, offeringID string, opts ListOptions) (*Page[Package], error) {
+	params := &ListPackagesParams{Expand: &[]ListPackagesParamsExpand{ListPackagesParamsExpandItemsProduct}}
+	page, err := listPages(ctx, opts, params, func(ctx context.Context, p *ListPackagesParams) (*Page[Package], error) {
+		return s.c.ListPackages(ctx, projectID, offeringID, p)
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i := range page.Items {
+		pkg := &page.Items[i]
+		pkg.Products, err = completeNested(ctx, pkg.Products, func(ctx context.Context, after string) (*ProductsFromPackage, error) {
+			return s.ListProducts(ctx, projectID, pkg.ID, ListOptions{All: true, StartingAfter: after})
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	return page, nil
 }

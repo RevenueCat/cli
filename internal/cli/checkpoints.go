@@ -40,7 +40,7 @@ func newCheckpointsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Checkpoints.List(cmd.Context(), projectID, &opts)
+			page, err := client.Checkpoints.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}
@@ -49,17 +49,12 @@ func newCheckpointsListCmd() *cobra.Command {
 			for _, c := range page.Items {
 				rows = append(rows, []string{c.ID, c.Identifier, nonEmpty(string(c.CreatedVia), "—"), formatMillis(c.CreatedAt)})
 			}
-			if err := rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "IDENTIFIER", "CREATED VIA", "CREATED"},
 				Rows:    rows,
-				Raw:     page,
-			}); err != nil {
-				return err
-			}
-			hintMoreResults(rt, page)
-			return nil
+			})
 		},
 	}
-	addListPaginationFlags(cmd, &opts)
+	addListFlags(cmd, &opts)
 	return cmd
 }

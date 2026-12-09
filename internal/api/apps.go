@@ -70,10 +70,9 @@ type StripeAppConfig struct {
 	StripeAccountID *string `json:"stripe_account_id,omitempty"`
 }
 
-// ListAll drains every page of the project's apps.
-func (s *AppsService) ListAll(ctx context.Context, projectID string) (*Page[App], error) {
-	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[App], error) {
-		return s.c.ListApps(ctx, projectID, &ListAppsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+func (s *AppsService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[App], error) {
+	return listPages(ctx, opts, &ListAppsParams{}, func(ctx context.Context, p *ListAppsParams) (*Page[App], error) {
+		return s.c.ListApps(ctx, projectID, p)
 	})
 }
 

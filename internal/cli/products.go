@@ -165,6 +165,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 
 func newProductsListCmd() *cobra.Command {
 	var appID string
+	var opts api.ListOptions
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List Products",
@@ -182,11 +183,7 @@ func newProductsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			var opts *api.ProductListOptions
-			if appID != "" {
-				opts = &api.ProductListOptions{AppID: appID}
-			}
-			page, err := client.Products.List(cmd.Context(), projectID, opts)
+			page, err := client.Products.List(cmd.Context(), projectID, api.ProductListOptions{ListOptions: opts, AppID: appID})
 			if err != nil {
 				return err
 			}
@@ -207,14 +204,14 @@ func newProductsListCmd() *cobra.Command {
 				}
 				rows = append(rows, []string{p.ID, derefStr(p.DisplayName), string(p.Type), p.StoreIdentifier, dur, string(p.State)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "DISPLAY NAME", "TYPE", "STORE ID", "DURATION", "STATE"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
 	cmd.Flags().StringVar(&appID, "app-id", "", "filter by app ID")
+	addListFlags(cmd, &opts)
 	return cmd
 }
 
@@ -258,7 +255,7 @@ sync/plan), not this command.`,
 				return err
 			}
 			appID, err = requireID(rt, appID, "app", func() ([]PickerItem, error) {
-				page, err := client.Apps.ListAll(cmd.Context(), projectID)
+				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -692,7 +689,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 // ── picker helpers ───────────────────────────────────────────────────────────
 
 func productPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
-	page, err := client.Products.ListAll(ctx, projectID, nil)
+	page, err := pickerPage(client.Products.List(ctx, projectID, api.ProductListOptions{ListOptions: pickerListOptions}))
 	if err != nil {
 		return nil, err
 	}

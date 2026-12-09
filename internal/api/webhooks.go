@@ -8,14 +8,9 @@ import (
 // 404s, the sub-type is part of the path.
 type WebhooksService struct{ c *Client }
 
-func (s *WebhooksService) List(ctx context.Context, projectID string) (*Page[WebhookIntegration], error) {
-	return s.c.ListWebhookIntegrations(ctx, projectID, nil)
-}
-
-// ListAll follows next_page until every Webhook is loaded, for pickers.
-func (s *WebhooksService) ListAll(ctx context.Context, projectID string) (*Page[WebhookIntegration], error) {
-	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[WebhookIntegration], error) {
-		return s.c.ListWebhookIntegrations(ctx, projectID, &ListWebhookIntegrationsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+func (s *WebhooksService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[WebhookIntegration], error) {
+	return listPages(ctx, opts, &ListWebhookIntegrationsParams{}, func(ctx context.Context, p *ListWebhookIntegrationsParams) (*Page[WebhookIntegration], error) {
+		return s.c.ListWebhookIntegrations(ctx, projectID, p)
 	})
 }
 

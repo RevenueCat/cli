@@ -54,6 +54,7 @@ client apps configure with.`,
 func newAppsListCmd() *cobra.Command {
 	var bundleID, packageName string
 	var allProjects bool
+	var opts api.ListOptions
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List apps",
@@ -80,13 +81,13 @@ names.`,
 			// page, so it renders a synthetic one.
 			var page *api.Page[api.App]
 			if allProjects {
-				projects, err := client.Projects.ListAll(cmd.Context())
+				projects, err := client.Projects.List(cmd.Context(), api.ListOptions{All: true})
 				if err != nil {
 					return err
 				}
 				page = &api.Page[api.App]{Object: "list"}
 				for _, p := range projects.Items {
-					apps, err := client.Apps.ListAll(cmd.Context(), p.ID)
+					apps, err := client.Apps.List(cmd.Context(), p.ID, api.ListOptions{All: true})
 					if err != nil {
 						return err
 					}
@@ -102,7 +103,11 @@ names.`,
 				if err != nil {
 					return err
 				}
-				page, err = client.Apps.ListAll(cmd.Context(), projectID)
+				if filtered {
+					// A store-identifier filter is a lookup: it must see every app, not one page.
+					opts = api.ListOptions{All: true}
+				}
+				page, err = client.Apps.List(cmd.Context(), projectID, opts)
 				if err != nil {
 					return err
 				}
@@ -147,10 +152,9 @@ names.`,
 				}
 				rows = append(rows, row)
 			}
-			if err := rt.Out.RenderTable(output.Table{
+			if err := renderList(rt, page, output.Table{
 				Columns: columns,
 				Rows:    rows,
-				Raw:     page,
 			}); err != nil {
 				return err
 			}
@@ -162,6 +166,12 @@ names.`,
 	cmd.Flags().StringVar(&packageName, "package-name", "", "only apps with this Play Store / Amazon package name")
 	cmd.Flags().BoolVar(&allProjects, "all-projects", false, "list apps across every project, not just the active one")
 	cmd.MarkFlagsMutuallyExclusive("bundle-id", "package-name")
+	addListFlags(cmd, &opts)
+	for _, filter := range []string{"all-projects", "bundle-id", "package-name"} {
+		for _, page := range []string{"limit", "cursor"} {
+			cmd.MarkFlagsMutuallyExclusive(filter, page)
+		}
+	}
 	return cmd
 }
 
@@ -229,7 +239,7 @@ func newAppsShowCmd() *cobra.Command {
 				return err
 			}
 			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := client.Apps.ListAll(cmd.Context(), projectID)
+				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -445,7 +455,7 @@ func newAppsUpdateCmd() *cobra.Command {
 				return err
 			}
 			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := client.Apps.ListAll(cmd.Context(), projectID)
+				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -499,7 +509,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				return err
 			}
 			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := client.Apps.ListAll(cmd.Context(), projectID)
+				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -594,7 +604,7 @@ These are client-side public keys, not secret RevenueCat API keys.`,
 				return err
 			}
 			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := client.Apps.ListAll(cmd.Context(), projectID)
+				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}
@@ -686,7 +696,7 @@ terminal to pick from a list.`,
 				return err
 			}
 			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := client.Apps.ListAll(cmd.Context(), projectID)
+				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
 				if err != nil {
 					return nil, err
 				}

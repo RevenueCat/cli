@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -38,5 +39,28 @@ func TestEntitlementsAttach_ResolvesLookupKeyToID(t *testing.T) {
 	}
 	if attachedID != "entl_abc" {
 		t.Fatalf("lookup key 'pro' should resolve to entl_abc, attached to %q", attachedID)
+	}
+}
+
+func TestEntitlementsAttach_LookupKeyPastTheCapAsksForID(t *testing.T) {
+	var n int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		items := make([]string, 100)
+		for i := range items {
+			n++
+			items[i] = fmt.Sprintf(`{"object":"entitlement","id":"entl_%d","lookup_key":"k%d","display_name":"E"}`, n, n)
+		}
+		fmt.Fprintf(w, `{"object":"list","items":[%s],"next_page":"/projects/proj/entitlements?starting_after=entl_%d","url":"/entitlements"}`, strings.Join(items, ","), n)
+	}))
+	defer server.Close()
+
+	t.Setenv("RC_CONFIG_DIR", t.TempDir())
+	t.Setenv("RC_BASE_URL", server.URL)
+	root := NewRootCmd("test")
+	root.SetArgs([]string{"entitlements", "attach", "pro", "prod_monthly", "--json", "--no-input", "--api-key", "sk_test", "--project-id", "proj"})
+	err := root.ExecuteContext(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "pass the entitlement ID") {
+		t.Fatalf("err = %v, want a hint to pass the entitlement ID", err)
 	}
 }

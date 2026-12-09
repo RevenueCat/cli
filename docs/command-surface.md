@@ -53,6 +53,15 @@ the code when adding/renaming a command.
 - **Pagination param**: `?limit=N&starting_after=<id>` (from the `next_page` URL).
 - **Auth**: `Authorization: Bearer sk_...`.
 
+## Pagination
+
+Every command that renders an API page (`list` commands and sub-lists such as `customers aliases`, `entitlements products`, `subscriptions transactions`) takes the same two flags:
+
+- `--limit N`: total items to return, 1–1000, default 100. The CLI fetches 100 per request until it has N. Outside 1–1000 is a usage error (exit 2), never clamped.
+- `--cursor ID`: resume after this item ID. Pass the previous call's `next_cursor`.
+
+`--json` output carries a top-level `pagination` object next to `data`, always present: `{"has_more": true, "next_cursor": "it_100"}`, or `{"has_more": false, "next_cursor": null}` when exhausted. `data` is the API page verbatim. Human output prints `More results — add --cursor <id> to continue` on stderr (the cursor is shell-quoted when needed). `rc audiences list` is the one list without flags (the endpoint returns everything) but still emits `pagination`. `rc apps list --all-projects` sweeps every project and takes neither flag.
+
 ## The 16 documented resources (sidebar order)
 
 App · Audit Log · Charts & Metrics · Collaborator · Customer · Entitlement ·

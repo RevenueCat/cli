@@ -55,24 +55,13 @@ type FlowListOptions struct {
 	ExcludeType []string
 }
 
-func (o FlowListOptions) params() *ListFlowsParams {
-	limit, after := o.cursor()
-	return &ListFlowsParams{
-		Limit:         limit,
-		StartingAfter: after,
-		Type:          enumSlice[ListFlowsParamsType](o.Type),
-		ExcludeType:   enumSlice[ListFlowsParamsExcludeType](o.ExcludeType),
-	}
-}
-
 func (s *FlowsService) List(ctx context.Context, projectID string, opts FlowListOptions) (*Page[Flow], error) {
-	return s.c.ListFlows(ctx, projectID, opts.params())
-}
-
-// ListAll follows next_page until every Flow is loaded.
-func (s *FlowsService) ListAll(ctx context.Context, projectID string) (*Page[Flow], error) {
-	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[Flow], error) {
-		return s.c.ListFlows(ctx, projectID, &ListFlowsParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+	params := &ListFlowsParams{
+		Type:        enumSlice[ListFlowsParamsType](opts.Type),
+		ExcludeType: enumSlice[ListFlowsParamsExcludeType](opts.ExcludeType),
+	}
+	return listPages(ctx, opts.ListOptions, params, func(ctx context.Context, p *ListFlowsParams) (*Page[Flow], error) {
+		return s.c.ListFlows(ctx, projectID, p)
 	})
 }
 

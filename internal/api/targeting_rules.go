@@ -32,18 +32,9 @@ type ListTargetingRulesOptions struct {
 }
 
 func (s *TargetingRulesService) List(ctx context.Context, projectID string, opts ListTargetingRulesOptions) (*Page[TargetingRule], error) {
-	limit, after := opts.cursor()
-	return s.c.ListTargetingRules(ctx, projectID, &ListTargetingRulesParams{
-		Limit:         limit,
-		StartingAfter: after,
-		State:         optional(ListTargetingRulesParamsState(opts.State)),
-	})
-}
-
-// ListAll follows next_page until every targeting rule is loaded, for pickers.
-func (s *TargetingRulesService) ListAll(ctx context.Context, projectID string) (*Page[TargetingRule], error) {
-	return drain(ctx, func(ctx context.Context, startingAfter *string) (*Page[TargetingRule], error) {
-		return s.c.ListTargetingRules(ctx, projectID, &ListTargetingRulesParams{Limit: new(maxPageSize), StartingAfter: startingAfter})
+	params := &ListTargetingRulesParams{State: optional(ListTargetingRulesParamsState(opts.State))}
+	return listPages(ctx, opts.ListOptions, params, func(ctx context.Context, p *ListTargetingRulesParams) (*Page[TargetingRule], error) {
+		return s.c.ListTargetingRules(ctx, projectID, p)
 	})
 }
 

@@ -170,6 +170,27 @@ func TestAppsList_BundleIDFilterWithinProject(t *testing.T) {
 	}
 }
 
+func TestAppsList_BundleIDFilterReadsEveryPage(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Query().Get("starting_after") == "" {
+			_, _ = io.WriteString(w, `{"object":"list","items":[{"object":"app","id":"app_1","name":"Web","type":"rc_billing","project_id":"proj_x"}],"next_page":"/projects/proj_x/apps?starting_after=app_1"}`)
+			return
+		}
+		_, _ = io.WriteString(w, `{"object":"list","items":[{"object":"app","id":"app_2","name":"iOS","type":"app_store","project_id":"proj_x","app_store":{"bundle_id":"com.acme.app"}}],"next_page":null}`)
+	}))
+	t.Cleanup(server.Close)
+
+	out, _, err := runProjectSetupCommand(t, server.URL,
+		"apps", "list", "--bundle-id", "com.acme.app", "--json", "--no-input")
+	if err != nil {
+		t.Fatalf("apps list --bundle-id failed: %v", err)
+	}
+	if !strings.Contains(out, `"app_2"`) || strings.Contains(out, `"app_1"`) {
+		t.Errorf("want only the page-2 match, got %s", out)
+	}
+}
+
 // Regression: under --json (non-interactive) the command must error on missing
 // required input, not attempt a prompt and then fail confusingly.
 func TestAppsCreate_JSONErrorsOnMissingInputInsteadOfPrompting(t *testing.T) {

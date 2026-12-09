@@ -5,6 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
 )
@@ -64,7 +65,8 @@ func newSubsShowCmd() *cobra.Command {
 }
 
 func newSubsTransactionsCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:     "transactions <id>",
 		Short:   "List a Subscription's transactions",
 		Long:    `Lists the transactions on a subscription — the initial purchase and each renewal — newest activity first.`,
@@ -80,7 +82,7 @@ func newSubsTransactionsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Subscriptions.Transactions(cmd.Context(), projectID, args[0])
+			page, err := client.Subscriptions.Transactions(cmd.Context(), projectID, args[0], opts)
 			if err != nil {
 				return err
 			}
@@ -88,17 +90,19 @@ func newSubsTransactionsCmd() *cobra.Command {
 			for _, t := range page.Items {
 				rows = append(rows, []string{t.ID, formatMillis(t.PurchasedAt)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "PURCHASED AT"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newSubsEntitlementsCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:     "entitlements <id>",
 		Short:   "List Entitlements granted by a Subscription",
 		Long:    `Lists the Entitlements this subscription grants the Customer while it is active.`,
@@ -114,7 +118,7 @@ func newSubsEntitlementsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Subscriptions.Entitlements(cmd.Context(), projectID, args[0])
+			page, err := client.Subscriptions.Entitlements(cmd.Context(), projectID, args[0], opts)
 			if err != nil {
 				return err
 			}
@@ -122,13 +126,14 @@ func newSubsEntitlementsCmd() *cobra.Command {
 			for _, e := range page.Items {
 				rows = append(rows, []string{e.ID, e.LookupKey, e.DisplayName})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "LOOKUP KEY", "DISPLAY NAME"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newSubsManagementURLCmd() *cobra.Command {

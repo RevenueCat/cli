@@ -8,8 +8,7 @@ import (
 )
 
 func newAuditCmd() *cobra.Command {
-	var limit int
-	var cursor string
+	var opts api.ListOptions
 	cmd := &cobra.Command{
 		Use:   "audit",
 		Short: "List recent audit log entries",
@@ -29,10 +28,7 @@ compliance review and debugging "who changed this?" questions.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Audit.List(cmd.Context(), projectID, &api.ListAuditOptions{
-				Limit:         limit,
-				StartingAfter: cursor,
-			})
+			page, err := client.Audit.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}
@@ -46,14 +42,12 @@ compliance review and debugging "who changed this?" questions.`,
 					log.TargetIdentifier,
 				})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"OCCURRED", "ACTION", "ACTOR", "TARGET TYPE", "TARGET"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
-	cmd.Flags().IntVar(&limit, "limit", 25, "max log entries to return")
-	cmd.Flags().StringVar(&cursor, "cursor", "", "pagination cursor")
+	addListFlags(cmd, &opts)
 	return cmd
 }

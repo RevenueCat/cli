@@ -64,7 +64,7 @@ func TestPackagesGetExpandsAndListsProductAssociations(t *testing.T) {
 	if _, err := client.Packages.Get(context.Background(), "proj", "pkg"); err != nil {
 		t.Fatal(err)
 	}
-	products, err := client.Packages.ListProducts(context.Background(), "proj", "pkg")
+	products, err := client.Packages.ListProducts(context.Background(), "proj", "pkg", api.ListOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}

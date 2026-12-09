@@ -10,12 +10,16 @@ func (s *SubscriptionsService) Get(ctx context.Context, projectID, id string) (*
 	return s.c.GetSubscription(ctx, projectID, id, nil)
 }
 
-func (s *SubscriptionsService) Transactions(ctx context.Context, projectID, id string) (*Page[SubscriptionTransaction], error) {
-	return s.c.GetPlayStoreOrAppStoreSubscriptionTransactions(ctx, projectID, id, nil)
+func (s *SubscriptionsService) Transactions(ctx context.Context, projectID, id string, opts ListOptions) (*Page[SubscriptionTransaction], error) {
+	return listPages(ctx, opts, &GetPlayStoreOrAppStoreSubscriptionTransactionsParams{}, func(ctx context.Context, p *GetPlayStoreOrAppStoreSubscriptionTransactionsParams) (*Page[SubscriptionTransaction], error) {
+		return s.c.GetPlayStoreOrAppStoreSubscriptionTransactions(ctx, projectID, id, p)
+	})
 }
 
-func (s *SubscriptionsService) Entitlements(ctx context.Context, projectID, id string) (*Page[Entitlement], error) {
-	return s.c.ListSubscriptionEntitlements(ctx, projectID, id, nil)
+func (s *SubscriptionsService) Entitlements(ctx context.Context, projectID, id string, opts ListOptions) (*Page[Entitlement], error) {
+	return listPages(ctx, opts, &ListSubscriptionEntitlementsParams{}, func(ctx context.Context, p *ListSubscriptionEntitlementsParams) (*Page[Entitlement], error) {
+		return s.c.ListSubscriptionEntitlements(ctx, projectID, id, p)
+	})
 }
 
 func (s *SubscriptionsService) ManagementURL(ctx context.Context, projectID, id string) (*AuthenticatedManagementURL, error) {

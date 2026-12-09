@@ -55,7 +55,8 @@ func newInvoicesShowCmd() *cobra.Command {
 // because invoices are an independent noun; users go looking for an invoice
 // first and only narrow by customer if needed.
 func newInvoicesForCustomerCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:     "for <customer-id>",
 		Short:   "List a Customer's Web Billing invoices",
 		Long:    `Lists the Web Billing invoices for a Customer by App User ID, with each invoice's payment status and issue date.`,
@@ -71,7 +72,7 @@ func newInvoicesForCustomerCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Invoices.ListForCustomer(cmd.Context(), projectID, args[0])
+			page, err := client.Invoices.ListForCustomer(cmd.Context(), projectID, args[0], opts)
 			if err != nil {
 				return err
 			}
@@ -79,13 +80,14 @@ func newInvoicesForCustomerCmd() *cobra.Command {
 			for _, inv := range page.Items {
 				rows = append(rows, []string{inv.ID, invoiceStatus(inv), formatMillis(inv.IssuedAt)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "STATUS", "ISSUED"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func invoiceStatus(inv api.Invoice) string {

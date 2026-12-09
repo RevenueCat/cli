@@ -16,7 +16,7 @@ func TestMediaAssetsList(t *testing.T) {
 		if r.Method != http.MethodGet || r.URL.Path != "/projects/proj/media_assets" {
 			t.Fatalf("unexpected request: %s %s", r.Method, r.URL.Path)
 		}
-		if q := r.URL.Query(); q.Get("limit") != "5" || q.Get("starting_after") != "medas_prev" {
+		if q := r.URL.Query(); q.Get("limit") != "1" || q.Get("starting_after") != "medas_prev" {
 			t.Fatalf("unexpected query: %s", r.URL.RawQuery)
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -25,7 +25,7 @@ func TestMediaAssetsList(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	client := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	page, err := client.MediaAssets.List(context.Background(), "proj", &api.ListOptions{Limit: 5, StartingAfter: "medas_prev"})
+	page, err := client.MediaAssets.List(context.Background(), "proj", api.ListOptions{Limit: 1, StartingAfter: "medas_prev"})
 	if err != nil {
 		t.Fatal(err)
 	}

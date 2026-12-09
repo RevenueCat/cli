@@ -76,7 +76,7 @@ func newMediaAssetsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.MediaAssets.List(cmd.Context(), projectID, &opts)
+			page, err := client.MediaAssets.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}
@@ -93,18 +93,13 @@ func newMediaAssetsListCmd() *cobra.Command {
 				}
 				rows = append(rows, []string{a.ID, a.OriginalName, dimensions, string(a.AssetType), reference})
 			}
-			if err := rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "NAME", "DIMENSIONS", "TYPE", "REFERENCE"},
 				Rows:    rows,
-				Raw:     page,
-			}); err != nil {
-				return err
-			}
-			hintMoreResults(rt, page)
-			return nil
+			})
 		},
 	}
-	addListPaginationFlags(cmd, &opts)
+	addListFlags(cmd, &opts)
 	return cmd
 }
 

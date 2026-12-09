@@ -598,11 +598,11 @@ func detectSetupStage(cmd *cobra.Command, rt *Runtime, platform string) setupSta
 		return fromNothing
 	}
 	ctx := cmd.Context()
-	apps, err := client.Apps.ListAll(ctx, projectID)
+	apps, err := client.Apps.List(ctx, projectID, api.ListOptions{All: true})
 	if err != nil {
 		return fromNothing
 	}
-	offerings, err := client.Offerings.List(ctx, projectID)
+	offerings, err := client.Offerings.List(ctx, projectID, api.ListOptions{Limit: 1})
 	if err != nil {
 		return fromNothing
 	}
@@ -622,17 +622,16 @@ func detectSetupStage(cmd *cobra.Command, rt *Runtime, platform string) setupSta
 			}
 		}
 	}
-	products, err := client.Products.List(ctx, projectID, nil)
-	if err != nil {
-		return fromNothing
-	}
-	hasProducts := func(app *api.App) bool {
-		for _, p := range products.Items {
-			if app != nil && p.AppID == app.ID {
-				return true
-			}
+	hasProducts := map[*api.App]bool{}
+	for _, app := range []*api.App{appStore, playStore} {
+		if app == nil {
+			continue
 		}
-		return false
+		page, err := client.Products.List(ctx, projectID, api.ProductListOptions{ListOptions: api.ListOptions{Limit: 1}, AppID: app.ID})
+		if err != nil {
+			return fromNothing
+		}
+		hasProducts[app] = len(page.Items) > 0
 	}
 
 	// Apple applies when an App Store app exists, or none does but the
@@ -644,7 +643,7 @@ func detectSetupStage(cmd *cobra.Command, rt *Runtime, platform string) setupSta
 			!appStore.AppStore.SubscriptionKeyConfigured || !appStore.AppStore.AppStoreConnectAPIKeyConfigured {
 			return setupStage{"Test Store ready — Apple account not connected", "connect-apple"}
 		}
-		if !hasProducts(appStore) {
+		if !hasProducts[appStore] {
 			return setupStage{"Apple connected — App Store catalog not synced", "sync-store-catalog"}
 		}
 	}
@@ -653,7 +652,7 @@ func detectSetupStage(cmd *cobra.Command, rt *Runtime, platform string) setupSta
 		if playStore == nil {
 			return setupStage{"Test Store ready — Play Store app not created (Play credentials are configured in the dashboard)", "sync-store-catalog"}
 		}
-		if !hasProducts(playStore) {
+		if !hasProducts[playStore] {
 			return setupStage{"Play Store app exists — catalog not synced", "sync-store-catalog"}
 		}
 	}

@@ -157,10 +157,17 @@ func (r *Renderer) style(s lipgloss.Style, text string) string {
 // agents can rely on shape. When --format is set alongside --json, the
 // envelope is fed through gojq; each output value is emitted on its own line.
 func (r *Renderer) Render(v any) error {
+	return r.render(v, nil)
+}
+
+func (r *Renderer) render(v any, page *Pagination) error {
 	if r.json {
 		env := map[string]any{
 			"data":           v,
 			"schema_version": 1,
+		}
+		if page != nil {
+			env["pagination"] = page
 		}
 		if r.update != nil {
 			env["update"] = r.update
@@ -366,11 +373,19 @@ type Table struct {
 	// output stays useful (a table of strings would lose typing).
 	Raw   any
 	Empty string // shown when there are no rows; default "no results"
+	// Pagination, when set, is emitted next to data in the --json envelope.
+	Pagination *Pagination
+}
+
+// Pagination tells a caller whether a list continues and where to resume it.
+type Pagination struct {
+	HasMore    bool    `json:"has_more"`
+	NextCursor *string `json:"next_cursor"`
 }
 
 func (r *Renderer) RenderTable(t Table) error {
 	if r.json {
-		return r.Render(t.Raw)
+		return r.render(t.Raw, t.Pagination)
 	}
 	if len(t.Rows) == 0 {
 		empty := t.Empty

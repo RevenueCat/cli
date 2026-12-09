@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/charmbracelet/huh"
@@ -121,7 +122,8 @@ Confirmation: no prompt.`,
 }
 
 func newEntitlementsProductsCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "products [id]",
 		Short: "List Products attached to an Entitlement",
 		Long: `Lists the Products whose purchase grants this Entitlement. Omit the ID in
@@ -145,7 +147,7 @@ a terminal to pick from a list.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Entitlements.ListProducts(cmd.Context(), projectID, entID)
+			page, err := client.Entitlements.ListProducts(cmd.Context(), projectID, entID, opts)
 			if err != nil {
 				return err
 			}
@@ -153,13 +155,14 @@ a terminal to pick from a list.`,
 			for _, p := range page.Items {
 				rows = append(rows, []string{p.ID, derefStr(p.DisplayName), p.StoreIdentifier, string(p.Type)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "DISPLAY NAME", "STORE ID", "TYPE"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newEntitlementsAttachCmd() *cobra.Command {
@@ -227,7 +230,8 @@ longer grants it. The first argument accepts an Entitlement ID or lookup key.`,
 }
 
 func newEntitlementsListCmd() *cobra.Command {
-	return &cobra.Command{
+	var opts api.ListOptions
+	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List Entitlements",
 		Long:  `Lists the Entitlements in the active project, with each lookup key and display name.`,
@@ -243,7 +247,7 @@ func newEntitlementsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			page, err := client.Entitlements.List(cmd.Context(), projectID)
+			page, err := client.Entitlements.List(cmd.Context(), projectID, opts)
 			if err != nil {
 				return err
 			}
@@ -261,13 +265,14 @@ func newEntitlementsListCmd() *cobra.Command {
 			for _, e := range page.Items {
 				rows = append(rows, []string{e.ID, e.LookupKey, e.DisplayName, formatMillis(e.CreatedAt)})
 			}
-			return rt.Out.RenderTable(output.Table{
+			return renderList(rt, page, output.Table{
 				Columns: []string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"},
 				Rows:    rows,
-				Raw:     page,
 			})
 		},
 	}
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func newEntitlementsShowCmd() *cobra.Command {
@@ -432,7 +437,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 // ── picker helpers ───────────────────────────────────────────────────────────
 
 func entitlementPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
-	page, err := client.Entitlements.ListAll(ctx, projectID)
+	page, err := pickerPage(client.Entitlements.List(ctx, projectID, pickerListOptions))
 	if err != nil {
 		return nil, err
 	}
@@ -469,7 +474,7 @@ func entitlementToItem(ctx context.Context, client *api.Client, projectID string
 			{Key: "Created", Value: formatMillis(e.CreatedAt)},
 		},
 		AutoLoad: func() ([]tui.BrowserSection, error) {
-			pp, err := client.Entitlements.ListProducts(ctx, projectID, e.ID)
+			pp, err := client.Entitlements.ListProducts(ctx, projectID, e.ID, api.ListOptions{All: true})
 			if err != nil {
 				return nil, err
 			}
@@ -495,8 +500,11 @@ func entitlementToItem(ctx context.Context, client *api.Client, projectID string
 // examples (and the skills) have always shown lookup keys, but the API wants
 // IDs — agents burned cycles on "Could not find entitlement 'pro'".
 func resolveEntitlementRef(ctx context.Context, client *api.Client, projectID, ref string) (string, error) {
-	page, err := client.Entitlements.ListAll(ctx, projectID)
-	if err != nil {
+	page, err := client.Entitlements.List(ctx, projectID, api.ListOptions{All: true})
+	switch {
+	case errors.Is(err, api.ErrTooManyItems):
+		return "", fmt.Errorf("entitlement %q was not found among the first 10,000 entitlements; pass the entitlement ID (entl…) instead", ref)
+	case err != nil:
 		return ref, nil // let the original call surface the real error
 	}
 	for _, e := range page.Items {
