@@ -36,7 +36,7 @@ func customerCenterConfigFields() map[string]any {
 		"promotional_offers": section("Promotional offers keyed by offer key."),
 		"support":            section("Support email and support ticket settings.", "email"),
 		"change_plans":       map[string]any{"type": "array", "description": "App Store subscription groups for changing plans. Replaces the stored list."},
-		"localization":       map[string]any{"type": "object", "required": []string{"default", "supported", "localized_strings"}, "description": "All three keys are required. default replaces the stored value. supported lists the locales you added; built-in locales are always kept, and added locales left out are removed. localized_strings merges by key and locale: null removes a string or a translation, and {} changes no strings."},
+		"localization":       map[string]any{"type": "object", "required": []string{"default", "supported", "localized_strings"}, "description": "All three keys are required. default replaces the stored value. supported is the full list of locales, as rc customer-center show returns it; built-in locales are always kept, and added locales left out are removed. localized_strings merges by key and locale: null removes a string or a translation, and {} changes no strings."},
 	}}
 }
 

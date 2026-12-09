@@ -76,10 +76,9 @@ section sent replaces the stored one, except localization.localized_strings,
 which is merged by key and locale (null removes a key or a translation).
 Fields left out of a section take their default values. The
 whole configuration is validated, so a new path, survey option or offer needs
-its strings stored already or in the same config. localization.supported
-lists only the locales you added: built-in locales are always kept, and an
-added locale left out is removed. show returns every supported locale,
-built-in ones included, so sending it back unchanged is safe. To edit a section, start
+its strings stored already or in the same config. localization.supported is
+the full list of locales, as show returns it: built-in locales are always
+kept, and an added locale left out is removed. To edit a section, start
 from the current one: rc customer-center show --json | jq '.data | del(.object)'.
 Saves go live in apps straight away, so it asks first; pass --yes to skip that.
 
