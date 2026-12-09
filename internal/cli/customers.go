@@ -91,8 +91,9 @@ one Customer are aliases.`,
 func newCustomerSimulatePurchaseCmd() *cobra.Command {
 	var appID, productRef, appUserID, publicAPIKey string
 	cmd := &cobra.Command{
-		Use:   "simulate-purchase",
-		Short: "Simulate a Test Store purchase for a Customer",
+		Use:         "simulate-purchase",
+		Annotations: requiresConfirmation(),
+		Short:       "Simulate a Test Store purchase for a Customer",
 		Long: `Creates a real RevenueCat Test Store transaction through the same receipt
 endpoint used by the SDK. The selected app must have a test_ public SDK key.
 The Product may be given by RevenueCat Product ID or store identifier.
@@ -384,8 +385,9 @@ func splitKV(s string) (string, string, bool) {
 func newCustomerTransferCmd() *cobra.Command {
 	var to string
 	cmd := &cobra.Command{
-		Use:   "transfer <source-customer-id> --to <dest-customer-id>",
-		Short: "Transfer subscriptions and purchases between Customers",
+		Use:         "transfer <source-customer-id> --to <dest-customer-id>",
+		Annotations: requiresConfirmation(),
+		Short:       "Transfer subscriptions and purchases between Customers",
 		Long: `Transfers all subscriptions and Non-Subscription Purchases from a source
 Customer to a destination Customer. Useful for merging duplicate Customer
 Profiles.
@@ -766,8 +768,9 @@ var grantDurationOptions = []huh.Option[string]{
 func newCustomerGrantCmd() *cobra.Command {
 	var duration string
 	cmd := &cobra.Command{
-		Use:   "grant <customer-id> [entitlement-id]",
-		Short: "Grant a promotional Entitlement to a Customer",
+		Use:         "grant <customer-id> [entitlement-id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Grant a promotional Entitlement to a Customer",
 		Long: `Grants a promotional Entitlement to a Customer for a fixed duration.
 
 customer-id is required. entitlement-id is optional under a TTY — omit it
@@ -839,8 +842,9 @@ pick from the list interactively.`,
 
 func newCustomerRevokeCmd() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "revoke <customer-id> [entitlement-id]",
-		Short: "Revoke a promotional Entitlement from a Customer",
+		Use:         "revoke <customer-id> [entitlement-id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Revoke a promotional Entitlement from a Customer",
 		Long: `Revokes a previously-granted promotional Entitlement. Only affects
 promotional grants made through ` + "`rc customers grant`" + ` — store
 purchases are not affected.

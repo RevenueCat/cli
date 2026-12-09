@@ -388,8 +388,9 @@ func newEntitlementsUpdateCmd() *cobra.Command {
 
 func newEntitlementsDeleteCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "delete [id]",
-		Short: "Delete an Entitlement",
+		Use:         "delete [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Delete an Entitlement",
 		Long: `Permanently deletes an Entitlement from the project catalog. Omit the ID
 in a terminal to pick from a list.
 

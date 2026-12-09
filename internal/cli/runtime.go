@@ -17,6 +17,7 @@ import (
 	"github.com/revenuecat/cli/internal/httpx"
 	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
+	"github.com/spf13/cobra"
 )
 
 // usageError marks bad user input (bad flags) so ExitCodeFor returns the
@@ -67,6 +68,9 @@ type Runtime struct {
 
 	client             *api.Client
 	warnedCredConflict bool
+	// cmd is the command being run. confirmOrAbort reads it under tests to
+	// check the command carries the requires_confirmation annotation.
+	cmd *cobra.Command
 }
 
 // CanPrompt reports whether it's safe to show an interactive prompt: not in

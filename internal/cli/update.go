@@ -49,8 +49,9 @@ func cliUpdateStatus(install update.Install, installed, latest string) updateSta
 func newUpdateCmd() *cobra.Command {
 	var checkOnly bool
 	cmd := &cobra.Command{
-		Use:   "update",
-		Short: "Check for or install an rc update",
+		Use:         "update",
+		Annotations: requiresConfirmationWhen("Only when an update is available and --check isn't set."),
+		Short:       "Check for or install an rc update",
 		Example: `  rc update --check --json
   rc update --yes --json`,
 		Args: cobra.NoArgs,

@@ -95,6 +95,7 @@ Agent-friendly entrypoints:
 				Config:  cfg,
 				Ctx:     cmd.Context(),
 				Out:     output.NewRenderer(cmd.OutOrStdout(), cmd.ErrOrStderr(), g.JSON, g.NoColor, g.Quiet, g.Format),
+				cmd:     cmd,
 			}
 			cmd.SetContext(WithRuntime(cmd.Context(), rt))
 			maybeHintAgentUpdate(rt)

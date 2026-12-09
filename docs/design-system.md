@@ -52,7 +52,10 @@ semantic styles (`StyleTitle`, `StyleSuccess`, `StyleError`, `StyleDim`, …).
 - `decide(rt, title, presetFromFlag, choices)` is the only way to make a branching choice (N options): flag preset, else TTY picker, else `--no-input` error naming every flag. Never hand-roll `tui.Select` in a command. Entity pickers use `requireID`.
 - `confirmOrAbort(rt, msg)` (in `internal/cli`) is the only way to ask
   consent. It owns the `--yes` / `--no-input` / decline contract so every
-  command answers those flags identically.
+  command answers those flags identically. A command that calls it must also
+  set `Annotations: requiresConfirmation()` (or `requiresConfirmationWhen(reason)`
+  when it only asks in some cases) so agents see the gate in `rc schema`.
+  Under `go test`, reaching the gate without the annotation is an error.
 
 ## Patterns
 

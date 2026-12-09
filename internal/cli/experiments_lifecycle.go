@@ -145,11 +145,12 @@ func newExperimentsCreateCmd() *cobra.Command {
 func newExperimentsUpdateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
-		Use:     "update [id]",
-		Short:   "Update an experiment",
-		Long:    "Partially updates an experiment from a JSON object. Only supplied fields change. Running experiments accept only enrollment_percentage, which applies to the current iteration, and require confirmation. Paused experiments cannot be edited. Run rc schema experiments update to inspect config fields.",
-		Example: `  echo '{"display_name":"Updated test"}' | rc experiments update exp123 --config - --no-input`,
-		Args:    cobra.MaximumNArgs(1),
+		Use:         "update [id]",
+		Annotations: requiresConfirmationWhen("Only when the experiment is running."),
+		Short:       "Update an experiment",
+		Long:        "Partially updates an experiment from a JSON object. Only supplied fields change. Running experiments accept only enrollment_percentage, which applies to the current iteration, and require confirmation. Paused experiments cannot be edited. Run rc schema experiments update to inspect config fields.",
+		Example:     `  echo '{"display_name":"Updated test"}' | rc experiments update exp123 --config - --no-input`,
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if config == "" {
 				return fmt.Errorf("pass --config <file> or --config - for stdin")
@@ -214,10 +215,11 @@ func newExperimentsUpdateCmd() *cobra.Command {
 
 func newExperimentsStartCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "start [id]",
-		Short: "Start a draft experiment",
-		Long:  "Starts enrollment for the experiment after showing its current configuration. Requires confirmation or --yes.",
-		Args:  cobra.MaximumNArgs(1),
+		Use:         "start [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Start a draft experiment",
+		Long:        "Starts enrollment for the experiment after showing its current configuration. Requires confirmation or --yes.",
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -310,6 +312,7 @@ func showExperimentEnrollmentState(rt *Runtime, current *api.Experiment, lead st
 func newExperimentsPauseCmd() *cobra.Command {
 	return &cobra.Command{
 		Use: "pause [id]", Short: "Pause an experiment", Long: "Pauses enrollment after showing the current experiment configuration. Requires confirmation or --yes.", Args: cobra.MaximumNArgs(1),
+		Annotations: requiresConfirmation(),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -352,6 +355,7 @@ func newExperimentsPauseCmd() *cobra.Command {
 func newExperimentsResumeCmd() *cobra.Command {
 	return &cobra.Command{
 		Use: "resume [id]", Short: "Resume enrollment in a paused experiment", Args: cobra.MaximumNArgs(1),
+		Annotations: requiresConfirmation(),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -394,6 +398,7 @@ func newExperimentsResumeCmd() *cobra.Command {
 func newExperimentsStopCmd() *cobra.Command {
 	return &cobra.Command{
 		Use: "stop [id]", Short: "Permanently stop an experiment", Args: cobra.MaximumNArgs(1),
+		Annotations: requiresConfirmation(),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -431,10 +436,11 @@ func newExperimentsStopCmd() *cobra.Command {
 
 func newExperimentsDeleteCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "delete [id]",
-		Short: "Delete a draft experiment",
-		Long:  "Permanently deletes a draft experiment. Requires confirmation or --yes.",
-		Args:  cobra.MaximumNArgs(1),
+		Use:         "delete [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Delete a draft experiment",
+		Long:        "Permanently deletes a draft experiment. Requires confirmation or --yes.",
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)

@@ -262,6 +262,8 @@ rc commands --json       # full command tree with capabilities
 rc schema <cmd>          # flags, args, and examples for any command
 ```
 
+Commands marked `"requires_confirmation": true` ask before acting. Under `--no-input` or `--json` they refuse unless you pass `--yes`, so get approval first.
+
 Hit any API endpoint not yet in the CLI surface:
 
 ```bash

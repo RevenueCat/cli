@@ -263,8 +263,9 @@ func newPaywallsEditCmd() *cobra.Command {
 		timeout: aiEditTimeout,
 	}
 	cmd := &cobra.Command{
-		Use:   "edit [paywall-id] [--session <file>]",
-		Short: "Edit Paywalls from a prompt using RevenueCat's AI Editor",
+		Use:         "edit [paywall-id] [--session <file>]",
+		Annotations: requiresConfirmationWhen("Only when resuming a --session whose draft changed on the server."),
+		Short:       "Edit Paywalls from a prompt using RevenueCat's AI Editor",
 		Long: `Applies a natural-language edit to a paywall.
 
 Given a paywall ID, the current draft (or published) components are fetched

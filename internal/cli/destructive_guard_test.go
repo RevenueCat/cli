@@ -1,6 +1,7 @@
 package cli_test
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -8,43 +9,64 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/revenuecat/cli/internal/cli"
 )
 
+// consentGuardCases is the inventory of commands that ask before acting: each
+// row is proven below to refuse without --yes and mutate nothing. Together with
+// consentGatedWithoutGuardCase it is the set that must carry the
+// requires_confirmation annotation.
+var consentGuardCases = []struct {
+	args      []string
+	preflight string
+	config    string
+}{
+	{args: []string{"apps", "delete", "app_x"}},
+	{args: []string{"paywalls", "delete", "pw_x"}},
+	{args: []string{"offerings", "delete", "ofrng_x"}},
+	{args: []string{"entitlements", "delete", "entl_x"}},
+	{args: []string{"products", "delete", "prod_x"}},
+	{args: []string{"packages", "delete", "pkg_x"}},
+	{args: []string{"products", "push", "prod_x"}},
+	{args: []string{"paywalls", "publish", "pw_x"}},
+	{args: []string{"paywalls", "unpublish", "pw_x"}},
+	{args: []string{"flows", "publish", "wf_x"}},
+	{args: []string{"webhooks", "delete", "wh_x"}},
+	{args: []string{"purchases", "refund", "txn_x"}},
+	{args: []string{"subscriptions", "cancel", "sub_x"}},
+	{args: []string{"subscriptions", "refund", "sub_x"}},
+	{args: []string{"products", "store", "discard", "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01"}},
+	{args: []string{"customers", "revoke", "cust_x", "entl_x"}},
+	{args: []string{"customers", "grant", "cust_x", "entl_x", "--duration", "monthly"}},
+	{args: []string{"customers", "transfer", "cust_x", "--to", "cust_y"}},
+	{args: []string{"experiments", "delete", "exp_x"}, preflight: `{"id":"exp_x","status":"draft"}`},
+	{args: []string{"experiments", "start", "exp_x"}, preflight: `{"id":"exp_x","status":"draft"}`},
+	{args: []string{"experiments", "pause", "exp_x"}, preflight: `{"id":"exp_x","status":"running"}`},
+	{args: []string{"experiments", "resume", "exp_x"}, preflight: `{"id":"exp_x","status":"paused"}`},
+	{args: []string{"experiments", "stop", "exp_x"}, preflight: `{"id":"exp_x","status":"running"}`},
+	{args: []string{"experiments", "update", "exp_x"}, preflight: `{"id":"exp_x","status":"running"}`, config: `{"enrollment_percentage":25}`},
+	{args: []string{"targeting", "delete", "trle_x"}, preflight: `{"id":"trle_x","rule_type":"legacy","state":"inactive"}`},
+	{args: []string{"targeting", "create", "--name", "Test", "--offering", "ofrng_x", "--state", "active"}},
+	{args: []string{"targeting", "update", "trle_x"}, preflight: `{"id":"trle_x","rule_type":"legacy","state":"active"}`, config: `{"position":1}`},
+}
+
+// consentGatedWithoutGuardCase lists commands that reach confirmOrAbort but
+// have no consentGuardCases row yet: they need fixtures, a local config dir or
+// an update seam rather than the shared fake server.
+var consentGatedWithoutGuardCase = []string{
+	"customers simulate-purchase",
+	"offerings set-current",
+	"paywalls attach",
+	"paywalls edit",
+	"products store apply",
+	"products store sync",
+	"profiles delete",
+	"update",
+}
+
 func TestDestructiveCommandsRequireConsentBeforeMutation(t *testing.T) {
-	cases := []struct {
-		args      []string
-		preflight string
-		config    string
-	}{
-		{args: []string{"apps", "delete", "app_x"}},
-		{args: []string{"paywalls", "delete", "pw_x"}},
-		{args: []string{"offerings", "delete", "ofrng_x"}},
-		{args: []string{"entitlements", "delete", "entl_x"}},
-		{args: []string{"products", "delete", "prod_x"}},
-		{args: []string{"packages", "delete", "pkg_x"}},
-		{args: []string{"products", "push", "prod_x"}},
-		{args: []string{"paywalls", "publish", "pw_x"}},
-		{args: []string{"paywalls", "unpublish", "pw_x"}},
-		{args: []string{"flows", "publish", "wf_x"}},
-		{args: []string{"webhooks", "delete", "wh_x"}},
-		{args: []string{"purchases", "refund", "txn_x"}},
-		{args: []string{"subscriptions", "cancel", "sub_x"}},
-		{args: []string{"subscriptions", "refund", "sub_x"}},
-		{args: []string{"products", "store", "discard", "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01"}},
-		{args: []string{"customers", "revoke", "cust_x", "entl_x"}},
-		{args: []string{"customers", "grant", "cust_x", "entl_x", "--duration", "monthly"}},
-		{args: []string{"customers", "transfer", "cust_x", "--to", "cust_y"}},
-		{args: []string{"experiments", "delete", "exp_x"}, preflight: `{"id":"exp_x","status":"draft"}`},
-		{args: []string{"experiments", "start", "exp_x"}, preflight: `{"id":"exp_x","status":"draft"}`},
-		{args: []string{"experiments", "pause", "exp_x"}, preflight: `{"id":"exp_x","status":"running"}`},
-		{args: []string{"experiments", "resume", "exp_x"}, preflight: `{"id":"exp_x","status":"paused"}`},
-		{args: []string{"experiments", "stop", "exp_x"}, preflight: `{"id":"exp_x","status":"running"}`},
-		{args: []string{"experiments", "update", "exp_x"}, preflight: `{"id":"exp_x","status":"running"}`, config: `{"enrollment_percentage":25}`},
-		{args: []string{"targeting", "delete", "trle_x"}, preflight: `{"id":"trle_x","rule_type":"legacy","state":"inactive"}`},
-		{args: []string{"targeting", "create", "--name", "Test", "--offering", "ofrng_x", "--state", "active"}},
-		{args: []string{"targeting", "update", "trle_x"}, preflight: `{"id":"trle_x","rule_type":"legacy","state":"active"}`, config: `{"position":1}`},
-	}
-	for _, tc := range cases {
+	for _, tc := range consentGuardCases {
 		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
 			mutations := 0
 			approved := false
@@ -91,5 +113,57 @@ func TestDestructiveCommandsRequireConsentBeforeMutation(t *testing.T) {
 				t.Fatalf("explicit consent must allow one mutation: err=%v stderr=%s mutations=%d", err, stderr, mutations)
 			}
 		})
+	}
+}
+
+func TestConfirmationAnnotationMatchesInventory(t *testing.T) {
+	want := map[string]bool{}
+	for _, tc := range consentGuardCases {
+		cmd, _, err := cli.NewRootCmd("test").Find(tc.args)
+		if err != nil {
+			t.Fatalf("resolve %v: %v", tc.args, err)
+		}
+		want[cmd.CommandPath()] = true
+	}
+	for _, path := range consentGatedWithoutGuardCase {
+		want["rc "+path] = true
+	}
+
+	out, _, err := runCmd(t, "commands", "--json")
+	if err != nil {
+		t.Fatalf("commands --json: %v", err)
+	}
+	type node struct {
+		Path                 string `json:"path"`
+		RequiresConfirmation bool   `json:"requires_confirmation"`
+		Commands             []node `json:"commands"`
+	}
+	var got struct {
+		Data node `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	annotated := map[string]bool{}
+	var walk func(n node)
+	walk = func(n node) {
+		if n.RequiresConfirmation {
+			annotated[n.Path] = true
+		}
+		for _, c := range n.Commands {
+			walk(c)
+		}
+	}
+	walk(got.Data)
+
+	for path := range want {
+		if !annotated[path] {
+			t.Errorf("%s asks for consent but lacks requires_confirmation", path)
+		}
+	}
+	for path := range annotated {
+		if !want[path] {
+			t.Errorf("%s has requires_confirmation but isn't in the consent inventory", path)
+		}
 	}
 }

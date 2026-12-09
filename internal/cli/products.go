@@ -121,8 +121,9 @@ Confirmation: no prompt.`,
 
 func newProductsPushCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "push [id]",
-		Short: "Push a Product's configuration to its store",
+		Use:         "push [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Push a Product's configuration to its store",
 		Long: `Pushes a Product's current configuration up to the underlying store
 (App Store, Play Store, Stripe, etc.). Required after editing pricing or
 metadata on platforms where RevenueCat manages the store-side config. Omit the
@@ -648,8 +649,9 @@ func newProductsUpdateCmd() *cobra.Command {
 
 func newProductsDeleteCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "delete [id]",
-		Short: "Delete a Product",
+		Use:         "delete [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Delete a Product",
 		Long: `Permanently deletes a Product from the project. Omit the ID in a terminal
 to pick from a list.
 

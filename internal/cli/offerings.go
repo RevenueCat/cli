@@ -259,8 +259,9 @@ ID in a terminal to pick from a list.`,
 
 func newOfferingsSetCurrentCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "set-current [id]",
-		Short: "Make an Offering the current Offering",
+		Use:         "set-current [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Make an Offering the current Offering",
 		Long: `Makes this the project's current Offering. Apps that request the current
 Offering from a RevenueCat SDK receive it. Omit the ID in a terminal to pick
 from a list.
@@ -545,8 +546,9 @@ func newOfferingsUpdateCmd() *cobra.Command {
 
 func newOfferingsDeleteCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "delete [id]",
-		Short: "Delete an Offering",
+		Use:         "delete [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Delete an Offering",
 		Long: `Permanently deletes an Offering from the project. Omit the ID in a
 terminal to pick from a list.
 

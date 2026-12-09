@@ -143,6 +143,7 @@ func commandSchema(c *cobra.Command) map[string]any {
 		schema["config_fields"] = fields
 	}
 	addHumanRequirement(schema, c)
+	addConfirmationRequirement(schema, c)
 	return schema
 }
 
@@ -156,6 +157,19 @@ func addHumanRequirement(schema map[string]any, c *cobra.Command) {
 	schema["requires_human"] = true
 	if reason := c.Annotations["requires_human_reason"]; reason != "" {
 		schema["requires_human_reason"] = reason
+	}
+}
+
+// addConfirmationRequirement surfaces the requires_confirmation annotation so
+// agents know, before running a command, that it stops at the consent gate:
+// under --no-input, or --json without --yes, it refuses before acting.
+func addConfirmationRequirement(schema map[string]any, c *cobra.Command) {
+	if c.Annotations[annotationRequiresConfirmation] != "true" {
+		return
+	}
+	schema["requires_confirmation"] = true
+	if reason := c.Annotations[annotationRequiresConfirmationReason]; reason != "" {
+		schema["requires_confirmation_reason"] = reason
 	}
 }
 
@@ -282,5 +296,6 @@ func commandTree(c *cobra.Command) map[string]any {
 		tree["experimental"] = true
 	}
 	addHumanRequirement(tree, c)
+	addConfirmationRequirement(tree, c)
 	return tree
 }
