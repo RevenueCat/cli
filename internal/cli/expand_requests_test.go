@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-// nestedPageSize is how many items khepri embeds in an expanded nested list.
+// nestedPageSize is how many items the API embeds in an expanded nested list.
 const nestedPageSize = 10
 
 type requestLog struct {
