@@ -3,9 +3,13 @@ package cli_test
 import (
 	"encoding/json"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -80,6 +84,46 @@ func TestListCommandsHavePaginationFlags(t *testing.T) {
 	walk(cli.NewRootCmd("test"))
 	for name := range inTable {
 		t.Errorf("listCases has %q but no such command", name)
+	}
+}
+
+// Every function that renders an API list must also bind --limit/--cursor,
+// so a new list command can't skip the flags, even in a file that has others.
+func TestListRenderersBindListFlags(t *testing.T) {
+	allow := map[string]string{
+		"audiences.go": "endpoint is not paginated",
+	}
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fset := token.NewFileSet()
+	for _, name := range files {
+		if strings.HasSuffix(name, "_test.go") || allow[name] != "" {
+			continue
+		}
+		f, err := parser.ParseFile(fset, name, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, decl := range f.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil {
+				continue
+			}
+			calls := map[string]bool{}
+			ast.Inspect(fn.Body, func(n ast.Node) bool {
+				if call, ok := n.(*ast.CallExpr); ok {
+					if id, ok := call.Fun.(*ast.Ident); ok {
+						calls[id.Name] = true
+					}
+				}
+				return true
+			})
+			if calls["renderList"] && !calls["addListFlags"] {
+				t.Errorf("%s: %s calls renderList without addListFlags", fset.Position(fn.Pos()), fn.Name.Name)
+			}
+		}
 	}
 }
 
