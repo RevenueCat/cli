@@ -31,6 +31,7 @@ Offerings, arrange their Packages, and set which one is current.`,
 		newOfferingsVerifyCmd(),
 		newOfferingsPreviewCmd(),
 		newOfferingsCreateCmd(),
+		newOfferingsDuplicateCmd(),
 		newOfferingsUpdateCmd(),
 		newOfferingsSetCurrentCmd(),
 		newOfferingsDeleteCmd(),
@@ -464,6 +465,25 @@ func newOfferingsShowCmd() *cobra.Command {
 	}
 }
 
+const (
+	offeringLookupKeyHint   = "Identifier apps use to fetch this Offering, e.g. premium_v2. Unique in the project; can't be changed later."
+	offeringDisplayNameHint = "Label shown in the dashboard. Unique in the project."
+)
+
+// promptOfferingNames asks only for the names the flags left empty, and only
+// when the CLI can prompt (a terminal, without --json or --no-input).
+// Otherwise a missing name is an error naming it.
+func promptOfferingNames(rt *Runtime, lookupKey, displayName *string) error {
+	form := tui.Form(!rt.CanPrompt())
+	if *lookupKey == "" {
+		form.Field(huh.NewInput().Title("Lookup key").Description(offeringLookupKeyHint).Value(lookupKey).Validate(tui.Required("lookup key")))
+	}
+	if *displayName == "" {
+		form.Field(huh.NewInput().Title("Display name").Description(offeringDisplayNameHint).Value(displayName).Validate(tui.Required("display name")))
+	}
+	return form.Run()
+}
+
 func newOfferingsCreateCmd() *cobra.Command {
 	var lookupKey, displayName string
 	cmd := &cobra.Command{
@@ -479,10 +499,7 @@ interactively.`,
 			if err != nil {
 				return err
 			}
-			if err := tui.Form(rt.Globals.NoInput).
-				Field(huh.NewInput().Title("Lookup key").Value(&lookupKey).Validate(tui.Required("lookup key"))).
-				Field(huh.NewInput().Title("Display name").Value(&displayName).Validate(tui.Required("display name"))).
-				Run(); err != nil {
+			if err := promptOfferingNames(rt, &lookupKey, &displayName); err != nil {
 				return err
 			}
 			client, err := rt.API()
@@ -499,8 +516,68 @@ interactively.`,
 			return rt.Out.Render(o)
 		},
 	}
-	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key (required)")
-	cmd.Flags().StringVar(&displayName, "display-name", "", "display name (required)")
+	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "identifier apps use to fetch the Offering; unique, can't be changed (required)")
+	cmd.Flags().StringVar(&displayName, "display-name", "", "label shown in the dashboard; unique (required)")
+	return cmd
+}
+
+func newOfferingsDuplicateCmd() *cobra.Command {
+	var lookupKey, displayName, paywallName string
+	var noPaywall bool
+	cmd := &cobra.Command{
+		Use:   "duplicate [id]",
+		Short: "Duplicate an Offering and its Packages",
+		Long: `Copies an Offering into a new one with the given lookup key and display name.
+The copy's Packages attach the same Products. Its paywall is copied as an
+unpublished draft (a new Flow when the paywall belongs to one), along with its
+RC Billing checkout configuration; pass --no-paywall to copy only the Packages.
+The copy is never current, and copying an archived Offering gives an active
+one. Omit the ID in a terminal to pick from a list; prompts for a missing lookup
+key or display name when run interactively.
+
+Confirmation: no prompt — creates a new Offering and leaves the source unchanged.`,
+		Example: `  rc offerings duplicate ofrng_default --lookup-key default_v2 --display-name "Default v2"
+  rc offerings duplicate ofrng_default --lookup-key packages_only --display-name "Packages only" --no-paywall`,
+		Args: cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			offeringID, err := requireID(rt, argAt(args, 0), "offering", func() ([]PickerItem, error) {
+				return offeringPickerItems(cmd.Context(), client, projectID)
+			})
+			if err != nil {
+				return err
+			}
+			if err := promptOfferingNames(rt, &lookupKey, &displayName); err != nil {
+				return err
+			}
+			body := api.DuplicateOfferingRequest{LookupKey: lookupKey, DisplayName: displayName}
+			if noPaywall {
+				body.IncludePaywall = new(false)
+			}
+			if cmd.Flags().Changed("paywall-name") {
+				body.PaywallName = &paywallName
+			}
+			o, err := client.Offerings.Duplicate(cmd.Context(), projectID, offeringID, body)
+			if err != nil {
+				return err
+			}
+			rt.Out.Success(fmt.Sprintf("Duplicated %s as %s", offeringID, o.ID))
+			return rt.Out.Render(o)
+		},
+	}
+	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "identifier apps use to fetch the copy; unique, can't be changed (required)")
+	cmd.Flags().StringVar(&displayName, "display-name", "", "label of the copy shown in the dashboard; unique (required)")
+	cmd.Flags().BoolVar(&noPaywall, "no-paywall", false, "copy only the Packages, not the paywall or RC Billing checkout configuration")
+	cmd.Flags().StringVar(&paywallName, "paywall-name", "", "name of the copied paywall (default: \"<source name> (copy)\")")
+	cmd.MarkFlagsMutuallyExclusive("no-paywall", "paywall-name")
 	return cmd
 }
 
