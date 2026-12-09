@@ -17,7 +17,11 @@ func newCustomerCenterCmd() *cobra.Command {
 		Short: "Configure the Customer Center",
 		Long: `The Customer Center is the in-app screen where customers manage their
 subscription. Its configuration (screens and actions, appearance, strings,
-promotional offers, support settings) is one document per project.`,
+promotional offers, support settings) is one document per project.
+
+To change it: rc customer-center show --json, edit the sections you need,
+then rc customer-center update. Each section you send replaces the stored
+one; see update --help for the details.`,
 		Example: `  rc customer-center show --locale en
   rc customer-center update --config customer-center.json`,
 	}
