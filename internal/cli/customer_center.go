@@ -154,10 +154,11 @@ func confirmCustomerCenterUpdate(rt *Runtime, projectID string, body api.UpdateP
 	if len(unchanged) > 0 {
 		rt.Out.Field("Unchanged", strings.Join(unchanged, ", "))
 	}
-	rt.Out.Notice(
-		"Fields left out of a replaced section take their default values.",
-		"Saves go live in apps straight away.",
-	)
+	notices := []string{"Fields left out of a replaced section take their default values."}
+	if body.Localization != nil {
+		notices = append(notices, "Strings you leave out stay as they are; added locales left out of localization.supported are removed.")
+	}
+	rt.Out.Notice(append(notices, "Saves go live in apps straight away.")...)
 	rt.Out.Plan([]string{"Save the Customer Center configuration"})
 	return confirmOrAbort(rt, "Save Customer Center now?")
 }
