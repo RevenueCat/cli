@@ -16148,6 +16148,9 @@ type UpdateTargetingRule struct {
 	// FlowID The ID of the Flow served when the rule matches. Only applies to Checkpoint rules.
 	FlowID *string `json:"flow_id,omitempty"`
 
+	// FrequencyCap Limits how often this rule can show its Flow to a matching customer. For example, `max: 3` and `window_seconds: 86400` let the rule show its Flow up to three times in any 24-hour period. Send one limit to replace the current one, omit this field to keep it, or send null to remove it. If a Dashboard draft changes the limit, publish or discard it before updating this field.
+	FrequencyCap *[]CheckpointFrequencyCapPeriod `json:"frequency_cap,omitempty"`
+
 	// OfferingID The ID of the offering served when the Targeting rule matches
 	OfferingID *string `json:"offering_id,omitempty"`
 

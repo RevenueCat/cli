@@ -20309,6 +20309,29 @@ components:
           minLength: 1
           maxLength: 255
           example: wf1a2b3c4d5e6f7g8
+        frequency_cap:
+          description: 'Limits how often this rule can show its Flow to a matching
+            customer. For example, `max: 3` and `window_seconds: 86400` let the rule
+            show its Flow up to three times in any 24-hour period. Send one limit
+            to replace the current one, omit this field to keep it, or send null to
+            remove it. If a Dashboard draft changes the limit, publish or discard
+            it before updating this field.'
+          type:
+          - array
+          - 'null'
+          minItems: 1
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/CheckpointFrequencyCapPeriod'
+            propertyNames:
+              enum:
+              - max
+              - mode
+              - window_seconds
+          example:
+          - max: 3
+            mode: period
+            window_seconds: 86400
         checkpoints:
           description: The Checkpoints to assign the rule to, replacing its current
             set. Only applies to Checkpoint rules. Each Checkpoint can only be listed
