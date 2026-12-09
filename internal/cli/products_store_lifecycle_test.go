@@ -15,7 +15,7 @@ import (
 )
 
 func TestProductsStorePlan_ReadsJSONFromStdinAndPersistsPlan(t *testing.T) {
-	var created api.StoreStatePlanCreate
+	var created api.CreateProductStoreStatePlanRequest
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
@@ -44,7 +44,7 @@ func TestProductsStorePlan_ReadsJSONFromStdinAndPersistsPlan(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(created.DesiredStates) != 1 || created.DesiredStates[0].CreateRevenueCatProduct.AppID != "app" {
+	if len(created.DesiredStates) != 1 || created.DesiredStates[0].CreateRevenuecatProduct.AppID != "app" {
 		t.Fatalf("unexpected desired states: %+v", created.DesiredStates)
 	}
 	if !strings.Contains(out, `"id": "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01"`) {
@@ -176,7 +176,7 @@ func TestProductsStoreApply_BlockerNeverMutates(t *testing.T) {
 }
 
 func TestWaitForStoreStatePlan_StopsOnUnexpectedTerminalStatus(t *testing.T) {
-	service := staticStoreStatePlanService{plan: &api.StoreStatePlan{ID: "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01", Status: "expired"}}
+	service := staticStoreStatePlanService{plan: &api.ProductStoreStatePlan{ID: "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01", Status: "expired"}}
 	_, err := waitForStoreStatePlan(context.Background(), service, "proj", "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01", 0, planningFinished)
 	if err == nil || !strings.Contains(err.Error(), "terminal status expired") {
 		t.Fatalf("error = %v", err)
@@ -191,9 +191,9 @@ func TestReadStoreStateJSON_RejectsAnotherApp(t *testing.T) {
 	}
 }
 
-type staticStoreStatePlanService struct{ plan *api.StoreStatePlan }
+type staticStoreStatePlanService struct{ plan *api.ProductStoreStatePlan }
 
-func (s staticStoreStatePlanService) Get(context.Context, string, string) (*api.StoreStatePlan, error) {
+func (s staticStoreStatePlanService) Get(context.Context, string, string) (*api.ProductStoreStatePlan, error) {
 	return s.plan, nil
 }
 

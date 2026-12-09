@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -62,10 +63,10 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 	return cmd
 }
 
-func duplicateExperimentConfig(source *api.Experiment) (api.ExperimentCreate, error) {
+func duplicateExperimentConfig(source *api.Experiment) (api.CreateExperimentRequest, error) {
 	variants, err := withConsecutiveVariantKeys(source)
 	if err != nil {
-		return api.ExperimentCreate{}, err
+		return api.CreateExperimentRequest{}, err
 	}
 	offeringIDs := map[string]string{}
 	hasPlacements := false
@@ -75,33 +76,36 @@ func duplicateExperimentConfig(source *api.Experiment) (api.ExperimentCreate, er
 		}
 		hasPlacements = hasPlacements || variant.Placements != nil
 	}
-	if offeringIDs["a"] == "" || offeringIDs["b"] == "" || source.EnrollmentPercent == nil {
-		return api.ExperimentCreate{}, fmt.Errorf("experiment %s lacks configuration needed to duplicate it", source.ID)
+	if offeringIDs["a"] == "" || offeringIDs["b"] == "" || source.EnrollmentPercentage == nil {
+		return api.CreateExperimentRequest{}, fmt.Errorf("experiment %s lacks configuration needed to duplicate it", source.ID)
 	}
 	// Copying without the conditions would silently widen the copy to every customer.
 	if len(source.TargetingConditions) > 0 && source.AudienceID == nil {
-		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets with conditions, which can no longer be copied; create an audience and pass its audience_id to rc experiments create --config", source.ID)
+		return api.CreateExperimentRequest{}, fmt.Errorf("experiment %s targets with conditions, which can no longer be copied; create an audience and pass its audience_id to rc experiments create --config", source.ID)
 	}
-	body := api.ExperimentCreate{
+	body := api.CreateExperimentRequest{
 		DisplayName:          "Copy of " + source.DisplayName,
-		EnrollmentPercentage: *source.EnrollmentPercent,
-		OfferingAID:          offeringIDs["a"],
-		OfferingBID:          offeringIDs["b"],
+		EnrollmentPercentage: *source.EnrollmentPercentage,
+		OfferingAId:          offeringIDs["a"],
+		OfferingBId:          offeringIDs["b"],
 		Notes:                source.Notes,
-		ExperimentType:       source.ExperimentType,
-		PrimaryMetric:        source.PrimaryMetric,
+		ExperimentType:       (*api.CreateExperimentRequestExperimentType)(source.ExperimentType),
 		SecondaryMetrics:     source.SecondaryMetrics,
-		EnrollmentMode:       source.EnrollmentMode,
+		EnrollmentMode:       (*api.CreateExperimentRequestEnrollmentMode)(source.EnrollmentMode),
 		AudienceID:           source.AudienceID,
 	}
+	if source.PrimaryMetric == nil || strings.TrimSpace(*source.PrimaryMetric) == "" {
+		return api.CreateExperimentRequest{}, fmt.Errorf("experiment %s has no primary metric to duplicate", source.ID)
+	}
+	body.PrimaryMetric = api.CreateExperimentRequestPrimaryMetric(*source.PrimaryMetric)
 	if id, ok := offeringIDs["c"]; ok {
-		body.OfferingCID = &id
+		body.OfferingCId = &id
 	}
 	if id, ok := offeringIDs["d"]; ok {
-		body.OfferingDID = &id
+		body.OfferingDId = &id
 	}
-	if source.DurationSettings != nil {
-		body.ExperimentDurationSettings, _ = json.Marshal(source.DurationSettings)
+	if source.ExperimentDurationSettings != nil {
+		body.ExperimentDurationSettings, _ = json.Marshal(source.ExperimentDurationSettings)
 	}
 	if hasPlacements {
 		body.Placements, _ = json.Marshal(duplicatePlacementsConfig(variants))

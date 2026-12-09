@@ -87,18 +87,22 @@ Apple accepts PNG or JPEG review screenshots.`,
 			}
 
 			rt.Out.Info("Attaching the screenshot to the product…")
-			queued, err := client.StoreState.Set(cmd.Context(), projectID, productID, map[string]any{
-				"store": "app_store",
-				"store_state": map[string]any{
-					"review_information": map[string]any{
-						"screenshot": map[string]any{
-							"screenshot_id":        reservation.ScreenshotID,
-							"filename":             filename,
-							"file_size":            int64(len(data)),
-							"source_file_checksum": checksum,
-						},
+			var state api.SetProductStoreStateRequest_StoreState
+			if err := state.FromProductStoreStateAppStoreState(api.ProductStoreStateAppStoreState{
+				ReviewInformation: &api.ProductStoreStateAppStoreStateReviewInformation{
+					Screenshot: &api.ProductStoreStateAppStoreStateReviewInformationScreenshot{
+						ScreenshotID:       &reservation.ScreenshotID,
+						Filename:           &filename,
+						FileSize:           new(int64(len(data))),
+						SourceFileChecksum: &checksum,
 					},
 				},
+			}); err != nil {
+				return err
+			}
+			queued, err := client.StoreState.Set(cmd.Context(), projectID, productID, api.SetProductStoreStateRequest{
+				Store:      api.SetProductStoreStateRequestStoreAppStore,
+				StoreState: &state,
 			})
 			if err != nil {
 				return err

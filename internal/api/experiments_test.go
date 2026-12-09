@@ -17,12 +17,15 @@ func TestExperimentLifecycleRoutes(t *testing.T) {
 		requests = append(requests, r.Method+" "+r.URL.Path)
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodPost && r.URL.Path == "/projects/proj/experiments" {
-			var body api.ExperimentCreate
+			var body api.CreateExperimentRequest
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				t.Fatal(err)
 			}
-			if body.OfferingAID != "ofrng_a" || body.OfferingBID != "ofrng_b" || body.EnrollmentPercentage != 50 {
+			if body.OfferingAId != "ofrng_a" || body.OfferingBId != "ofrng_b" || body.EnrollmentPercentage != 50 {
 				t.Fatalf("unexpected create request: %+v", body)
+			}
+			if body.PrimaryMetric != "initial_conversion_rate" || string(body.Placements) != "null" || body.ExperimentDurationSettings != nil {
+				t.Errorf("unexpected optional create fields: primary_metric=%s placements=%s experiment_duration_settings=%s", body.PrimaryMetric, body.Placements, body.ExperimentDurationSettings)
 			}
 		}
 		if r.Method == http.MethodDelete {
@@ -34,11 +37,14 @@ func TestExperimentLifecycleRoutes(t *testing.T) {
 	t.Cleanup(srv.Close)
 	client := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
 	ctx := context.Background()
-	_, err := client.Experiments.Create(ctx, "proj", api.ExperimentCreate{DisplayName: "Test", OfferingAID: "ofrng_a", OfferingBID: "ofrng_b", EnrollmentPercentage: 50})
+	_, err := client.Experiments.Create(ctx, "proj", api.CreateExperimentRequest{
+		DisplayName: "Test", OfferingAId: "ofrng_a", OfferingBId: "ofrng_b", EnrollmentPercentage: 50,
+		PrimaryMetric: "initial_conversion_rate", Placements: json.RawMessage(`null`),
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = client.Experiments.Update(ctx, "proj", "exp1", api.ExperimentUpdate{"notes": json.RawMessage(`"reviewed"`)})
+	_, err = client.Experiments.Update(ctx, "proj", "exp1", api.UpdateExperimentRequest{"notes": json.RawMessage(`"reviewed"`)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,6 +156,28 @@ func TestExperimentResultsPreservesControlVariant(t *testing.T) {
 	}
 }
 
+func TestExperimentResultsKeepsPrecisionAndRawStatistics(t *testing.T) {
+	const interval = `{"lower":0.123456789012345,"future_field":[true,null]}`
+	const statistic = `{"variant":"a","chance_to_win":null,"future_field":{"sample_size":42}}`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprintf(w, `{"sections":[{"values":[{"value":0.123456789012345,"change":null,"credible_interval":%s}]}],"statistics":[{"variants":[%s]}]}`, interval, statistic)
+	}))
+	t.Cleanup(srv.Close)
+	client := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
+	results, err := client.Experiments.Results(context.Background(), "proj", "exp1", api.ExperimentResultsOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := results.Sections[0].Values[0]
+	if value.Value == nil || *value.Value != 0.123456789012345 || value.Change != nil || string(value.CredibleInterval) != interval {
+		t.Errorf("unexpected result value: %+v", value)
+	}
+	if got := string(results.Statistics[0].Variants[0]); got != statistic {
+		t.Errorf("statistic = %s, want %s", got, statistic)
+	}
+}
+
 func TestPinnedAudienceParsedRules(t *testing.T) {
 	for _, tc := range []struct {
 		rules  string
@@ -166,7 +194,7 @@ func TestPinnedAudienceParsedRules(t *testing.T) {
 		{`"not rules"`, 0, false},
 		{``, 0, false},
 	} {
-		audience := api.ExperimentPinnedAudience{Rules: json.RawMessage(tc.rules)}
+		audience := api.PinnedAudience{Rules: json.RawMessage(tc.rules)}
 		rules, ok := audience.ParsedRules()
 		if ok != tc.ok || len(rules.Groups) != tc.groups {
 			t.Errorf("ParsedRules(%s) = %d groups, %v; want %d groups, %v", tc.rules, len(rules.Groups), ok, tc.groups, tc.ok)

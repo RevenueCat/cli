@@ -40,10 +40,10 @@ func newExperimentsIterationsCmd() *cobra.Command {
 			rows := make([][]string, 0, len(page.Items))
 			for _, iteration := range page.Items {
 				rows = append(rows, []string{
-					experimentIterationNumberLabel(&iteration.ExperimentIteration),
+					experimentIterationNumberLabel(iteration.IterationNumber, iteration.IsCurrent),
 					iteration.ID,
-					formatMillis(int64(iteration.StartedAt)),
-					nonEmpty(formatMillisPtr((*int64)(iteration.EndedAt)), "—"),
+					formatMillis(iteration.StartedAt),
+					nonEmpty(formatMillisPtr(iteration.EndedAt), "—"),
 					experimentIterationChangesLabel(iteration),
 				})
 			}
@@ -88,7 +88,7 @@ func experimentIterationChangesLabel(iteration api.ExperimentIterationSummary) s
 		case change.AudienceChanged != nil:
 			labels[i] = "audience: " + experimentAudienceChangeLabel(change.AudienceChanged)
 		default:
-			labels[i] = change.Type
+			labels[i] = string(change.Type)
 		}
 	}
 	return strings.Join(labels, "; ")
@@ -106,7 +106,7 @@ func experimentAudienceChangeLabel(change *api.ExperimentIterationAudienceChange
 	return previous + " → " + current
 }
 
-func pinnedAudienceLabel(audience *api.ExperimentPinnedAudience) string {
+func pinnedAudienceLabel(audience *api.PinnedAudience) string {
 	if audience == nil {
 		return "All eligible customers"
 	}

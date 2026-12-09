@@ -11,9 +11,21 @@ import (
 	"github.com/revenuecat/cli/internal/output"
 )
 
+// Experiment JSON exposes offerings and placements through variants and
+// includes iteration even for drafts.
+type experimentOutput struct {
+	*api.Experiment
+	Iteration  *api.ExperimentIteration `json:"iteration"`
+	OfferingA  *struct{}                `json:"offering_a,omitempty"`
+	OfferingB  *struct{}                `json:"offering_b,omitempty"`
+	OfferingC  *struct{}                `json:"offering_c,omitempty"`
+	OfferingD  *struct{}                `json:"offering_d,omitempty"`
+	Placements *struct{}                `json:"placements,omitempty"`
+}
+
 func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 	if rt.Globals.JSON {
-		return rt.Out.Render(experiment)
+		return rt.Out.Render(experimentOutput{Experiment: experiment, Iteration: experiment.Iteration})
 	}
 
 	variants := []output.CardLine{}
@@ -24,14 +36,14 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 	audience := experimentAudienceLines(experiment)
 
 	measurements := []output.CardLine{}
-	if experiment.EnrollmentPercent != nil {
-		measurements = append(measurements, output.CardLine{Key: "Enrollment", Value: fmt.Sprintf("%d%%", *experiment.EnrollmentPercent)})
+	if experiment.EnrollmentPercentage != nil {
+		measurements = append(measurements, output.CardLine{Key: "Enrollment", Value: fmt.Sprintf("%d%%", *experiment.EnrollmentPercentage)})
 	}
 	if experiment.EnrollmentMode != nil {
-		measurements = append(measurements, output.CardLine{Key: "Enrollment mode", Value: *experiment.EnrollmentMode})
+		measurements = append(measurements, output.CardLine{Key: "Enrollment mode", Value: string(*experiment.EnrollmentMode)})
 	}
 	if experiment.ExperimentType != nil {
-		measurements = append(measurements, output.CardLine{Key: "Type", Value: *experiment.ExperimentType})
+		measurements = append(measurements, output.CardLine{Key: "Type", Value: string(*experiment.ExperimentType)})
 	}
 	if experiment.PrimaryMetric != nil {
 		measurements = append(measurements, output.CardLine{Key: "Primary metric", Value: *experiment.PrimaryMetric})
@@ -39,8 +51,8 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 	if len(experiment.SecondaryMetrics) > 0 {
 		measurements = append(measurements, output.CardLine{Key: "Secondary metrics", Value: strings.Join(experiment.SecondaryMetrics, ", ")})
 	}
-	if experiment.DurationSettings != nil {
-		measurements = append(measurements, output.CardLine{Key: "Duration settings", Value: experimentDurationSummary(experiment.DurationSettings)})
+	if experiment.ExperimentDurationSettings != nil {
+		measurements = append(measurements, output.CardLine{Key: "Duration settings", Value: experimentDurationSummary(experiment.ExperimentDurationSettings)})
 	}
 	if experiment.Priority != nil {
 		measurements = append(measurements, output.CardLine{Key: "Priority", Value: strconv.Itoa(*experiment.Priority)})
@@ -52,12 +64,12 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 	timeline := []output.CardLine{}
 	type timelineEvent struct {
 		name string
-		at   api.Millis
+		at   int64
 	}
 	events := []timelineEvent{}
 	for _, event := range []struct {
 		name string
-		at   *api.Millis
+		at   *int64
 	}{
 		{"Started", experiment.StartedAt},
 		{"Paused", experiment.PausedAt},
@@ -70,13 +82,13 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 	}
 	sort.SliceStable(events, func(i, j int) bool { return events[i].at < events[j].at })
 	for _, event := range events {
-		timeline = append(timeline, output.CardLine{Key: event.name, Value: formatMillis(int64(event.at))})
+		timeline = append(timeline, output.CardLine{Key: event.name, Value: formatMillis(event.at)})
 	}
-	if experiment.TotalRunningSeconds != nil {
-		timeline = append(timeline, output.CardLine{Key: "Running time", Value: formatExperimentRunTime(*experiment.TotalRunningSeconds)})
+	if experiment.TotalRunningTimeSeconds != nil {
+		timeline = append(timeline, output.CardLine{Key: "Running time", Value: formatExperimentRunTime(*experiment.TotalRunningTimeSeconds)})
 	}
 	if len(timeline) == 0 {
-		timeline = append(timeline, output.CardLine{Key: "Created", Value: formatMillis(int64(experiment.CreatedAt))})
+		timeline = append(timeline, output.CardLine{Key: "Created", Value: formatMillis(experiment.CreatedAt)})
 	}
 
 	sections := []output.CardSection{
@@ -88,7 +100,7 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 	}
 	if experiment.Iteration != nil {
 		sections = slices.Insert(sections, 0, output.CardSection{Heading: "Iteration", Lines: []output.CardLine{
-			{Key: "Number", Value: experimentIterationNumberLabel(experiment.Iteration)},
+			{Key: "Number", Value: experimentIterationNumberLabel(experiment.Iteration.IterationNumber, experiment.Iteration.IsCurrent)},
 			{Key: "ID", Value: experiment.Iteration.ID},
 			{Key: "Dates", Value: experimentIterationDates(experiment.Iteration)},
 		}})
@@ -98,7 +110,7 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 	}
 	if err := rt.Out.RenderCard(output.Card{
 		Title:    experiment.DisplayName,
-		Subtitle: experiment.ID + " · " + experiment.Status,
+		Subtitle: experiment.ID + " · " + string(experiment.Status),
 		Sections: sections,
 		Raw:      experiment,
 	}); err != nil {
@@ -116,9 +128,9 @@ func renderExperimentShow(rt *Runtime, experiment *api.Experiment) error {
 	return nil
 }
 
-func experimentIterationNumberLabel(iteration *api.ExperimentIteration) string {
-	label := strconv.Itoa(iteration.IterationNumber)
-	if iteration.IsCurrent {
+func experimentIterationNumberLabel(number int, current bool) string {
+	label := strconv.Itoa(number)
+	if current {
 		label += " (current)"
 	}
 	return label
@@ -127,9 +139,9 @@ func experimentIterationNumberLabel(iteration *api.ExperimentIteration) string {
 func experimentIterationDates(iteration *api.ExperimentIteration) string {
 	end := "now"
 	if iteration.EndedAt != nil {
-		end = formatMillis(int64(*iteration.EndedAt))
+		end = formatMillis(*iteration.EndedAt)
 	}
-	return formatMillis(int64(iteration.StartedAt)) + " – " + end
+	return formatMillis(iteration.StartedAt) + " – " + end
 }
 
 func experimentVariantLabel(key string, isControl bool) string {
@@ -139,23 +151,23 @@ func experimentVariantLabel(key string, isControl bool) string {
 	return "Variant " + key
 }
 
-func experimentOfferingID(offering *api.ExperimentOffering) string {
+func experimentOfferingID(offering *api.OfferingSummary) string {
 	if offering == nil {
 		return "No offering"
 	}
 	return offering.ID
 }
 
-func experimentOfferingLabel(offering *api.ExperimentOffering) string {
+func experimentOfferingLabel(offering *api.OfferingSummary) string {
 	label := experimentOfferingID(offering)
 	if offering == nil {
 		return label
 	}
-	if offering.DisplayName != "" {
-		label += " (" + offering.DisplayName + ")"
+	if name := offering.DisplayName; name != "" {
+		label += " (" + name + ")"
 	}
-	if offering.PaywallID != "" {
-		label += " · paywall " + offering.PaywallID
+	if paywallID := offering.PaywallID; paywallID != "" {
+		label += " · paywall " + paywallID
 	}
 	return label
 }
@@ -235,11 +247,12 @@ func experimentDurationSummary(settings *api.ExperimentDurationSettings) string 
 func experimentConflictsSummary(conflicts []api.ExperimentConflict) string {
 	parts := make([]string, len(conflicts))
 	for i, conflict := range conflicts {
+		id := conflict.ID
 		parts[i] = conflict.DisplayName
 		if parts[i] == "" {
-			parts[i] = conflict.ID
-		} else if conflict.ID != "" {
-			parts[i] += " (" + conflict.ID + ")"
+			parts[i] = id
+		} else if id != "" {
+			parts[i] += " (" + id + ")"
 		}
 	}
 	return strings.Join(parts, ", ")

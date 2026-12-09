@@ -153,7 +153,7 @@ func TestReadStoreStateJSON_AcceptsAllPlanStores(t *testing.T) {
 		if err != nil {
 			t.Fatalf("store %s should parse: %v", store, err)
 		}
-		if len(states) != 1 || states[0].Store != store {
+		if len(states) != 1 || string(states[0].Store) != store {
 			t.Fatalf("store %s: unexpected states %+v", store, states)
 		}
 	}

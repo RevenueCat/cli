@@ -47,14 +47,14 @@ func TestTargetingAudienceAfterUpdateRequiresClearingOtherField(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
 		current *api.TargetingRule
-		body    api.TargetingRuleUpdate
+		body    api.UpdateTargetingRule
 		want    string
 		fail    bool
 	}{
-		{"conditions with existing audience", &api.TargetingRule{AudienceID: &audience}, api.TargetingRuleUpdate{"conditions": json.RawMessage(`[ {"field":"country","operator":"in","value":["US"]} ]`)}, "", true},
-		{"audience with existing conditions", &api.TargetingRule{Conditions: conditions}, api.TargetingRuleUpdate{"audience_id": json.RawMessage(`"aud_us"`)}, "", true},
-		{"clear audience before conditions", &api.TargetingRule{AudienceID: &audience}, api.TargetingRuleUpdate{"audience_id": json.RawMessage(`null`), "conditions": json.RawMessage(`[ {"field":"country","operator":"in","value":["US"]} ]`)}, "country in US", false},
-		{"clear conditions before audience", &api.TargetingRule{Conditions: conditions}, api.TargetingRuleUpdate{"audience_id": json.RawMessage(`"aud_us"`), "conditions": json.RawMessage(`[]`)}, "aud_us", false},
+		{"conditions with existing audience", &api.TargetingRule{AudienceID: &audience}, api.UpdateTargetingRule{"conditions": json.RawMessage(`[ {"field":"country","operator":"in","value":["US"]} ]`)}, "", true},
+		{"audience with existing conditions", &api.TargetingRule{Conditions: conditions}, api.UpdateTargetingRule{"audience_id": json.RawMessage(`"aud_us"`)}, "", true},
+		{"clear audience before conditions", &api.TargetingRule{AudienceID: &audience}, api.UpdateTargetingRule{"audience_id": json.RawMessage(`null`), "conditions": json.RawMessage(`[ {"field":"country","operator":"in","value":["US"]} ]`)}, "country in US", false},
+		{"clear conditions before audience", &api.TargetingRule{Conditions: conditions}, api.UpdateTargetingRule{"audience_id": json.RawMessage(`"aud_us"`), "conditions": json.RawMessage(`[]`)}, "aud_us", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, _, err := targetingAudienceAfterUpdate(tc.current, tc.body)
@@ -67,7 +67,7 @@ func TestTargetingAudienceAfterUpdateRequiresClearingOtherField(t *testing.T) {
 
 func TestTargetingAudiencePreviewPreservesCurrentConditions(t *testing.T) {
 	current := &api.TargetingRule{Conditions: []any{map[string]any{"field": "country", "operator": "in", "value": []any{"US"}}}}
-	got, _, err := targetingAudienceAfterUpdate(current, api.TargetingRuleUpdate{"conditions": json.RawMessage(`[{"field":"country","operator":"in","value":["CA"]}]`)})
+	got, _, err := targetingAudienceAfterUpdate(current, api.UpdateTargetingRule{"conditions": json.RawMessage(`[{"field":"country","operator":"in","value":["CA"]}]`)})
 	if err != nil || got != "country in CA" {
 		t.Fatalf("result=%q err=%v", got, err)
 	}

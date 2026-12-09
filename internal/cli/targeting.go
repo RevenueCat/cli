@@ -51,9 +51,12 @@ func newTargetingListCmd() *cobra.Command {
 				if rule.RuleType == "checkpoint" {
 					serves = rule.FlowID
 				}
-				rows = append(rows, []string{rule.ID, rule.DisplayName, rule.RuleType, rule.State, serves})
+				rows = append(rows, []string{rule.ID, rule.DisplayName, string(rule.RuleType), string(rule.State), serves})
 			}
-			if err := rt.Out.RenderTable(output.Table{Columns: []string{"ID", "NAME", "TYPE", "STATE", "SERVES"}, Rows: rows, Raw: page}); err != nil {
+			raw := mapPageOutput(page, func(rule *api.TargetingRule) targetingRuleOutput {
+				return targetingRuleOutput{TargetingRule: rule}
+			})
+			if err := rt.Out.RenderTable(output.Table{Columns: []string{"ID", "NAME", "TYPE", "STATE", "SERVES"}, Rows: rows, Raw: raw}); err != nil {
 				return err
 			}
 			if state == "" || state == "active" {
@@ -112,6 +115,22 @@ func newTargetingShowCmd() *cobra.Command {
 	}
 }
 
+type targetingCreateConfig struct {
+	RuleType     string          `json:"rule_type,omitempty"`
+	Position     *int            `json:"position,omitempty"`
+	ID           string          `json:"id,omitempty"`
+	State        string          `json:"state,omitempty"`
+	DisplayName  string          `json:"display_name"`
+	OfferingID   string          `json:"offering_id,omitempty"`
+	AudienceID   string          `json:"audience_id,omitempty"`
+	Conditions   json.RawMessage `json:"conditions,omitempty"`
+	Schedule     json.RawMessage `json:"schedule,omitempty"`
+	Placements   json.RawMessage `json:"placements,omitempty"`
+	FlowID       string          `json:"flow_id,omitempty"`
+	Checkpoints  json.RawMessage `json:"checkpoints,omitempty"`
+	FrequencyCap json.RawMessage `json:"frequency_cap,omitempty"`
+}
+
 func newTargetingCreateCmd() *cobra.Command {
 	var name, offering, state, config string
 	cmd := &cobra.Command{
@@ -129,7 +148,7 @@ func newTargetingCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body := api.TargetingRuleCreate{}
+			body := targetingCreateConfig{}
 			if config != "" {
 				if err := readJSONConfig(config, &body); err != nil {
 					return err
@@ -183,7 +202,15 @@ func newTargetingCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			rule, err := client.TargetingRules.Create(cmd.Context(), projectID, body)
+			raw, err := json.Marshal(body)
+			if err != nil {
+				return err
+			}
+			var request api.CreateTargetingRule
+			if err := request.UnmarshalJSON(raw); err != nil {
+				return err
+			}
+			rule, err := client.TargetingRules.Create(cmd.Context(), projectID, request)
 			if err != nil {
 				return err
 			}
@@ -198,7 +225,7 @@ func newTargetingCreateCmd() *cobra.Command {
 	return cmd
 }
 
-func gatherTargetingCreateInput(cmd *cobra.Command, rt *Runtime, projectID string, body *api.TargetingRuleCreate) error {
+func gatherTargetingCreateInput(cmd *cobra.Command, rt *Runtime, projectID string, body *targetingCreateConfig) error {
 	if body.RuleType == "checkpoint" {
 		var missing []string
 		if body.DisplayName == "" {
@@ -261,7 +288,7 @@ func gatherTargetingCreateInput(cmd *cobra.Command, rt *Runtime, projectID strin
 	return nil
 }
 
-func showTargetingCreatePlan(rt *Runtime, body api.TargetingRuleCreate, schedule string) error {
+func showTargetingCreatePlan(rt *Runtime, body targetingCreateConfig, schedule string) error {
 	rt.Out.Title("Targeting rule — " + body.DisplayName)
 	if schedule != "" {
 		rt.Out.Lead("Match customers during the scheduled window, in priority order.")
@@ -322,7 +349,7 @@ func showTargetingCreatePlan(rt *Runtime, body api.TargetingRuleCreate, schedule
 	return nil
 }
 
-func validateTargetingCreate(body api.TargetingRuleCreate) error {
+func validateTargetingCreate(body targetingCreateConfig) error {
 	if body.RuleType != "legacy" && body.RuleType != "checkpoint" {
 		return fmt.Errorf("rule_type must be legacy or checkpoint")
 	}
@@ -335,7 +362,7 @@ func validateTargetingCreate(body api.TargetingRuleCreate) error {
 	return nil
 }
 
-func validateTargetingCreateCap(body api.TargetingRuleCreate) error {
+func validateTargetingCreateCap(body targetingCreateConfig) error {
 	if body.RuleType != "checkpoint" {
 		return fmt.Errorf("frequency_cap can only be set on checkpoint rules")
 	}
@@ -389,7 +416,7 @@ func newTargetingUpdateCmd() *cobra.Command {
 			if config == "" {
 				return fmt.Errorf("pass --config <file> or --config - for stdin")
 			}
-			body := api.TargetingRuleUpdate{}
+			body := api.UpdateTargetingRule{}
 			if err := readJSONConfig(config, &body); err != nil {
 				return err
 			}
@@ -415,7 +442,7 @@ func newTargetingUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if err := validTargetingUpdateForRule(current.RuleType, body); err != nil {
+			if err := validTargetingUpdateForRule(string(current.RuleType), body); err != nil {
 				return err
 			}
 			var newState string
@@ -438,7 +465,7 @@ func newTargetingUpdateCmd() *cobra.Command {
 					rt.Out.Field("Current offering", current.OfferingID)
 				}
 				rt.Out.Field("ID", current.ID)
-				rt.Out.Field("Current state", current.State)
+				rt.Out.Field("Current state", string(current.State))
 				if current.AudienceID != nil {
 					rt.Out.Field("Current audience", *current.AudienceID)
 				} else if len(current.Conditions) > 0 {
@@ -474,7 +501,7 @@ func newTargetingUpdateCmd() *cobra.Command {
 	return cmd
 }
 
-func validTargetingUpdate(body api.TargetingRuleUpdate) error {
+func validTargetingUpdate(body api.UpdateTargetingRule) error {
 	if len(body) == 0 {
 		return fmt.Errorf("config must contain at least one field")
 	}
@@ -487,7 +514,7 @@ func validTargetingUpdate(body api.TargetingRuleUpdate) error {
 	return nil
 }
 
-func validTargetingUpdateForRule(ruleType string, body api.TargetingRuleUpdate) error {
+func validTargetingUpdateForRule(ruleType string, body api.UpdateTargetingRule) error {
 	if ruleType != "checkpoint" {
 		for _, field := range []string{"flow_id", "checkpoints"} {
 			if _, ok := body[field]; ok {
@@ -510,7 +537,7 @@ func validTargetingUpdateForRule(ruleType string, body api.TargetingRuleUpdate) 
 	return nil
 }
 
-func targetingAudienceAfterUpdate(current *api.TargetingRule, body api.TargetingRuleUpdate) (string, bool, error) {
+func targetingAudienceAfterUpdate(current *api.TargetingRule, body api.UpdateTargetingRule) (string, bool, error) {
 	audienceID := ""
 	if current.AudienceID != nil {
 		audienceID = *current.AudienceID

@@ -17,11 +17,11 @@ func TestTargetingRuleRoutes(t *testing.T) {
 		requests = append(requests, r.Method+" "+r.URL.RequestURI())
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodPost && r.URL.Path == "/projects/proj/targeting_rules" {
-			var body api.TargetingRuleCreate
+			var body api.CreateLegacyTargetingRule
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				t.Fatal(err)
 			}
-			if body.DisplayName != "US paywall" || body.OfferingID != "ofrng_us" || body.State != "inactive" {
+			if body.DisplayName != "US paywall" || body.OfferingID != "ofrng_us" || body.State == nil || *body.State != "inactive" {
 				t.Fatalf("unexpected create body: %+v", body)
 			}
 		}
@@ -45,10 +45,16 @@ func TestTargetingRuleRoutes(t *testing.T) {
 	if _, err := client.TargetingRules.Get(ctx, "proj", "trle1"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := client.TargetingRules.Create(ctx, "proj", api.TargetingRuleCreate{DisplayName: "US paywall", OfferingID: "ofrng_us", State: "inactive"}); err != nil {
+	var create api.CreateTargetingRule
+	if err := create.FromCreateLegacyTargetingRule(api.CreateLegacyTargetingRule{
+		DisplayName: "US paywall", OfferingID: "ofrng_us", State: new(api.CreateLegacyTargetingRuleState("inactive")),
+	}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := client.TargetingRules.Update(ctx, "proj", "trle1", api.TargetingRuleUpdate{"state": json.RawMessage(`"active"`)}); err != nil {
+	if _, err := client.TargetingRules.Create(ctx, "proj", create); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.TargetingRules.Update(ctx, "proj", "trle1", api.UpdateTargetingRule{"state": json.RawMessage(`"active"`)}); err != nil {
 		t.Fatal(err)
 	}
 	if err := client.TargetingRules.Delete(ctx, "proj", "trle1"); err != nil {
