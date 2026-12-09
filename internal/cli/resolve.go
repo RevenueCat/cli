@@ -57,7 +57,7 @@ func requireID(rt *Runtime, arg, noun string, fetch func() ([]PickerItem, error)
 func pickID(rt *Runtime, noun string, fetch func() ([]PickerItem, error), standalone *PickerItem) (string, error) {
 	items, err := fetch()
 	if errors.Is(err, errPickerOverflow) {
-		return promptID(noun)
+		return promptID(noun, standalone)
 	}
 	if err != nil {
 		return "", fmt.Errorf("listing %ss: %w", noun, err)
@@ -87,17 +87,29 @@ func promptIDTitle(noun string) string {
 	return fmt.Sprintf("%s+ %ss — enter %s %s ID", api.Thousands(api.MaxListLimit), noun, article, noun)
 }
 
-// promptID asks for an ID by typing it; the value is not validated here.
-func promptID(noun string) (string, error) {
+// promptID asks for an ID by typing it; the value is not validated here. With
+// a non-nil standalone, empty input selects it instead of being rejected.
+func promptID(noun string, standalone *PickerItem) (string, error) {
 	var id string
-	in := huh.NewInput().
-		Title(promptIDTitle(noun)).
-		Value(&id).
-		Validate(tui.Required(noun + " ID"))
+	in := huh.NewInput().Title(promptIDTitle(noun)).Value(&id)
+	if standalone != nil {
+		in.Description("Leave empty for " + standalone.Label)
+	} else {
+		in.Validate(tui.Required(noun + " ID"))
+	}
 	if err := tui.Form(false).Field(in).Run(); err != nil {
 		return "", err
 	}
-	return strings.TrimSpace(id), nil
+	return typedID(id, standalone), nil
+}
+
+// typedID trims a typed ID, mapping empty input to standalone when one is offered.
+func typedID(input string, standalone *PickerItem) string {
+	id := strings.TrimSpace(input)
+	if id == "" && standalone != nil {
+		return standalone.ID
+	}
+	return id
 }
 
 // selectID shows the searchable picker for a fetched list and echoes the

@@ -32,3 +32,16 @@ func TestPromptIDTitleUsesTheRightArticle(t *testing.T) {
 		}
 	}
 }
+
+func TestTypedIDMapsEmptyInputToStandalone(t *testing.T) {
+	standalone := &PickerItem{ID: "", Label: "Standalone (no offering)"}
+	if got := typedID("  ", standalone); got != standalone.ID {
+		t.Errorf("empty with standalone = %q, want %q", got, standalone.ID)
+	}
+	if got := typedID(" ofrng123 ", standalone); got != "ofrng123" {
+		t.Errorf("typed ID = %q, want trimmed ofrng123", got)
+	}
+	if got := typedID("", nil); got != "" {
+		t.Errorf("empty without standalone = %q, want empty", got)
+	}
+}
