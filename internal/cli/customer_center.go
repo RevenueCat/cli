@@ -61,14 +61,6 @@ func newCustomerCenterShowCmd() *cobra.Command {
 	return cmd
 }
 
-// renderCustomerCenterSaved prints only the success line in human mode; --json keeps the full configuration.
-func renderCustomerCenterSaved(rt *Runtime, config *api.CustomerCenter) error {
-	if rt.Out.IsJSON() {
-		return rt.Out.Render(config)
-	}
-	return nil
-}
-
 func newCustomerCenterUpdateCmd() *cobra.Command {
 	var config string
 	var locales []string
@@ -80,14 +72,16 @@ section sent replaces the stored one, except localization.localized_strings,
 which is merged by key and locale (null removes a key or a translation).
 Fields left out of a section take their default values. The
 whole configuration is validated, so a new path, survey option or offer needs
-its strings stored already or in the same config. To edit a section, start
+its strings stored already or in the same config. localization.supported
+lists only the locales you added: built-in locales are always kept, and an
+added locale left out is removed. To edit a section, start
 from the current one: rc customer-center show --json | jq '.data | del(.object)'.
 Saves go live in apps straight away, so it asks first; pass --yes to skip that.
 
 The config is checked against the fields this version of rc knows. A field it
 doesn't know is an error, not dropped: check the spelling, or update rc if the
 field is new in the API. Screen paths are sent as written. A required field
-left out of a section (support.email, say) is sent as an empty value rather
+left out of a section (support.email, say) is sent empty or null rather
 than rejected, so keep every field that show returns.`,
 		Example: `  rc customer-center show --json | jq '.data | del(.object)' > customer-center.json
   rc customer-center update --config customer-center.json
@@ -109,11 +103,14 @@ than rejected, so keep every field that show returns.`,
 				return err
 			}
 			rt.Out.Success("Saved the Customer Center configuration")
-			return renderCustomerCenterSaved(rt, saved)
+			if rt.Out.IsJSON() {
+				return rt.Out.Render(saved)
+			}
+			return nil
 		},
 	}
 	cmd.Flags().StringVar(&config, "config", "", "JSON config file, or - for stdin (up to 5 MiB)")
-	cmd.Flags().StringSliceVar(&locales, "locale", nil, "show strings in these locales in the saved configuration instead of the default locale (repeatable)")
+	cmd.Flags().StringSliceVar(&locales, "locale", nil, "with --json, show strings in these locales in the saved configuration instead of the default locale (repeatable)")
 	_ = cmd.MarkFlagRequired("config")
 	return cmd
 }

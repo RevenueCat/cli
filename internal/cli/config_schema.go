@@ -30,7 +30,7 @@ func customerCenterConfigFields() map[string]any {
 		}
 		return field
 	}
-	return map[string]any{"type": "object", "additionalProperties": false, "description": "Send only the sections to change; sections left out are unchanged. Fields this version of rc doesn't know are rejected, not dropped; update rc if a field is new in the API. A required field left out of a section is sent as an empty value, so keep every field rc customer-center show returns.", "properties": map[string]any{
+	return map[string]any{"type": "object", "additionalProperties": false, "description": "Send only the sections to change; sections left out are unchanged. Fields this version of rc doesn't know are rejected, not dropped; update rc if a field is new in the API. A required field left out of a section is sent empty or null, so keep every field rc customer-center show returns.", "properties": map[string]any{
 		"screens":            section("MANAGEMENT and NO_ACTIVE screens with their paths.", "MANAGEMENT", "NO_ACTIVE"),
 		"appearance":         section("Light and dark colors.", "light", "dark"),
 		"promotional_offers": section("Promotional offers keyed by offer key."),

@@ -57,3 +57,25 @@ func TestCustomerCenterShowAndUpdate(t *testing.T) {
 		t.Fatalf("missing saved configuration in output: %s", out)
 	}
 }
+
+func TestCustomerCenterUpdateSendsNullDeletes(t *testing.T) {
+	var sent string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		sent = string(body)
+		_, _ = io.WriteString(w, `{"object":"customer_center"}`)
+	}))
+	defer server.Close()
+
+	path := filepath.Join(t.TempDir(), "customer-center.json")
+	config := `{"localization":{"default":"en","supported":[],"localized_strings":{"gone":null,"title":{"fr":null}}}}`
+	if err := os.WriteFile(path, []byte(config), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := runProjectSetupCommand(t, server.URL, "customer-center", "update", "--config", path, "--no-input", "--yes"); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(sent, `"gone":null`) || !strings.Contains(sent, `"title":{"fr":null}`) {
+		t.Fatalf("null deletes not sent: %s", sent)
+	}
+}
