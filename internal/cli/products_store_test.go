@@ -15,7 +15,7 @@ import (
 )
 
 func TestProductsStoreSync_PlanOnlyNeverApplies(t *testing.T) {
-	requests, stdout, stderr, err := runStoreSync(t, true)
+	requests, stdout, stderr, err := runStoreSync(t, "--plan-only")
 	if err != nil {
 		t.Fatalf("execute: %v\nstderr: %s", err, stderr)
 	}
@@ -37,7 +37,7 @@ func TestProductsStoreSync_PlanOnlyNeverApplies(t *testing.T) {
 }
 
 func TestProductsStoreSync_AppliesAfterExplicitYes(t *testing.T) {
-	requests, stdout, stderr, err := runStoreSync(t, false)
+	requests, stdout, stderr, err := runStoreSync(t, "--yes")
 	if err != nil {
 		t.Fatalf("execute: %v\nstderr: %s", err, stderr)
 	}
@@ -54,6 +54,18 @@ func TestProductsStoreSync_AppliesAfterExplicitYes(t *testing.T) {
 	}
 	if result.Data.Status != "applied" {
 		t.Fatalf("status = %q, want applied", result.Data.Status)
+	}
+}
+
+func TestProductsStoreSync_RefusesBeforeSavingPlanWithoutYes(t *testing.T) {
+	requests, _, _, err := runStoreSync(t)
+	if err == nil || !strings.Contains(err.Error(), "pass --yes") {
+		t.Fatalf("want consent refusal, got %v", err)
+	}
+	for _, r := range requests {
+		if !strings.HasPrefix(r, "GET ") {
+			t.Fatalf("%s sent before consent; requests: %v", r, requests)
+		}
 	}
 }
 
@@ -87,7 +99,7 @@ func TestProductsStoreList_AcceptedAPIKey(t *testing.T) {
 	}
 }
 
-func runStoreSync(t *testing.T, planOnly bool) (requests []string, stdout, stderr string, err error) {
+func runStoreSync(t *testing.T, flags ...string) (requests []string, stdout, stderr string, err error) {
 	t.Helper()
 	getCount := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -128,11 +140,8 @@ func runStoreSync(t *testing.T, planOnly bool) (requests []string, stdout, stder
 	root := NewRootCmd("test")
 	root.SetOut(&out)
 	root.SetErr(&errOut)
-	args := []string{"products", "store", "sync", "app", "--file", file, "--api-key", "sk_test", "--project-id", "proj", "--no-input", "--yes", "--json"}
-	if planOnly {
-		args = append(args, "--plan-only")
-	}
-	root.SetArgs(args)
+	args := []string{"products", "store", "sync", "app", "--file", file, "--api-key", "sk_test", "--project-id", "proj", "--no-input", "--json"}
+	root.SetArgs(append(args, flags...))
 	err = root.ExecuteContext(context.Background())
 	return requests, out.String(), errOut.String(), err
 }

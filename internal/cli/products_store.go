@@ -84,7 +84,7 @@ func newProductsStoreSyncCmd() *cobra.Command {
 	var timeout time.Duration
 	cmd := &cobra.Command{
 		Use:         "sync [app-id]",
-		Annotations: requiresConfirmationWhen("Only when the plan has changes to apply; skipped with --plan-only."),
+		Annotations: requiresConfirmationWhen("Unless --plan-only is set, non-interactive runs require --yes before saving and interactive runs ask before applying changes."),
 		Short:       "Gather desired state, review its plan, and optionally apply it",
 		Long: `Runs the complete human workflow in one rc process: gather desired state
 interactively or from CSV/JSON, persist it as a RevenueCat plan, wait for its
@@ -119,6 +119,14 @@ each product's live readiness is reported (see rc products store apply --help).`
 			states, err := input.desiredStates(rt, app, cmd.InOrStdin())
 			if err != nil {
 				return err
+			}
+			// A run that can't prompt can only apply with --yes. Settle that
+			// before the plan is saved, so a refusal leaves nothing behind.
+			// Interactive runs still ask after the preview.
+			if !planOnly && !rt.CanPrompt() {
+				if err := confirmOrAbort(rt, fmt.Sprintf("Apply a store-state plan for %s to the connected stores?", app.ID)); err != nil {
+					return err
+				}
 			}
 			plan, err := createAndWaitForStoreStatePlan(cmd.Context(), rt, client, projectID, states, timeout)
 			if err != nil {
