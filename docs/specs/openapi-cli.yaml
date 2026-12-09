@@ -1214,6 +1214,133 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/customer_center:
+    get:
+      summary: Get the Customer Center configuration
+      operationId: get-project-customer-center
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:projects:read
+      tags:
+      - Project
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: locales
+        in: query
+        required: false
+        description: Which locales to return localized strings for. Defaults to the
+          default locale (`localization.default`) only. Listing locales replaces that
+          default, so include the default locale too if you want its strings. Use
+          codes from `localization.supported` exactly as they appear (e.g. `en`, `zh_Hant`);
+          a code that isn't supported returns a 400. It only filters the response;
+          it doesn't change what is saved.
+        schema:
+          type: array
+          items:
+            type: string
+            example: en
+        example: en
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCenter'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:projects:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+    patch:
+      summary: Update the Customer Center configuration
+      operationId: update-project-customer-center
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:projects:read_write
+      tags:
+      - Project
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: locales
+        in: query
+        required: false
+        description: Which locales to return localized strings for. Defaults to the
+          default locale (`localization.default`) only. Listing locales replaces that
+          default, so include the default locale too if you want its strings. Use
+          codes from `localization.supported` exactly as they appear (e.g. `en`, `zh_Hant`);
+          a code that isn't supported returns a 400. It only filters the response;
+          it doesn't change what is saved.
+        schema:
+          type: array
+          items:
+            type: string
+            example: en
+        example: en
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProjectCustomerCenterRequest'
+            examples:
+              Replace the appearance:
+                value:
+                  appearance:
+                    light:
+                      accent_color: '#F2545B'
+                      background_color: '#FFFFFF'
+                      button_background_color: '#F2545B'
+                      button_text_color: '#FFFFFF'
+                      text_color: '#1A1A1A'
+                    dark:
+                      accent_color: '#FF7A80'
+                      background_color: '#121212'
+                      button_background_color: '#FF7A80'
+                      button_text_color: '#121212'
+                      text_color: '#F5F5F5'
+              Translate a string:
+                value:
+                  localization:
+                    default: en
+                    supported:
+                    - en
+                    - fr
+                    localized_strings:
+                      path_cancel:
+                        fr: Annuler l'abonnement
+      responses:
+        '200':
+          description: Success. The Customer Center configuration was updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCenter'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:projects:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/customers:
     get:
       summary: List or search customers
@@ -4537,6 +4664,22 @@ paths:
   /projects/{project_id}/offerings/{offering_id}/actions/duplicate:
     post:
       summary: Duplicate an offering
+      description: 'Duplicates an offering and its related entities into a new, non-current
+        offering in the same project:
+
+        - Packages (attaching the same existing products, not creating new products).
+
+        - The attached paywall, copied as a new unpublished draft (unless `include_paywall`
+        is false, in which case the new offering won''t be attached to any paywall).
+        By default the paywall''s current draft is copied; set `source_paywall_version`
+        to `published` to copy its currently published version instead. Workflow-generated
+        paywalls are never copied.
+
+        - RC Billing Checkout Configuration, if the source offering has one (unless
+        `include_paywall` is false). This endpoint requires the following permission(s):
+        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:packages:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
       operationId: duplicate-offering
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -4580,22 +4723,6 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'Duplicates an offering and its related entities into a new, non-current
-        offering in the same project:
-
-        - Packages (attaching the same existing products, not creating new products).
-
-        - The attached paywall, copied as a new unpublished draft (unless `include_paywall`
-        is false, in which case the new offering won''t be attached to any paywall).
-        By default the paywall''s current draft is copied; set `source_paywall_version`
-        to `published` to copy its currently published version instead. Workflow-generated
-        paywalls are never copied.
-
-        - RC Billing Checkout Configuration, if the source offering has one (unless
-        `include_paywall` is false). This endpoint requires the following permission(s):
-        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:packages:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/offerings/{offering_id}/actions/unarchive:
     post:
       summary: Unarchive an offering
@@ -5152,6 +5279,11 @@ paths:
         which has a default rate limit of <strong>60 requests per minute</strong>.'
     post:
       summary: Create a paywall
+      description: "Create a paywall draft for a project. You can either use the offering
+        template shortcut or provide full draft components directly.\n This endpoint
+        requires the following permission(s): <code>project_configuration:offerings:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>."
       operationId: create-paywall
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -5185,11 +5317,6 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: "Create a paywall draft for a project. You can either use the offering
-        template shortcut or provide full draft components directly.\n This endpoint
-        requires the following permission(s): <code>project_configuration:offerings:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>."
   /projects/{project_id}/paywalls/{paywall_id}:
     delete:
       summary: Delete a paywall
@@ -5295,11 +5422,13 @@ paths:
         which has a default rate limit of <strong>60 requests per minute</strong>.'
     patch:
       summary: Update a paywall
-      description: "Update a paywall draft. If the paywall is already published, this
-        updates its draft version without changing the published version.\n This endpoint
-        requires the following permission(s): <code>project_configuration:offerings:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>."
+      description: "Updates a paywall. Only `revision` is required: send it together
+        with\nthe fields you want to change and the rest are left unchanged. For\nexample,
+        send `revision` and `offering_id` to attach or detach the\npaywall without
+        touching its draft content.\n This endpoint requires the following permission(s):
+        <code>project_configuration:offerings:read_write</code>. This endpoint belongs
+        to the <strong>Project Configuration</strong> domain, which has a default
+        rate limit of <strong>60 requests per minute</strong>."
       operationId: update-paywall
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -5345,6 +5474,11 @@ paths:
   /projects/{project_id}/paywalls/{paywall_id}/actions/publish:
     post:
       summary: Publish a paywall
+      description: 'Publish the current paywall draft so RevenueCat SDKs can serve
+        it to customers. This will not work for publishing a paywall with multiple
+        steps. This endpoint requires the following permission(s): <code>project_configuration:offerings:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
       operationId: publish-paywall
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -5381,14 +5515,13 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'Publish the current paywall draft so RevenueCat SDKs can serve
-        it to customers. This will not work for publishing a paywall with multiple
-        steps. This endpoint requires the following permission(s): <code>project_configuration:offerings:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/paywalls/{paywall_id}/actions/unpublish:
     post:
       summary: Unpublish a paywall
+      description: 'Unpublish the current paywall so RevenueCat SDKs stop serving
+        it to customers. This endpoint requires the following permission(s): <code>project_configuration:offerings:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
       operationId: unpublish-paywall
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -5425,10 +5558,6 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'Unpublish the current paywall so RevenueCat SDKs stop serving
-        it to customers. This endpoint requires the following permission(s): <code>project_configuration:offerings:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/products:
     get:
       summary: Get a list of products
@@ -6684,6 +6813,11 @@ paths:
   /projects/{project_id}/purchases/{purchase_id}/actions/refund:
     post:
       summary: Refund a Web Billing purchase
+      description: "Refund a Web Billing purchase and revoke access to associated
+        granted entitlements.\n This endpoint requires the following permission(s):
+        <code>customer_information:purchases:read_write</code>. This endpoint belongs
+        to the <strong>Customer Information</strong> domain, which has a default rate
+        limit of <strong>480 requests per minute</strong>."
       operationId: refund-purchase
       x-revenuecat-rate-limiting-domain: customer_information
       x-scopes:
@@ -6720,14 +6854,13 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: "Refund a Web Billing purchase and revoke access to associated
-        granted entitlements.\n This endpoint requires the following permission(s):
-        <code>customer_information:purchases:read_write</code>. This endpoint belongs
-        to the <strong>Customer Information</strong> domain, which has a default rate
-        limit of <strong>480 requests per minute</strong>."
   /projects/{project_id}/purchases/{purchase_id}/entitlements:
     get:
       summary: Get a list of entitlements associated with a purchase
+      description: "Lists all Entitlements granted by a Purchase.\n This endpoint
+        requires the following permission(s): <code>customer_information:purchases:read</code>.
+        This endpoint belongs to the <strong>Customer Information</strong> domain,
+        which has a default rate limit of <strong>480 requests per minute</strong>."
       operationId: list-purchase-entitlements
       x-revenuecat-rate-limiting-domain: customer_information
       x-scopes:
@@ -6781,10 +6914,6 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: "Lists all Entitlements granted by a Purchase.\n This endpoint
-        requires the following permission(s): <code>customer_information:purchases:read</code>.
-        This endpoint belongs to the <strong>Customer Information</strong> domain,
-        which has a default rate limit of <strong>480 requests per minute</strong>."
   /projects/{project_id}/store_state/plans:
     get:
       summary: List product store state plans
@@ -7147,6 +7276,11 @@ paths:
   /projects/{project_id}/subscriptions/{subscription_id}/actions/cancel:
     post:
       summary: Cancel an active Web Billing subscription
+      description: "Cancel an active Web Billing subscription. The customer will lose
+        access to the associated entitlements at the end of the current period.\n
+        This endpoint requires the following permission(s): <code>customer_information:subscriptions:read_write</code>.
+        This endpoint belongs to the <strong>Customer Information</strong> domain,
+        which has a default rate limit of <strong>480 requests per minute</strong>."
       operationId: cancel-subscription
       x-revenuecat-rate-limiting-domain: customer_information
       x-scopes:
@@ -7183,14 +7317,16 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: "Cancel an active Web Billing subscription. The customer will lose
-        access to the associated entitlements at the end of the current period.\n
-        This endpoint requires the following permission(s): <code>customer_information:subscriptions:read_write</code>.
-        This endpoint belongs to the <strong>Customer Information</strong> domain,
-        which has a default rate limit of <strong>480 requests per minute</strong>."
   /projects/{project_id}/subscriptions/{subscription_id}/actions/extend:
     post:
       summary: Extend the current billing period of a subscription
+      description: "Extend the current billing period of a subscription. Provide either
+        `extend_by_days` or `extend_until_ms`.\n\nSupported on Apple App Store, Google
+        Play, and Web Billing only. Not supported for promotional subscriptions.\n\nFor
+        Apple, `extend_reason_code` is required and extensions are capped at 90 days.\n
+        This endpoint requires the following permission(s): <code>customer_information:subscriptions:read_write</code>.
+        This endpoint belongs to the <strong>Customer Information</strong> domain,
+        which has a default rate limit of <strong>480 requests per minute</strong>."
       operationId: extend-subscription
       x-revenuecat-rate-limiting-domain: customer_information
       x-scopes:
@@ -7234,16 +7370,14 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: "Extend the current billing period of a subscription. Provide either
-        `extend_by_days` or `extend_until_ms`.\n\nSupported on Apple App Store, Google
-        Play, and Web Billing only. Not supported for promotional subscriptions.\n\nFor
-        Apple, `extend_reason_code` is required and extensions are capped at 90 days.\n
-        This endpoint requires the following permission(s): <code>customer_information:subscriptions:read_write</code>.
-        This endpoint belongs to the <strong>Customer Information</strong> domain,
-        which has a default rate limit of <strong>480 requests per minute</strong>."
   /projects/{project_id}/subscriptions/{subscription_id}/actions/refund:
     post:
       summary: Refund an active Web Billing subscription
+      description: "Cancel a Web Billing subscription by refunding the most recent
+        payment. The customer will immediately lose access to the associated entitlements.\n
+        This endpoint requires the following permission(s): <code>customer_information:subscriptions:read_write</code>.
+        This endpoint belongs to the <strong>Customer Information</strong> domain,
+        which has a default rate limit of <strong>480 requests per minute</strong>."
       operationId: refund-subscription
       x-revenuecat-rate-limiting-domain: customer_information
       x-scopes:
@@ -7280,14 +7414,19 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: "Cancel a Web Billing subscription by refunding the most recent
-        payment. The customer will immediately lose access to the associated entitlements.\n
-        This endpoint requires the following permission(s): <code>customer_information:subscriptions:read_write</code>.
-        This endpoint belongs to the <strong>Customer Information</strong> domain,
-        which has a default rate limit of <strong>480 requests per minute</strong>."
   /projects/{project_id}/subscriptions/{subscription_id}/authenticated_management_url:
     get:
       summary: Get an authenticated subscription management URL
+      description: "Get a URL that opens the customer portal for this subscription
+        without signing in. For Web Billing subscriptions, it's a single-use link
+        to the RevenueCat customer portal that expires if it isn't opened within 5
+        minutes. For Paddle subscriptions, it's a Paddle Customer Portal URL whose
+        token stays valid for up to 24 hours and keeps working even if the API key
+        that requested it is revoked. Treat it as a credential: give it only to the
+        customer and don't store it.\n This endpoint requires the following permission(s):
+        <code>customer_information:subscriptions:read_write</code>. This endpoint
+        belongs to the <strong>Customer Information</strong> domain, which has a default
+        rate limit of <strong>480 requests per minute</strong>."
       operationId: get-authorized-subscription-management-url
       x-revenuecat-rate-limiting-domain: customer_information
       x-scopes:
@@ -7324,19 +7463,13 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: "Get a URL that opens the customer portal for this subscription
-        without signing in. For Web Billing subscriptions, it's a single-use link
-        to the RevenueCat customer portal that expires if it isn't opened within 5
-        minutes. For Paddle subscriptions, it's a Paddle Customer Portal URL whose
-        token stays valid for up to 24 hours and keeps working even if the API key
-        that requested it is revoked. Treat it as a credential: give it only to the
-        customer and don't store it.\n This endpoint requires the following permission(s):
-        <code>customer_information:subscriptions:read_write</code>. This endpoint
-        belongs to the <strong>Customer Information</strong> domain, which has a default
-        rate limit of <strong>480 requests per minute</strong>."
   /projects/{project_id}/subscriptions/{subscription_id}/entitlements:
     get:
       summary: Get a list of entitlements associated with a subscription
+      description: "Lists all Entitlements granted by a Subscription.\n This endpoint
+        requires the following permission(s): <code>customer_information:subscriptions:read</code>.
+        This endpoint belongs to the <strong>Customer Information</strong> domain,
+        which has a default rate limit of <strong>480 requests per minute</strong>."
       operationId: list-subscription-entitlements
       x-revenuecat-rate-limiting-domain: customer_information
       x-scopes:
@@ -7390,10 +7523,6 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: "Lists all Entitlements granted by a Subscription.\n This endpoint
-        requires the following permission(s): <code>customer_information:subscriptions:read</code>.
-        This endpoint belongs to the <strong>Customer Information</strong> domain,
-        which has a default rate limit of <strong>480 requests per minute</strong>."
   /projects/{project_id}/subscriptions/{subscription_id}/transactions:
     get:
       summary: Get a Play Store or App Store subscription's transactions
@@ -10518,6 +10647,951 @@ components:
       - $pageUrl
       - $userAgent
       example: $email
+    CustomerCenter:
+      type: object
+      description: 'The Customer Center configuration of a project: its screens and
+        actions, appearance, localized strings, promotional offers, support settings
+        and change-plans groups. Strings that were never customized have their default
+        values.'
+      additionalProperties: true
+      required:
+      - object
+      - screens
+      - appearance
+      - localization
+      - promotional_offers
+      - support
+      - change_plans
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - customer_center
+          example: customer_center
+        screens:
+          $ref: '#/components/schemas/CustomerCenterScreens'
+        appearance:
+          $ref: '#/components/schemas/CustomerCenterAppearance'
+        localization:
+          $ref: '#/components/schemas/CustomerCenterLocalization'
+        promotional_offers:
+          description: Promotional offers keyed by offer key. Paths and feedback survey
+            options refer to them by this key in `promotional_offer_key`.
+          type: object
+          propertyNames:
+            minLength: 1
+            maxLength: 255
+          additionalProperties:
+            $ref: '#/components/schemas/CustomerCenterPromotionalOffer'
+          example: {}
+        support:
+          $ref: '#/components/schemas/CustomerCenterSupport'
+        change_plans:
+          description: App Store subscription groups, and which of their products
+            customers can change to.
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerCenterChangePlansGroup'
+          example: []
+    CustomerCenterAppearance:
+      type: object
+      additionalProperties: false
+      description: Colors for light and dark mode. Unset colors use the platform defaults.
+      required:
+      - light
+      - dark
+      properties:
+        light:
+          $ref: '#/components/schemas/CustomerCenterTheme'
+        dark:
+          $ref: '#/components/schemas/CustomerCenterTheme'
+    CustomerCenterCancelPath:
+      type: object
+      additionalProperties: false
+      description: A `CANCEL` path. Lets the customer cancel their subscription.
+      required:
+      - id
+      - type
+      - title_key
+      properties:
+        id:
+          description: Path ID, unique within the configuration.
+          type: string
+          example: jnkasldfhas
+        type:
+          description: What the path does.
+          type: string
+          enum:
+          - CANCEL
+          example: CANCEL
+        title_key:
+          description: Key of the title in `localized_strings`.
+          type: string
+          example: path_cancel
+        preliminary_action:
+          description: Shown before the action; set the matching `feedback_survey`
+            or `promotional_offer_key`.
+          type:
+          - string
+          - 'null'
+          enum:
+          - FEEDBACK_SURVEY
+          - PROMOTIONAL_OFFER
+          - null
+          example: null
+        promotional_offer_key:
+          description: Offer key in `promotional_offers`. Not with `feedback_survey`.
+          type:
+          - string
+          - 'null'
+          example: null
+        feedback_survey:
+          description: Survey shown before the action. Not with `promotional_offer_key`.
+          anyOf:
+          - $ref: '#/components/schemas/CustomerCenterFeedbackSurvey'
+          - type: 'null'
+    CustomerCenterChangePlansGroup:
+      type: object
+      additionalProperties: false
+      required:
+      - group_id
+      - group_name
+      - products
+      properties:
+        group_id:
+          description: The App Store subscription group ID.
+          type: string
+          example: '21345678'
+        group_name:
+          description: The subscription group name.
+          type: string
+          example: Premium
+        products:
+          description: The products in the group, and whether customers can change
+            to each.
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerCenterChangePlansProduct'
+          example:
+          - product_id: premium_annual
+            selected: true
+    CustomerCenterChangePlansPath:
+      type: object
+      additionalProperties: false
+      description: A `CHANGE_PLANS` path. Lets the customer change plans.
+      required:
+      - id
+      - type
+      - title_key
+      properties:
+        id:
+          description: Path ID, unique within the configuration.
+          type: string
+          example: nfoaiodifj9
+        type:
+          description: What the path does.
+          type: string
+          enum:
+          - CHANGE_PLANS
+          example: CHANGE_PLANS
+        title_key:
+          description: Key of the title in `localized_strings`.
+          type: string
+          example: path_change
+        preliminary_action:
+          description: Shown before the action; set the matching `feedback_survey`
+            or `promotional_offer_key`.
+          type:
+          - string
+          - 'null'
+          enum:
+          - FEEDBACK_SURVEY
+          - PROMOTIONAL_OFFER
+          - null
+          example: null
+        promotional_offer_key:
+          description: Offer key in `promotional_offers`. Not with `feedback_survey`.
+          type:
+          - string
+          - 'null'
+          example: null
+        feedback_survey:
+          description: Survey shown before the action. Not with `promotional_offer_key`.
+          anyOf:
+          - $ref: '#/components/schemas/CustomerCenterFeedbackSurvey'
+          - type: 'null'
+    CustomerCenterChangePlansProduct:
+      type: object
+      additionalProperties: false
+      required:
+      - product_id
+      - selected
+      properties:
+        product_id:
+          description: The store product identifier.
+          type: string
+          example: premium_annual
+        selected:
+          description: Whether customers can change to this product.
+          type: boolean
+          example: true
+    CustomerCenterCrossProductPromotion:
+      type: object
+      additionalProperties: false
+      required:
+      - app_id
+      - origin_product_id
+      - target_product_id
+      - store_offer_identifier
+      properties:
+        app_id:
+          description: The RevenueCat app ID.
+          type: string
+          minLength: 1
+          example: app1a2b3c4
+        origin_product_id:
+          description: The product the customer has.
+          type: string
+          minLength: 1
+          example: monthly
+        target_product_id:
+          description: The product the offer is for.
+          type: string
+          minLength: 1
+          example: monthly
+        store_offer_identifier:
+          description: The promotional offer identifier in the store.
+          type: string
+          minLength: 1
+          example: monthly_discount
+    CustomerCenterCustomActionPath:
+      type: object
+      additionalProperties: false
+      description: A `CUSTOM_ACTION` path. Hands control to your app with `action_identifier`.
+      required:
+      - id
+      - type
+      - title_key
+      - action_identifier
+      properties:
+        id:
+          description: Path ID, unique within the configuration.
+          type: string
+          example: settings
+        type:
+          description: What the path does.
+          type: string
+          enum:
+          - CUSTOM_ACTION
+          example: CUSTOM_ACTION
+        title_key:
+          description: Key of the title in `localized_strings`.
+          type: string
+          example: path_settings
+        preliminary_action:
+          description: Shown before the action; set the matching `feedback_survey`
+            or `promotional_offer_key`.
+          type:
+          - string
+          - 'null'
+          enum:
+          - FEEDBACK_SURVEY
+          - PROMOTIONAL_OFFER
+          - null
+          example: null
+        promotional_offer_key:
+          description: Offer key in `promotional_offers`. Not with `feedback_survey`.
+          type:
+          - string
+          - 'null'
+          example: null
+        feedback_survey:
+          description: Survey shown before the action. Not with `promotional_offer_key`.
+          anyOf:
+          - $ref: '#/components/schemas/CustomerCenterFeedbackSurvey'
+          - type: 'null'
+        action_identifier:
+          description: The identifier your app receives when the path is tapped.
+          type: string
+          example: open_settings
+    CustomerCenterCustomUrlPath:
+      type: object
+      additionalProperties: false
+      description: A `CUSTOM_URL` path. Opens a URL.
+      required:
+      - id
+      - type
+      - title_key
+      - url_key
+      - open_method
+      properties:
+        id:
+          description: Path ID, unique within the configuration.
+          type: string
+          example: help
+        type:
+          description: What the path does.
+          type: string
+          enum:
+          - CUSTOM_URL
+          example: CUSTOM_URL
+        title_key:
+          description: Key of the title in `localized_strings`.
+          type: string
+          example: path_help
+        preliminary_action:
+          description: Shown before the action; set the matching `feedback_survey`
+            or `promotional_offer_key`.
+          type:
+          - string
+          - 'null'
+          enum:
+          - FEEDBACK_SURVEY
+          - PROMOTIONAL_OFFER
+          - null
+          example: null
+        promotional_offer_key:
+          description: Offer key in `promotional_offers`. Not with `feedback_survey`.
+          type:
+          - string
+          - 'null'
+          example: null
+        feedback_survey:
+          description: Survey shown before the action. Not with `promotional_offer_key`.
+          anyOf:
+          - $ref: '#/components/schemas/CustomerCenterFeedbackSurvey'
+          - type: 'null'
+        url_key:
+          description: Key of the URL in `localization.localized_strings`. Must start
+            with `custom_url_`.
+          type: string
+          pattern: ^custom_url_
+          example: custom_url_help
+        open_method:
+          description: Where to open the URL.
+          type: string
+          enum:
+          - IN_APP
+          - EXTERNAL
+          example: EXTERNAL
+    CustomerCenterFeedbackSurvey:
+      type: object
+      additionalProperties: false
+      required:
+      - title_key
+      - options
+      properties:
+        title_key:
+          description: Key of the title in `localized_strings`.
+          type: string
+          example: cancel_survey_title
+        options:
+          description: The answers the customer can pick. At least one.
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/CustomerCenterFeedbackSurveyOption'
+          example:
+          - id: cancel_survey_too_expensive
+            title_key: survey_too_expensive
+            promotional_offer_key: null
+    CustomerCenterFeedbackSurveyOption:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - title_key
+      properties:
+        id:
+          description: Option ID, used in charts. Custom option IDs must be unique
+            and not part of `_title`, and saving replaces them with one built from
+            the screen, path type and text.
+          type: string
+          example: cancel_survey_too_expensive
+        title_key:
+          description: Key of the text in `localized_strings`. Custom options use
+            `<id>_title`.
+          type: string
+          example: survey_too_expensive
+        promotional_offer_key:
+          description: Offer key in `promotional_offers`, shown when the option is
+            picked.
+          type:
+          - string
+          - 'null'
+          example: Cancellation Retention Discount
+    CustomerCenterLocalization:
+      type: object
+      additionalProperties: true
+      required:
+      - default
+      - supported
+      - localized_strings
+      properties:
+        default:
+          description: The default locale. Every string needs a value in it; customers
+            whose locale isn't supported see it.
+          type: string
+          pattern: ^[a-zA-Z]{2,3}(_[a-zA-Z]{2,4})?$
+          example: en
+        supported:
+          description: 'The locales the Customer Center is shown in: the built-in
+            locales plus any you added.'
+          type: array
+          minItems: 1
+          items:
+            type: string
+            pattern: ^[a-zA-Z]{2,3}(_[a-zA-Z]{2,4})?$
+          example:
+          - en
+          - fr
+        localized_strings:
+          description: Text keyed by string key, then by locale. Keys and text are
+            1 to 255 characters. Only has the locales asked for with the `locales`
+            query parameter; by default, just the default locale.
+          type: object
+          propertyNames:
+            minLength: 1
+            maxLength: 255
+          additionalProperties:
+            type: object
+            propertyNames:
+              pattern: ^[a-zA-Z]{2,3}(_[a-zA-Z]{2,4})?$
+            additionalProperties:
+              type: string
+              minLength: 1
+              maxLength: 255
+          example:
+            path_cancel:
+              en: Cancel subscription
+              fr: Annuler l'abonnement
+    CustomerCenterLocalizationUpdate:
+      type: object
+      additionalProperties: false
+      description: 'Sent whole, like any other section, except `localized_strings`:
+        it is merged into the stored strings rather than replacing them. Each locale
+        you send is set, and keys and locales you omit are left unchanged, so `{}`
+        changes no strings. A null locale removes that translation, and customers
+        in that locale then see the default locale, even for a built-in string. A
+        null key removes the string; this fails if a path, survey or offer still uses
+        it. For a built-in string that nothing uses, its default text returns in every
+        locale.'
+      required:
+      - default
+      - supported
+      - localized_strings
+      properties:
+        default:
+          description: The default locale. Every string must have text in it, so it
+            is a built-in locale unless you translate every built-in string too.
+          type: string
+          pattern: ^[a-zA-Z]{2,3}(_[a-zA-Z]{2,4})?$
+          example: en
+        supported:
+          description: Locales you add to the built-in ones. The built-in locales
+            are always included and can't be removed, so leaving one out has no effect.
+            Locales you added before and leave out are removed.
+          type: array
+          minItems: 1
+          items:
+            type: string
+            pattern: ^[a-zA-Z]{2,3}(_[a-zA-Z]{2,4})?$
+          example:
+          - en
+          - fr
+        localized_strings:
+          description: Text to set, keyed by string key, then by locale. Keys and
+            text are 1 to 255 characters.
+          type: object
+          propertyNames:
+            minLength: 1
+            maxLength: 255
+          additionalProperties:
+            anyOf:
+            - type: object
+              propertyNames:
+                pattern: ^[a-zA-Z]{2,3}(_[a-zA-Z]{2,4})?$
+              additionalProperties:
+                type:
+                - string
+                - 'null'
+                minLength: 1
+                maxLength: 255
+            - type: 'null'
+          example:
+            path_cancel:
+              fr: Annuler l'abonnement
+    CustomerCenterManagementPath:
+      description: An action listed on the `MANAGEMENT` screen. `type` decides which
+        fields apply.
+      oneOf:
+      - $ref: '#/components/schemas/CustomerCenterMissingPurchasePath'
+      - $ref: '#/components/schemas/CustomerCenterRefundRequestPath'
+      - $ref: '#/components/schemas/CustomerCenterChangePlansPath'
+      - $ref: '#/components/schemas/CustomerCenterCancelPath'
+      - $ref: '#/components/schemas/CustomerCenterCustomUrlPath'
+      - $ref: '#/components/schemas/CustomerCenterCustomActionPath'
+      discriminator:
+        propertyName: type
+        mapping:
+          MISSING_PURCHASE: '#/components/schemas/CustomerCenterMissingPurchasePath'
+          REFUND_REQUEST: '#/components/schemas/CustomerCenterRefundRequestPath'
+          CHANGE_PLANS: '#/components/schemas/CustomerCenterChangePlansPath'
+          CANCEL: '#/components/schemas/CustomerCenterCancelPath'
+          CUSTOM_URL: '#/components/schemas/CustomerCenterCustomUrlPath'
+          CUSTOM_ACTION: '#/components/schemas/CustomerCenterCustomActionPath'
+    CustomerCenterManagementScreen:
+      type: object
+      additionalProperties: false
+      description: The screen for customers with an active subscription.
+      required:
+      - type
+      - title_key
+      - paths
+      properties:
+        type:
+          description: The screen type. Always `MANAGEMENT`.
+          type: string
+          enum:
+          - MANAGEMENT
+          example: MANAGEMENT
+        title_key:
+          description: Key of the screen title in `localization.localized_strings`.
+          type: string
+          example: screen_management_title
+        paths:
+          description: The actions listed on the screen, in order.
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerCenterManagementPath'
+          example: []
+        offering:
+          description: An offering to show on the screen, if any.
+          anyOf:
+          - $ref: '#/components/schemas/CustomerCenterScreenOffering'
+          - type: 'null'
+    CustomerCenterMissingPurchasePath:
+      type: object
+      additionalProperties: false
+      description: A `MISSING_PURCHASE` path. Lets the customer restore a purchase
+        that is missing.
+      required:
+      - id
+      - type
+      - title_key
+      properties:
+        id:
+          description: Path ID, unique within the configuration.
+          type: string
+          example: ownmsldfow
+        type:
+          description: What the path does.
+          type: string
+          enum:
+          - MISSING_PURCHASE
+          example: MISSING_PURCHASE
+        title_key:
+          description: Key of the title in `localized_strings`.
+          type: string
+          example: path_missing_purchase
+        preliminary_action:
+          description: Shown before the action; set the matching `feedback_survey`
+            or `promotional_offer_key`.
+          type:
+          - string
+          - 'null'
+          enum:
+          - FEEDBACK_SURVEY
+          - PROMOTIONAL_OFFER
+          - null
+          example: null
+        promotional_offer_key:
+          description: Offer key in `promotional_offers`. Not with `feedback_survey`.
+          type:
+          - string
+          - 'null'
+          example: null
+        feedback_survey:
+          description: Survey shown before the action. Not with `promotional_offer_key`.
+          anyOf:
+          - $ref: '#/components/schemas/CustomerCenterFeedbackSurvey'
+          - type: 'null'
+    CustomerCenterNoActivePath:
+      description: An action listed on the `NO_ACTIVE` screen. Only `MISSING_PURCHASE`,
+        `CUSTOM_URL` and `CUSTOM_ACTION` are allowed.
+      oneOf:
+      - $ref: '#/components/schemas/CustomerCenterMissingPurchasePath'
+      - $ref: '#/components/schemas/CustomerCenterCustomUrlPath'
+      - $ref: '#/components/schemas/CustomerCenterCustomActionPath'
+      discriminator:
+        propertyName: type
+        mapping:
+          MISSING_PURCHASE: '#/components/schemas/CustomerCenterMissingPurchasePath'
+          CUSTOM_URL: '#/components/schemas/CustomerCenterCustomUrlPath'
+          CUSTOM_ACTION: '#/components/schemas/CustomerCenterCustomActionPath'
+    CustomerCenterNoActiveScreen:
+      type: object
+      additionalProperties: false
+      description: The screen for customers without an active subscription.
+      required:
+      - type
+      - title_key
+      - subtitle_key
+      - paths
+      properties:
+        type:
+          description: The screen type. Always `NO_ACTIVE`.
+          type: string
+          enum:
+          - NO_ACTIVE
+          example: NO_ACTIVE
+        title_key:
+          description: Key of the screen title in `localization.localized_strings`.
+          type: string
+          example: screen_no_active_title
+        subtitle_key:
+          description: Key of the screen subtitle in `localization.localized_strings`.
+          type: string
+          example: screen_no_active_subtitle
+        paths:
+          description: The actions listed on the screen, in order.
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerCenterNoActivePath'
+          example: []
+        offering:
+          description: An offering to show on the screen, if any.
+          anyOf:
+          - $ref: '#/components/schemas/CustomerCenterScreenOffering'
+          - type: 'null'
+    CustomerCenterPromotionalOffer:
+      type: object
+      additionalProperties: false
+      description: A promotional offer shown in the Customer Center. Its store offers
+        are set per app and product in `cross_product_promotions`.
+      required:
+      - title_key
+      - subtitle_key
+      properties:
+        title_key:
+          description: Key of the offer title in `localization.localized_strings`.
+          type: string
+          example: promo_title
+        subtitle_key:
+          description: Key of the offer subtitle in `localization.localized_strings`.
+          type: string
+          example: promo_subtitle
+        eligibility:
+          description: Conditions the customer must meet to be offered it. All must
+            be met. Empty means everyone is eligible.
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerCenterPromotionalOfferEligibility'
+          example: []
+        ios_offer_id:
+          description: Deprecated. Use `cross_product_promotions`.
+          type:
+          - string
+          - 'null'
+          example: null
+        product_mapping:
+          description: Deprecated. Use `cross_product_promotions`.
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerCenterPromotionalOfferProductMapping'
+          example: []
+        cross_product_promotions:
+          description: The store offer to show for each product a customer can have.
+            `app_id` is the RevenueCat app ID; the product IDs are store product identifiers.
+            Use the same origin and target product to discount the current product.
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerCenterCrossProductPromotion'
+          example: []
+    CustomerCenterPromotionalOfferEligibility:
+      type: object
+      additionalProperties: false
+      required:
+      - amount_in_seconds
+      - comparison
+      - condition_type
+      properties:
+        amount_in_seconds:
+          description: The duration to compare with, in seconds.
+          type: integer
+          minimum: 0
+          maximum: 3153600000
+          example: 2592000
+        comparison:
+          description: Whether the measured time must be greater or smaller than `amount_in_seconds`.
+          type: string
+          enum:
+          - GREATER
+          - SMALLER
+          example: GREATER
+        condition_type:
+          description: The time measured since the customer was first seen, or since
+            their first purchase.
+          type: string
+          enum:
+          - FIRST_SEEN
+          - TIME_SINCE_FIRST_PURCHASE
+          example: FIRST_SEEN
+    CustomerCenterPromotionalOfferProductMapping:
+      type: object
+      additionalProperties: false
+      required:
+      - app_id
+      - product_id
+      - store_offer_identifier
+      properties:
+        app_id:
+          description: The RevenueCat app ID.
+          type: string
+          example: app1a2b3c4
+        product_id:
+          description: The store product identifier.
+          type: string
+          example: monthly
+        store_offer_identifier:
+          description: The promotional offer identifier in the store.
+          type: string
+          example: monthly_discount
+    CustomerCenterRefundRequestPath:
+      type: object
+      additionalProperties: false
+      description: A `REFUND_REQUEST` path. Lets the customer request a refund.
+      required:
+      - id
+      - type
+      - title_key
+      properties:
+        id:
+          description: Path ID, unique within the configuration.
+          type: string
+          example: nwodkdnfaoeb
+        type:
+          description: What the path does.
+          type: string
+          enum:
+          - REFUND_REQUEST
+          example: REFUND_REQUEST
+        title_key:
+          description: Key of the title in `localized_strings`.
+          type: string
+          example: path_refund
+        preliminary_action:
+          description: Shown before the action; set the matching `feedback_survey`
+            or `promotional_offer_key`.
+          type:
+          - string
+          - 'null'
+          enum:
+          - FEEDBACK_SURVEY
+          - PROMOTIONAL_OFFER
+          - null
+          example: null
+        promotional_offer_key:
+          description: Offer key in `promotional_offers`. Not with `feedback_survey`.
+          type:
+          - string
+          - 'null'
+          example: null
+        feedback_survey:
+          description: Survey shown before the action. Not with `promotional_offer_key`.
+          anyOf:
+          - $ref: '#/components/schemas/CustomerCenterFeedbackSurvey'
+          - type: 'null'
+        refund_window:
+          description: How long after purchase a refund can be requested, as an ISO
+            8601 duration, or `forever`. Defaults to `forever`.
+          type: string
+          enum:
+          - forever
+          - P1W
+          - P2W
+          - P1M
+          - P90D
+          example: forever
+    CustomerCenterScreenOffering:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      properties:
+        type:
+          description: '`CURRENT` shows the customer''s current offering. `SPECIFIC`
+            shows the offering in `offering_id`.'
+          type: string
+          enum:
+          - CURRENT
+          - SPECIFIC
+          example: CURRENT
+        offering_id:
+          description: The offering to show. Required for `SPECIFIC`; not allowed
+            for `CURRENT`.
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 255
+          example: ofrnge1a2b3c4d5
+        button_text:
+          description: Text of the button that opens the offering.
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 200
+          example: See plans
+    CustomerCenterScreens:
+      type: object
+      additionalProperties: false
+      description: 'The two Customer Center screens: `MANAGEMENT` for customers with
+        an active subscription, `NO_ACTIVE` for customers without one.'
+      required:
+      - MANAGEMENT
+      - NO_ACTIVE
+      properties:
+        MANAGEMENT:
+          $ref: '#/components/schemas/CustomerCenterManagementScreen'
+        NO_ACTIVE:
+          $ref: '#/components/schemas/CustomerCenterNoActiveScreen'
+    CustomerCenterSupport:
+      type: object
+      additionalProperties: false
+      required:
+      - email
+      properties:
+        email:
+          description: Support email address. Empty for none.
+          type: string
+          example: support@example.com
+        support_tickets:
+          description: Whether customers can create support tickets, and what is sent
+            with them.
+          $ref: '#/components/schemas/CustomerCenterSupportTickets'
+        should_warn_customer_to_update:
+          description: Ask customers to update the app when a newer version is available.
+          type: boolean
+          example: true
+        display_purchase_history_link:
+          description: Show a link to the customer's purchase history.
+          type: boolean
+          example: false
+        display_user_details_section:
+          description: Show the section with the customer's user details.
+          type: boolean
+          example: true
+        display_virtual_currencies:
+          description: Show the customer's virtual currency balances.
+          type: boolean
+          example: false
+    CustomerCenterSupportCustomerDetails:
+      type: object
+      additionalProperties: false
+      description: Each flag includes that customer detail in support tickets.
+      properties:
+        app_user_id:
+          type: boolean
+          example: true
+        country:
+          type: boolean
+          example: false
+        total_spent:
+          type: boolean
+          example: false
+        user_since:
+          type: boolean
+          example: false
+        last_seen_app_version:
+          type: boolean
+          example: false
+        last_opened:
+          type: boolean
+          example: false
+        active_entitlements:
+          type: boolean
+          example: false
+        email:
+          type: boolean
+          example: false
+        ip:
+          type: boolean
+          example: false
+        att_consent:
+          type: boolean
+          example: false
+        idfa:
+          type: boolean
+          example: false
+        idfv:
+          type: boolean
+          example: false
+        facebook_anon_id:
+          type: boolean
+          example: false
+        device_version:
+          type: boolean
+          example: false
+    CustomerCenterSupportTickets:
+      type: object
+      additionalProperties: false
+      properties:
+        allow_creation:
+          description: Whether customers can create support tickets.
+          type: boolean
+          example: false
+        customer_type:
+          description: Which customers can create tickets.
+          type: string
+          enum:
+          - active
+          - not_active
+          - none
+          - all
+          example: not_active
+        customer_details:
+          description: The customer details included in a ticket.
+          $ref: '#/components/schemas/CustomerCenterSupportCustomerDetails'
+    CustomerCenterTheme:
+      type: object
+      additionalProperties: false
+      description: Colors for the Customer Center UI, as hex (`#RRGGBB` or `#RRGGBBAA`).
+        Null uses the platform default.
+      properties:
+        accent_color:
+          type:
+          - string
+          - 'null'
+          pattern: ^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$
+          example: '#FF0000'
+        background_color:
+          type:
+          - string
+          - 'null'
+          pattern: ^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$
+          example: '#FFFFFF'
+        button_background_color:
+          type:
+          - string
+          - 'null'
+          pattern: ^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$
+          example: '#000000'
+        button_text_color:
+          type:
+          - string
+          - 'null'
+          pattern: ^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$
+          example: '#FFFFFF'
+        text_color:
+          type:
+          - string
+          - 'null'
+          pattern: ^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$
+          example: '#000000'
     CustomerEntitlement:
       type: object
       required:
@@ -10823,6 +11897,7 @@ components:
       required:
       - object
       - id
+      - app_id
       - display_name
       - status
       - created_at
@@ -10841,6 +11916,13 @@ components:
           minLength: 1
           maxLength: 255
           example: prexp1a2b3c4d5
+        app_id:
+          description: ID of the App Store app for a Retention Messaging experiment.
+            `null` for offering experiments.
+          type:
+          - string
+          - 'null'
+          example: app1a2b3c4d5
         display_name:
           description: The display name of the experiment
           type: string
@@ -10959,6 +12041,7 @@ components:
           - price_point
           - subscription_duration
           - subscription_ordering
+          - retention_messaging
           - other
           - null
           example: price_point
@@ -11026,8 +12109,9 @@ components:
         variants:
           description: The experiment's variants in key order. When the experiment
             has iterations, the variants of the selected iteration (see `iteration`).
-            An alternative representation of `offering_a` to `offering_d` and their
-            placements.
+            For offering experiments, this is an alternative representation of `offering_a`
+            to `offering_d` and their placements. A Retention Messaging variant identifies
+            its message with `retention_message_id`.
           type: array
           example:
           - object: experiment_variant
@@ -11038,6 +12122,7 @@ components:
               identifier: default
               display_name: Default offering
             placements: null
+            retention_message_id: null
           - object: experiment_variant
             key: b
             is_control: false
@@ -11046,6 +12131,7 @@ components:
               identifier: discount
               display_name: Discount offering
             placements: null
+            retention_message_id: null
           items:
             $ref: '#/components/schemas/ExperimentVariant'
         conflicts:
@@ -11751,6 +12837,7 @@ components:
       - is_control
       - offering
       - placements
+      - retention_message_id
       additionalProperties: true
       properties:
         object:
@@ -11770,9 +12857,17 @@ components:
             with.
           type: boolean
           example: false
+        retention_message_id:
+          description: ID of the Retention Messaging message assigned to this variant,
+            or `null` for offering variants. Experiments use messages from the production
+            configuration, so pass `environment=production` when fetching the message.
+          type:
+          - string
+          - 'null'
+          example: offer-1
         offering:
-          description: The variant's offering. `null` when the offering no longer
-            exists.
+          description: The variant's offering. `null` for Retention Messaging or when
+            the offering no longer exists.
           $ref: '#/components/schemas/OfferingSummary'
         placements:
           description: The variant's placement offerings. `null` when the experiment's
@@ -20243,6 +21338,37 @@ components:
             non-consumable is allowed even with production transactions.
           $ref: '#/components/schemas/ProductType'
       additionalProperties: false
+    UpdateProjectCustomerCenterRequest:
+      type: object
+      additionalProperties: false
+      description: 'Send only the sections to change; omitted sections are left unchanged.
+        Each section you send replaces the stored one, with one exception: `localization.localized_strings`
+        is merged by string key and locale. A section is saved as sent: fields you
+        leave out of it take their default values, so start from the section the GET
+        returns and change it. The whole configuration is validated after the update,
+        so a new path, survey or offer needs its string keys stored already or sent
+        in the same request.'
+      properties:
+        screens:
+          $ref: '#/components/schemas/CustomerCenterScreens'
+        appearance:
+          $ref: '#/components/schemas/CustomerCenterAppearance'
+        localization:
+          $ref: '#/components/schemas/CustomerCenterLocalizationUpdate'
+        promotional_offers:
+          description: Promotional offers keyed by offer key. Replaces all promotional
+            offers.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/CustomerCenterPromotionalOffer'
+        support:
+          $ref: '#/components/schemas/CustomerCenterSupport'
+        change_plans:
+          description: App Store subscription groups for changing plans. Replaces
+            all groups.
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerCenterChangePlansGroup'
     UpdateTargetingRule:
       type: object
       properties:

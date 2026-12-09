@@ -2698,6 +2698,390 @@ func (e CustomerAttributeReservedName) Valid() bool {
 	}
 }
 
+// Defines values for CustomerCenterObject.
+const (
+	CustomerCenterObjectCustomerCenter CustomerCenterObject = "customer_center"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterObject enum.
+func (e CustomerCenterObject) Valid() bool {
+	switch e {
+	case CustomerCenterObjectCustomerCenter:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterCancelPathPreliminaryAction.
+const (
+	CustomerCenterCancelPathPreliminaryActionFEEDBACKSURVEY   CustomerCenterCancelPathPreliminaryAction = "FEEDBACK_SURVEY"
+	CustomerCenterCancelPathPreliminaryActionLessThanNil      CustomerCenterCancelPathPreliminaryAction = "<nil>"
+	CustomerCenterCancelPathPreliminaryActionPROMOTIONALOFFER CustomerCenterCancelPathPreliminaryAction = "PROMOTIONAL_OFFER"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterCancelPathPreliminaryAction enum.
+func (e CustomerCenterCancelPathPreliminaryAction) Valid() bool {
+	switch e {
+	case CustomerCenterCancelPathPreliminaryActionFEEDBACKSURVEY:
+		return true
+	case CustomerCenterCancelPathPreliminaryActionLessThanNil:
+		return true
+	case CustomerCenterCancelPathPreliminaryActionPROMOTIONALOFFER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterCancelPathType.
+const (
+	CustomerCenterCancelPathTypeCANCEL CustomerCenterCancelPathType = "CANCEL"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterCancelPathType enum.
+func (e CustomerCenterCancelPathType) Valid() bool {
+	switch e {
+	case CustomerCenterCancelPathTypeCANCEL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterChangePlansPathPreliminaryAction.
+const (
+	CustomerCenterChangePlansPathPreliminaryActionFEEDBACKSURVEY   CustomerCenterChangePlansPathPreliminaryAction = "FEEDBACK_SURVEY"
+	CustomerCenterChangePlansPathPreliminaryActionLessThanNil      CustomerCenterChangePlansPathPreliminaryAction = "<nil>"
+	CustomerCenterChangePlansPathPreliminaryActionPROMOTIONALOFFER CustomerCenterChangePlansPathPreliminaryAction = "PROMOTIONAL_OFFER"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterChangePlansPathPreliminaryAction enum.
+func (e CustomerCenterChangePlansPathPreliminaryAction) Valid() bool {
+	switch e {
+	case CustomerCenterChangePlansPathPreliminaryActionFEEDBACKSURVEY:
+		return true
+	case CustomerCenterChangePlansPathPreliminaryActionLessThanNil:
+		return true
+	case CustomerCenterChangePlansPathPreliminaryActionPROMOTIONALOFFER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterChangePlansPathType.
+const (
+	CustomerCenterChangePlansPathTypeCHANGEPLANS CustomerCenterChangePlansPathType = "CHANGE_PLANS"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterChangePlansPathType enum.
+func (e CustomerCenterChangePlansPathType) Valid() bool {
+	switch e {
+	case CustomerCenterChangePlansPathTypeCHANGEPLANS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterCustomActionPathPreliminaryAction.
+const (
+	CustomerCenterCustomActionPathPreliminaryActionFEEDBACKSURVEY   CustomerCenterCustomActionPathPreliminaryAction = "FEEDBACK_SURVEY"
+	CustomerCenterCustomActionPathPreliminaryActionLessThanNil      CustomerCenterCustomActionPathPreliminaryAction = "<nil>"
+	CustomerCenterCustomActionPathPreliminaryActionPROMOTIONALOFFER CustomerCenterCustomActionPathPreliminaryAction = "PROMOTIONAL_OFFER"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterCustomActionPathPreliminaryAction enum.
+func (e CustomerCenterCustomActionPathPreliminaryAction) Valid() bool {
+	switch e {
+	case CustomerCenterCustomActionPathPreliminaryActionFEEDBACKSURVEY:
+		return true
+	case CustomerCenterCustomActionPathPreliminaryActionLessThanNil:
+		return true
+	case CustomerCenterCustomActionPathPreliminaryActionPROMOTIONALOFFER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterCustomActionPathType.
+const (
+	CustomerCenterCustomActionPathTypeCUSTOMACTION CustomerCenterCustomActionPathType = "CUSTOM_ACTION"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterCustomActionPathType enum.
+func (e CustomerCenterCustomActionPathType) Valid() bool {
+	switch e {
+	case CustomerCenterCustomActionPathTypeCUSTOMACTION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterCustomURLPathOpenMethod.
+const (
+	CustomerCenterCustomURLPathOpenMethodEXTERNAL CustomerCenterCustomURLPathOpenMethod = "EXTERNAL"
+	CustomerCenterCustomURLPathOpenMethodINAPP    CustomerCenterCustomURLPathOpenMethod = "IN_APP"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterCustomURLPathOpenMethod enum.
+func (e CustomerCenterCustomURLPathOpenMethod) Valid() bool {
+	switch e {
+	case CustomerCenterCustomURLPathOpenMethodEXTERNAL:
+		return true
+	case CustomerCenterCustomURLPathOpenMethodINAPP:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterCustomURLPathPreliminaryAction.
+const (
+	CustomerCenterCustomURLPathPreliminaryActionFEEDBACKSURVEY   CustomerCenterCustomURLPathPreliminaryAction = "FEEDBACK_SURVEY"
+	CustomerCenterCustomURLPathPreliminaryActionLessThanNil      CustomerCenterCustomURLPathPreliminaryAction = "<nil>"
+	CustomerCenterCustomURLPathPreliminaryActionPROMOTIONALOFFER CustomerCenterCustomURLPathPreliminaryAction = "PROMOTIONAL_OFFER"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterCustomURLPathPreliminaryAction enum.
+func (e CustomerCenterCustomURLPathPreliminaryAction) Valid() bool {
+	switch e {
+	case CustomerCenterCustomURLPathPreliminaryActionFEEDBACKSURVEY:
+		return true
+	case CustomerCenterCustomURLPathPreliminaryActionLessThanNil:
+		return true
+	case CustomerCenterCustomURLPathPreliminaryActionPROMOTIONALOFFER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterCustomURLPathType.
+const (
+	CustomerCenterCustomURLPathTypeCUSTOMURL CustomerCenterCustomURLPathType = "CUSTOM_URL"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterCustomURLPathType enum.
+func (e CustomerCenterCustomURLPathType) Valid() bool {
+	switch e {
+	case CustomerCenterCustomURLPathTypeCUSTOMURL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterManagementScreenType.
+const (
+	CustomerCenterManagementScreenTypeMANAGEMENT CustomerCenterManagementScreenType = "MANAGEMENT"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterManagementScreenType enum.
+func (e CustomerCenterManagementScreenType) Valid() bool {
+	switch e {
+	case CustomerCenterManagementScreenTypeMANAGEMENT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterMissingPurchasePathPreliminaryAction.
+const (
+	CustomerCenterMissingPurchasePathPreliminaryActionFEEDBACKSURVEY   CustomerCenterMissingPurchasePathPreliminaryAction = "FEEDBACK_SURVEY"
+	CustomerCenterMissingPurchasePathPreliminaryActionLessThanNil      CustomerCenterMissingPurchasePathPreliminaryAction = "<nil>"
+	CustomerCenterMissingPurchasePathPreliminaryActionPROMOTIONALOFFER CustomerCenterMissingPurchasePathPreliminaryAction = "PROMOTIONAL_OFFER"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterMissingPurchasePathPreliminaryAction enum.
+func (e CustomerCenterMissingPurchasePathPreliminaryAction) Valid() bool {
+	switch e {
+	case CustomerCenterMissingPurchasePathPreliminaryActionFEEDBACKSURVEY:
+		return true
+	case CustomerCenterMissingPurchasePathPreliminaryActionLessThanNil:
+		return true
+	case CustomerCenterMissingPurchasePathPreliminaryActionPROMOTIONALOFFER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterMissingPurchasePathType.
+const (
+	CustomerCenterMissingPurchasePathTypeMISSINGPURCHASE CustomerCenterMissingPurchasePathType = "MISSING_PURCHASE"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterMissingPurchasePathType enum.
+func (e CustomerCenterMissingPurchasePathType) Valid() bool {
+	switch e {
+	case CustomerCenterMissingPurchasePathTypeMISSINGPURCHASE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterNoActiveScreenType.
+const (
+	CustomerCenterNoActiveScreenTypeNOACTIVE CustomerCenterNoActiveScreenType = "NO_ACTIVE"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterNoActiveScreenType enum.
+func (e CustomerCenterNoActiveScreenType) Valid() bool {
+	switch e {
+	case CustomerCenterNoActiveScreenTypeNOACTIVE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterPromotionalOfferEligibilityComparison.
+const (
+	CustomerCenterPromotionalOfferEligibilityComparisonGREATER CustomerCenterPromotionalOfferEligibilityComparison = "GREATER"
+	CustomerCenterPromotionalOfferEligibilityComparisonSMALLER CustomerCenterPromotionalOfferEligibilityComparison = "SMALLER"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterPromotionalOfferEligibilityComparison enum.
+func (e CustomerCenterPromotionalOfferEligibilityComparison) Valid() bool {
+	switch e {
+	case CustomerCenterPromotionalOfferEligibilityComparisonGREATER:
+		return true
+	case CustomerCenterPromotionalOfferEligibilityComparisonSMALLER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterPromotionalOfferEligibilityConditionType.
+const (
+	CustomerCenterPromotionalOfferEligibilityConditionTypeFIRSTSEEN              CustomerCenterPromotionalOfferEligibilityConditionType = "FIRST_SEEN"
+	CustomerCenterPromotionalOfferEligibilityConditionTypeTIMESINCEFIRSTPURCHASE CustomerCenterPromotionalOfferEligibilityConditionType = "TIME_SINCE_FIRST_PURCHASE"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterPromotionalOfferEligibilityConditionType enum.
+func (e CustomerCenterPromotionalOfferEligibilityConditionType) Valid() bool {
+	switch e {
+	case CustomerCenterPromotionalOfferEligibilityConditionTypeFIRSTSEEN:
+		return true
+	case CustomerCenterPromotionalOfferEligibilityConditionTypeTIMESINCEFIRSTPURCHASE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterRefundRequestPathPreliminaryAction.
+const (
+	CustomerCenterRefundRequestPathPreliminaryActionFEEDBACKSURVEY   CustomerCenterRefundRequestPathPreliminaryAction = "FEEDBACK_SURVEY"
+	CustomerCenterRefundRequestPathPreliminaryActionLessThanNil      CustomerCenterRefundRequestPathPreliminaryAction = "<nil>"
+	CustomerCenterRefundRequestPathPreliminaryActionPROMOTIONALOFFER CustomerCenterRefundRequestPathPreliminaryAction = "PROMOTIONAL_OFFER"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterRefundRequestPathPreliminaryAction enum.
+func (e CustomerCenterRefundRequestPathPreliminaryAction) Valid() bool {
+	switch e {
+	case CustomerCenterRefundRequestPathPreliminaryActionFEEDBACKSURVEY:
+		return true
+	case CustomerCenterRefundRequestPathPreliminaryActionLessThanNil:
+		return true
+	case CustomerCenterRefundRequestPathPreliminaryActionPROMOTIONALOFFER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterRefundRequestPathRefundWindow.
+const (
+	CustomerCenterRefundRequestPathRefundWindowForever CustomerCenterRefundRequestPathRefundWindow = "forever"
+	CustomerCenterRefundRequestPathRefundWindowP1M     CustomerCenterRefundRequestPathRefundWindow = "P1M"
+	CustomerCenterRefundRequestPathRefundWindowP1W     CustomerCenterRefundRequestPathRefundWindow = "P1W"
+	CustomerCenterRefundRequestPathRefundWindowP2W     CustomerCenterRefundRequestPathRefundWindow = "P2W"
+	CustomerCenterRefundRequestPathRefundWindowP90D    CustomerCenterRefundRequestPathRefundWindow = "P90D"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterRefundRequestPathRefundWindow enum.
+func (e CustomerCenterRefundRequestPathRefundWindow) Valid() bool {
+	switch e {
+	case CustomerCenterRefundRequestPathRefundWindowForever:
+		return true
+	case CustomerCenterRefundRequestPathRefundWindowP1M:
+		return true
+	case CustomerCenterRefundRequestPathRefundWindowP1W:
+		return true
+	case CustomerCenterRefundRequestPathRefundWindowP2W:
+		return true
+	case CustomerCenterRefundRequestPathRefundWindowP90D:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterRefundRequestPathType.
+const (
+	CustomerCenterRefundRequestPathTypeREFUNDREQUEST CustomerCenterRefundRequestPathType = "REFUND_REQUEST"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterRefundRequestPathType enum.
+func (e CustomerCenterRefundRequestPathType) Valid() bool {
+	switch e {
+	case CustomerCenterRefundRequestPathTypeREFUNDREQUEST:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterScreenOfferingType.
+const (
+	CustomerCenterScreenOfferingTypeCURRENT  CustomerCenterScreenOfferingType = "CURRENT"
+	CustomerCenterScreenOfferingTypeSPECIFIC CustomerCenterScreenOfferingType = "SPECIFIC"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterScreenOfferingType enum.
+func (e CustomerCenterScreenOfferingType) Valid() bool {
+	switch e {
+	case CustomerCenterScreenOfferingTypeCURRENT:
+		return true
+	case CustomerCenterScreenOfferingTypeSPECIFIC:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerCenterSupportTicketsCustomerType.
+const (
+	CustomerCenterSupportTicketsCustomerTypeActive    CustomerCenterSupportTicketsCustomerType = "active"
+	CustomerCenterSupportTicketsCustomerTypeAll       CustomerCenterSupportTicketsCustomerType = "all"
+	CustomerCenterSupportTicketsCustomerTypeNone      CustomerCenterSupportTicketsCustomerType = "none"
+	CustomerCenterSupportTicketsCustomerTypeNotActive CustomerCenterSupportTicketsCustomerType = "not_active"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterSupportTicketsCustomerType enum.
+func (e CustomerCenterSupportTicketsCustomerType) Valid() bool {
+	switch e {
+	case CustomerCenterSupportTicketsCustomerTypeActive:
+		return true
+	case CustomerCenterSupportTicketsCustomerTypeAll:
+		return true
+	case CustomerCenterSupportTicketsCustomerTypeNone:
+		return true
+	case CustomerCenterSupportTicketsCustomerTypeNotActive:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CustomerEntitlementObject.
 const (
 	CustomerEntitlementObjectCustomerActiveEntitlement CustomerEntitlementObject = "customer.active_entitlement"
@@ -11160,6 +11544,488 @@ type CustomerAttributeCustomName = string
 // CustomerAttributeReservedName defines model for CustomerAttributeReservedName.
 type CustomerAttributeReservedName string
 
+// CustomerCenter The Customer Center configuration of a project: its screens and actions, appearance, localized strings, promotional offers, support settings and change-plans groups. Strings that were never customized have their default values.
+type CustomerCenter struct {
+	// Appearance Colors for light and dark mode. Unset colors use the platform defaults.
+	Appearance CustomerCenterAppearance `json:"appearance"`
+
+	// ChangePlans App Store subscription groups, and which of their products customers can change to.
+	ChangePlans  []CustomerCenterChangePlansGroup `json:"change_plans"`
+	Localization CustomerCenterLocalization       `json:"localization"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object CustomerCenterObject `json:"object"`
+
+	// PromotionalOffers Promotional offers keyed by offer key. Paths and feedback survey options refer to them by this key in `promotional_offer_key`.
+	PromotionalOffers map[string]CustomerCenterPromotionalOffer `json:"promotional_offers"`
+
+	// Screens The two Customer Center screens: `MANAGEMENT` for customers with an active subscription, `NO_ACTIVE` for customers without one.
+	Screens              CustomerCenterScreens  `json:"screens"`
+	Support              CustomerCenterSupport  `json:"support"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// CustomerCenterObject String representing the object's type. Objects of the same type share the same value.
+type CustomerCenterObject string
+
+// CustomerCenterAppearance Colors for light and dark mode. Unset colors use the platform defaults.
+type CustomerCenterAppearance struct {
+	// Dark Colors for the Customer Center UI, as hex (`#RRGGBB` or `#RRGGBBAA`). Null uses the platform default.
+	Dark CustomerCenterTheme `json:"dark"`
+
+	// Light Colors for the Customer Center UI, as hex (`#RRGGBB` or `#RRGGBBAA`). Null uses the platform default.
+	Light CustomerCenterTheme `json:"light"`
+}
+
+// CustomerCenterCancelPath A `CANCEL` path. Lets the customer cancel their subscription.
+type CustomerCenterCancelPath struct {
+	// FeedbackSurvey Survey shown before the action. Not with `promotional_offer_key`.
+	FeedbackSurvey *CustomerCenterFeedbackSurvey `json:"feedback_survey,omitempty"`
+
+	// ID Path ID, unique within the configuration.
+	ID string `json:"id"`
+
+	// PreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+	PreliminaryAction *CustomerCenterCancelPathPreliminaryAction `json:"preliminary_action,omitempty"`
+
+	// PromotionalOfferKey Offer key in `promotional_offers`. Not with `feedback_survey`.
+	PromotionalOfferKey *string `json:"promotional_offer_key,omitempty"`
+
+	// TitleKey Key of the title in `localized_strings`.
+	TitleKey string `json:"title_key"`
+
+	// Type What the path does.
+	Type CustomerCenterCancelPathType `json:"type"`
+}
+
+// CustomerCenterCancelPathPreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+type CustomerCenterCancelPathPreliminaryAction string
+
+// CustomerCenterCancelPathType What the path does.
+type CustomerCenterCancelPathType string
+
+// CustomerCenterChangePlansGroup defines model for CustomerCenterChangePlansGroup.
+type CustomerCenterChangePlansGroup struct {
+	// GroupID The App Store subscription group ID.
+	GroupID string `json:"group_id"`
+
+	// GroupName The subscription group name.
+	GroupName string `json:"group_name"`
+
+	// Products The products in the group, and whether customers can change to each.
+	Products []CustomerCenterChangePlansProduct `json:"products"`
+}
+
+// CustomerCenterChangePlansPath A `CHANGE_PLANS` path. Lets the customer change plans.
+type CustomerCenterChangePlansPath struct {
+	// FeedbackSurvey Survey shown before the action. Not with `promotional_offer_key`.
+	FeedbackSurvey *CustomerCenterFeedbackSurvey `json:"feedback_survey,omitempty"`
+
+	// ID Path ID, unique within the configuration.
+	ID string `json:"id"`
+
+	// PreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+	PreliminaryAction *CustomerCenterChangePlansPathPreliminaryAction `json:"preliminary_action,omitempty"`
+
+	// PromotionalOfferKey Offer key in `promotional_offers`. Not with `feedback_survey`.
+	PromotionalOfferKey *string `json:"promotional_offer_key,omitempty"`
+
+	// TitleKey Key of the title in `localized_strings`.
+	TitleKey string `json:"title_key"`
+
+	// Type What the path does.
+	Type CustomerCenterChangePlansPathType `json:"type"`
+}
+
+// CustomerCenterChangePlansPathPreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+type CustomerCenterChangePlansPathPreliminaryAction string
+
+// CustomerCenterChangePlansPathType What the path does.
+type CustomerCenterChangePlansPathType string
+
+// CustomerCenterChangePlansProduct defines model for CustomerCenterChangePlansProduct.
+type CustomerCenterChangePlansProduct struct {
+	// ProductID The store product identifier.
+	ProductID string `json:"product_id"`
+
+	// Selected Whether customers can change to this product.
+	Selected bool `json:"selected"`
+}
+
+// CustomerCenterCrossProductPromotion defines model for CustomerCenterCrossProductPromotion.
+type CustomerCenterCrossProductPromotion struct {
+	// AppID The RevenueCat app ID.
+	AppID string `json:"app_id"`
+
+	// OriginProductID The product the customer has.
+	OriginProductID string `json:"origin_product_id"`
+
+	// StoreOfferIdentifier The promotional offer identifier in the store.
+	StoreOfferIdentifier string `json:"store_offer_identifier"`
+
+	// TargetProductID The product the offer is for.
+	TargetProductID string `json:"target_product_id"`
+}
+
+// CustomerCenterCustomActionPath A `CUSTOM_ACTION` path. Hands control to your app with `action_identifier`.
+type CustomerCenterCustomActionPath struct {
+	// ActionIdentifier The identifier your app receives when the path is tapped.
+	ActionIdentifier string `json:"action_identifier"`
+
+	// FeedbackSurvey Survey shown before the action. Not with `promotional_offer_key`.
+	FeedbackSurvey *CustomerCenterFeedbackSurvey `json:"feedback_survey,omitempty"`
+
+	// ID Path ID, unique within the configuration.
+	ID string `json:"id"`
+
+	// PreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+	PreliminaryAction *CustomerCenterCustomActionPathPreliminaryAction `json:"preliminary_action,omitempty"`
+
+	// PromotionalOfferKey Offer key in `promotional_offers`. Not with `feedback_survey`.
+	PromotionalOfferKey *string `json:"promotional_offer_key,omitempty"`
+
+	// TitleKey Key of the title in `localized_strings`.
+	TitleKey string `json:"title_key"`
+
+	// Type What the path does.
+	Type CustomerCenterCustomActionPathType `json:"type"`
+}
+
+// CustomerCenterCustomActionPathPreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+type CustomerCenterCustomActionPathPreliminaryAction string
+
+// CustomerCenterCustomActionPathType What the path does.
+type CustomerCenterCustomActionPathType string
+
+// CustomerCenterCustomURLPath A `CUSTOM_URL` path. Opens a URL.
+type CustomerCenterCustomURLPath struct {
+	// FeedbackSurvey Survey shown before the action. Not with `promotional_offer_key`.
+	FeedbackSurvey *CustomerCenterFeedbackSurvey `json:"feedback_survey,omitempty"`
+
+	// ID Path ID, unique within the configuration.
+	ID string `json:"id"`
+
+	// OpenMethod Where to open the URL.
+	OpenMethod CustomerCenterCustomURLPathOpenMethod `json:"open_method"`
+
+	// PreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+	PreliminaryAction *CustomerCenterCustomURLPathPreliminaryAction `json:"preliminary_action,omitempty"`
+
+	// PromotionalOfferKey Offer key in `promotional_offers`. Not with `feedback_survey`.
+	PromotionalOfferKey *string `json:"promotional_offer_key,omitempty"`
+
+	// TitleKey Key of the title in `localized_strings`.
+	TitleKey string `json:"title_key"`
+
+	// Type What the path does.
+	Type CustomerCenterCustomURLPathType `json:"type"`
+
+	// URLKey Key of the URL in `localization.localized_strings`. Must start with `custom_url_`.
+	URLKey string `json:"url_key"`
+}
+
+// CustomerCenterCustomURLPathOpenMethod Where to open the URL.
+type CustomerCenterCustomURLPathOpenMethod string
+
+// CustomerCenterCustomURLPathPreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+type CustomerCenterCustomURLPathPreliminaryAction string
+
+// CustomerCenterCustomURLPathType What the path does.
+type CustomerCenterCustomURLPathType string
+
+// CustomerCenterFeedbackSurvey defines model for CustomerCenterFeedbackSurvey.
+type CustomerCenterFeedbackSurvey struct {
+	// Options The answers the customer can pick. At least one.
+	Options []CustomerCenterFeedbackSurveyOption `json:"options"`
+
+	// TitleKey Key of the title in `localized_strings`.
+	TitleKey string `json:"title_key"`
+}
+
+// CustomerCenterFeedbackSurveyOption defines model for CustomerCenterFeedbackSurveyOption.
+type CustomerCenterFeedbackSurveyOption struct {
+	// ID Option ID, used in charts. Custom option IDs must be unique and not part of `_title`, and saving replaces them with one built from the screen, path type and text.
+	ID string `json:"id"`
+
+	// PromotionalOfferKey Offer key in `promotional_offers`, shown when the option is picked.
+	PromotionalOfferKey *string `json:"promotional_offer_key,omitempty"`
+
+	// TitleKey Key of the text in `localized_strings`. Custom options use `<id>_title`.
+	TitleKey string `json:"title_key"`
+}
+
+// CustomerCenterLocalization defines model for CustomerCenterLocalization.
+type CustomerCenterLocalization struct {
+	// Default The default locale. Every string needs a value in it; customers whose locale isn't supported see it.
+	Default string `json:"default"`
+
+	// LocalizedStrings Text keyed by string key, then by locale. Keys and text are 1 to 255 characters. Only has the locales asked for with the `locales` query parameter; by default, just the default locale.
+	LocalizedStrings map[string]map[string]string `json:"localized_strings"`
+
+	// Supported The locales the Customer Center is shown in: the built-in locales plus any you added.
+	Supported            []string               `json:"supported"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// CustomerCenterLocalizationUpdate Sent whole, like any other section, except `localized_strings`: it is merged into the stored strings rather than replacing them. Each locale you send is set, and keys and locales you omit are left unchanged, so `{}` changes no strings. A null locale removes that translation, and customers in that locale then see the default locale, even for a built-in string. A null key removes the string; this fails if a path, survey or offer still uses it. For a built-in string that nothing uses, its default text returns in every locale.
+type CustomerCenterLocalizationUpdate struct {
+	// Default The default locale. Every string must have text in it, so it is a built-in locale unless you translate every built-in string too.
+	Default string `json:"default"`
+
+	// LocalizedStrings Text to set, keyed by string key, then by locale. Keys and text are 1 to 255 characters.
+	LocalizedStrings map[string]*map[string]*string `json:"localized_strings"`
+
+	// Supported Locales you add to the built-in ones. The built-in locales are always included and can't be removed, so leaving one out has no effect. Locales you added before and leave out are removed.
+	Supported []string `json:"supported"`
+}
+
+// CustomerCenterManagementPath An action listed on the `MANAGEMENT` screen. `type` decides which fields apply.
+type CustomerCenterManagementPath struct {
+	union json.RawMessage
+}
+
+// CustomerCenterManagementScreen The screen for customers with an active subscription.
+type CustomerCenterManagementScreen struct {
+	// Offering An offering to show on the screen, if any.
+	Offering *CustomerCenterScreenOffering `json:"offering,omitempty"`
+
+	// Paths The actions listed on the screen, in order.
+	Paths []CustomerCenterManagementPath `json:"paths"`
+
+	// TitleKey Key of the screen title in `localization.localized_strings`.
+	TitleKey string `json:"title_key"`
+
+	// Type The screen type. Always `MANAGEMENT`.
+	Type CustomerCenterManagementScreenType `json:"type"`
+}
+
+// CustomerCenterManagementScreenType The screen type. Always `MANAGEMENT`.
+type CustomerCenterManagementScreenType string
+
+// CustomerCenterMissingPurchasePath A `MISSING_PURCHASE` path. Lets the customer restore a purchase that is missing.
+type CustomerCenterMissingPurchasePath struct {
+	// FeedbackSurvey Survey shown before the action. Not with `promotional_offer_key`.
+	FeedbackSurvey *CustomerCenterFeedbackSurvey `json:"feedback_survey,omitempty"`
+
+	// ID Path ID, unique within the configuration.
+	ID string `json:"id"`
+
+	// PreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+	PreliminaryAction *CustomerCenterMissingPurchasePathPreliminaryAction `json:"preliminary_action,omitempty"`
+
+	// PromotionalOfferKey Offer key in `promotional_offers`. Not with `feedback_survey`.
+	PromotionalOfferKey *string `json:"promotional_offer_key,omitempty"`
+
+	// TitleKey Key of the title in `localized_strings`.
+	TitleKey string `json:"title_key"`
+
+	// Type What the path does.
+	Type CustomerCenterMissingPurchasePathType `json:"type"`
+}
+
+// CustomerCenterMissingPurchasePathPreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+type CustomerCenterMissingPurchasePathPreliminaryAction string
+
+// CustomerCenterMissingPurchasePathType What the path does.
+type CustomerCenterMissingPurchasePathType string
+
+// CustomerCenterNoActivePath An action listed on the `NO_ACTIVE` screen. Only `MISSING_PURCHASE`, `CUSTOM_URL` and `CUSTOM_ACTION` are allowed.
+type CustomerCenterNoActivePath struct {
+	union json.RawMessage
+}
+
+// CustomerCenterNoActiveScreen The screen for customers without an active subscription.
+type CustomerCenterNoActiveScreen struct {
+	// Offering An offering to show on the screen, if any.
+	Offering *CustomerCenterScreenOffering `json:"offering,omitempty"`
+
+	// Paths The actions listed on the screen, in order.
+	Paths []CustomerCenterNoActivePath `json:"paths"`
+
+	// SubtitleKey Key of the screen subtitle in `localization.localized_strings`.
+	SubtitleKey string `json:"subtitle_key"`
+
+	// TitleKey Key of the screen title in `localization.localized_strings`.
+	TitleKey string `json:"title_key"`
+
+	// Type The screen type. Always `NO_ACTIVE`.
+	Type CustomerCenterNoActiveScreenType `json:"type"`
+}
+
+// CustomerCenterNoActiveScreenType The screen type. Always `NO_ACTIVE`.
+type CustomerCenterNoActiveScreenType string
+
+// CustomerCenterPromotionalOffer A promotional offer shown in the Customer Center. Its store offers are set per app and product in `cross_product_promotions`.
+type CustomerCenterPromotionalOffer struct {
+	// CrossProductPromotions The store offer to show for each product a customer can have. `app_id` is the RevenueCat app ID; the product IDs are store product identifiers. Use the same origin and target product to discount the current product.
+	CrossProductPromotions *[]CustomerCenterCrossProductPromotion `json:"cross_product_promotions,omitempty"`
+
+	// Eligibility Conditions the customer must meet to be offered it. All must be met. Empty means everyone is eligible.
+	Eligibility *[]CustomerCenterPromotionalOfferEligibility `json:"eligibility,omitempty"`
+
+	// IosOfferID Deprecated. Use `cross_product_promotions`.
+	IosOfferID *string `json:"ios_offer_id,omitempty"`
+
+	// ProductMapping Deprecated. Use `cross_product_promotions`.
+	ProductMapping *[]CustomerCenterPromotionalOfferProductMapping `json:"product_mapping,omitempty"`
+
+	// SubtitleKey Key of the offer subtitle in `localization.localized_strings`.
+	SubtitleKey string `json:"subtitle_key"`
+
+	// TitleKey Key of the offer title in `localization.localized_strings`.
+	TitleKey string `json:"title_key"`
+}
+
+// CustomerCenterPromotionalOfferEligibility defines model for CustomerCenterPromotionalOfferEligibility.
+type CustomerCenterPromotionalOfferEligibility struct {
+	// AmountInSeconds The duration to compare with, in seconds.
+	AmountInSeconds int `json:"amount_in_seconds"`
+
+	// Comparison Whether the measured time must be greater or smaller than `amount_in_seconds`.
+	Comparison CustomerCenterPromotionalOfferEligibilityComparison `json:"comparison"`
+
+	// ConditionType The time measured since the customer was first seen, or since their first purchase.
+	ConditionType CustomerCenterPromotionalOfferEligibilityConditionType `json:"condition_type"`
+}
+
+// CustomerCenterPromotionalOfferEligibilityComparison Whether the measured time must be greater or smaller than `amount_in_seconds`.
+type CustomerCenterPromotionalOfferEligibilityComparison string
+
+// CustomerCenterPromotionalOfferEligibilityConditionType The time measured since the customer was first seen, or since their first purchase.
+type CustomerCenterPromotionalOfferEligibilityConditionType string
+
+// CustomerCenterPromotionalOfferProductMapping defines model for CustomerCenterPromotionalOfferProductMapping.
+type CustomerCenterPromotionalOfferProductMapping struct {
+	// AppID The RevenueCat app ID.
+	AppID string `json:"app_id"`
+
+	// ProductID The store product identifier.
+	ProductID string `json:"product_id"`
+
+	// StoreOfferIdentifier The promotional offer identifier in the store.
+	StoreOfferIdentifier string `json:"store_offer_identifier"`
+}
+
+// CustomerCenterRefundRequestPath A `REFUND_REQUEST` path. Lets the customer request a refund.
+type CustomerCenterRefundRequestPath struct {
+	// FeedbackSurvey Survey shown before the action. Not with `promotional_offer_key`.
+	FeedbackSurvey *CustomerCenterFeedbackSurvey `json:"feedback_survey,omitempty"`
+
+	// ID Path ID, unique within the configuration.
+	ID string `json:"id"`
+
+	// PreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+	PreliminaryAction *CustomerCenterRefundRequestPathPreliminaryAction `json:"preliminary_action,omitempty"`
+
+	// PromotionalOfferKey Offer key in `promotional_offers`. Not with `feedback_survey`.
+	PromotionalOfferKey *string `json:"promotional_offer_key,omitempty"`
+
+	// RefundWindow How long after purchase a refund can be requested, as an ISO 8601 duration, or `forever`. Defaults to `forever`.
+	RefundWindow *CustomerCenterRefundRequestPathRefundWindow `json:"refund_window,omitempty"`
+
+	// TitleKey Key of the title in `localized_strings`.
+	TitleKey string `json:"title_key"`
+
+	// Type What the path does.
+	Type CustomerCenterRefundRequestPathType `json:"type"`
+}
+
+// CustomerCenterRefundRequestPathPreliminaryAction Shown before the action; set the matching `feedback_survey` or `promotional_offer_key`.
+type CustomerCenterRefundRequestPathPreliminaryAction string
+
+// CustomerCenterRefundRequestPathRefundWindow How long after purchase a refund can be requested, as an ISO 8601 duration, or `forever`. Defaults to `forever`.
+type CustomerCenterRefundRequestPathRefundWindow string
+
+// CustomerCenterRefundRequestPathType What the path does.
+type CustomerCenterRefundRequestPathType string
+
+// CustomerCenterScreenOffering defines model for CustomerCenterScreenOffering.
+type CustomerCenterScreenOffering struct {
+	// ButtonText Text of the button that opens the offering.
+	ButtonText *string `json:"button_text,omitempty"`
+
+	// OfferingID The offering to show. Required for `SPECIFIC`; not allowed for `CURRENT`.
+	OfferingID *string `json:"offering_id,omitempty"`
+
+	// Type `CURRENT` shows the customer's current offering. `SPECIFIC` shows the offering in `offering_id`.
+	Type CustomerCenterScreenOfferingType `json:"type"`
+}
+
+// CustomerCenterScreenOfferingType `CURRENT` shows the customer's current offering. `SPECIFIC` shows the offering in `offering_id`.
+type CustomerCenterScreenOfferingType string
+
+// CustomerCenterScreens The two Customer Center screens: `MANAGEMENT` for customers with an active subscription, `NO_ACTIVE` for customers without one.
+type CustomerCenterScreens struct {
+	// MANAGEMENT The screen for customers with an active subscription.
+	MANAGEMENT CustomerCenterManagementScreen `json:"MANAGEMENT"`
+
+	// NOACTIVE The screen for customers without an active subscription.
+	NOACTIVE CustomerCenterNoActiveScreen `json:"NO_ACTIVE"`
+}
+
+// CustomerCenterSupport defines model for CustomerCenterSupport.
+type CustomerCenterSupport struct {
+	// DisplayPurchaseHistoryLink Show a link to the customer's purchase history.
+	DisplayPurchaseHistoryLink *bool `json:"display_purchase_history_link,omitempty"`
+
+	// DisplayUserDetailsSection Show the section with the customer's user details.
+	DisplayUserDetailsSection *bool `json:"display_user_details_section,omitempty"`
+
+	// DisplayVirtualCurrencies Show the customer's virtual currency balances.
+	DisplayVirtualCurrencies *bool `json:"display_virtual_currencies,omitempty"`
+
+	// Email Support email address. Empty for none.
+	Email string `json:"email"`
+
+	// ShouldWarnCustomerToUpdate Ask customers to update the app when a newer version is available.
+	ShouldWarnCustomerToUpdate *bool `json:"should_warn_customer_to_update,omitempty"`
+
+	// SupportTickets Whether customers can create support tickets, and what is sent with them.
+	SupportTickets *CustomerCenterSupportTickets `json:"support_tickets,omitempty"`
+}
+
+// CustomerCenterSupportCustomerDetails Each flag includes that customer detail in support tickets.
+type CustomerCenterSupportCustomerDetails struct {
+	ActiveEntitlements *bool `json:"active_entitlements,omitempty"`
+	AppUserID          *bool `json:"app_user_id,omitempty"`
+	AttConsent         *bool `json:"att_consent,omitempty"`
+	Country            *bool `json:"country,omitempty"`
+	DeviceVersion      *bool `json:"device_version,omitempty"`
+	Email              *bool `json:"email,omitempty"`
+	FacebookAnonID     *bool `json:"facebook_anon_id,omitempty"`
+	Idfa               *bool `json:"idfa,omitempty"`
+	Idfv               *bool `json:"idfv,omitempty"`
+	IP                 *bool `json:"ip,omitempty"`
+	LastOpened         *bool `json:"last_opened,omitempty"`
+	LastSeenAppVersion *bool `json:"last_seen_app_version,omitempty"`
+	TotalSpent         *bool `json:"total_spent,omitempty"`
+	UserSince          *bool `json:"user_since,omitempty"`
+}
+
+// CustomerCenterSupportTickets defines model for CustomerCenterSupportTickets.
+type CustomerCenterSupportTickets struct {
+	// AllowCreation Whether customers can create support tickets.
+	AllowCreation *bool `json:"allow_creation,omitempty"`
+
+	// CustomerDetails The customer details included in a ticket.
+	CustomerDetails *CustomerCenterSupportCustomerDetails `json:"customer_details,omitempty"`
+
+	// CustomerType Which customers can create tickets.
+	CustomerType *CustomerCenterSupportTicketsCustomerType `json:"customer_type,omitempty"`
+}
+
+// CustomerCenterSupportTicketsCustomerType Which customers can create tickets.
+type CustomerCenterSupportTicketsCustomerType string
+
+// CustomerCenterTheme Colors for the Customer Center UI, as hex (`#RRGGBB` or `#RRGGBBAA`). Null uses the platform default.
+type CustomerCenterTheme struct {
+	AccentColor           *string `json:"accent_color,omitempty"`
+	BackgroundColor       *string `json:"background_color,omitempty"`
+	ButtonBackgroundColor *string `json:"button_background_color,omitempty"`
+	ButtonTextColor       *string `json:"button_text_color,omitempty"`
+	TextColor             *string `json:"text_color,omitempty"`
+}
+
 // CustomerEntitlement defines model for CustomerEntitlement.
 type CustomerEntitlement struct {
 	// EntitlementID ID of the entitlement granted to the customer
@@ -16128,6 +16994,25 @@ type UpdateProductRequest struct {
 	Type *ProductType `json:"type,omitempty"`
 }
 
+// UpdateProjectCustomerCenterRequest Send only the sections to change; omitted sections are left unchanged. Each section you send replaces the stored one, with one exception: `localization.localized_strings` is merged by string key and locale. A section is saved as sent: fields you leave out of it take their default values, so start from the section the GET returns and change it. The whole configuration is validated after the update, so a new path, survey or offer needs its string keys stored already or sent in the same request.
+type UpdateProjectCustomerCenterRequest struct {
+	// Appearance Colors for light and dark mode. Unset colors use the platform defaults.
+	Appearance *CustomerCenterAppearance `json:"appearance,omitempty"`
+
+	// ChangePlans App Store subscription groups for changing plans. Replaces all groups.
+	ChangePlans *[]CustomerCenterChangePlansGroup `json:"change_plans,omitempty"`
+
+	// Localization Sent whole, like any other section, except `localized_strings`: it is merged into the stored strings rather than replacing them. Each locale you send is set, and keys and locales you omit are left unchanged, so `{}` changes no strings. A null locale removes that translation, and customers in that locale then see the default locale, even for a built-in string. A null key removes the string; this fails if a path, survey or offer still uses it. For a built-in string that nothing uses, its default text returns in every locale.
+	Localization *CustomerCenterLocalizationUpdate `json:"localization,omitempty"`
+
+	// PromotionalOffers Promotional offers keyed by offer key. Replaces all promotional offers.
+	PromotionalOffers *map[string]CustomerCenterPromotionalOffer `json:"promotional_offers,omitempty"`
+
+	// Screens The two Customer Center screens: `MANAGEMENT` for customers with an active subscription, `NO_ACTIVE` for customers without one.
+	Screens *CustomerCenterScreens `json:"screens,omitempty"`
+	Support *CustomerCenterSupport `json:"support,omitempty"`
+}
+
 // UpdateTargetingRule defines model for UpdateTargetingRule.
 type UpdateTargetingRule struct {
 	// AudienceID The ID of a saved Audience the Targeting rule serves. Cannot be combined with audience_rules.
@@ -16441,6 +17326,18 @@ type ListCheckpointsParams struct {
 
 	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetProjectCustomerCenterParams defines parameters for GetProjectCustomerCenter.
+type GetProjectCustomerCenterParams struct {
+	// Locales Which locales to return localized strings for. Defaults to the default locale (`localization.default`) only. Listing locales replaces that default, so include the default locale too if you want its strings. Use codes from `localization.supported` exactly as they appear (e.g. `en`, `zh_Hant`); a code that isn't supported returns a 400. It only filters the response; it doesn't change what is saved.
+	Locales *[]string `form:"locales,omitempty" json:"locales,omitempty"`
+}
+
+// UpdateProjectCustomerCenterParams defines parameters for UpdateProjectCustomerCenter.
+type UpdateProjectCustomerCenterParams struct {
+	// Locales Which locales to return localized strings for. Defaults to the default locale (`localization.default`) only. Listing locales replaces that default, so include the default locale too if you want its strings. Use codes from `localization.supported` exactly as they appear (e.g. `en`, `zh_Hant`); a code that isn't supported returns a 400. It only filters the response; it doesn't change what is saved.
+	Locales *[]string `form:"locales,omitempty" json:"locales,omitempty"`
 }
 
 // ListCustomersParams defines parameters for ListCustomers.
@@ -16992,6 +17889,9 @@ type CreateAppJSONRequestBody = AppCreate
 
 // UpdateAppJSONRequestBody defines body for UpdateApp for application/json ContentType.
 type UpdateAppJSONRequestBody = UpdateAppRequest
+
+// UpdateProjectCustomerCenterJSONRequestBody defines body for UpdateProjectCustomerCenter for application/json ContentType.
+type UpdateProjectCustomerCenterJSONRequestBody = UpdateProjectCustomerCenterRequest
 
 // AssignCustomerOfferingJSONRequestBody defines body for AssignCustomerOffering for application/json ContentType.
 type AssignCustomerOfferingJSONRequestBody = AssignCustomerOfferingRequest
@@ -18576,6 +19476,250 @@ func (a CurrencyPricedProductStoreStateResponse) MarshalJSON() ([]byte, error) {
 		object["warnings"], err = json.Marshal(a.Warnings)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'warnings': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CustomerCenter. Returns the specified
+// element and whether it was found
+func (a CustomerCenter) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CustomerCenter
+func (a *CustomerCenter) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CustomerCenter to handle AdditionalProperties
+func (a *CustomerCenter) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["appearance"]; found {
+		err = json.Unmarshal(raw, &a.Appearance)
+		if err != nil {
+			return fmt.Errorf("error reading 'appearance': %w", err)
+		}
+		delete(object, "appearance")
+	}
+
+	if raw, found := object["change_plans"]; found {
+		err = json.Unmarshal(raw, &a.ChangePlans)
+		if err != nil {
+			return fmt.Errorf("error reading 'change_plans': %w", err)
+		}
+		delete(object, "change_plans")
+	}
+
+	if raw, found := object["localization"]; found {
+		err = json.Unmarshal(raw, &a.Localization)
+		if err != nil {
+			return fmt.Errorf("error reading 'localization': %w", err)
+		}
+		delete(object, "localization")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["promotional_offers"]; found {
+		err = json.Unmarshal(raw, &a.PromotionalOffers)
+		if err != nil {
+			return fmt.Errorf("error reading 'promotional_offers': %w", err)
+		}
+		delete(object, "promotional_offers")
+	}
+
+	if raw, found := object["screens"]; found {
+		err = json.Unmarshal(raw, &a.Screens)
+		if err != nil {
+			return fmt.Errorf("error reading 'screens': %w", err)
+		}
+		delete(object, "screens")
+	}
+
+	if raw, found := object["support"]; found {
+		err = json.Unmarshal(raw, &a.Support)
+		if err != nil {
+			return fmt.Errorf("error reading 'support': %w", err)
+		}
+		delete(object, "support")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CustomerCenter to handle AdditionalProperties
+func (a CustomerCenter) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["appearance"], err = json.Marshal(a.Appearance)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'appearance': %w", err)
+	}
+
+	if a.ChangePlans != nil {
+		object["change_plans"], err = json.Marshal(a.ChangePlans)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'change_plans': %w", err)
+		}
+	}
+
+	object["localization"], err = json.Marshal(a.Localization)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'localization': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	if a.PromotionalOffers != nil {
+		object["promotional_offers"], err = json.Marshal(a.PromotionalOffers)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'promotional_offers': %w", err)
+		}
+	}
+
+	object["screens"], err = json.Marshal(a.Screens)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'screens': %w", err)
+	}
+
+	object["support"], err = json.Marshal(a.Support)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'support': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CustomerCenterLocalization. Returns the specified
+// element and whether it was found
+func (a CustomerCenterLocalization) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CustomerCenterLocalization
+func (a *CustomerCenterLocalization) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CustomerCenterLocalization to handle AdditionalProperties
+func (a *CustomerCenterLocalization) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["default"]; found {
+		err = json.Unmarshal(raw, &a.Default)
+		if err != nil {
+			return fmt.Errorf("error reading 'default': %w", err)
+		}
+		delete(object, "default")
+	}
+
+	if raw, found := object["localized_strings"]; found {
+		err = json.Unmarshal(raw, &a.LocalizedStrings)
+		if err != nil {
+			return fmt.Errorf("error reading 'localized_strings': %w", err)
+		}
+		delete(object, "localized_strings")
+	}
+
+	if raw, found := object["supported"]; found {
+		err = json.Unmarshal(raw, &a.Supported)
+		if err != nil {
+			return fmt.Errorf("error reading 'supported': %w", err)
+		}
+		delete(object, "supported")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CustomerCenterLocalization to handle AdditionalProperties
+func (a CustomerCenterLocalization) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["default"], err = json.Marshal(a.Default)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'default': %w", err)
+	}
+
+	if a.LocalizedStrings != nil {
+		object["localized_strings"], err = json.Marshal(a.LocalizedStrings)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'localized_strings': %w", err)
+		}
+	}
+
+	if a.Supported != nil {
+		object["supported"], err = json.Marshal(a.Supported)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'supported': %w", err)
 		}
 	}
 
@@ -24101,6 +25245,388 @@ func (t CurrencyPricedProductStoreStateResponse_StoreState) MarshalJSON() ([]byt
 }
 
 func (t *CurrencyPricedProductStoreStateResponse_StoreState) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCustomerCenterMissingPurchasePath returns the union data inside the CustomerCenterManagementPath as a CustomerCenterMissingPurchasePath
+func (t CustomerCenterManagementPath) AsCustomerCenterMissingPurchasePath() (CustomerCenterMissingPurchasePath, error) {
+	var body CustomerCenterMissingPurchasePath
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCustomerCenterMissingPurchasePath overwrites any union data inside the CustomerCenterManagementPath as the provided CustomerCenterMissingPurchasePath
+func (t *CustomerCenterManagementPath) FromCustomerCenterMissingPurchasePath(v CustomerCenterMissingPurchasePath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"MISSING_PURCHASE"}`))
+	t.union = b
+	return err
+}
+
+// MergeCustomerCenterMissingPurchasePath performs a merge with any union data inside the CustomerCenterManagementPath, using the provided CustomerCenterMissingPurchasePath
+func (t *CustomerCenterManagementPath) MergeCustomerCenterMissingPurchasePath(v CustomerCenterMissingPurchasePath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"MISSING_PURCHASE"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCustomerCenterRefundRequestPath returns the union data inside the CustomerCenterManagementPath as a CustomerCenterRefundRequestPath
+func (t CustomerCenterManagementPath) AsCustomerCenterRefundRequestPath() (CustomerCenterRefundRequestPath, error) {
+	var body CustomerCenterRefundRequestPath
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCustomerCenterRefundRequestPath overwrites any union data inside the CustomerCenterManagementPath as the provided CustomerCenterRefundRequestPath
+func (t *CustomerCenterManagementPath) FromCustomerCenterRefundRequestPath(v CustomerCenterRefundRequestPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"REFUND_REQUEST"}`))
+	t.union = b
+	return err
+}
+
+// MergeCustomerCenterRefundRequestPath performs a merge with any union data inside the CustomerCenterManagementPath, using the provided CustomerCenterRefundRequestPath
+func (t *CustomerCenterManagementPath) MergeCustomerCenterRefundRequestPath(v CustomerCenterRefundRequestPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"REFUND_REQUEST"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCustomerCenterChangePlansPath returns the union data inside the CustomerCenterManagementPath as a CustomerCenterChangePlansPath
+func (t CustomerCenterManagementPath) AsCustomerCenterChangePlansPath() (CustomerCenterChangePlansPath, error) {
+	var body CustomerCenterChangePlansPath
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCustomerCenterChangePlansPath overwrites any union data inside the CustomerCenterManagementPath as the provided CustomerCenterChangePlansPath
+func (t *CustomerCenterManagementPath) FromCustomerCenterChangePlansPath(v CustomerCenterChangePlansPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CHANGE_PLANS"}`))
+	t.union = b
+	return err
+}
+
+// MergeCustomerCenterChangePlansPath performs a merge with any union data inside the CustomerCenterManagementPath, using the provided CustomerCenterChangePlansPath
+func (t *CustomerCenterManagementPath) MergeCustomerCenterChangePlansPath(v CustomerCenterChangePlansPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CHANGE_PLANS"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCustomerCenterCancelPath returns the union data inside the CustomerCenterManagementPath as a CustomerCenterCancelPath
+func (t CustomerCenterManagementPath) AsCustomerCenterCancelPath() (CustomerCenterCancelPath, error) {
+	var body CustomerCenterCancelPath
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCustomerCenterCancelPath overwrites any union data inside the CustomerCenterManagementPath as the provided CustomerCenterCancelPath
+func (t *CustomerCenterManagementPath) FromCustomerCenterCancelPath(v CustomerCenterCancelPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CANCEL"}`))
+	t.union = b
+	return err
+}
+
+// MergeCustomerCenterCancelPath performs a merge with any union data inside the CustomerCenterManagementPath, using the provided CustomerCenterCancelPath
+func (t *CustomerCenterManagementPath) MergeCustomerCenterCancelPath(v CustomerCenterCancelPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CANCEL"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCustomerCenterCustomURLPath returns the union data inside the CustomerCenterManagementPath as a CustomerCenterCustomURLPath
+func (t CustomerCenterManagementPath) AsCustomerCenterCustomURLPath() (CustomerCenterCustomURLPath, error) {
+	var body CustomerCenterCustomURLPath
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCustomerCenterCustomURLPath overwrites any union data inside the CustomerCenterManagementPath as the provided CustomerCenterCustomURLPath
+func (t *CustomerCenterManagementPath) FromCustomerCenterCustomURLPath(v CustomerCenterCustomURLPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CUSTOM_URL"}`))
+	t.union = b
+	return err
+}
+
+// MergeCustomerCenterCustomURLPath performs a merge with any union data inside the CustomerCenterManagementPath, using the provided CustomerCenterCustomURLPath
+func (t *CustomerCenterManagementPath) MergeCustomerCenterCustomURLPath(v CustomerCenterCustomURLPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CUSTOM_URL"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCustomerCenterCustomActionPath returns the union data inside the CustomerCenterManagementPath as a CustomerCenterCustomActionPath
+func (t CustomerCenterManagementPath) AsCustomerCenterCustomActionPath() (CustomerCenterCustomActionPath, error) {
+	var body CustomerCenterCustomActionPath
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCustomerCenterCustomActionPath overwrites any union data inside the CustomerCenterManagementPath as the provided CustomerCenterCustomActionPath
+func (t *CustomerCenterManagementPath) FromCustomerCenterCustomActionPath(v CustomerCenterCustomActionPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CUSTOM_ACTION"}`))
+	t.union = b
+	return err
+}
+
+// MergeCustomerCenterCustomActionPath performs a merge with any union data inside the CustomerCenterManagementPath, using the provided CustomerCenterCustomActionPath
+func (t *CustomerCenterManagementPath) MergeCustomerCenterCustomActionPath(v CustomerCenterCustomActionPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CUSTOM_ACTION"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CustomerCenterManagementPath) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t CustomerCenterManagementPath) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "CANCEL":
+		return t.AsCustomerCenterCancelPath()
+	case "CHANGE_PLANS":
+		return t.AsCustomerCenterChangePlansPath()
+	case "CUSTOM_ACTION":
+		return t.AsCustomerCenterCustomActionPath()
+	case "CUSTOM_URL":
+		return t.AsCustomerCenterCustomURLPath()
+	case "MISSING_PURCHASE":
+		return t.AsCustomerCenterMissingPurchasePath()
+	case "REFUND_REQUEST":
+		return t.AsCustomerCenterRefundRequestPath()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t CustomerCenterManagementPath) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CustomerCenterManagementPath) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCustomerCenterMissingPurchasePath returns the union data inside the CustomerCenterNoActivePath as a CustomerCenterMissingPurchasePath
+func (t CustomerCenterNoActivePath) AsCustomerCenterMissingPurchasePath() (CustomerCenterMissingPurchasePath, error) {
+	var body CustomerCenterMissingPurchasePath
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCustomerCenterMissingPurchasePath overwrites any union data inside the CustomerCenterNoActivePath as the provided CustomerCenterMissingPurchasePath
+func (t *CustomerCenterNoActivePath) FromCustomerCenterMissingPurchasePath(v CustomerCenterMissingPurchasePath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"MISSING_PURCHASE"}`))
+	t.union = b
+	return err
+}
+
+// MergeCustomerCenterMissingPurchasePath performs a merge with any union data inside the CustomerCenterNoActivePath, using the provided CustomerCenterMissingPurchasePath
+func (t *CustomerCenterNoActivePath) MergeCustomerCenterMissingPurchasePath(v CustomerCenterMissingPurchasePath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"MISSING_PURCHASE"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCustomerCenterCustomURLPath returns the union data inside the CustomerCenterNoActivePath as a CustomerCenterCustomURLPath
+func (t CustomerCenterNoActivePath) AsCustomerCenterCustomURLPath() (CustomerCenterCustomURLPath, error) {
+	var body CustomerCenterCustomURLPath
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCustomerCenterCustomURLPath overwrites any union data inside the CustomerCenterNoActivePath as the provided CustomerCenterCustomURLPath
+func (t *CustomerCenterNoActivePath) FromCustomerCenterCustomURLPath(v CustomerCenterCustomURLPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CUSTOM_URL"}`))
+	t.union = b
+	return err
+}
+
+// MergeCustomerCenterCustomURLPath performs a merge with any union data inside the CustomerCenterNoActivePath, using the provided CustomerCenterCustomURLPath
+func (t *CustomerCenterNoActivePath) MergeCustomerCenterCustomURLPath(v CustomerCenterCustomURLPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CUSTOM_URL"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCustomerCenterCustomActionPath returns the union data inside the CustomerCenterNoActivePath as a CustomerCenterCustomActionPath
+func (t CustomerCenterNoActivePath) AsCustomerCenterCustomActionPath() (CustomerCenterCustomActionPath, error) {
+	var body CustomerCenterCustomActionPath
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCustomerCenterCustomActionPath overwrites any union data inside the CustomerCenterNoActivePath as the provided CustomerCenterCustomActionPath
+func (t *CustomerCenterNoActivePath) FromCustomerCenterCustomActionPath(v CustomerCenterCustomActionPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CUSTOM_ACTION"}`))
+	t.union = b
+	return err
+}
+
+// MergeCustomerCenterCustomActionPath performs a merge with any union data inside the CustomerCenterNoActivePath, using the provided CustomerCenterCustomActionPath
+func (t *CustomerCenterNoActivePath) MergeCustomerCenterCustomActionPath(v CustomerCenterCustomActionPath) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"CUSTOM_ACTION"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CustomerCenterNoActivePath) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t CustomerCenterNoActivePath) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "CUSTOM_ACTION":
+		return t.AsCustomerCenterCustomActionPath()
+	case "CUSTOM_URL":
+		return t.AsCustomerCenterCustomURLPath()
+	case "MISSING_PURCHASE":
+		return t.AsCustomerCenterMissingPurchasePath()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t CustomerCenterNoActivePath) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CustomerCenterNoActivePath) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

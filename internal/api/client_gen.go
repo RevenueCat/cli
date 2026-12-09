@@ -376,6 +376,60 @@ func (c *Client) ListCheckpoints(ctx context.Context, projectID string, params *
 	return &out, nil
 }
 
+// getProjectCustomerCenterPath builds the GET /projects/{project_id}/customer_center path.
+func getProjectCustomerCenterPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/customer_center", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get the Customer Center configuration
+//
+// GET /projects/{project_id}/customer_center
+func (c *Client) GetProjectCustomerCenter(ctx context.Context, projectID string, params *GetProjectCustomerCenterParams) (*CustomerCenter, error) {
+	path, err := getProjectCustomerCenterPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "locales", params.Locales, "array", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out CustomerCenter
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateProjectCustomerCenterPath builds the PATCH /projects/{project_id}/customer_center path.
+func updateProjectCustomerCenterPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/customer_center", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Update the Customer Center configuration
+//
+// PATCH /projects/{project_id}/customer_center
+func (c *Client) UpdateProjectCustomerCenter(ctx context.Context, projectID string, params *UpdateProjectCustomerCenterParams, body UpdateProjectCustomerCenterJSONRequestBody) (*CustomerCenter, error) {
+	path, err := updateProjectCustomerCenterPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "locales", params.Locales, "array", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out CustomerCenter
+	if err := c.do(ctx, http.MethodPatch, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listCustomersPath builds the GET /projects/{project_id}/customers path.
 func listCustomersPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/customers", pathParam{"project_id", projectID, "string", ""})
