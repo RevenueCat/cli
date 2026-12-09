@@ -16,6 +16,8 @@ import (
 
 const maxFlowConfigBytes = 5 << 20
 
+var flowCreateTypes = []string{"paywall", "web-funnel", "general"}
+
 // resolveFlowTarget returns the runtime, API client, project and Flow ID a flows command acts on, prompting for the Flow when none is given.
 func resolveFlowTarget(cmd *cobra.Command, args []string) (rt *Runtime, client *api.Client, projectID, flowID string, err error) {
 	rt = RuntimeFrom(cmd.Context())
@@ -142,13 +144,17 @@ func newFlowsCreateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
 		Use: "create", Short: "Create an unpublished Flow from JSON", Args: cobra.NoArgs,
-		Long: "Creates a draft with display_name, type (web-funnel or general), optional settings, and steps keyed by step ID. Type defaults to general. Does not publish or attach a checkpoint rule.",
+		Long: "Creates a draft with display_name, type (paywall, web-funnel or general; both required), optional settings, and steps keyed by step ID. A paywall Flow needs single_step_fallback_id, the purchase screen: its paywall's Offering is where the Flow is served, and SDKs without Flow support show that screen. Does not publish. To design the screens from a prompt instead of writing steps, create the Flow with only display_name and type, then run rc flows edit <flow-id> --prompt.",
 		Example: `  rc flows create --config flow.json
-  cat flow.json | rc flows create --config -`,
+  cat flow.json | rc flows create --config -
+  echo '{"display_name":"Onboarding","type":"paywall"}' | rc flows create --config -`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			var body api.CreateFlow
 			if err := readJSONConfigWithLimit(config, &body, maxFlowConfigBytes); err != nil {
 				return err
+			}
+			if !slices.Contains(flowCreateTypes, body.Type) {
+				return fmt.Errorf("config type is required: one of paywall, web-funnel or general")
 			}
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)

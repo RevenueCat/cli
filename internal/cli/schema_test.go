@@ -111,7 +111,7 @@ func TestTargetingCreateSchemaConstrainsRollingCaps(t *testing.T) {
 func TestFlowConfigSchemaDescribesCreateAndUpdateFields(t *testing.T) {
 	root := NewRootCmd("test")
 	for path, wants := range map[string][]string{
-		"flows create": {"display_name", "web-funnel", "steps", "initial_step_id"},
+		"flows create": {"display_name", "paywall", "web-funnel", "steps", "initial_step_id"},
 		"flows update": {"revision", "updated_steps", "deleted_step_ids", "initial_step_id"},
 	} {
 		data, err := json.Marshal(commandSchema(findCommand(t, root, path))["config_fields"])

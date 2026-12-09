@@ -189,6 +189,27 @@ func TestFlowCreateAndDuplicateRemainUnpublished(t *testing.T) {
 	}
 }
 
+func TestFlowCreateRequiresType(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+	}))
+	defer server.Close()
+	dir := t.TempDir()
+	for name, config := range map[string]string{
+		"missing": `{"display_name":"x"}`,
+		"unknown": `{"display_name":"x","type":"funnel"}`,
+	} {
+		path := filepath.Join(dir, name+".json")
+		if err := os.WriteFile(path, []byte(config), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		_, _, err := runProjectSetupCommand(t, server.URL, "flows", "create", "--config", path, "--no-input")
+		if err == nil || !strings.Contains(err.Error(), "type is required") {
+			t.Fatalf("%s: err = %v", name, err)
+		}
+	}
+}
+
 func TestFlowWritesPrintOnlyIDAndRevisionInHumanMode(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, `{"id":"wf_copy","name":"Verbose name","revision":3,"published_at":null}`)
