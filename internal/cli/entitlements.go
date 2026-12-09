@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/charmbracelet/huh"
@@ -500,7 +501,10 @@ func entitlementToItem(ctx context.Context, client *api.Client, projectID string
 // IDs — agents burned cycles on "Could not find entitlement 'pro'".
 func resolveEntitlementRef(ctx context.Context, client *api.Client, projectID, ref string) (string, error) {
 	page, err := client.Entitlements.List(ctx, projectID, api.ListOptions{All: true})
-	if err != nil {
+	switch {
+	case errors.Is(err, api.ErrTooManyItems):
+		return "", fmt.Errorf("entitlement %q was not found among the first 10,000 entitlements; pass the entitlement ID (entl…) instead", ref)
+	case err != nil:
 		return ref, nil // let the original call surface the real error
 	}
 	for _, e := range page.Items {
