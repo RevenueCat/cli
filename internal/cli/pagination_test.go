@@ -114,7 +114,11 @@ func TestListRenderersBindListFlags(t *testing.T) {
 			calls := map[string]bool{}
 			ast.Inspect(fn.Body, func(n ast.Node) bool {
 				if call, ok := n.(*ast.CallExpr); ok {
-					if id, ok := call.Fun.(*ast.Ident); ok {
+					fun := call.Fun
+					if ix, ok := fun.(*ast.IndexExpr); ok { // renderList[T](...)
+						fun = ix.X
+					}
+					if id, ok := fun.(*ast.Ident); ok {
 						calls[id.Name] = true
 					}
 				}
