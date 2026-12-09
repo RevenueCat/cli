@@ -168,6 +168,7 @@ Agent-friendly entrypoints:
 		{newWebhooksCmd(), "integrations"},
 		{newPaywallsCmd(), "design"},
 		{newFlowsCmd(), "design"},
+		{newCustomerCenterCmd(), "design"},
 		{newMediaAssetsCmd(), "design"},
 		{newFontsCmd(), "design"},
 		{newChartsCmd(), "revenue"},
