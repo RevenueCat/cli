@@ -89,6 +89,30 @@ func TestDesignSystemBoundaries(t *testing.T) {
 			},
 			useThis: "use rt.CanPrompt() instead of hand-rolling the --json/--no-input/TTY check",
 		},
+		{
+			name:   "API lists render only through renderList",
+			needle: "RenderTable(",
+			roots:  []string{"internal/output"},
+			allow: map[string]string{
+				"pagination.go":      "renderList itself",
+				"apps.go":            "API keys table, not a list endpoint",
+				"charts.go":          "chart data, not a list endpoint",
+				"metrics.go":         "overview metrics, not a list endpoint",
+				"experiments.go":     "experiment results tables",
+				"flows_authoring.go": "flow validation issues",
+				"packages.go":        "joins every offering's packages and reads all on purpose",
+				"products.go":        "prices of one product",
+				"products_store.go":  "result of one store-state plan",
+				"profiles.go":        "local profiles, no API",
+			},
+			useThis: "render API list pages with renderList so --limit/--cursor and pagination apply",
+		},
+		{
+			name:    "list endpoints only through the paging helper",
+			needle:  "client.List",
+			roots:   []string{"internal/api"},
+			useThis: "call the service's List method (e.g. client.Flows.List) so listPages handles --limit/--cursor",
+		},
 	}
 
 	repoRoot := filepath.Join("..", "..")
