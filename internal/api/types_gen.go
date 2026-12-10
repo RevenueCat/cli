@@ -11612,7 +11612,7 @@ type CustomerCenterChangePlansGroup struct {
 	// GroupName The subscription group name.
 	GroupName string `json:"group_name"`
 
-	// Products The products in the group, and whether customers can change to each.
+	// Products The products in the group, and whether customers can change to each. At least 2 must be selected: with fewer, iOS offers the whole App Store subscription group, so leave the group out instead.
 	Products []CustomerCenterChangePlansProduct `json:"products"`
 }
 
@@ -11767,16 +11767,10 @@ type CustomerCenterLocalization struct {
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
-// CustomerCenterLocalizationUpdate Sent whole, like any other section, except `localized_strings`: it is merged into the stored strings rather than replacing them. Each locale you send is set, and keys and locales you omit are left unchanged, so `{}` changes no strings. A null locale removes that translation, and customers in that locale then see the default locale, even for a built-in string. A null key removes the string; this fails if a path, survey or offer still uses it. For a built-in string that nothing uses, its default text returns in every locale.
+// CustomerCenterLocalizationUpdate Merged into the stored strings rather than replacing them. The default and supported locales can't be changed here. Each locale you send is set, and keys and locales you omit are left unchanged, so `{}` changes no strings. A null locale removes that translation, and customers in that locale then see the default locale, even for a built-in string. A null key removes the string; this fails if a path, survey or offer still uses it. For a built-in string that nothing uses, its default text returns in every locale.
 type CustomerCenterLocalizationUpdate struct {
-	// Default The default locale. Every string must have text in it, so it is a built-in locale unless you translate every built-in string too.
-	Default string `json:"default"`
-
 	// LocalizedStrings Text to set, keyed by string key, then by locale. Keys and text are 1 to 255 characters.
 	LocalizedStrings map[string]*map[string]*string `json:"localized_strings"`
-
-	// Supported Locales you add to the built-in ones. The built-in locales are always included and can't be removed, so leaving one out has no effect. Locales you added before and leave out are removed.
-	Supported []string `json:"supported"`
 }
 
 // CustomerCenterManagementPath An action listed on the `MANAGEMENT` screen. `type` decides which fields apply.
@@ -11786,9 +11780,6 @@ type CustomerCenterManagementPath struct {
 
 // CustomerCenterManagementScreen The screen for customers with an active subscription.
 type CustomerCenterManagementScreen struct {
-	// Offering An offering to show on the screen, if any.
-	Offering *CustomerCenterScreenOffering `json:"offering,omitempty"`
-
 	// Paths The actions listed on the screen, in order.
 	Paths []CustomerCenterManagementPath `json:"paths"`
 
@@ -11941,9 +11932,6 @@ type CustomerCenterRefundRequestPathType string
 
 // CustomerCenterScreenOffering defines model for CustomerCenterScreenOffering.
 type CustomerCenterScreenOffering struct {
-	// ButtonText Text of the button that opens the offering.
-	ButtonText *string `json:"button_text,omitempty"`
-
 	// OfferingID The offering to show. Required for `SPECIFIC`; not allowed for `CURRENT`.
 	OfferingID *string `json:"offering_id,omitempty"`
 
@@ -17002,7 +16990,7 @@ type UpdateProjectCustomerCenterRequest struct {
 	// ChangePlans App Store subscription groups for changing plans. Replaces all groups.
 	ChangePlans *[]CustomerCenterChangePlansGroup `json:"change_plans,omitempty"`
 
-	// Localization Sent whole, like any other section, except `localized_strings`: it is merged into the stored strings rather than replacing them. Each locale you send is set, and keys and locales you omit are left unchanged, so `{}` changes no strings. A null locale removes that translation, and customers in that locale then see the default locale, even for a built-in string. A null key removes the string; this fails if a path, survey or offer still uses it. For a built-in string that nothing uses, its default text returns in every locale.
+	// Localization Merged into the stored strings rather than replacing them. The default and supported locales can't be changed here. Each locale you send is set, and keys and locales you omit are left unchanged, so `{}` changes no strings. A null locale removes that translation, and customers in that locale then see the default locale, even for a built-in string. A null key removes the string; this fails if a path, survey or offer still uses it. For a built-in string that nothing uses, its default text returns in every locale.
 	Localization *CustomerCenterLocalizationUpdate `json:"localization,omitempty"`
 
 	// PromotionalOffers Promotional offers keyed by offer key. Replaces all promotional offers.

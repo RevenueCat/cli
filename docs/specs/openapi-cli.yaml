@@ -1319,10 +1319,6 @@ paths:
               Translate a string:
                 value:
                   localization:
-                    default: en
-                    supported:
-                    - en
-                    - fr
                     localized_strings:
                       path_cancel:
                         fr: Annuler l'abonnement
@@ -10769,12 +10765,15 @@ components:
           type: string
           example: Premium
         products:
-          description: The products in the group, and whether customers can change
-            to each.
+          description: 'The products in the group, and whether customers can change
+            to each. At least 2 must be selected: with fewer, iOS offers the whole
+            App Store subscription group, so leave the group out instead.'
           type: array
           items:
             $ref: '#/components/schemas/CustomerCenterChangePlansProduct'
           example:
+          - product_id: premium_monthly
+            selected: true
           - product_id: premium_annual
             selected: true
     CustomerCenterChangePlansPath:
@@ -11070,37 +11069,16 @@ components:
     CustomerCenterLocalizationUpdate:
       type: object
       additionalProperties: false
-      description: 'Sent whole, like any other section, except `localized_strings`:
-        it is merged into the stored strings rather than replacing them. Each locale
-        you send is set, and keys and locales you omit are left unchanged, so `{}`
-        changes no strings. A null locale removes that translation, and customers
-        in that locale then see the default locale, even for a built-in string. A
-        null key removes the string; this fails if a path, survey or offer still uses
-        it. For a built-in string that nothing uses, its default text returns in every
-        locale.'
+      description: Merged into the stored strings rather than replacing them. The
+        default and supported locales can't be changed here. Each locale you send
+        is set, and keys and locales you omit are left unchanged, so `{}` changes
+        no strings. A null locale removes that translation, and customers in that
+        locale then see the default locale, even for a built-in string. A null key
+        removes the string; this fails if a path, survey or offer still uses it. For
+        a built-in string that nothing uses, its default text returns in every locale.
       required:
-      - default
-      - supported
       - localized_strings
       properties:
-        default:
-          description: The default locale. Every string must have text in it, so it
-            is a built-in locale unless you translate every built-in string too.
-          type: string
-          pattern: ^[a-zA-Z]{2,3}(_[a-zA-Z]{2,4})?$
-          example: en
-        supported:
-          description: Locales you add to the built-in ones. The built-in locales
-            are always included and can't be removed, so leaving one out has no effect.
-            Locales you added before and leave out are removed.
-          type: array
-          minItems: 1
-          items:
-            type: string
-            pattern: ^[a-zA-Z]{2,3}(_[a-zA-Z]{2,4})?$
-          example:
-          - en
-          - fr
         localized_strings:
           description: Text to set, keyed by string key, then by locale. Keys and
             text are 1 to 255 characters.
@@ -11167,11 +11145,6 @@ components:
           items:
             $ref: '#/components/schemas/CustomerCenterManagementPath'
           example: []
-        offering:
-          description: An offering to show on the screen, if any.
-          anyOf:
-          - $ref: '#/components/schemas/CustomerCenterScreenOffering'
-          - type: 'null'
     CustomerCenterMissingPurchasePath:
       type: object
       additionalProperties: false
@@ -11438,14 +11411,6 @@ components:
           minLength: 1
           maxLength: 255
           example: ofrnge1a2b3c4d5
-        button_text:
-          description: Text of the button that opens the offering.
-          type:
-          - string
-          - 'null'
-          minLength: 1
-          maxLength: 200
-          example: See plans
     CustomerCenterScreens:
       type: object
       additionalProperties: false
