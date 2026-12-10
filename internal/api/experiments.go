@@ -263,7 +263,7 @@ type ExperimentCreate struct {
 	Placements                 json.RawMessage `json:"placements,omitempty"`
 	Notes                      *string         `json:"notes,omitempty"`
 	ExperimentType             *string         `json:"experiment_type,omitempty"`
-	PrimaryMetric              *string         `json:"primary_metric,omitempty"`
+	PrimaryMetric              string          `json:"primary_metric"`
 	SecondaryMetrics           []string        `json:"secondary_metrics,omitempty"`
 	EnrollmentMode             *string         `json:"enrollment_mode,omitempty"`
 	ExperimentDurationSettings json.RawMessage `json:"experiment_duration_settings,omitempty"`
