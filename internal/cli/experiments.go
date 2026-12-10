@@ -384,11 +384,6 @@ func renderExperimentResults(rt *Runtime, experimentID string, results *api.Expe
 			return err
 		}
 	}
-	if results.PredictedLTV != nil {
-		winner := experimentResultVariantLabel(results.PredictedLTV.PredictedWinnerVariant, control)
-		rt.Out.Field("Predicted winner", winner)
-		rt.Out.Field("Confidence", fmt.Sprintf("%d%%", results.PredictedLTV.Confidence))
-	}
 	if iteration := results.Iteration; iteration != nil {
 		switch {
 		case !iteration.IsCurrent:
