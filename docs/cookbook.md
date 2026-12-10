@@ -171,8 +171,8 @@ $ rc entitlements show entl_nope --json
 }
 ```
 
-API errors also have `http_status`. When the API names the field it refused,
-as a `parameter_error` does, the error also has `param` (for example
+API errors also have `http_status`. A `parameter_error` can include `param`
+to name the request field the API refused (for example
 `"param": "offering_b_id"`).
 
 Exit code reference: `0` success, `1` generic, `2` usage, `4` unauthorized,

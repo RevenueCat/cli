@@ -22,7 +22,7 @@ import (
 //	  "object": "error"
 //	}
 //
-// A parameter_error also has "param", the request field the API refused.
+// A parameter_error can include "param" to name the request field the API refused.
 //
 // CLI exit codes are mapped from Type in internal/cli/runtime.go.
 type APIError struct {
