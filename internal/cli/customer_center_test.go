@@ -79,3 +79,24 @@ func TestCustomerCenterUpdateSendsNullDeletes(t *testing.T) {
 		t.Fatalf("null deletes not sent: %s", sent)
 	}
 }
+
+func TestCustomerCenterUpdateRejectsMissingRequiredKey(t *testing.T) {
+	requests := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests++
+		_, _ = io.WriteString(w, `{"object":"customer_center"}`)
+	}))
+	defer server.Close()
+
+	path := filepath.Join(t.TempDir(), "customer-center.json")
+	if err := os.WriteFile(path, []byte(`{"support":{"display_purchase_history_link":true}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, _, err := runProjectSetupCommand(t, server.URL, "customer-center", "update", "--config", path, "--no-input", "--yes")
+	if err == nil || !strings.Contains(err.Error(), "email") {
+		t.Fatalf("expected a missing email error, got %v", err)
+	}
+	if requests != 0 {
+		t.Fatalf("sent %d requests for an invalid config", requests)
+	}
+}

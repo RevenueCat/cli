@@ -85,14 +85,13 @@ Saves go live in apps straight away, so it asks first; pass --yes to skip that.
 The config is checked against the fields this version of rc knows. A field it
 doesn't know is an error, not dropped: check the spelling, or update rc if the
 field is new in the API. Screen paths are sent as written. A required field
-left out of a section (support.email, say) is sent empty or null rather
-than rejected, so keep every field that show returns.`,
+left out of a section (support.email, say) is an error, and nothing is sent.`,
 		Example: `  rc customer-center show --json | jq '.data | del(.object)' > customer-center.json
   rc customer-center update --config customer-center.json
   rc customer-center show --json | jq '{support: (.data.support | .email = "help@example.com")}' | rc customer-center update --config - --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			var body api.UpdateProjectCustomerCenterRequest
-			if err := readJSONConfigWithLimit(config, &body, maxCustomerCenterConfigBytes); err != nil {
+			if err := readJSONConfigForRequest(config, &body, maxCustomerCenterConfigBytes); err != nil {
 				return err
 			}
 			rt, client, projectID, err := customerCenterTarget(cmd)
