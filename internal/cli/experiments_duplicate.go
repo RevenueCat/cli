@@ -20,6 +20,9 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 		Example: "  rc experiments duplicate exp123 --name 'New paywall test'\n  rc experiments duplicate exp123 --primary-metric initial_conversion_rate",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if cmd.Flags().Changed("primary-metric") && primaryMetric == "" {
+				return fmt.Errorf("--primary-metric cannot be empty")
+			}
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -50,9 +53,6 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 				body.DisplayName = name
 			}
 			if cmd.Flags().Changed("primary-metric") {
-				if primaryMetric == "" {
-					return fmt.Errorf("--primary-metric cannot be empty")
-				}
 				body.PrimaryMetric = primaryMetric
 			}
 			if body.PrimaryMetric == "" {
@@ -66,7 +66,7 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 			// The dashboard draws a results section per metric, so a newly chosen
 			// primary metric would show twice if it stayed a secondary metric too.
 			if body.PrimaryMetric != derefStr(source.PrimaryMetric) {
-				body.SecondaryMetrics = slices.DeleteFunc(slices.Clone(body.SecondaryMetrics), func(metric string) bool {
+				body.SecondaryMetrics = slices.DeleteFunc(body.SecondaryMetrics, func(metric string) bool {
 					return metric == body.PrimaryMetric
 				})
 			}

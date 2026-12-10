@@ -751,7 +751,7 @@ func TestExperimentDuplicateRejectsEmptyPrimaryMetricFlag(t *testing.T) {
 	t.Cleanup(srv.Close)
 	t.Setenv("RC_BASE_URL", srv.URL)
 	_, _, err := runAgentCmd(t, "experiments", "duplicate", "exp1", "--primary-metric", "", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input")
-	if err == nil || !strings.Contains(err.Error(), "--primary-metric cannot be empty") || requests > 1 {
+	if err == nil || !strings.Contains(err.Error(), "--primary-metric cannot be empty") || requests != 0 {
 		t.Fatalf("err=%v requests=%d", err, requests)
 	}
 }
