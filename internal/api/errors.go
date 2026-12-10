@@ -40,15 +40,19 @@ type APIError struct {
 }
 
 // Error reads like "parameter_error (HTTP 422, param: offering_b_id): message".
+// An error the CLI makes itself has no HTTP status, so it shows none.
 func (e *APIError) Error() string {
-	detail := fmt.Sprintf("HTTP %d", e.Status)
+	var details []string
+	if e.Status != 0 {
+		details = append(details, fmt.Sprintf("HTTP %d", e.Status))
+	}
 	if e.Param != "" {
-		detail += ", param: " + e.Param
+		details = append(details, "param: "+e.Param)
 	}
-	if e.Type != "" {
-		return fmt.Sprintf("%s (%s): %s", e.Type, detail, e.Message)
+	if len(details) == 0 {
+		return fmt.Sprintf("%s: %s", e.Type, e.Message)
 	}
-	return fmt.Sprintf("%s: %s", detail, e.Message)
+	return fmt.Sprintf("%s (%s): %s", e.Type, strings.Join(details, ", "), e.Message)
 }
 
 func parseError(resp *http.Response) error {
