@@ -78,13 +78,13 @@ func duplicateExperimentConfig(source *api.Experiment) (api.ExperimentCreate, er
 	if offeringIDs["a"] == "" || offeringIDs["b"] == "" || source.EnrollmentPercent == nil {
 		return api.ExperimentCreate{}, fmt.Errorf("experiment %s lacks configuration needed to duplicate it", source.ID)
 	}
-	primaryMetric := derefStr(source.PrimaryMetric)
-	if primaryMetric == "" {
-		return api.ExperimentCreate{}, fmt.Errorf("experiment %s has no primary_metric, which a new experiment requires; create the copy with rc experiments create --primary-metric", source.ID)
-	}
 	// Copying without the conditions would silently widen the copy to every customer.
 	if len(source.TargetingConditions) > 0 && source.AudienceID == nil {
 		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets with conditions, which can no longer be copied; create an audience and pass its audience_id to rc experiments create --config", source.ID)
+	}
+	primaryMetric := derefStr(source.PrimaryMetric)
+	if primaryMetric == "" {
+		return api.ExperimentCreate{}, fmt.Errorf("experiment %s has no primary_metric, which a new experiment requires; create the copy with rc experiments create --config and set primary_metric", source.ID)
 	}
 	body := api.ExperimentCreate{
 		DisplayName:          "Copy of " + source.DisplayName,
