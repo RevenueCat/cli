@@ -22,12 +22,15 @@ import (
 //	  "object": "error"
 //	}
 //
+// A parameter_error also has "param", the request field the API refused.
+//
 // CLI exit codes are mapped from Type in internal/cli/runtime.go.
 type APIError struct {
 	Status            int    `json:"-"`
 	Type              string `json:"type"`
 	Message           string `json:"message"`
 	DocURL            string `json:"doc_url,omitempty"`
+	Param             string `json:"param,omitempty"`
 	Retryable         bool   `json:"retryable,omitempty"`
 	RequestID         string `json:"-"`                     // X-Request-Id header, not in body
 	RetryAfterSeconds int    `json:"retry_after,omitempty"` // Retry-After header on 429
@@ -36,11 +39,16 @@ type APIError struct {
 	CredentialSource string `json:"-"`
 }
 
+// Error reads like "parameter_error (HTTP 422, param: offering_b_id): message".
 func (e *APIError) Error() string {
-	if e.Type != "" {
-		return fmt.Sprintf("%s: %s", e.Type, e.Message)
+	detail := fmt.Sprintf("HTTP %d", e.Status)
+	if e.Param != "" {
+		detail += ", param: " + e.Param
 	}
-	return fmt.Sprintf("http %d: %s", e.Status, e.Message)
+	if e.Type != "" {
+		return fmt.Sprintf("%s (%s): %s", e.Type, detail, e.Message)
+	}
+	return fmt.Sprintf("%s: %s", detail, e.Message)
 }
 
 func parseError(resp *http.Response) error {
