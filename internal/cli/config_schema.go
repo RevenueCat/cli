@@ -74,18 +74,7 @@ func targetingConfigFields(create bool) map[string]any {
 		fields["rule_type"] = configEnum("Rule type; defaults to legacy", "legacy", "checkpoint")
 		fields["id"] = configField("string", "Optional custom ID for a legacy rule")
 		fields["flow_id"] = configField("string", "Flow ID served by a checkpoint rule")
-		fields["frequency_cap"] = map[string]any{
-			"type": "array", "minItems": 1, "maxItems": 1,
-			"description": "Checkpoint rules only. State defaults to inactive. Active and scheduled creates require confirmation. Scheduled creates require schedule.start_date. The --state flag overrides the config value. Omit frequency_cap to create an uncapped rule.",
-			"items": map[string]any{
-				"type": "object", "required": []string{"max", "mode", "window_seconds"}, "additionalProperties": false,
-				"properties": map[string]any{
-					"max":            map[string]any{"type": "integer", "minimum": 1, "description": "Maximum deliveries per rolling window."},
-					"mode":           configEnum("Rolling window.", "period"),
-					"window_seconds": map[string]any{"type": "integer", "minimum": 60, "multipleOf": 60, "examples": []int{86400}},
-				},
-			},
-		}
+		fields["frequency_cap"] = targetingFrequencyCapSchema(false)
 		fields["checkpoints"] = map[string]any{"type": "array", "minItems": 1, "maxItems": 1, "description": "Exactly one checkpoint for a checkpoint rule", "items": map[string]any{
 			"type": "object", "required": []string{"checkpoint_id"}, "properties": map[string]any{
 				"checkpoint_id": configField("string", "Checkpoint ID"),
@@ -123,6 +112,7 @@ func targetingConfigFields(create bool) map[string]any {
 	}
 	schedule["type"] = []string{"object", "null"}
 	schedule["description"] = "Omit to keep the current schedule. Set null to remove it, or provide UTC timestamps. Offering rules require start_date and state active to serve later; checkpoint rules allow an omitted start_date unless state is scheduled."
+	fields["frequency_cap"] = targetingFrequencyCapSchema(true)
 	fields["flow_id"] = configField("string", "Flow ID served by a checkpoint rule; checkpoint-only")
 	fields["checkpoints"] = map[string]any{
 		"type": "array", "minItems": 1, "maxItems": 1,
@@ -134,8 +124,28 @@ func targetingConfigFields(create bool) map[string]any {
 	}
 	return map[string]any{
 		"type": "object", "properties": fields,
-		"description": "Partial update. Active or scheduled rules require confirmation. Checkpoint rules accept state, display_name, audience_id (non-null), flow_id, checkpoints, and schedule; Offering fields and position are legacy-only.",
+		"description": "Partial update. Active or scheduled rules require confirmation. Checkpoint rules accept state, display_name, audience_id (non-null), flow_id, checkpoints, schedule, and frequency_cap; Offering fields and position are legacy-only.",
 	}
+}
+
+func targetingFrequencyCapSchema(update bool) map[string]any {
+	field := map[string]any{
+		"type": "array", "minItems": 1, "maxItems": 1,
+		"description": "Checkpoint rules only. State defaults to inactive. Active and scheduled creates require confirmation. Scheduled creates require schedule.start_date. The --state flag overrides the config value. Omit frequency_cap to create an uncapped rule.",
+		"items": map[string]any{
+			"type": "object", "required": []string{"max", "mode", "window_seconds"}, "additionalProperties": false,
+			"properties": map[string]any{
+				"max":            map[string]any{"type": "integer", "minimum": 1, "description": "Maximum deliveries per rolling window."},
+				"mode":           configEnum("Rolling window.", "period"),
+				"window_seconds": map[string]any{"type": "integer", "minimum": 60, "multipleOf": 60, "examples": []int{86400}},
+			},
+		},
+	}
+	if update {
+		field["type"] = []string{"array", "null"}
+		field["description"] = "Checkpoint rules only. Omit to keep the current cap, set null to clear it, or provide one rolling cap to replace it. Publish or discard a conflicting Dashboard draft first."
+	}
+	return field
 }
 
 func configField(kind, description string) map[string]any {
