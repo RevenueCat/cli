@@ -83,9 +83,6 @@ func newExperimentsCreateCmd() *cobra.Command {
 				if body.DisplayName == "" {
 					form.Field(huh.NewInput().Title("Experiment name").Value(&body.DisplayName).Validate(tui.Required("name")))
 				}
-				if body.PrimaryMetric == "" {
-					form.Field(huh.NewSelect[string]().Title("Primary metric").Options(huh.NewOptions(experimentPrimaryMetrics...)...).Value(&body.PrimaryMetric))
-				}
 				if body.EnrollmentPercentage == 0 {
 					percent := "50"
 					form.Field(huh.NewInput().Title("Enrollment percentage (1–100)").Value(&percent))
@@ -98,6 +95,15 @@ func newExperimentsCreateCmd() *cobra.Command {
 					}
 				} else if err := form.Run(); err != nil {
 					return err
+				}
+				if body.PrimaryMetric == "" {
+					choices := make([]Choice[string], len(experimentPrimaryMetrics))
+					for i, metric := range experimentPrimaryMetrics {
+						choices[i] = Choice[string]{Value: metric, Label: metric, Flag: "--primary-metric " + metric}
+					}
+					if body.PrimaryMetric, err = decide(rt, "Primary metric", nil, choices); err != nil {
+						return err
+					}
 				}
 				if body.OfferingAID == "" || body.OfferingBID == "" {
 					client, err := rt.API()
