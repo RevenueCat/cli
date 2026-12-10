@@ -95,12 +95,18 @@ func newFlowsEditCmd() *cobra.Command {
 	}
 	cmd := &cobra.Command{
 		Use:   "edit [flow-id] [--step-ids <step-id>[,<step-id>...]]",
-		Short: "Edit Flows and screens from a prompt using RevenueCat's AI Editor",
-		Long: `Applies a natural-language edit to screen steps of a Flow and saves the
-result onto the Flow draft (revision-guarded). The editor sees the whole Flow
-but is scoped to --step-ids (comma-separated or repeated); it may also adjust
-other screens, which are reported as "also changed". Omit --step-ids to edit
-the whole Flow. Find step ids with rc flows show.
+		Short: "Edit a Flow's screens and how they connect from a prompt using RevenueCat's AI Editor",
+		Long: `Applies a natural-language edit to a Flow and saves the result onto the
+Flow draft (revision-guarded). It edits the screens (design, copy and images)
+and how they connect: where each button leads, the order of the screens, and
+adding or removing screens. The editor sees the whole Flow but is scoped to
+--step-ids (comma-separated or repeated); it may also adjust other screens,
+which are reported as "also changed". Omit --step-ids when the request is
+about the whole Flow. Find step ids with rc flows show.
+
+To design a Flow from scratch, create an empty one with rc flows create (only
+display_name and type) and run this command without --step-ids: the editor
+starts from a blank screen and adds the rest.
 
 The editor can also generate images for a screen when the prompt asks for it;
 image-generation edits can take several minutes.
@@ -109,7 +115,8 @@ Each Flow keeps one editor session in the CLI data dir. --step-ids only scopes
 a single run, so you can edit some steps, check them, then continue on other
 steps (or the whole Flow) and the earlier instructions are remembered. See rc paywalls edit --help for
 prompting guidance.`,
-		Example: `  rc flows edit wf_abc --step-ids welcome --prompt "Bolder CTA, keep the layout"
+		Example: `  rc flows edit wf_abc --prompt "Three onboarding screens, then the purchase screen"
+  rc flows edit wf_abc --step-ids welcome --prompt "Bolder CTA, keep the layout"
   rc flows edit wf_abc --step-ids welcome,pricing --prompt "same button style on both"
   rc flows edit wf_abc --step-ids welcome --prompt "match this" --attachment DESIGN.md --image home.png`,
 		Args: cobra.MaximumNArgs(1),
@@ -136,12 +143,12 @@ prompting guidance.`,
 		},
 	}
 	addAIEditorFlags(cmd, &opts)
-	cmd.Flags().StringSliceVar(&stepIDs, "step-ids", nil, "screen steps to edit, comma-separated or repeated (default: the whole flow)")
+	cmd.Flags().StringSliceVar(&stepIDs, "step-ids", nil, "screens the request is about, comma-separated or repeated (default: the whole flow)")
 	return cmd
 }
 
-// runFlowEdit drives one AI Editor run against screen steps of a Flow and saves
-// the edited steps onto the Flow draft itself.
+// runFlowEdit drives one AI Editor run against a Flow and saves the result onto
+// the Flow draft itself.
 func runFlowEdit(ctx context.Context, rt *Runtime, client *api.Client, projectID string, opts paywallAIOptions, flowID string, stepIDs []string) error {
 	draft, err := client.Flows.Get(ctx, projectID, flowID, api.FlowExpandSteps)
 	if err != nil {

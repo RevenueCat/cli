@@ -14,11 +14,15 @@ func newFlowsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "flows",
 		Aliases: []string{"flow"},
-		// Hidden from --help until Checkpoint rules roll out.
+		// Hidden from --help until Checkpoint rules roll out and RevenueCat's AI Editor v3, behind rc flows edit, is open to public clients.
 		Annotations: map[string]string{annotationSurface: surfaceExperimental},
 		Short:       "Manage Flows (paywalls, web funnels, and multi-step experiences)",
-		Long: `A Flow is a paywall, web funnel, or other multi-step experience built in the
-RevenueCat dashboard. Checkpoint rules decide which Flow a customer sees.`,
+		Long: `A Flow is a multi-step experience built in RevenueCat.
+
+  paywall      Served through the Offering its fallback screen's paywall
+               belongs to; no targeting rule needed.
+  web-funnel   Runs on the web, on its own.
+  general      Shown at a Checkpoint through a Checkpoint rule (rc targeting).`,
 		Example: `  rc flows list
   rc flows list --type paywall`,
 	}

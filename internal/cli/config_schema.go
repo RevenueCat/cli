@@ -28,16 +28,16 @@ func flowConfigFields(create bool) map[string]any {
 	fields := map[string]any{
 		"display_name":            configField("string", "Flow name"),
 		"initial_step_id":         nullable("string", "Step ID the Flow starts at."),
-		"single_step_fallback_id": nullable("string", "Step ID used as the single-step fallback."),
+		"single_step_fallback_id": nullable("string", "Step ID used as the single-step fallback. A paywall Flow needs one to publish."),
 		"app_id":                  nullable("string", "ID of the app in the project the Flow is served under."),
 		"content_max_width":       map[string]any{"description": "Maximum content width. Null clears it."},
 		"metadata":                map[string]any{"type": []string{"object", "null"}, "description": "Only cookie_consent, dark_mode_enabled and safe_area_fallback_color; merged key by key, and a null value deletes that key."},
 		"custom_parameters":       map[string]any{"description": "Custom URL parameters keyed by ID, each {name, type}; replaces the whole map. Null clears it."},
 	}
 	if create {
-		fields["type"] = configEnum("Flow type; defaults to general", "web-funnel", "general")
+		fields["type"] = configEnum("Flow type", flowCreateTypes...)
 		fields["steps"] = map[string]any{"type": "object", "description": steps}
-		return map[string]any{"type": "object", "properties": fields, "required": []string{"display_name"}, "description": "Creates an unpublished draft."}
+		return map[string]any{"type": "object", "properties": fields, "required": []string{"display_name", "type"}, "description": "Creates an unpublished draft."}
 	}
 	fields["revision"] = map[string]any{"type": "integer", "description": "Current revision from flows export or flows show; a stale revision fails without saving."}
 	fields["updated_steps"] = map[string]any{"type": "object", "description": "Step patches keyed by step ID; omitted steps are preserved. " + steps}
