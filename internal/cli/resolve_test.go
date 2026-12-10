@@ -52,8 +52,11 @@ func TestTypedIDMapsEmptyInputToStandalone(t *testing.T) {
 func TestIDSelectNamesTheNounWhileFiltering(t *testing.T) {
 	var chosen string
 	opts := []huh.Option[string]{huh.NewOption("Default", "ofrng1"), huh.NewOption("Annual", "ofrng2")}
-	view := idSelect("treatment offering", opts, &chosen).View()
-	if !strings.Contains(view, "Select a treatment offering") {
+	sel := idSelect("treatment offering", opts, &chosen)
+	if !sel.GetFiltering() {
+		t.Fatal("picker does not open in filter mode")
+	}
+	if view := sel.View(); !strings.Contains(view, "Select a treatment offering") {
 		t.Errorf("view does not name the noun:\n%s", view)
 	}
 	if view := idSelect("offering", opts, &chosen).View(); !strings.Contains(view, "Select an offering") {
