@@ -30,13 +30,13 @@ func customerCenterConfigFields() map[string]any {
 		}
 		return field
 	}
-	return map[string]any{"type": "object", "additionalProperties": false, "description": "Send only the sections to change; sections left out are unchanged. Fields this version of rc doesn't know are rejected, not dropped; update rc if a field is new in the API. A required field left out of a section is sent empty or null, so keep every field rc customer-center show returns.", "properties": map[string]any{
+	return map[string]any{"type": "object", "additionalProperties": false, "description": "Send only the sections to change; sections left out are unchanged. Fields this version of rc doesn't know are rejected, not dropped; update rc if a field is new in the API. A required field left out of a section is an error, so keep every field rc customer-center show returns.", "properties": map[string]any{
 		"screens":            section("MANAGEMENT and NO_ACTIVE screens with their paths.", "MANAGEMENT", "NO_ACTIVE"),
 		"appearance":         section("Light and dark colors.", "light", "dark"),
 		"promotional_offers": section("Promotional offers keyed by offer key."),
 		"support":            section("Support email and support ticket settings.", "email"),
 		"change_plans":       map[string]any{"type": "array", "description": "App Store subscription groups for changing plans. Replaces the stored list."},
-		"localization":       map[string]any{"type": "object", "required": []string{"default", "supported", "localized_strings"}, "description": "All three keys are required. default replaces the stored value. supported is the full list of locales, as rc customer-center show returns it; built-in locales are always kept, and added locales left out are removed. localized_strings merges by key and locale: null removes a string or a translation, and {} changes no strings."},
+		"localization":       map[string]any{"type": "object", "required": []string{"localized_strings"}, "description": "Only localized_strings; the default and supported locales can't be changed, so drop them from what rc customer-center show returns. localized_strings merges by key and locale: null removes a string or a translation, and {} changes no strings."},
 	}}
 }
 

@@ -76,17 +76,17 @@ section sent replaces the stored one, except localization.localized_strings,
 which is merged by key and locale (null removes a key or a translation).
 Fields left out of a section take their default values. The
 whole configuration is validated, so a new path, survey option or offer needs
-its strings stored already or in the same config. localization.supported is
-the full list of locales, as show returns it: built-in locales are always
-kept, and an added locale left out is removed. To edit a section, start
-from the current one: rc customer-center show --json | jq '.data | del(.object)'.
+its strings stored already or in the same config. localization takes only
+localized_strings; the default and supported locales can't be changed. To
+edit a section, start from the current one:
+rc customer-center show --json | jq '.data | del(.object, .localization.default, .localization.supported)'.
 Saves go live in apps straight away, so it asks first; pass --yes to skip that.
 
 The config is checked against the fields this version of rc knows. A field it
 doesn't know is an error, not dropped: check the spelling, or update rc if the
 field is new in the API. Screen paths are sent as written. A required field
 left out of a section (support.email, say) is an error, and nothing is sent.`,
-		Example: `  rc customer-center show --json | jq '.data | del(.object)' > customer-center.json
+		Example: `  rc customer-center show --json | jq '.data | del(.object, .localization.default, .localization.supported)' > customer-center.json
   rc customer-center update --config customer-center.json
   rc customer-center show --json | jq '{support: (.data.support | .email = "help@example.com")}' | rc customer-center update --config - --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -155,7 +155,7 @@ func confirmCustomerCenterUpdate(rt *Runtime, projectID string, body api.UpdateP
 	}
 	notices := []string{"Fields left out of a replaced section take their default values."}
 	if body.Localization != nil {
-		notices = append(notices, "Strings you leave out stay as they are; added locales left out of localization.supported are removed.")
+		notices = append(notices, "Strings you leave out stay as they are.")
 	}
 	rt.Out.Notice(append(notices, "Saves go live in apps straight away.")...)
 	rt.Out.Plan([]string{"Save the Customer Center configuration"})
