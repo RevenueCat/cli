@@ -55,7 +55,7 @@ func TestAPIError_ShowsStatusAndParam(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
+	c := newClient(t, srv.URL)
 	_, _, err := c.Raw(context.Background(), http.MethodPost, "/projects/proj/experiments/exp1", []byte(`{}`))
 	var apiErr *api.APIError
 	if !errors.As(err, &apiErr) || apiErr.Param != "offering_b_id" {

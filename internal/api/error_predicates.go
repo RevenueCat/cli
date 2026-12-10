@@ -25,7 +25,8 @@ func IsAlreadyExists(err error) bool {
 	return ok && t == string(ErrorTypeResourceAlreadyExists)
 }
 
-// IsNotFound reports a 404 resource_missing.
+// IsNotFound reports a resource_missing error: a 404 from the API, or a
+// lookup the CLI could not match, which has no HTTP status.
 func IsNotFound(err error) bool {
 	t, ok := apiErrorType(err)
 	return ok && t == string(ErrorTypeResourceMissing)
