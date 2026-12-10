@@ -622,6 +622,14 @@ func TestExperimentCreateListsMissingFlags(t *testing.T) {
 	}
 }
 
+func TestExperimentCreateTreatsEmptyPrimaryMetricAsMissing(t *testing.T) {
+	_, _, err := runCmd(t, "experiments", "create", "--name", "Test", "--control", "ofrng_a", "--treatment", "ofrng_b", "--enrollment", "50", "--primary-metric", "",
+		"--project-id", "proj", "--api-key", "sk_test", "--no-input")
+	if err == nil || !strings.Contains(err.Error(), "pass --primary-metric or --config") {
+		t.Fatalf("err = %v, want missing --primary-metric", err)
+	}
+}
+
 func TestExperimentDuplicateCopiesConfigurationIntoDraft(t *testing.T) {
 	var posted map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

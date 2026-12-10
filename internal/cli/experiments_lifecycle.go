@@ -72,7 +72,7 @@ func newExperimentsCreateCmd() *cobra.Command {
 				if body.EnrollmentPercentage == 0 {
 					missing = append(missing, "--enrollment")
 				}
-				if body.PrimaryMetric == nil {
+				if body.PrimaryMetric == nil || *body.PrimaryMetric == "" {
 					missing = append(missing, "--primary-metric")
 				}
 				if len(missing) > 0 {
@@ -83,7 +83,7 @@ func newExperimentsCreateCmd() *cobra.Command {
 				if body.DisplayName == "" {
 					form.Field(huh.NewInput().Title("Experiment name").Value(&body.DisplayName).Validate(tui.Required("name")))
 				}
-				if body.PrimaryMetric == nil {
+				if body.PrimaryMetric == nil || *body.PrimaryMetric == "" {
 					body.PrimaryMetric = new(string)
 					form.Field(huh.NewSelect[string]().Title("Primary metric").Options(huh.NewOptions(experimentPrimaryMetrics...)...).Value(body.PrimaryMetric))
 				}
