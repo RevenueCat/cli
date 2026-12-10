@@ -101,7 +101,7 @@ func newExperimentsCreateCmd() *cobra.Command {
 					for i, metric := range experimentPrimaryMetrics {
 						choices[i] = Choice[string]{Value: metric, Label: metric, Flag: "--primary-metric " + metric}
 					}
-					if body.PrimaryMetric, err = decide(rt, "Primary metric", nil, choices); err != nil {
+					if body.PrimaryMetric, err = decide(rt, "Metric", nil, choices); err != nil {
 						return err
 					}
 				}
