@@ -78,7 +78,8 @@ func duplicateExperimentConfig(source *api.Experiment) (api.ExperimentCreate, er
 	if offeringIDs["a"] == "" || offeringIDs["b"] == "" || source.EnrollmentPercent == nil {
 		return api.ExperimentCreate{}, fmt.Errorf("experiment %s lacks configuration needed to duplicate it", source.ID)
 	}
-	if derefStr(source.PrimaryMetric) == "" {
+	primaryMetric := derefStr(source.PrimaryMetric)
+	if primaryMetric == "" {
 		return api.ExperimentCreate{}, fmt.Errorf("experiment %s has no primary_metric, which a new experiment requires; create the copy with rc experiments create --primary-metric", source.ID)
 	}
 	// Copying without the conditions would silently widen the copy to every customer.
@@ -92,7 +93,7 @@ func duplicateExperimentConfig(source *api.Experiment) (api.ExperimentCreate, er
 		OfferingBID:          offeringIDs["b"],
 		Notes:                source.Notes,
 		ExperimentType:       source.ExperimentType,
-		PrimaryMetric:        *source.PrimaryMetric,
+		PrimaryMetric:        primaryMetric,
 		SecondaryMetrics:     source.SecondaryMetrics,
 		EnrollmentMode:       source.EnrollmentMode,
 		AudienceID:           source.AudienceID,

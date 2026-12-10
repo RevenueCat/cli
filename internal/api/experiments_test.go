@@ -6,10 +6,32 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/revenuecat/cli/internal/api"
 )
+
+// ExperimentCreate is hand-written, so a field the spec makes required must be
+// added here too, or create requests leave it out.
+func TestExperimentCreateSendsEveryRequiredSpecField(t *testing.T) {
+	sent := map[string]bool{}
+	create := reflect.TypeOf(api.ExperimentCreate{})
+	for i := range create.NumField() {
+		tag := create.Field(i).Tag.Get("json")
+		if !strings.Contains(tag, ",omitempty") {
+			sent[strings.Split(tag, ",")[0]] = true
+		}
+	}
+	spec := reflect.TypeOf(api.CreateExperimentRequest{})
+	for i := range spec.NumField() {
+		tag := spec.Field(i).Tag.Get("json")
+		if name := strings.Split(tag, ",")[0]; !strings.Contains(tag, ",omitempty") && !sent[name] {
+			t.Errorf("API spec requires %q, but ExperimentCreate does not always send it", name)
+		}
+	}
+}
 
 func TestExperimentLifecycleRoutes(t *testing.T) {
 	requests := []string{}
