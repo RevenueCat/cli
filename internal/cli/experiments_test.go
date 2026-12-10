@@ -615,7 +615,7 @@ func TestExperimentCreateListsMissingFlags(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected missing input error")
 	}
-	for _, flag := range []string{"--name", "--control", "--treatment", "--enrollment"} {
+	for _, flag := range []string{"--name", "--control", "--treatment", "--enrollment", "--primary-metric"} {
 		if !strings.Contains(err.Error(), flag) {
 			t.Fatalf("missing %s from error: %v", flag, err)
 		}
@@ -788,8 +788,8 @@ func TestExperimentCreateAndApprovedUpdate(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("RC_BASE_URL", srv.URL)
-	_, _, err := runAgentCmd(t, "experiments", "create", "--name", "Test", "--control", "ofrng_a", "--treatment", "ofrng_b", "--enrollment", "50", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input")
-	if err != nil || created["enrollment_percentage"] != float64(50) {
+	_, _, err := runAgentCmd(t, "experiments", "create", "--name", "Test", "--control", "ofrng_a", "--treatment", "ofrng_b", "--enrollment", "50", "--primary-metric", "initial_conversion_rate", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input")
+	if err != nil || created["enrollment_percentage"] != float64(50) || created["primary_metric"] != "initial_conversion_rate" {
 		t.Fatalf("create failed: err=%v body=%v", err, created)
 	}
 	configPath := filepath.Join(t.TempDir(), "update.json")
@@ -957,7 +957,7 @@ func TestExperimentPlacementsRejectIgnoredFallbacksBeforeMutation(t *testing.T) 
 				config := `{"placements":` + placement + `}`
 				args := []string{"experiments", command}
 				if command == "create" {
-					args = append(args, "--name", "Test", "--control", "a", "--treatment", "b", "--enrollment", "50")
+					args = append(args, "--name", "Test", "--control", "a", "--treatment", "b", "--enrollment", "50", "--primary-metric", "initial_conversion_rate")
 				} else {
 					args = append(args, "exp1")
 				}
