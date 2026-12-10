@@ -68,7 +68,7 @@ func TestCustomerCenterUpdateSendsNullDeletes(t *testing.T) {
 	defer server.Close()
 
 	path := filepath.Join(t.TempDir(), "customer-center.json")
-	config := `{"localization":{"default":"en","supported":[],"localized_strings":{"gone":null,"title":{"fr":null}}}}`
+	config := `{"localization":{"localized_strings":{"gone":null,"title":{"fr":null}}}}`
 	if err := os.WriteFile(path, []byte(config), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -80,23 +80,32 @@ func TestCustomerCenterUpdateSendsNullDeletes(t *testing.T) {
 	}
 }
 
-func TestCustomerCenterUpdateRejectsMissingRequiredKey(t *testing.T) {
-	requests := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		requests++
-		_, _ = io.WriteString(w, `{"object":"customer_center"}`)
-	}))
-	defer server.Close()
+func TestCustomerCenterUpdateRejectsInvalidConfigBeforeSending(t *testing.T) {
+	for _, tc := range []struct {
+		name, config, want string
+	}{
+		{"missing required key", `{"support":{"display_purchase_history_link":true}}`, "email"},
+		{"read-only locale field", `{"localization":{"default":"en","localized_strings":{}}}`, "default"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			requests := 0
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				requests++
+				_, _ = io.WriteString(w, `{"object":"customer_center"}`)
+			}))
+			defer server.Close()
 
-	path := filepath.Join(t.TempDir(), "customer-center.json")
-	if err := os.WriteFile(path, []byte(`{"support":{"display_purchase_history_link":true}}`), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	_, _, err := runProjectSetupCommand(t, server.URL, "customer-center", "update", "--config", path, "--no-input", "--yes")
-	if err == nil || !strings.Contains(err.Error(), "email") {
-		t.Fatalf("expected a missing email error, got %v", err)
-	}
-	if requests != 0 {
-		t.Fatalf("sent %d requests for an invalid config", requests)
+			path := filepath.Join(t.TempDir(), "customer-center.json")
+			if err := os.WriteFile(path, []byte(tc.config), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			_, _, err := runProjectSetupCommand(t, server.URL, "customer-center", "update", "--config", path, "--no-input", "--yes")
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("expected an error naming %q, got %v", tc.want, err)
+			}
+			if requests != 0 {
+				t.Fatalf("sent %d requests for an invalid config", requests)
+			}
+		})
 	}
 }

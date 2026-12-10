@@ -16,7 +16,7 @@ func TestCheckRequiredKeys(t *testing.T) {
 		"null section is left to the API": {body: `{"support":null}`},
 		"missing required key":            {body: `{"support":{"should_warn_customer_to_update":true}}`, want: []string{"/support: missing property 'email'"}},
 		"missing nested section":          {body: `{"appearance":{"light":{}}}`, want: []string{"/appearance: missing property 'dark'"}},
-		"several problems at once":        {body: `{"support":{},"localization":{"localized_strings":{}}}`, want: []string{"/support: missing property 'email'", "/localization: missing properties 'default', 'supported'"}},
+		"several problems at once":        {body: `{"support":{},"appearance":{}}`, want: []string{"/support: missing property 'email'", "/appearance: missing properties 'dark', 'light'"}},
 		"not JSON":                        {body: `{"support":`, want: []string{"invalid config JSON"}},
 	} {
 		t.Run(name, func(t *testing.T) {
