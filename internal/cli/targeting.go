@@ -345,8 +345,12 @@ func validateTargetingCreateCap(body api.TargetingRuleCreate) error {
 			return fmt.Errorf("a scheduled rule requires schedule.start_date")
 		}
 	}
+	return validateTargetingRollingCap(body.FrequencyCap)
+}
+
+func validateTargetingRollingCap(raw json.RawMessage) error {
 	var caps []map[string]json.RawMessage
-	if err := json.Unmarshal(body.FrequencyCap, &caps); err != nil || len(caps) != 1 || caps[0] == nil {
+	if err := json.Unmarshal(raw, &caps); err != nil || len(caps) != 1 || caps[0] == nil {
 		return fmt.Errorf("frequency_cap must contain exactly one rolling cap")
 	}
 	cap := caps[0]
@@ -378,7 +382,7 @@ func newTargetingUpdateCmd() *cobra.Command {
 		Use:         "update [id]",
 		Annotations: requiresConfirmationWhen("Only when the rule is active or scheduled, or the update makes it so."),
 		Short:       "Update a targeting rule",
-		Long:        "Partially updates a targeting rule. Offering rules accept position, state, display_name, offering_id, audience_id, conditions, schedule, or placements. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. Run rc schema targeting update for config fields and accepted values. Active or scheduled rules, and transitions into those states, require confirmation. Checkpoint rules accept state, display_name, audience_id, flow_id, checkpoints, and schedule.",
+		Long:        "Partially updates a targeting rule. Offering rules accept position, state, display_name, offering_id, audience_id, conditions, schedule, or placements. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. Run rc schema targeting update for config fields and accepted values. Active or scheduled rules, and transitions into those states, require confirmation. Checkpoint targeting rules accept state, display_name, audience_id, flow_id, checkpoints, schedule, and frequency_cap. Omit frequency_cap to keep it, set null to clear it, or provide one rolling cap to replace it.",
 		Example: `  echo '{"state":"active","position":1}' | rc targeting update trle_123 --config - --yes --no-input
   echo '{"state":"active","schedule":{"start_date":"2030-12-01T00:00:00Z","end_date":"2030-12-31T23:59:59Z"}}' | rc targeting update trle_123 --config - --yes --no-input
   echo '{"flow_id":"wf_new","checkpoints":[{"checkpoint_id":"chkpt_new"}]}' | rc targeting update chkptrule_123 --config - --yes --no-input`,
@@ -476,7 +480,7 @@ func validTargetingUpdate(body api.TargetingRuleUpdate) error {
 	if len(body) == 0 {
 		return fmt.Errorf("config must contain at least one field")
 	}
-	allowed := map[string]bool{"position": true, "state": true, "display_name": true, "offering_id": true, "audience_id": true, "conditions": true, "schedule": true, "placements": true, "flow_id": true, "checkpoints": true}
+	allowed := map[string]bool{"position": true, "state": true, "display_name": true, "offering_id": true, "audience_id": true, "conditions": true, "schedule": true, "placements": true, "flow_id": true, "checkpoints": true, "frequency_cap": true}
 	for key := range body {
 		if !allowed[key] {
 			return fmt.Errorf("unknown targeting rule field %q", key)
@@ -487,7 +491,7 @@ func validTargetingUpdate(body api.TargetingRuleUpdate) error {
 
 func validTargetingUpdateForRule(ruleType string, body api.TargetingRuleUpdate) error {
 	if ruleType != "checkpoint" {
-		for _, field := range []string{"flow_id", "checkpoints"} {
+		for _, field := range []string{"flow_id", "checkpoints", "frequency_cap"} {
 			if _, ok := body[field]; ok {
 				return fmt.Errorf("%s can only be set on checkpoint rules", field)
 			}
@@ -497,6 +501,11 @@ func validTargetingUpdateForRule(ruleType string, body api.TargetingRuleUpdate) 
 	for _, field := range []string{"position", "offering_id", "conditions", "placements"} {
 		if _, ok := body[field]; ok {
 			return fmt.Errorf("%s cannot be set on checkpoint rules", field)
+		}
+	}
+	if cap, ok := body["frequency_cap"]; ok && string(cap) != "null" {
+		if err := validateTargetingRollingCap(cap); err != nil {
+			return err
 		}
 	}
 	if value, ok := body["audience_id"]; ok {

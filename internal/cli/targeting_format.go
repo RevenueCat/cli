@@ -125,6 +125,14 @@ func showTargetingUpdateChanges(rt *Runtime, changes api.TargetingRuleUpdate) er
 	}
 	sort.Strings(keys)
 	for _, key := range keys {
+		if key == "frequency_cap" {
+			value := "Clear"
+			if string(changes[key]) != "null" {
+				value = "Replace with " + targetingFrequencyCapSummary(changes[key])
+			}
+			rt.Out.Field("Change frequency cap", value)
+			continue
+		}
 		value, err := targetingConfigSummary(key, changes[key])
 		if err != nil {
 			return err

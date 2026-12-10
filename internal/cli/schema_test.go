@@ -54,6 +54,10 @@ func TestTargetingUpdateSchemaIncludesCheckpointFieldsAndLimits(t *testing.T) {
 	if fields["flow_id"] == nil {
 		t.Fatal("checkpoint Flow field is missing")
 	}
+	cap := fields["frequency_cap"].(map[string]any)
+	if !slices.Equal(cap["type"].([]string), []string{"array", "null"}) || cap["minItems"] != 1 || cap["maxItems"] != 1 || !strings.Contains(cap["description"].(string), "Omit") {
+		t.Fatalf("update cap constraints missing: %v", cap)
+	}
 	checkpoints := fields["checkpoints"].(map[string]any)
 	if checkpoints["minItems"] != 1 || checkpoints["maxItems"] != 1 || !strings.Contains(config["description"].(string), "audience_id (non-null)") {
 		t.Fatalf("checkpoint update constraints are missing: %v", config)
