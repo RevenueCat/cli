@@ -63,10 +63,13 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 					return err
 				}
 			}
-			// The dashboard draws a results section per metric, so a metric in both fields shows twice.
-			body.SecondaryMetrics = slices.DeleteFunc(slices.Clone(body.SecondaryMetrics), func(metric string) bool {
-				return metric == body.PrimaryMetric
-			})
+			// The dashboard draws a results section per metric, so a newly chosen
+			// primary metric would show twice if it stayed a secondary metric too.
+			if body.PrimaryMetric != derefStr(source.PrimaryMetric) {
+				body.SecondaryMetrics = slices.DeleteFunc(slices.Clone(body.SecondaryMetrics), func(metric string) bool {
+					return metric == body.PrimaryMetric
+				})
+			}
 			copy, err := client.Experiments.Create(cmd.Context(), projectID, body)
 			if err != nil {
 				return err
@@ -77,7 +80,7 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&name, "name", "", "name for the new draft (default: Copy of <source name>)")
-	addPrimaryMetricFlag(cmd, &primaryMetric, "primary metric for the new draft (default: the source's primary metric)")
+	addPrimaryMetricFlag(cmd, &primaryMetric, "primary metric for the new draft (default: the source's primary metric); rc schema experiments create lists all values")
 	return cmd
 }
 
