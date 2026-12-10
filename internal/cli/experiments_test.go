@@ -688,6 +688,56 @@ func TestExperimentDuplicateWithoutPlacementsSendsNone(t *testing.T) {
 	}
 }
 
+func TestExperimentDuplicatePrimaryMetricFlag(t *testing.T) {
+	for name, tc := range map[string]struct{ sourceMetric, flag, want string }{
+		"fills a source with none":     {sourceMetric: `null`, flag: "trials_started", want: "trials_started"},
+		"replaces the source's metric": {sourceMetric: `"initial_conversion_rate"`, flag: "trials_started", want: "trials_started"},
+		"keeps the source's metric":    {sourceMetric: `"initial_conversion_rate"`, want: "initial_conversion_rate"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var posted map[string]any
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				if r.Method == http.MethodGet {
+					_, _ = io.WriteString(w, `{"id":"exp1","display_name":"Original","status":"stopped","enrollment_percentage":40,"primary_metric":`+tc.sourceMetric+`,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}]}`)
+					return
+				}
+				if err := json.NewDecoder(r.Body).Decode(&posted); err != nil {
+					t.Error(err)
+				}
+				_, _ = io.WriteString(w, `{"id":"exp2","display_name":"Copy of Original","status":"draft"}`)
+			}))
+			t.Cleanup(srv.Close)
+			t.Setenv("RC_BASE_URL", srv.URL)
+			args := []string{"experiments", "duplicate", "exp1", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input"}
+			if tc.flag != "" {
+				args = append(args, "--primary-metric", tc.flag)
+			}
+			if _, _, err := runAgentCmd(t, args...); err != nil {
+				t.Fatal(err)
+			}
+			if posted["primary_metric"] != tc.want {
+				t.Fatalf("primary_metric = %v, want %s", posted["primary_metric"], tc.want)
+			}
+		})
+	}
+}
+
+func TestExperimentDuplicateRejectsEmptyPrimaryMetricFlag(t *testing.T) {
+	requests := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests++
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"id":"exp1","display_name":"Original","status":"stopped","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}]}`)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("RC_BASE_URL", srv.URL)
+	_, _, err := runAgentCmd(t, "experiments", "duplicate", "exp1", "--primary-metric", "", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input")
+	if err == nil || !strings.Contains(err.Error(), "--primary-metric cannot be empty") || requests > 1 {
+		t.Fatalf("err=%v requests=%d", err, requests)
+	}
+}
+
 func TestExperimentDuplicateRejectsMoreThanFourVariants(t *testing.T) {
 	mutations := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -925,7 +975,7 @@ func TestExperimentDuplicateRejectsSourceBeforeWriting(t *testing.T) {
 		},
 		"no primary metric": {
 			source: `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}]}`,
-			want:   "primary_metric",
+			want:   "pass --primary-metric",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

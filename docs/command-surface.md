@@ -236,7 +236,7 @@ rc experiments results <id> [--iteration <iteration-id>] [--platform <p>] [--cou
 rc experiments iterations <id> [--limit <n>] [--cursor <id>]  # newest first: number, ID, dates, and changes from the previous iteration
 # Enrollment is 1–100 in the development API and backend validator; the dashboard guide currently says 10% minimum.
 rc experiments create (--name <name> --control <offering-id> --treatment <offering-id> --enrollment <percent> --primary-metric <metric> | --config <json-file>)
-rc experiments duplicate <id> [--name <name>]          # copy configuration into a new draft; never copies results or status
+rc experiments duplicate <id> [--name <name>] [--primary-metric <metric>] # copy configuration into a new draft; never copies results or status
 rc experiments update <id> --config <json-file>         # partial update; file or - for stdin
 rc experiments delete <id>                              # draft only; confirmation/--yes
 rc experiments start <id>                               # approval gate: confirmation/--yes; shows current configuration first

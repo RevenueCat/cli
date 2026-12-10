@@ -97,11 +97,7 @@ func newExperimentsCreateCmd() *cobra.Command {
 					return err
 				}
 				if body.PrimaryMetric == "" {
-					choices := make([]Choice[string], len(experimentPrimaryMetrics))
-					for i, metric := range experimentPrimaryMetrics {
-						choices[i] = Choice[string]{Value: metric, Label: metric, Flag: "--primary-metric " + metric}
-					}
-					if body.PrimaryMetric, err = decide(rt, "Metric", nil, choices); err != nil {
+					if body.PrimaryMetric, err = pickPrimaryMetric(rt); err != nil {
 						return err
 					}
 				}
@@ -153,8 +149,7 @@ func newExperimentsCreateCmd() *cobra.Command {
 	cmd.Flags().StringVar(&control, "control", "", "control Offering ID")
 	cmd.Flags().StringVar(&treatment, "treatment", "", "treatment Offering ID")
 	cmd.Flags().IntVar(&enrollment, "enrollment", 0, "percentage of eligible customers to enroll (1–100)")
-	cmd.Flags().StringVar(&primaryMetric, "primary-metric", "", "primary metric, such as initial_conversion_rate; rc schema experiments create lists all values")
-	_ = cmd.RegisterFlagCompletionFunc("primary-metric", cobra.FixedCompletions(experimentPrimaryMetrics, cobra.ShellCompDirectiveNoFileComp))
+	addPrimaryMetricFlag(cmd, &primaryMetric, "primary metric, such as initial_conversion_rate; rc schema experiments create lists all values")
 	cmd.Flags().StringVar(&config, "config", "", "JSON config file; use - for stdin")
 	return cmd
 }
@@ -544,4 +539,17 @@ func validExperimentPlacements(raw json.RawMessage) error {
 		return fmt.Errorf("placements with fallback Offering IDs require at least one placement_offerings entry; the API otherwise discards the fallbacks")
 	}
 	return nil
+}
+
+func addPrimaryMetricFlag(cmd *cobra.Command, value *string, usage string) {
+	cmd.Flags().StringVar(value, "primary-metric", "", usage)
+	_ = cmd.RegisterFlagCompletionFunc("primary-metric", cobra.FixedCompletions(experimentPrimaryMetrics, cobra.ShellCompDirectiveNoFileComp))
+}
+
+func pickPrimaryMetric(rt *Runtime) (string, error) {
+	choices := make([]Choice[string], len(experimentPrimaryMetrics))
+	for i, metric := range experimentPrimaryMetrics {
+		choices[i] = Choice[string]{Value: metric, Label: metric, Flag: "--primary-metric " + metric}
+	}
+	return decide(rt, "Metric", nil, choices)
 }

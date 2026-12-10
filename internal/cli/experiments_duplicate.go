@@ -12,12 +12,12 @@ import (
 )
 
 func newExperimentsDuplicateCmd() *cobra.Command {
-	var name string
+	var name, primaryMetric string
 	cmd := &cobra.Command{
 		Use:     "duplicate [id]",
 		Short:   "Copy an experiment into a new draft",
-		Long:    "Copies an experiment's configuration into a new draft: the variants, enrollment, and placements of its current iteration, and its saved audience. Results, status, timeline, and earlier iterations are not copied. The new draft does not enroll customers.",
-		Example: "  rc experiments duplicate exp123 --name 'New paywall test'",
+		Long:    "Copies an experiment's configuration into a new draft: the variants, enrollment, and placements of its current iteration, its saved audience, and its metrics. Results, status, timeline, and earlier iterations are not copied. The new draft does not enroll customers. Pass --primary-metric to measure the copy with a different metric, or to give one to a source that has none.",
+		Example: "  rc experiments duplicate exp123 --name 'New paywall test'\n  rc experiments duplicate exp123 --primary-metric initial_conversion_rate",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -49,6 +49,20 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 				}
 				body.DisplayName = name
 			}
+			if cmd.Flags().Changed("primary-metric") {
+				if primaryMetric == "" {
+					return fmt.Errorf("--primary-metric cannot be empty")
+				}
+				body.PrimaryMetric = primaryMetric
+			}
+			if body.PrimaryMetric == "" {
+				if !rt.CanPrompt() {
+					return fmt.Errorf("experiment %s has no primary_metric, which a new experiment requires; pass --primary-metric", source.ID)
+				}
+				if body.PrimaryMetric, err = pickPrimaryMetric(rt); err != nil {
+					return err
+				}
+			}
 			copy, err := client.Experiments.Create(cmd.Context(), projectID, body)
 			if err != nil {
 				return err
@@ -59,6 +73,7 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&name, "name", "", "name for the new draft (default: Copy of <source name>)")
+	addPrimaryMetricFlag(cmd, &primaryMetric, "primary metric for the new draft (default: the source's primary metric)")
 	return cmd
 }
 
@@ -82,10 +97,6 @@ func duplicateExperimentConfig(source *api.Experiment) (api.ExperimentCreate, er
 	if len(source.TargetingConditions) > 0 && source.AudienceID == nil {
 		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets with conditions, which can no longer be copied; create an audience and pass its audience_id to rc experiments create --config", source.ID)
 	}
-	primaryMetric := derefStr(source.PrimaryMetric)
-	if primaryMetric == "" {
-		return api.ExperimentCreate{}, fmt.Errorf("experiment %s has no primary_metric, which a new experiment requires; create the copy with rc experiments create --config and set primary_metric", source.ID)
-	}
 	body := api.ExperimentCreate{
 		DisplayName:          "Copy of " + source.DisplayName,
 		EnrollmentPercentage: *source.EnrollmentPercent,
@@ -93,7 +104,7 @@ func duplicateExperimentConfig(source *api.Experiment) (api.ExperimentCreate, er
 		OfferingBID:          offeringIDs["b"],
 		Notes:                source.Notes,
 		ExperimentType:       source.ExperimentType,
-		PrimaryMetric:        primaryMetric,
+		PrimaryMetric:        derefStr(source.PrimaryMetric),
 		SecondaryMetrics:     source.SecondaryMetrics,
 		EnrollmentMode:       source.EnrollmentMode,
 		AudienceID:           source.AudienceID,
