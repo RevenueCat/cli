@@ -278,6 +278,10 @@ rc purchases refund <id>                                 # Web Billing only
 rc invoices show <id>
 rc invoices for <customer-id>                            # list a customer's invoices
 
+# Customer Center (one configuration document per project)
+rc customer-center show [--locale <l>...]               # the configuration; strings in the default locale unless --locale lists others
+rc customer-center update --config <path|->             # send changed sections; each replaces the stored one, strings merge by key and locale; fields rc doesn't know are rejected; confirmation/--yes
+
 # Media Assets
 rc media-assets list                                    # list images in the project Media Gallery
 rc media-assets upload <file>                            # upload an image (jpg/png/webp/avif/heic/heif, ≤2 MiB) to the project Media Gallery

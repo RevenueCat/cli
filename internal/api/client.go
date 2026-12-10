@@ -56,6 +56,7 @@ type Client struct {
 	Checkpoints     *CheckpointsService
 	Entitlements    *EntitlementsService
 	Flows           *FlowsService
+	CustomerCenter  *CustomerCenterService
 	Offerings       *OfferingsService
 	Experiments     *ExperimentsService
 	TargetingRules  *TargetingRulesService
@@ -104,6 +105,7 @@ func NewClient(opts Options) *Client {
 	c.Checkpoints = &CheckpointsService{c: c}
 	c.Entitlements = &EntitlementsService{c: c}
 	c.Flows = &FlowsService{c: c}
+	c.CustomerCenter = &CustomerCenterService{c: c}
 	c.Offerings = &OfferingsService{c: c}
 	c.Experiments = &ExperimentsService{c: c}
 	c.TargetingRules = &TargetingRulesService{c: c}
