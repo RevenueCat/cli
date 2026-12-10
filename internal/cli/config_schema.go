@@ -124,7 +124,7 @@ func targetingConfigFields(create bool) map[string]any {
 	}
 	return map[string]any{
 		"type": "object", "properties": fields,
-		"description": "Partial update. Active or scheduled rules require confirmation. Checkpoint rules accept state, display_name, audience_id (non-null), flow_id, checkpoints, schedule, and frequency_cap; Offering fields and position are legacy-only.",
+		"description": "Partial update. Active or scheduled rules require confirmation. Checkpoint targeting rules accept state, display_name, audience_id (non-null), flow_id, checkpoints, schedule, and frequency_cap; Offering fields and position are legacy-only.",
 	}
 }
 
@@ -143,7 +143,7 @@ func targetingFrequencyCapSchema(update bool) map[string]any {
 	}
 	if update {
 		field["type"] = []string{"array", "null"}
-		field["description"] = "Checkpoint rules only. Omit to keep the current cap, set null to clear it, or provide one rolling cap to replace it. Publish or discard a conflicting Dashboard draft first."
+		field["description"] = "Checkpoint targeting rules only. Omit to keep the current cap, set null to clear it, or provide one rolling cap to replace it. Publish or discard a conflicting Dashboard draft first."
 	}
 	return field
 }
