@@ -72,6 +72,8 @@ func paywallAITestServers(t *testing.T, offeringID string) (apiURL, paywallAIURL
 			patched = append(patched, body)
 			revision++
 			io.WriteString(w, paywallJSON())
+		case r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/ui_config"):
+			io.WriteString(w, `{"object":"ui_config","fonts":{"RCFM:1_font1:Inter-Bold":{"ios":{"family":"Inter","weight":700}}},"presets":{"saved_colors":["#1A2B3C"],"saved_gradients":[]}}`)
 		default:
 			t.Errorf("unexpected API request %s %s", r.Method, r.URL.Path)
 		}
@@ -171,6 +173,15 @@ func TestPaywallsGenerate_CreatesDraftStreamsAndSavesSession(t *testing.T) {
 	input := (*editorInputs)[0]
 	if input["project_id"] != "proj1" || input["paywall_id"] != "pw_new" || input["message"] != "A calm annual-first paywall" {
 		t.Fatalf("editor input = %v", input)
+	}
+	// The editor only knows the project's fonts and Brand Center colors if
+	// they're in ui_config: a new paywall's own config has neither.
+	uiConfig, _ := input["ui_config"].(map[string]any)
+	if fonts, _ := uiConfig["fonts"].(map[string]any); fonts["RCFM:1_font1:Inter-Bold"] == nil {
+		t.Fatalf("editor request ui_config = %v, want the project's fonts", uiConfig)
+	}
+	if presets, _ := uiConfig["presets"].(map[string]any); fmt.Sprint(presets["saved_colors"]) != "[#1A2B3C]" {
+		t.Fatalf("editor request ui_config = %v, want the project's Brand Center colors", uiConfig)
 	}
 	if input["include_result_screenshots"] != true {
 		t.Fatalf("include_result_screenshots = %v", input["include_result_screenshots"])
@@ -343,6 +354,8 @@ func TestPaywallsGenerate_DraftChangedDuringRun(t *testing.T) {
 			patched = append(patched, body)
 			w.WriteHeader(http.StatusConflict)
 			io.WriteString(w, `{"object":"error","type":"resource_conflict","message":"draft revision is stale"}`)
+		case r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/ui_config"):
+			io.WriteString(w, `{"object":"ui_config","fonts":{"RCFM:1_font1:Inter-Bold":{"ios":{"family":"Inter","weight":700}}},"presets":{"saved_colors":["#1A2B3C"],"saved_gradients":[]}}`)
 		default:
 			t.Errorf("unexpected API request %s %s", r.Method, r.URL.Path)
 		}
@@ -515,6 +528,8 @@ func TestPaywallsEdit_PatchCarriesSessionRevision(t *testing.T) {
 			json.NewDecoder(r.Body).Decode(&body)
 			patched = append(patched, body)
 			io.WriteString(w, paywallResponseJSON("null", 4))
+		case r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/ui_config"):
+			io.WriteString(w, `{"object":"ui_config","fonts":{"RCFM:1_font1:Inter-Bold":{"ios":{"family":"Inter","weight":700}}},"presets":{"saved_colors":["#1A2B3C"],"saved_gradients":[]}}`)
 		default:
 			t.Errorf("unexpected API request %s %s", r.Method, r.URL.Path)
 		}
@@ -560,6 +575,8 @@ func TestPaywallsGenerate_MidStreamDropCheckpoints(t *testing.T) {
 			io.WriteString(w, `{"id":"pw_new","offering_id":"ofrng_default","created_at":1720000000000,"published_at":null}`)
 		case r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/paywalls/pw_new"):
 			io.WriteString(w, paywallResponseJSON(`"ofrng_default"`, 3))
+		case r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/ui_config"):
+			io.WriteString(w, `{"object":"ui_config","fonts":{"RCFM:1_font1:Inter-Bold":{"ios":{"family":"Inter","weight":700}}},"presets":{"saved_colors":["#1A2B3C"],"saved_gradients":[]}}`)
 		default:
 			t.Errorf("unexpected API request %s %s", r.Method, r.URL.Path)
 		}

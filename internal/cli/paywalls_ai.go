@@ -8,9 +8,12 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/charmbracelet/huh"
@@ -587,6 +590,7 @@ func runPaywallAI(ctx context.Context, rt *Runtime, opts paywallAIOptions, sessi
 	ctx, cancel := context.WithTimeout(ctx, opts.timeout)
 	defer cancel()
 
+	session.UIConfig = withProjectUIConfig(ctx, rt, session.ProjectID, session.UIConfig)
 	rt.Out.Info("Designing with RevenueCat's AI Editor — this can take a few minutes…")
 	stream, err := client.Stream(ctx, paywallai.EditorRequest{
 		ProjectID:        session.ProjectID,
@@ -1092,4 +1096,52 @@ func loadPaywallAIAttachments(images, attachments []string) ([]paywallai.InputAt
 		textRefs = "\n\n" + strings.Join(textBlocks, "\n\n")
 	}
 	return loaded, textRefs, nil
+}
+
+// uiConfigReadHint shows the failed-read hint once per run, not once per paywall.
+var uiConfigReadHint sync.Once
+
+// withProjectUIConfig copies the project's fonts and Brand Center presets
+// (saved colors and gradients) into the session's UI config before a turn.
+// The editor only knows the fonts listed there, so without them it reports
+// fonts uploaded with rc fonts upload as missing. A field the project leaves
+// out or null keeps the session's value. On any error the config is returned
+// unchanged.
+func withProjectUIConfig(ctx context.Context, rt *Runtime, projectID string, uiConfig json.RawMessage) json.RawMessage {
+	client, err := rt.API()
+	if err != nil {
+		return uiConfig
+	}
+	body, status, err := client.Raw(ctx, http.MethodGet, "/projects/"+url.PathEscape(projectID)+"/ui_config", nil)
+	if err != nil || status != http.StatusOK {
+		if status != http.StatusNotFound {
+			uiConfigReadHint.Do(func() {
+				rt.Out.Hint("Couldn't read the project's fonts and Brand Center colors; the AI editor will design without them.")
+			})
+		}
+		return uiConfig
+	}
+	server := map[string]json.RawMessage{}
+	cfg := map[string]json.RawMessage{}
+	if json.Unmarshal(body, &server) != nil || json.Unmarshal(uiConfig, &cfg) != nil {
+		return uiConfig
+	}
+	if cfg == nil { // a stored "ui_config": null
+		cfg = map[string]json.RawMessage{}
+	}
+	changed := false
+	for _, field := range []string{"fonts", "presets"} {
+		if value := server[field]; len(value) > 0 && string(value) != "null" {
+			cfg[field] = value
+			changed = true
+		}
+	}
+	if !changed {
+		return uiConfig
+	}
+	out, err := json.Marshal(cfg)
+	if err != nil {
+		return uiConfig
+	}
+	return out
 }

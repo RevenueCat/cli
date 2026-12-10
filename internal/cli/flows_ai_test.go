@@ -181,6 +181,8 @@ func TestFlowsEdit(t *testing.T) {
 						}
 					}
 					_, _ = io.WriteString(w, body)
+				case r.Method == http.MethodGet && r.URL.Path == "/projects/proj/ui_config":
+					_, _ = io.WriteString(w, `{"object":"ui_config","fonts":{"RCFM:1_font1:Inter-Bold":{"ios":{"family":"Inter","weight":700}}},"presets":{"saved_colors":["#1A2B3C"]}}`)
 				case r.Method == http.MethodPost && r.URL.Path == "/editor/v3/stream/apply":
 					streamed = true
 					_ = json.NewDecoder(r.Body).Decode(&streamBody)
@@ -222,6 +224,12 @@ func TestFlowsEdit(t *testing.T) {
 			}
 			if tt.wantSession != "" && !strings.Contains(out, tt.wantSession+`"`) {
 				t.Fatalf("session_file missing %q: %s", tt.wantSession, out)
+			}
+			if tt.wantStream {
+				uiConfig, _ := streamBody["ui_config"].(map[string]any)
+				if presets, _ := uiConfig["presets"].(map[string]any); fmt.Sprint(presets["saved_colors"]) != "[#1A2B3C]" {
+					t.Fatalf("editor request ui_config = %v, want the project's Brand Center colors", uiConfig)
+				}
 			}
 			if tt.wantRefs != nil {
 				ctx, _ := streamBody["workflow_context"].(map[string]any)

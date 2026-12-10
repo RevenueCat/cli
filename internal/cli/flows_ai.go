@@ -200,7 +200,7 @@ func runFlowEdit(ctx context.Context, rt *Runtime, client *api.Client, projectID
 	stream, err := editor.StreamV3(ctx, paywallai.EditorRequestV3{
 		ProjectID:        projectID,
 		SessionID:        session.SessionID,
-		UIConfig:         json.RawMessage(minimalUIConfig),
+		UIConfig:         withProjectUIConfig(ctx, rt, projectID, json.RawMessage(minimalUIConfig)),
 		ProductVariables: map[string]string{},
 		Message:          withPaywallContext(opts.prompt, opts.context) + textRefs,
 		InputAttachments: attachments,
