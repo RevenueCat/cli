@@ -39,7 +39,7 @@ type APIError struct {
 	CredentialSource string `json:"-"`
 }
 
-// Error reads like "parameter_error (HTTP 422, param: offering_b_id): message".
+// Error reads like "parameter_error (HTTP 422, param: audience_id): message".
 // An error the CLI makes itself has no HTTP status, so it shows none.
 func (e *APIError) Error() string {
 	var details []string
