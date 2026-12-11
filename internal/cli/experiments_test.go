@@ -610,10 +610,18 @@ func TestExperimentCreateListsMissingFlags(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected missing input error")
 	}
-	for _, flag := range []string{"--name", "--control", "--treatment", "--enrollment"} {
+	for _, flag := range []string{"--name", "--control", "--treatment", "--enrollment", "--primary-metric"} {
 		if !strings.Contains(err.Error(), flag) {
 			t.Fatalf("missing %s from error: %v", flag, err)
 		}
+	}
+}
+
+func TestExperimentCreateTreatsEmptyPrimaryMetricAsMissing(t *testing.T) {
+	_, _, err := runCmd(t, "experiments", "create", "--name", "Test", "--control", "ofrng_a", "--treatment", "ofrng_b", "--enrollment", "50", "--primary-metric", "",
+		"--project-id", "proj", "--api-key", "sk_test", "--no-input")
+	if err == nil || !strings.Contains(err.Error(), "pass --primary-metric or --config") {
+		t.Fatalf("err = %v, want missing --primary-metric", err)
 	}
 }
 
@@ -662,7 +670,7 @@ func TestExperimentDuplicateWithoutPlacementsSendsNone(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodGet {
-			_, _ = io.WriteString(w, `{"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"},"placements":null},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"},"placements":null}]}`)
+			_, _ = io.WriteString(w, `{"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"primary_metric":"initial_conversion_rate","variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"},"placements":null},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"},"placements":null}]}`)
 			return
 		}
 		if err := json.NewDecoder(r.Body).Decode(&posted); err != nil {
@@ -783,8 +791,8 @@ func TestExperimentCreateAndApprovedUpdate(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("RC_BASE_URL", srv.URL)
-	_, _, err := runAgentCmd(t, "experiments", "create", "--name", "Test", "--control", "ofrng_a", "--treatment", "ofrng_b", "--enrollment", "50", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input")
-	if err != nil || created["enrollment_percentage"] != float64(50) {
+	_, _, err := runAgentCmd(t, "experiments", "create", "--name", "Test", "--control", "ofrng_a", "--treatment", "ofrng_b", "--enrollment", "50", "--primary-metric", "initial_conversion_rate", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input")
+	if err != nil || created["enrollment_percentage"] != float64(50) || created["primary_metric"] != "initial_conversion_rate" {
 		t.Fatalf("create failed: err=%v body=%v", err, created)
 	}
 	configPath := filepath.Join(t.TempDir(), "update.json")
@@ -905,20 +913,37 @@ func TestExperimentCreateAndUpdateRejectTargetingConditions(t *testing.T) {
 	}
 }
 
-func TestExperimentDuplicateRejectsLegacyConditions(t *testing.T) {
-	posted := false
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		if r.Method != http.MethodGet {
-			posted = true
-		}
-		_, _ = io.WriteString(w, `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}],"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]}`)
-	}))
-	t.Cleanup(srv.Close)
-	t.Setenv("RC_BASE_URL", srv.URL)
-	_, _, err := runAgentCmd(t, "experiments", "duplicate", "exp1", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input")
-	if err == nil || !strings.Contains(err.Error(), "audience_id") || posted {
-		t.Fatalf("err=%v posted=%v", err, posted)
+func TestExperimentDuplicateRejectsSourceBeforeWriting(t *testing.T) {
+	for name, tc := range map[string]struct{ source, want string }{
+		"legacy conditions": {
+			source: `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"primary_metric":"initial_conversion_rate","variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}],"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]}`,
+			want:   "audience_id",
+		},
+		"legacy conditions and no primary metric": {
+			source: `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}],"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]}`,
+			want:   "audience_id",
+		},
+		"no primary metric": {
+			source: `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}]}`,
+			want:   "primary_metric",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			posted := false
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				if r.Method != http.MethodGet {
+					posted = true
+				}
+				_, _ = io.WriteString(w, tc.source)
+			}))
+			t.Cleanup(srv.Close)
+			t.Setenv("RC_BASE_URL", srv.URL)
+			_, _, err := runAgentCmd(t, "experiments", "duplicate", "exp1", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input")
+			if err == nil || !strings.Contains(err.Error(), tc.want) || posted {
+				t.Fatalf("err=%v posted=%v", err, posted)
+			}
+		})
 	}
 }
 
@@ -952,7 +977,7 @@ func TestExperimentPlacementsRejectIgnoredFallbacksBeforeMutation(t *testing.T) 
 				config := `{"placements":` + placement + `}`
 				args := []string{"experiments", command}
 				if command == "create" {
-					args = append(args, "--name", "Test", "--control", "a", "--treatment", "b", "--enrollment", "50")
+					args = append(args, "--name", "Test", "--control", "a", "--treatment", "b", "--enrollment", "50", "--primary-metric", "initial_conversion_rate")
 				} else {
 					args = append(args, "exp1")
 				}

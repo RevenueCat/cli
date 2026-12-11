@@ -176,14 +176,15 @@ func configEnum(description string, values ...string) map[string]any {
 	return map[string]any{"type": "string", "description": description, "enum": values}
 }
 
+var experimentPrimaryMetrics = []string{
+	"initial_conversions", "initial_conversion_rate", "trials_started", "trials_completed",
+	"trials_converted", "trial_conversion_rate", "paid_customers", "conversion_to_paying",
+	"active_subscribers", "churned_subscribers", "refunded_customers", "realized_ltv_revenue",
+	"realized_ltv_per_customer", "realized_ltv_per_paying_customer", "total_mrr",
+	"mrr_per_customer", "mrr_per_paying_customer",
+}
+
 func experimentConfigFields(create bool) map[string]any {
-	metricNames := []string{
-		"initial_conversions", "initial_conversion_rate", "trials_started", "trials_completed",
-		"trials_converted", "trial_conversion_rate", "paid_customers", "conversion_to_paying",
-		"active_subscribers", "churned_subscribers", "refunded_customers", "realized_ltv_revenue",
-		"realized_ltv_per_customer", "realized_ltv_per_paying_customer", "total_mrr",
-		"mrr_per_customer", "mrr_per_paying_customer",
-	}
 	placements := map[string]any{
 		"type": "object", "description": "Fallback Offerings and per-placement overrides",
 		"properties": map[string]any{
@@ -217,7 +218,7 @@ func experimentConfigFields(create bool) map[string]any {
 		"conversion_rate_percentage_is_override": configField("boolean", "Conversion rate was manually overridden"),
 		"daily_enrolled_customers_is_override":   configField("boolean", "Daily enrolled count was manually overridden"),
 	}}
-	secondaryNames := append(append([]string{}, metricNames...), "exposed_customers")
+	secondaryNames := append(append([]string{}, experimentPrimaryMetrics...), "exposed_customers")
 	audience := map[string]any{
 		"type":        []string{"string", "null"},
 		"description": "Audience ID to target. Omit or set null to target all eligible customers. targeting_conditions is no longer supported; create an audience and use its ID instead.",
@@ -233,13 +234,13 @@ func experimentConfigFields(create bool) map[string]any {
 		"placements":                   placements,
 		"notes":                        configField("string", "Experiment notes"),
 		"experiment_type":              configEnum("Experiment type", "introductory_offer", "free_trial_offer", "paywall_design", "price_point", "subscription_duration", "subscription_ordering", "other"),
-		"primary_metric":               configEnum("Primary metric", metricNames...),
+		"primary_metric":               configEnum("Primary metric", experimentPrimaryMetrics...),
 		"secondary_metrics":            map[string]any{"type": "array", "items": configEnum("Secondary metric", secondaryNames...)},
 		"enrollment_mode":              configEnum("Enrollment mode", "only_new", "new_and_existing"),
 		"experiment_duration_settings": duration,
 	}
 	if create {
-		return map[string]any{"type": "object", "properties": fields, "required": []string{"display_name", "enrollment_percentage", "offering_a_id", "offering_b_id"}}
+		return map[string]any{"type": "object", "properties": fields, "required": []string{"display_name", "enrollment_percentage", "offering_a_id", "offering_b_id", "primary_metric"}}
 	}
 	audience["description"] = "Omit to keep current targeting. Set null to clear the audience and any legacy conditions so the experiment targets all eligible customers. A string selects an audience. Targeting can change only on drafts; targeting_conditions is no longer supported."
 	audience["examples"] = []any{"aud_123", nil}

@@ -15,13 +15,13 @@ import (
 )
 
 func newExperimentsCreateCmd() *cobra.Command {
-	var name, control, treatment, config string
+	var name, control, treatment, primaryMetric, config string
 	var enrollment int
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a draft experiment",
-		Long:  "Creates a draft comparing two Offerings. Use --config for audience_id (an audience ID, or omit/null to target all eligible customers), placements, offering_c_id/offering_d_id, primary_metric, secondary_metrics, enrollment_mode, and experiment_duration_settings. Run rc schema experiments create for config fields and accepted values. Creating a draft does not enroll customers.",
-		Example: `  rc experiments create --name "New paywall" --control ofrng_a --treatment ofrng_b --enrollment 50
+		Long:  "Creates a draft comparing two Offerings. Use --config for audience_id (an audience ID, or omit/null to target all eligible customers), placements, offering_c_id/offering_d_id, secondary_metrics, enrollment_mode, and experiment_duration_settings. Run rc schema experiments create for config fields and accepted values. Creating a draft does not enroll customers.",
+		Example: `  rc experiments create --name "New paywall" --control ofrng_a --treatment ofrng_b --enrollment 50 --primary-metric initial_conversion_rate
   echo '{"display_name":"New paywall","offering_a_id":"ofrng_a","offering_b_id":"ofrng_b","enrollment_percentage":50,"audience_id":"aud_123","primary_metric":"initial_conversion_rate"}' | rc experiments create --config - --json --no-input`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -55,6 +55,9 @@ func newExperimentsCreateCmd() *cobra.Command {
 			if cmd.Flags().Changed("enrollment") {
 				body.EnrollmentPercentage = enrollment
 			}
+			if cmd.Flags().Changed("primary-metric") {
+				body.PrimaryMetric = primaryMetric
+			}
 			if !rt.CanPrompt() {
 				var missing []string
 				if body.DisplayName == "" {
@@ -68,6 +71,9 @@ func newExperimentsCreateCmd() *cobra.Command {
 				}
 				if body.EnrollmentPercentage == 0 {
 					missing = append(missing, "--enrollment")
+				}
+				if body.PrimaryMetric == "" {
+					missing = append(missing, "--primary-metric")
 				}
 				if len(missing) > 0 {
 					return fmt.Errorf("experiment input required: pass %s or --config <file>", strings.Join(missing, ", "))
@@ -89,6 +95,15 @@ func newExperimentsCreateCmd() *cobra.Command {
 					}
 				} else if err := form.Run(); err != nil {
 					return err
+				}
+				if body.PrimaryMetric == "" {
+					choices := make([]Choice[string], len(experimentPrimaryMetrics))
+					for i, metric := range experimentPrimaryMetrics {
+						choices[i] = Choice[string]{Value: metric, Label: metric, Flag: "--primary-metric " + metric}
+					}
+					if body.PrimaryMetric, err = decide(rt, "Metric", nil, choices); err != nil {
+						return err
+					}
 				}
 				if body.OfferingAID == "" || body.OfferingBID == "" {
 					client, err := rt.API()
@@ -138,6 +153,8 @@ func newExperimentsCreateCmd() *cobra.Command {
 	cmd.Flags().StringVar(&control, "control", "", "control Offering ID")
 	cmd.Flags().StringVar(&treatment, "treatment", "", "treatment Offering ID")
 	cmd.Flags().IntVar(&enrollment, "enrollment", 0, "percentage of eligible customers to enroll (1–100)")
+	cmd.Flags().StringVar(&primaryMetric, "primary-metric", "", "primary metric, such as initial_conversion_rate; rc schema experiments create lists all values")
+	_ = cmd.RegisterFlagCompletionFunc("primary-metric", cobra.FixedCompletions(experimentPrimaryMetrics, cobra.ShellCompDirectiveNoFileComp))
 	cmd.Flags().StringVar(&config, "config", "", "JSON config file; use - for stdin")
 	return cmd
 }

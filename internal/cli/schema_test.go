@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/spf13/cobra"
+
+	"github.com/revenuecat/cli/internal/api"
 )
 
 func TestExperimentConfigSchemaExplainsNestedFields(t *testing.T) {
@@ -23,6 +25,14 @@ func TestExperimentConfigSchemaExplainsNestedFields(t *testing.T) {
 		}
 		if strings.Contains(string(data), "\"targeting_conditions\":") {
 			t.Errorf("%s schema still offers targeting_conditions", path)
+		}
+	}
+}
+
+func TestExperimentPrimaryMetricsMatchAPISpec(t *testing.T) {
+	for _, metric := range experimentPrimaryMetrics {
+		if !api.CreateExperimentRequestPrimaryMetric(metric).Valid() {
+			t.Errorf("primary metric %q is not in the API spec", metric)
 		}
 	}
 }
