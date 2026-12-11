@@ -560,6 +560,35 @@ func TestPaywallsEdit_PatchCarriesSessionRevision(t *testing.T) {
 	}
 }
 
+// A session file without ui_config still sends the project's fonts and Brand
+// Center colors.
+func TestPaywallsEdit_SessionWithoutUIConfigGetsProjectBrand(t *testing.T) {
+	apiURL, paywallAIURL, editorInputs, _ := paywallAITestServers(t, "")
+	t.Setenv("RC_BASE_URL", apiURL)
+	t.Setenv("RC_PAYWALL_AI_BASE_URL", paywallAIURL)
+
+	session := strings.Replace(staleTestSession, `"ui_config": {"fonts": {}, "presets": {"saved_colors": []}},`, "", 1)
+	sessionPath := filepath.Join(t.TempDir(), "session.json")
+	if err := os.WriteFile(sessionPath, []byte(session), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := runAgentCmd(t,
+		"paywalls", "edit",
+		"--session", sessionPath,
+		"--prompt", "Push the gradient harder",
+		"--json", "--no-input", "--api-key", "sk_test",
+	); err != nil {
+		t.Fatal(err)
+	}
+	uiConfig, _ := (*editorInputs)[0]["ui_config"].(map[string]any)
+	if fonts, _ := uiConfig["fonts"].(map[string]any); fonts["RCFM:1_font1:Inter-Bold"] == nil {
+		t.Fatalf("editor request ui_config = %v, want the project's fonts", uiConfig)
+	}
+	if presets, _ := uiConfig["presets"].(map[string]any); fmt.Sprint(presets["saved_colors"]) != "[#1A2B3C]" {
+		t.Fatalf("editor request ui_config = %v, want the project's Brand Center colors", uiConfig)
+	}
+}
+
 func TestPaywallsEdit_RequiresSessionOrID(t *testing.T) {
 	_, _, err := runCmd(t, "paywalls", "edit", "--prompt", "x", "--no-input", "--api-key", "sk_test")
 	if err == nil || !strings.Contains(err.Error(), "pass a paywall ID or --session") {

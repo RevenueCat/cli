@@ -1123,7 +1123,11 @@ func withProjectUIConfig(ctx context.Context, rt *Runtime, projectID string, uiC
 	}
 	server := map[string]json.RawMessage{}
 	cfg := map[string]json.RawMessage{}
-	if json.Unmarshal(body, &server) != nil || json.Unmarshal(uiConfig, &cfg) != nil {
+	if json.Unmarshal(body, &server) != nil {
+		return uiConfig
+	}
+	// A session file without ui_config starts from an empty one.
+	if len(uiConfig) > 0 && json.Unmarshal(uiConfig, &cfg) != nil {
 		return uiConfig
 	}
 	if cfg == nil { // a stored "ui_config": null
