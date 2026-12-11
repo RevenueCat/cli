@@ -752,21 +752,21 @@ paths:
           item counts as one grant (realtime only)\n- ad_reward_acceptance_rate: Reward
           prompts shown and accepted per period, and the share of them that were accepted
           (realtime only)\n- ad_reward_completion_rate: Rewarded ad impressions and
-          verified completed views per period, and the share of impressions watched
-          to completion (realtime only)\n- paywall_encounter: Share of new customers
-          who encounter a paywall within 0, 1, 3, 7, or 14 days, cohorted by first
-          seen date (realtime only)\n- paywall_conversion: Conversion of paywall impressions
-          into initial, paid, and trial conversions, cohorted by first impression
-          date (realtime only)\n- paywall_ltv: Realized LTV attributed to paywall
-          impressions that led to an initial conversion, cohorted by first impression
-          date (realtime only)\n- paywall_abandonment: Share of paywall impressions
-          with no initial conversion, split into bounces and purchase cancellations
-          (realtime only)\n- app_store_save_outcomes: Saved Apple retention messages
-          per period, broken down by outcome (promotional offer redeemed, alternate
-          plan redeemed, no purchase) (realtime only)\n- app_store_save_rate_conversion:
-          Apple retention messages sent per period and the share of them that were
-          saved (save rate) (realtime only)\n\nCharts marked as realtime only are
-          served exclusively by Charts v3 and\nrequire `realtime=true` (the default).\n"
+          completed views per period, and the share of impressions watched to completion
+          (realtime only)\n- paywall_encounter: Share of new customers who encounter
+          a paywall within 0, 1, 3, 7, or 14 days, cohorted by first seen date (realtime
+          only)\n- paywall_conversion: Conversion of paywall impressions into initial,
+          paid, and trial conversions, cohorted by first impression date (realtime
+          only)\n- paywall_ltv: Realized LTV attributed to paywall impressions that
+          led to an initial conversion, cohorted by first impression date (realtime
+          only)\n- paywall_abandonment: Share of paywall impressions with no initial
+          conversion, split into bounces and purchase cancellations (realtime only)\n-
+          app_store_save_outcomes: Saved Apple retention messages per period, broken
+          down by outcome (promotional offer redeemed, alternate plan redeemed, no
+          purchase) (realtime only)\n- app_store_save_rate_conversion: Apple retention
+          messages sent per period and the share of them that were saved (save rate)
+          (realtime only)\n\nCharts marked as realtime only are served exclusively
+          by Charts v3 and\nrequire `realtime=true` (the default).\n"
         required: true
         in: path
         schema:
@@ -1078,21 +1078,21 @@ paths:
           item counts as one grant (realtime only)\n- ad_reward_acceptance_rate: Reward
           prompts shown and accepted per period, and the share of them that were accepted
           (realtime only)\n- ad_reward_completion_rate: Rewarded ad impressions and
-          verified completed views per period, and the share of impressions watched
-          to completion (realtime only)\n- paywall_encounter: Share of new customers
-          who encounter a paywall within 0, 1, 3, 7, or 14 days, cohorted by first
-          seen date (realtime only)\n- paywall_conversion: Conversion of paywall impressions
-          into initial, paid, and trial conversions, cohorted by first impression
-          date (realtime only)\n- paywall_ltv: Realized LTV attributed to paywall
-          impressions that led to an initial conversion, cohorted by first impression
-          date (realtime only)\n- paywall_abandonment: Share of paywall impressions
-          with no initial conversion, split into bounces and purchase cancellations
-          (realtime only)\n- app_store_save_outcomes: Saved Apple retention messages
-          per period, broken down by outcome (promotional offer redeemed, alternate
-          plan redeemed, no purchase) (realtime only)\n- app_store_save_rate_conversion:
-          Apple retention messages sent per period and the share of them that were
-          saved (save rate) (realtime only)\n\nCharts marked as realtime only are
-          served exclusively by Charts v3 and\nrequire `realtime=true` (the default).\n"
+          completed views per period, and the share of impressions watched to completion
+          (realtime only)\n- paywall_encounter: Share of new customers who encounter
+          a paywall within 0, 1, 3, 7, or 14 days, cohorted by first seen date (realtime
+          only)\n- paywall_conversion: Conversion of paywall impressions into initial,
+          paid, and trial conversions, cohorted by first impression date (realtime
+          only)\n- paywall_ltv: Realized LTV attributed to paywall impressions that
+          led to an initial conversion, cohorted by first impression date (realtime
+          only)\n- paywall_abandonment: Share of paywall impressions with no initial
+          conversion, split into bounces and purchase cancellations (realtime only)\n-
+          app_store_save_outcomes: Saved Apple retention messages per period, broken
+          down by outcome (promotional offer redeemed, alternate plan redeemed, no
+          purchase) (realtime only)\n- app_store_save_rate_conversion: Apple retention
+          messages sent per period and the share of them that were saved (save rate)
+          (realtime only)\n\nCharts marked as realtime only are served exclusively
+          by Charts v3 and\nrequire `realtime=true` (the default).\n"
         required: true
         in: path
         schema:
@@ -4668,8 +4668,14 @@ paths:
         - The attached paywall, copied as a new unpublished draft (unless `include_paywall`
         is false, in which case the new offering won''t be attached to any paywall).
         By default the paywall''s current draft is copied; set `source_paywall_version`
-        to `published` to copy its currently published version instead. Workflow-generated
-        paywalls are never copied.
+        to `published` to copy its currently published version instead. If the offering
+        has a default Flow (its `default_flow_id` is set), that whole Flow is copied
+        instead: a new unpublished Flow with an unpublished copy of every screen,
+        attached to the new offering. Other Flows that use the source offering aren''t
+        copied. The response''s `default_flow_id` is the new Flow. Publish it with
+        `POST /projects/{project_id}/flows/{flow_id}/actions/publish`, not by publishing
+        `paywall_id`: that publishes only the paywall screen and leaves the Flow''s
+        other screens unpublished.
 
         - RC Billing Checkout Configuration, if the source offering has one (unless
         `include_paywall` is false). This endpoint requires the following permission(s):
@@ -10407,10 +10413,7 @@ components:
         store_status:
           $ref: '#/components/schemas/CurrencyPricedProductStoreStateResponseStoreStatus'
         common:
-          allOf:
-          - $ref: '#/components/schemas/ProductStoreStateCurrencyCommonResponse'
-          - required:
-            - pricing
+          $ref: '#/components/schemas/ProductStoreStateCurrencyCommonResponse'
         store_state:
           anyOf:
           - $ref: '#/components/schemas/ProductStoreStateRcBillingStateResponse'
@@ -11977,16 +11980,24 @@ components:
             or when the experiment does not support iterations.'
           $ref: '#/components/schemas/ExperimentIteration'
         offering_a:
-          description: Control offering details. Omitted when not set.
+          description: 'Legacy field. Offering of the variant with key `a` (the control).
+            Omitted when not set. Use `variants`: it has all the variants, also those
+            with a key after `d`.'
           $ref: '#/components/schemas/OfferingSummary'
         offering_b:
-          description: Treatment offering details. Omitted when not set.
+          description: 'Legacy field. Offering of the variant with key `b`. Omitted
+            when not set. Use `variants`: it has all the variants, also those with
+            a key after `d`.'
           $ref: '#/components/schemas/OfferingSummary'
         offering_c:
-          description: Treatment C offering details. Omitted when not set.
+          description: 'Legacy field. Offering of the variant with key `c`. Omitted
+            when not set. Use `variants`: it has all the variants, also those with
+            a key after `d`.'
           $ref: '#/components/schemas/OfferingSummary'
         offering_d:
-          description: Treatment D offering details. Omitted when not set.
+          description: 'Legacy field. Offering of the variant with key `d`. Omitted
+            when not set. Use `variants`: it has all the variants, also those with
+            a key after `d`.'
           $ref: '#/components/schemas/OfferingSummary'
         notes:
           description: Notes about the experiment
@@ -12069,14 +12080,16 @@ components:
             rules were pinned.
           $ref: '#/components/schemas/PinnedAudience'
         placements:
-          description: Experiment placements configuration
+          description: Legacy field. Placement offerings of the variants with keys
+            `a` to `d` only. Use the `placements` of each item in `variants`.
           $ref: '#/components/schemas/ExperimentPlacement'
         variants:
-          description: The experiment's variants in key order. When the experiment
-            has iterations, the variants of the selected iteration (see `iteration`).
-            For offering experiments, this is an alternative representation of `offering_a`
-            to `offering_d` and their placements. A Retention Messaging variant identifies
-            its message with `retention_message_id`.
+          description: The experiment's variants in key order. This is the source
+            of truth for the variants, their offerings and their placements. Keys
+            can skip letters and can go after `d` (for example `a`, `b`, `c`, `e`).
+            When the experiment has iterations, the variants of the selected iteration
+            (see `iteration`). A Retention Messaging variant identifies its message
+            with `retention_message_id`.
           type: array
           example:
           - object: experiment_variant
@@ -12496,9 +12509,9 @@ components:
             $ref: '#/components/schemas/ExperimentResultsStatistic'
           example: []
         predicted_ltv:
-          description: Predicted 12-month LTV winner based on machine learning modeling.
-            Null when no prediction is available (e.g. not enough data, guardrails
-            not met, or no clear winner).
+          description: 'Deprecated: predicted LTV is no longer computed for experiments,
+            so this is always null.'
+          deprecated: true
           allOf:
           - $ref: '#/components/schemas/PredictedLTV'
         iteration:
@@ -13410,12 +13423,40 @@ components:
       - $ref: '#/components/schemas/FlowTriggerActionStep'
       - $ref: '#/components/schemas/FlowTriggerActionConditions'
       - $ref: '#/components/schemas/FlowTriggerActionWorkflow'
+      - $ref: '#/components/schemas/FlowTriggerActionBranch'
       discriminator:
         propertyName: type
         mapping:
           step: '#/components/schemas/FlowTriggerActionStep'
           conditions: '#/components/schemas/FlowTriggerActionConditions'
           workflow: '#/components/schemas/FlowTriggerActionWorkflow'
+          branch: '#/components/schemas/FlowTriggerActionBranch'
+    FlowTriggerActionBranch:
+      description: Routes to the first route whose audience the customer is in, else
+        to the fallback step. Stored under `on_branch` on a `branch` step.
+      type: object
+      required:
+      - type
+      - routes
+      - fallback_step_id
+      properties:
+        type:
+          type: string
+          description: The action type.
+          enum:
+          - branch
+          example: branch
+        routes:
+          type: array
+          description: Routes in priority order; the first matching audience wins.
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/FlowTriggerActionBranchRoutesItem'
+        fallback_step_id:
+          type: string
+          description: ID of the step to go to when no route matches.
+          example: details
+      additionalProperties: false
     FlowTriggerActionConditions:
       description: Navigates to the first step whose condition matches.
       type: object
@@ -13583,6 +13624,7 @@ components:
       - Step_InvalidCheckoutConnection
       - Step_SelfConnection
       - Step_ConnectionFromMissingComponent
+      - Step_NotAllowedOnLoginPage
       - Branch_NoStepSelected
       - Branch_Unsupported
       - Branch_Incomplete
@@ -13611,6 +13653,8 @@ components:
       - Screen_FlowFinalScreenNoExit
       - Screen_HardGatingNoEntitlements
       - Screen_WebFunnelOnlyComponent
+      - Screen_LoginPageSellsProducts
+      - Screen_LoginPageDeadEnd
       - Authentication_NoExternalUrl
       - Authentication_NotHttps
       - Authentication_NoNextStep
@@ -13622,6 +13666,9 @@ components:
       - Authentication_NoEmailInput
       - Authentication_NoPasswordInput
       - Authentication_ControlOnOtherScreen
+      - Authentication_LoginPageUnsupportedMethod
+      - Authentication_LoginPageHasNextStep
+      - Authentication_LoginPageSellsProducts
       - Experiment_VariantNoSteps
       - Experiment_FallbackRequired
       - Experiment_NeedsMoreVariants
@@ -13641,6 +13688,7 @@ components:
       - Workflow_InitialStepNotFound
       - Workflow_HasLoop
       - Workflow_NoCheckoutStep
+      - Workflow_NoAuthenticationStep
       - Workflow_CheckoutNotReachable
       - Workflow_CheckoutNoSuccessStep
       - Workflow_NoWebConfig
@@ -15096,6 +15144,7 @@ components:
       - project_id
       - object
       - paywall_id
+      - default_flow_id
       properties:
         state:
           description: Whether the offering is active or inactive (archived). Inactive
@@ -15152,6 +15201,21 @@ components:
           minLength: 1
           maxLength: 255
           example: pw12345abcde
+        default_flow_id:
+          description: 'ID of the offering''s default Flow, or null if it has none.
+            The default Flow is the paywall Flow whose paywall screen is attached
+            to this offering: apps show it when they present this offering''s paywall
+            outside a Checkpoint, once the Flow is published. Other Flows can also
+            use this offering; they aren''t listed here. When set, `paywall_id` is
+            that paywall screen. Publish the Flow as a whole, not that paywall on
+            its own: publishing only the paywall leaves the Flow''s other screens
+            unpublished.'
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 255
+          example: wf1a2b3c4d5e6f7a8b
         metadata:
           description: Custom metadata of the offering
           $ref: '#/components/schemas/OfferingMetadata'
@@ -17735,6 +17799,10 @@ components:
       type:
       - object
       - 'null'
+      required:
+      - pricing
+      - availability
+      - localizations
       properties:
         pricing:
           $ref: '#/components/schemas/ProductStoreStateCommonResponsePricing'
@@ -20689,12 +20757,7 @@ components:
         store_status:
           $ref: '#/components/schemas/TerritoryPricedProductStoreStateResponseStoreStatus'
         common:
-          allOf:
-          - $ref: '#/components/schemas/ProductStoreStateCommonResponse'
-          - required:
-            - pricing
-            - availability
-            - localizations
+          $ref: '#/components/schemas/ProductStoreStateCommonResponse'
         store_state:
           anyOf:
           - $ref: '#/components/schemas/ProductStoreStateAppStoreStateResponse'
@@ -24520,6 +24583,26 @@ components:
               step_id: welcome
           items: {}
       additionalProperties: true
+    FlowTriggerActionBranchRoutesItem:
+      type: object
+      required:
+      - step_id
+      properties:
+        audience_id:
+          type: string
+          description: ID of a saved audience. Unset on a draft route that carries
+            `audience_rules` until publish.
+          example: aud1a2b3c4d5e6f7
+        audience_rules:
+          type: object
+          description: Inline audience rules for a custom audience, authored instead
+            of `audience_id`.
+          additionalProperties: true
+        step_id:
+          type: string
+          description: ID of the destination step.
+          example: details
+      additionalProperties: false
     FlowStepOutputChoiceOptionsItem:
       type: object
       properties:

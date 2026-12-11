@@ -2272,75 +2272,6 @@ func (e Currency) Valid() bool {
 	}
 }
 
-// Defines values for CurrencyPricedProductStoreStateResponseCommonDuration.
-const (
-	CurrencyPricedProductStoreStateResponseCommonDurationLessThanNil CurrencyPricedProductStoreStateResponseCommonDuration = "<nil>"
-	CurrencyPricedProductStoreStateResponseCommonDurationP1D         CurrencyPricedProductStoreStateResponseCommonDuration = "P1D"
-	CurrencyPricedProductStoreStateResponseCommonDurationP1M         CurrencyPricedProductStoreStateResponseCommonDuration = "P1M"
-	CurrencyPricedProductStoreStateResponseCommonDurationP1W         CurrencyPricedProductStoreStateResponseCommonDuration = "P1W"
-	CurrencyPricedProductStoreStateResponseCommonDurationP1Y         CurrencyPricedProductStoreStateResponseCommonDuration = "P1Y"
-	CurrencyPricedProductStoreStateResponseCommonDurationP2M         CurrencyPricedProductStoreStateResponseCommonDuration = "P2M"
-	CurrencyPricedProductStoreStateResponseCommonDurationP2W         CurrencyPricedProductStoreStateResponseCommonDuration = "P2W"
-	CurrencyPricedProductStoreStateResponseCommonDurationP3D         CurrencyPricedProductStoreStateResponseCommonDuration = "P3D"
-	CurrencyPricedProductStoreStateResponseCommonDurationP3M         CurrencyPricedProductStoreStateResponseCommonDuration = "P3M"
-	CurrencyPricedProductStoreStateResponseCommonDurationP6M         CurrencyPricedProductStoreStateResponseCommonDuration = "P6M"
-)
-
-// Valid indicates whether the value is a known member of the CurrencyPricedProductStoreStateResponseCommonDuration enum.
-func (e CurrencyPricedProductStoreStateResponseCommonDuration) Valid() bool {
-	switch e {
-	case CurrencyPricedProductStoreStateResponseCommonDurationLessThanNil:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonDurationP1D:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonDurationP1M:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonDurationP1W:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonDurationP1Y:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonDurationP2M:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonDurationP2W:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonDurationP3D:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonDurationP3M:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonDurationP6M:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for CurrencyPricedProductStoreStateResponseCommonProductType.
-const (
-	CurrencyPricedProductStoreStateResponseCommonProductTypeConsumable              CurrencyPricedProductStoreStateResponseCommonProductType = "consumable"
-	CurrencyPricedProductStoreStateResponseCommonProductTypeNonConsumable           CurrencyPricedProductStoreStateResponseCommonProductType = "non_consumable"
-	CurrencyPricedProductStoreStateResponseCommonProductTypeNonRenewingSubscription CurrencyPricedProductStoreStateResponseCommonProductType = "non_renewing_subscription"
-	CurrencyPricedProductStoreStateResponseCommonProductTypeOneTime                 CurrencyPricedProductStoreStateResponseCommonProductType = "one_time"
-	CurrencyPricedProductStoreStateResponseCommonProductTypeSubscription            CurrencyPricedProductStoreStateResponseCommonProductType = "subscription"
-)
-
-// Valid indicates whether the value is a known member of the CurrencyPricedProductStoreStateResponseCommonProductType enum.
-func (e CurrencyPricedProductStoreStateResponseCommonProductType) Valid() bool {
-	switch e {
-	case CurrencyPricedProductStoreStateResponseCommonProductTypeConsumable:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonProductTypeNonConsumable:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonProductTypeNonRenewingSubscription:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonProductTypeOneTime:
-		return true
-	case CurrencyPricedProductStoreStateResponseCommonProductTypeSubscription:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for CurrencyPricedProductStoreStateResponseStore.
 const (
 	CurrencyPricedProductStoreStateResponseStoreRcBilling CurrencyPricedProductStoreStateResponseStore = "rc_billing"
@@ -3775,6 +3706,21 @@ func (e FlowStepOutputTextType) Valid() bool {
 	}
 }
 
+// Defines values for FlowTriggerActionBranchType.
+const (
+	FlowTriggerActionBranchTypeBranch FlowTriggerActionBranchType = "branch"
+)
+
+// Valid indicates whether the value is a known member of the FlowTriggerActionBranchType enum.
+func (e FlowTriggerActionBranchType) Valid() bool {
+	switch e {
+	case FlowTriggerActionBranchTypeBranch:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FlowTriggerActionConditionsType.
 const (
 	FlowTriggerActionConditionsTypeConditions FlowTriggerActionConditionsType = "conditions"
@@ -3858,6 +3804,9 @@ const (
 	FlowValidationIssueKeyAuthenticationControlOnOtherScreen            FlowValidationIssueKey = "Authentication_ControlOnOtherScreen"
 	FlowValidationIssueKeyAuthenticationIamMethodNotFound               FlowValidationIssueKey = "Authentication_IamMethodNotFound"
 	FlowValidationIssueKeyAuthenticationIamMethodsUnavailable           FlowValidationIssueKey = "Authentication_IamMethodsUnavailable"
+	FlowValidationIssueKeyAuthenticationLoginPageHasNextStep            FlowValidationIssueKey = "Authentication_LoginPageHasNextStep"
+	FlowValidationIssueKeyAuthenticationLoginPageSellsProducts          FlowValidationIssueKey = "Authentication_LoginPageSellsProducts"
+	FlowValidationIssueKeyAuthenticationLoginPageUnsupportedMethod      FlowValidationIssueKey = "Authentication_LoginPageUnsupportedMethod"
 	FlowValidationIssueKeyAuthenticationNoAppConfig                     FlowValidationIssueKey = "Authentication_NoAppConfig"
 	FlowValidationIssueKeyAuthenticationNoEmailInput                    FlowValidationIssueKey = "Authentication_NoEmailInput"
 	FlowValidationIssueKeyAuthenticationNoExternalURL                   FlowValidationIssueKey = "Authentication_NoExternalUrl"
@@ -3891,6 +3840,8 @@ const (
 	FlowValidationIssueKeyRuleUndefinedTextVariable                     FlowValidationIssueKey = "Rule_UndefinedTextVariable"
 	FlowValidationIssueKeyScreenFlowFinalScreenNoExit                   FlowValidationIssueKey = "Screen_FlowFinalScreenNoExit"
 	FlowValidationIssueKeyScreenHardGatingNoEntitlements                FlowValidationIssueKey = "Screen_HardGatingNoEntitlements"
+	FlowValidationIssueKeyScreenLoginPageDeadEnd                        FlowValidationIssueKey = "Screen_LoginPageDeadEnd"
+	FlowValidationIssueKeyScreenLoginPageSellsProducts                  FlowValidationIssueKey = "Screen_LoginPageSellsProducts"
 	FlowValidationIssueKeyScreenNoOffering                              FlowValidationIssueKey = "Screen_NoOffering"
 	FlowValidationIssueKeyScreenNoOfferingWebProducts                   FlowValidationIssueKey = "Screen_NoOfferingWebProducts"
 	FlowValidationIssueKeyScreenNoRedemptionButton                      FlowValidationIssueKey = "Screen_NoRedemptionButton"
@@ -3908,6 +3859,7 @@ const (
 	FlowValidationIssueKeyStepInitialStepNotRoot                        FlowValidationIssueKey = "Step_InitialStepNotRoot"
 	FlowValidationIssueKeyStepInvalidCheckoutConnection                 FlowValidationIssueKey = "Step_InvalidCheckoutConnection"
 	FlowValidationIssueKeyStepInvalidTriggerAction                      FlowValidationIssueKey = "Step_InvalidTriggerAction"
+	FlowValidationIssueKeyStepNotAllowedOnLoginPage                     FlowValidationIssueKey = "Step_NotAllowedOnLoginPage"
 	FlowValidationIssueKeyStepSelfConnection                            FlowValidationIssueKey = "Step_SelfConnection"
 	FlowValidationIssueKeyStepUnreachable                               FlowValidationIssueKey = "Step_Unreachable"
 	FlowValidationIssueKeyWorkflowCheckoutNoSuccessStep                 FlowValidationIssueKey = "Workflow_CheckoutNoSuccessStep"
@@ -3918,6 +3870,7 @@ const (
 	FlowValidationIssueKeyWorkflowExperimentRunningCombosOverLimit      FlowValidationIssueKey = "Workflow_ExperimentRunningCombosOverLimit"
 	FlowValidationIssueKeyWorkflowHasLoop                               FlowValidationIssueKey = "Workflow_HasLoop"
 	FlowValidationIssueKeyWorkflowInitialStepNotFound                   FlowValidationIssueKey = "Workflow_InitialStepNotFound"
+	FlowValidationIssueKeyWorkflowNoAuthenticationStep                  FlowValidationIssueKey = "Workflow_NoAuthenticationStep"
 	FlowValidationIssueKeyWorkflowNoCheckoutStep                        FlowValidationIssueKey = "Workflow_NoCheckoutStep"
 	FlowValidationIssueKeyWorkflowNoInitialStep                         FlowValidationIssueKey = "Workflow_NoInitialStep"
 	FlowValidationIssueKeyWorkflowNoPaywallScreen                       FlowValidationIssueKey = "Workflow_NoPaywallScreen"
@@ -3937,6 +3890,12 @@ func (e FlowValidationIssueKey) Valid() bool {
 	case FlowValidationIssueKeyAuthenticationIamMethodNotFound:
 		return true
 	case FlowValidationIssueKeyAuthenticationIamMethodsUnavailable:
+		return true
+	case FlowValidationIssueKeyAuthenticationLoginPageHasNextStep:
+		return true
+	case FlowValidationIssueKeyAuthenticationLoginPageSellsProducts:
+		return true
+	case FlowValidationIssueKeyAuthenticationLoginPageUnsupportedMethod:
 		return true
 	case FlowValidationIssueKeyAuthenticationNoAppConfig:
 		return true
@@ -4004,6 +3963,10 @@ func (e FlowValidationIssueKey) Valid() bool {
 		return true
 	case FlowValidationIssueKeyScreenHardGatingNoEntitlements:
 		return true
+	case FlowValidationIssueKeyScreenLoginPageDeadEnd:
+		return true
+	case FlowValidationIssueKeyScreenLoginPageSellsProducts:
+		return true
 	case FlowValidationIssueKeyScreenNoOffering:
 		return true
 	case FlowValidationIssueKeyScreenNoOfferingWebProducts:
@@ -4038,6 +4001,8 @@ func (e FlowValidationIssueKey) Valid() bool {
 		return true
 	case FlowValidationIssueKeyStepInvalidTriggerAction:
 		return true
+	case FlowValidationIssueKeyStepNotAllowedOnLoginPage:
+		return true
 	case FlowValidationIssueKeyStepSelfConnection:
 		return true
 	case FlowValidationIssueKeyStepUnreachable:
@@ -4057,6 +4022,8 @@ func (e FlowValidationIssueKey) Valid() bool {
 	case FlowValidationIssueKeyWorkflowHasLoop:
 		return true
 	case FlowValidationIssueKeyWorkflowInitialStepNotFound:
+		return true
+	case FlowValidationIssueKeyWorkflowNoAuthenticationStep:
 		return true
 	case FlowValidationIssueKeyWorkflowNoCheckoutStep:
 		return true
@@ -8545,66 +8512,6 @@ func (e TargetingConditionSdkVersionVariantOperator) Valid() bool {
 	}
 }
 
-// Defines values for TerritoryPricedProductStoreStateResponseCommonDuration.
-const (
-	TerritoryPricedProductStoreStateResponseCommonDurationLessThanNil TerritoryPricedProductStoreStateResponseCommonDuration = "<nil>"
-	TerritoryPricedProductStoreStateResponseCommonDurationONEMONTH    TerritoryPricedProductStoreStateResponseCommonDuration = "ONE_MONTH"
-	TerritoryPricedProductStoreStateResponseCommonDurationONEWEEK     TerritoryPricedProductStoreStateResponseCommonDuration = "ONE_WEEK"
-	TerritoryPricedProductStoreStateResponseCommonDurationONEYEAR     TerritoryPricedProductStoreStateResponseCommonDuration = "ONE_YEAR"
-	TerritoryPricedProductStoreStateResponseCommonDurationSIXMONTHS   TerritoryPricedProductStoreStateResponseCommonDuration = "SIX_MONTHS"
-	TerritoryPricedProductStoreStateResponseCommonDurationTHREEMONTHS TerritoryPricedProductStoreStateResponseCommonDuration = "THREE_MONTHS"
-	TerritoryPricedProductStoreStateResponseCommonDurationTWOMONTHS   TerritoryPricedProductStoreStateResponseCommonDuration = "TWO_MONTHS"
-)
-
-// Valid indicates whether the value is a known member of the TerritoryPricedProductStoreStateResponseCommonDuration enum.
-func (e TerritoryPricedProductStoreStateResponseCommonDuration) Valid() bool {
-	switch e {
-	case TerritoryPricedProductStoreStateResponseCommonDurationLessThanNil:
-		return true
-	case TerritoryPricedProductStoreStateResponseCommonDurationONEMONTH:
-		return true
-	case TerritoryPricedProductStoreStateResponseCommonDurationONEWEEK:
-		return true
-	case TerritoryPricedProductStoreStateResponseCommonDurationONEYEAR:
-		return true
-	case TerritoryPricedProductStoreStateResponseCommonDurationSIXMONTHS:
-		return true
-	case TerritoryPricedProductStoreStateResponseCommonDurationTHREEMONTHS:
-		return true
-	case TerritoryPricedProductStoreStateResponseCommonDurationTWOMONTHS:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for TerritoryPricedProductStoreStateResponseCommonProductType.
-const (
-	TerritoryPricedProductStoreStateResponseCommonProductTypeConsumable              TerritoryPricedProductStoreStateResponseCommonProductType = "consumable"
-	TerritoryPricedProductStoreStateResponseCommonProductTypeNonConsumable           TerritoryPricedProductStoreStateResponseCommonProductType = "non_consumable"
-	TerritoryPricedProductStoreStateResponseCommonProductTypeNonRenewingSubscription TerritoryPricedProductStoreStateResponseCommonProductType = "non_renewing_subscription"
-	TerritoryPricedProductStoreStateResponseCommonProductTypeOneTime                 TerritoryPricedProductStoreStateResponseCommonProductType = "one_time"
-	TerritoryPricedProductStoreStateResponseCommonProductTypeSubscription            TerritoryPricedProductStoreStateResponseCommonProductType = "subscription"
-)
-
-// Valid indicates whether the value is a known member of the TerritoryPricedProductStoreStateResponseCommonProductType enum.
-func (e TerritoryPricedProductStoreStateResponseCommonProductType) Valid() bool {
-	switch e {
-	case TerritoryPricedProductStoreStateResponseCommonProductTypeConsumable:
-		return true
-	case TerritoryPricedProductStoreStateResponseCommonProductTypeNonConsumable:
-		return true
-	case TerritoryPricedProductStoreStateResponseCommonProductTypeNonRenewingSubscription:
-		return true
-	case TerritoryPricedProductStoreStateResponseCommonProductTypeOneTime:
-		return true
-	case TerritoryPricedProductStoreStateResponseCommonProductTypeSubscription:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for TerritoryPricedProductStoreStateResponseStore.
 const (
 	TerritoryPricedProductStoreStateResponseStoreAppStore  TerritoryPricedProductStoreStateResponseStore = "app_store"
@@ -11402,17 +11309,7 @@ type Currency string
 
 // CurrencyPricedProductStoreStateResponse defines model for CurrencyPricedProductStoreStateResponse.
 type CurrencyPricedProductStoreStateResponse struct {
-	Common *struct {
-		// Duration Subscription duration of the RevenueCat product. Present only for subscription products. It cannot be changed after the product is created.
-		Duration *CurrencyPricedProductStoreStateResponseCommonDuration `json:"duration,omitempty"`
-		Pricing  ProductStoreStateCurrencyCommonResponsePricing         `json:"pricing"`
-
-		// ProductType Product type of the RevenueCat product. Present only on GET when the product exists. GET-only; rejected on set and plan desired state.
-		ProductType *CurrencyPricedProductStoreStateResponseCommonProductType `json:"product_type,omitempty"`
-
-		// Title The product's customer-facing title. Omitted when it has none.
-		Title *string `json:"title,omitempty"`
-	} `json:"common"`
+	Common *ProductStoreStateCurrencyCommonResponse `json:"common"`
 
 	// ProductID The RevenueCat product identifier.
 	ProductID string `json:"product_id"`
@@ -11434,12 +11331,6 @@ type CurrencyPricedProductStoreStateResponse struct {
 	Warnings             *[]string              `json:"warnings,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
-
-// CurrencyPricedProductStoreStateResponseCommonDuration Subscription duration of the RevenueCat product. Present only for subscription products. It cannot be changed after the product is created.
-type CurrencyPricedProductStoreStateResponseCommonDuration string
-
-// CurrencyPricedProductStoreStateResponseCommonProductType Product type of the RevenueCat product. Present only on GET when the product exists. GET-only; rejected on set and plan desired state.
-type CurrencyPricedProductStoreStateResponseCommonProductType string
 
 // CurrencyPricedProductStoreStateResponseStore The store this state was read from.
 type CurrencyPricedProductStoreStateResponseStore string
@@ -12654,6 +12545,33 @@ type FlowTriggerAction struct {
 	union json.RawMessage
 }
 
+// FlowTriggerActionBranch Routes to the first route whose audience the customer is in, else to the fallback step. Stored under `on_branch` on a `branch` step.
+type FlowTriggerActionBranch struct {
+	// FallbackStepID ID of the step to go to when no route matches.
+	FallbackStepID string `json:"fallback_step_id"`
+
+	// Routes Routes in priority order; the first matching audience wins.
+	Routes []FlowTriggerActionBranchRoutesItem `json:"routes"`
+
+	// Type The action type.
+	Type FlowTriggerActionBranchType `json:"type"`
+}
+
+// FlowTriggerActionBranchType The action type.
+type FlowTriggerActionBranchType string
+
+// FlowTriggerActionBranchRoutesItem defines model for FlowTriggerActionBranchRoutesItem.
+type FlowTriggerActionBranchRoutesItem struct {
+	// AudienceID ID of a saved audience. Unset on a draft route that carries `audience_rules` until publish.
+	AudienceID *string `json:"audience_id,omitempty"`
+
+	// AudienceRules Inline audience rules for a custom audience, authored instead of `audience_id`.
+	AudienceRules *map[string]interface{} `json:"audience_rules,omitempty"`
+
+	// StepID ID of the destination step.
+	StepID string `json:"step_id"`
+}
+
 // FlowTriggerActionConditions Navigates to the first step whose condition matches.
 type FlowTriggerActionConditions struct {
 	Conditions FlowTriggerActionConditionsConditions `json:"conditions"`
@@ -13165,6 +13083,9 @@ type MonetaryAmount struct {
 type Offering struct {
 	// CreatedAt The date the offering was created at in ms since epoch
 	CreatedAt int64 `json:"created_at"`
+
+	// DefaultFlowID ID of the offering's default Flow, or null if it has none. The default Flow is the paywall Flow whose paywall screen is attached to this offering: apps show it when they present this offering's paywall outside a Checkpoint, once the Flow is published. Other Flows can also use this offering; they aren't listed here. When set, `paywall_id` is that paywall screen. Publish the Flow as a whole, not that paywall on its own: publishing only the paywall leaves the Flow's other screens unpublished.
+	DefaultFlowID *string `json:"default_flow_id"`
 
 	// DisplayName The display name of the offering
 	DisplayName string `json:"display_name"`
@@ -14512,7 +14433,7 @@ type ProductStoreStateChangesProductTypeTo string
 
 // ProductStoreStateCommonResponse defines model for ProductStoreStateCommonResponse.
 type ProductStoreStateCommonResponse struct {
-	Availability *ProductStoreStateCommonResponseAvailability `json:"availability,omitempty"`
+	Availability ProductStoreStateCommonResponseAvailability `json:"availability"`
 
 	// Duration Subscription duration. App Store product store state operations return this value using App Store Connect period names for backwards compatibility.
 	Duration      *ProductStoreStateCommonResponseDuration `json:"duration,omitempty"`
@@ -14522,8 +14443,8 @@ type ProductStoreStateCommonResponse struct {
 
 		// Name Localized product display name.
 		Name string `json:"name"`
-	} `json:"localizations,omitempty"`
-	Pricing *ProductStoreStateCommonResponsePricing `json:"pricing,omitempty"`
+	} `json:"localizations"`
+	Pricing ProductStoreStateCommonResponsePricing `json:"pricing"`
 
 	// ProductType Product type reported by the store. Present only on GET when the product exists in the store. GET-only; rejected on set and plan desired state.
 	ProductType *ProductStoreStateCommonResponseProductType `json:"product_type,omitempty"`
@@ -16506,27 +16427,8 @@ type TargetingRuleSchedule struct {
 // TerritoryPricedProductStoreStateResponse defines model for TerritoryPricedProductStoreStateResponse.
 type TerritoryPricedProductStoreStateResponse struct {
 	// Changed RevenueCat product fields that this live read overrode with the values reported by the store. Present on GET only when something changed.
-	Changed *ProductStoreStateChanges `json:"changed,omitempty"`
-	Common  *struct {
-		Availability ProductStoreStateCommonResponseAvailability `json:"availability"`
-
-		// Duration Subscription duration. App Store product store state operations return this value using App Store Connect period names for backwards compatibility.
-		Duration      *TerritoryPricedProductStoreStateResponseCommonDuration `json:"duration,omitempty"`
-		Localizations *map[string]*struct {
-			// Description Localized product description.
-			Description *string `json:"description"`
-
-			// Name Localized product display name.
-			Name string `json:"name"`
-		} `json:"localizations"`
-		Pricing ProductStoreStateCommonResponsePricing `json:"pricing"`
-
-		// ProductType Product type reported by the store. Present only on GET when the product exists in the store. GET-only; rejected on set and plan desired state.
-		ProductType *TerritoryPricedProductStoreStateResponseCommonProductType `json:"product_type,omitempty"`
-
-		// Title Product title. For `rc_billing` and `test_store`, the product's customer-facing title.
-		Title *string `json:"title,omitempty"`
-	} `json:"common"`
+	Changed *ProductStoreStateChanges        `json:"changed,omitempty"`
+	Common  *ProductStoreStateCommonResponse `json:"common"`
 
 	// ProductID The RevenueCat product identifier.
 	ProductID string `json:"product_id"`
@@ -16548,12 +16450,6 @@ type TerritoryPricedProductStoreStateResponse struct {
 	Warnings             *[]string              `json:"warnings,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
-
-// TerritoryPricedProductStoreStateResponseCommonDuration Subscription duration. App Store product store state operations return this value using App Store Connect period names for backwards compatibility.
-type TerritoryPricedProductStoreStateResponseCommonDuration string
-
-// TerritoryPricedProductStoreStateResponseCommonProductType Product type reported by the store. Present only on GET when the product exists in the store. GET-only; rejected on set and plan desired state.
-type TerritoryPricedProductStoreStateResponseCommonProductType string
 
 // TerritoryPricedProductStoreStateResponseStore The store this state was read from.
 type TerritoryPricedProductStoreStateResponseStore string
@@ -25870,6 +25766,40 @@ func (t *FlowTriggerAction) MergeFlowTriggerActionWorkflow(v FlowTriggerActionWo
 	return err
 }
 
+// AsFlowTriggerActionBranch returns the union data inside the FlowTriggerAction as a FlowTriggerActionBranch
+func (t FlowTriggerAction) AsFlowTriggerActionBranch() (FlowTriggerActionBranch, error) {
+	var body FlowTriggerActionBranch
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFlowTriggerActionBranch overwrites any union data inside the FlowTriggerAction as the provided FlowTriggerActionBranch
+func (t *FlowTriggerAction) FromFlowTriggerActionBranch(v FlowTriggerActionBranch) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"branch"}`))
+	t.union = b
+	return err
+}
+
+// MergeFlowTriggerActionBranch performs a merge with any union data inside the FlowTriggerAction, using the provided FlowTriggerActionBranch
+func (t *FlowTriggerAction) MergeFlowTriggerActionBranch(v FlowTriggerActionBranch) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"branch"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t FlowTriggerAction) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -25884,6 +25814,8 @@ func (t FlowTriggerAction) ValueByDiscriminator() (interface{}, error) {
 		return nil, err
 	}
 	switch discriminator {
+	case "branch":
+		return t.AsFlowTriggerActionBranch()
 	case "conditions":
 		return t.AsFlowTriggerActionConditions()
 	case "step":
