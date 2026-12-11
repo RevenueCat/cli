@@ -119,7 +119,7 @@ To add e.g. `offerings`:
 ## Conventions
 
 - **Module path**: `github.com/revenuecat/cli`
-- **Go version**: 1.26.11 (from `go.mod`, which mise reads; run `mise install` once)
+- **Go version**: 1.26.12 (from `go.mod`, which mise reads; run `mise install` once)
 - **Formatting**: `gofmt` / `go vet` clean. CI enforces.
 - **Output style**: use the semantic helpers on the renderer — `Success` (result), `Info` (progress, dim `·`), `Warn`, `Error`, `Hint` (dimmed next-step guidance), `Title` (brand-red section bar), `Blank` (breathing room), `Notice` (blue-bar callout for trust/safety statements at the moment they matter — never dim these). Colors come from `internal/output/brand.go` and follow the terminal color standard: ANSI semantics carry meaning (green ok, amber warn, deep red errors — red text is danger, regardless of brand), RC violet is the single interaction accent (focus, selection, cursors), and brand red appears only at landmarks (section `Title` bars and card titles). Field labels and static text stay neutral. Voice: short, verb-first, say the outcome not the mechanism ("Saving to RevenueCat…" not "Uploading configuration to the v2 endpoint…"); next-step commands go in a `Hint`, not prose.
 - **Pagination**: every command that renders an API page takes `--limit`/`--cursor` via `addListFlags` and renders through `renderList`, which adds `pagination: {has_more, next_cursor}` to the `--json` envelope and the resume hint. Pickers fetch `Limit: api.MaxListLimit` (`pickerPage` degrades past it); correctness lookups (name→ID resolution, inspect/validate scans) use `All: true`. Never call generated `List*` methods from `internal/cli`, and never hand-roll limit/cursor flags. `TestListCommandsHavePaginationFlags` lists every page-rendering command.
@@ -145,7 +145,7 @@ To add e.g. `offerings`:
 
 ```bash
 brew install mise            # only needed once
-mise install                 # installs Go 1.26.11 from go.mod
+mise install                 # installs Go 1.26.12 from go.mod
 go mod tidy
 go run ./cmd/rc --help
 go test ./...
