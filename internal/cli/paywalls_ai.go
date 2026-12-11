@@ -1116,7 +1116,7 @@ func withProjectUIConfig(ctx context.Context, rt *Runtime, projectID string, uiC
 	if err != nil || status != http.StatusOK {
 		if status != http.StatusNotFound {
 			uiConfigReadHint.Do(func() {
-				rt.Out.Hint("Couldn't read the project's fonts and Brand Center colors; the AI editor will design without them.")
+				rt.Out.Hint("Couldn't read the project's fonts and Brand Center colors; the AI editor may not have the latest ones.")
 			})
 		}
 		return uiConfig
