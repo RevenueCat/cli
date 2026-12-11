@@ -2,7 +2,10 @@ package cli
 
 import (
 	"errors"
+	"strings"
 	"testing"
+
+	"github.com/charmbracelet/huh"
 
 	"github.com/revenuecat/cli/internal/api"
 )
@@ -43,5 +46,20 @@ func TestTypedIDMapsEmptyInputToStandalone(t *testing.T) {
 	}
 	if got := typedID("", nil); got != "" {
 		t.Errorf("empty without standalone = %q, want empty", got)
+	}
+}
+
+func TestIDSelectNamesTheNounWhileFiltering(t *testing.T) {
+	var chosen string
+	opts := []huh.Option[string]{huh.NewOption("Default", "ofrng1"), huh.NewOption("Annual", "ofrng2")}
+	sel := idSelect("treatment offering", opts, &chosen)
+	if !sel.GetFiltering() {
+		t.Fatal("picker does not open in filter mode")
+	}
+	if view := sel.View(); !strings.Contains(view, "Select a treatment offering") {
+		t.Errorf("view does not name the noun:\n%s", view)
+	}
+	if view := idSelect("offering", opts, &chosen).View(); !strings.Contains(view, "Select an offering") {
+		t.Errorf("view does not name the noun with its article:\n%s", view)
 	}
 }
