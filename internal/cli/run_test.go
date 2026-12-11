@@ -51,15 +51,19 @@ func TestWriteJSONError_APIErrorPreservesContext(t *testing.T) {
 	})
 	var got struct {
 		Error struct {
-			Type      string `json:"type"`
-			Message   string `json:"message"`
-			ExitCode  int    `json:"exit_code"`
-			RequestID string `json:"request_id"`
-			DocURL    string `json:"doc_url"`
+			Type       string `json:"type"`
+			Message    string `json:"message"`
+			ExitCode   int    `json:"exit_code"`
+			HTTPStatus int    `json:"http_status"`
+			RequestID  string `json:"request_id"`
+			DocURL     string `json:"doc_url"`
 		} `json:"error"`
 	}
 	if err := json.Unmarshal(buf.Bytes(), &got); err != nil {
 		t.Fatalf("not JSON: %v", err)
+	}
+	if got.Error.HTTPStatus != 404 {
+		t.Errorf("http_status should propagate, got %d", got.Error.HTTPStatus)
 	}
 	if got.Error.Type != "resource_missing" {
 		t.Errorf("API error type should propagate, got %q", got.Error.Type)
@@ -72,6 +76,24 @@ func TestWriteJSONError_APIErrorPreservesContext(t *testing.T) {
 	}
 	if got.Error.DocURL == "" {
 		t.Errorf("doc_url should propagate, got empty")
+	}
+}
+
+func TestWriteJSONError_ParamNamesRefusedField(t *testing.T) {
+	var buf bytes.Buffer
+	writeJSONError(&buf, &api.APIError{Status: 422, Type: "parameter_error", Message: "Targeting cannot be modified", Param: "audience_id"})
+	var got struct {
+		Error struct {
+			Message    string `json:"message"`
+			HTTPStatus int    `json:"http_status"`
+			Param      string `json:"param"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(buf.Bytes(), &got); err != nil {
+		t.Fatalf("not JSON: %v", err)
+	}
+	if got.Error.Param != "audience_id" || got.Error.HTTPStatus != 422 || got.Error.Message != "Targeting cannot be modified" {
+		t.Errorf("got %+v, want param audience_id, http_status 422 and the API message unchanged", got.Error)
 	}
 }
 

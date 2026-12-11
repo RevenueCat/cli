@@ -163,12 +163,17 @@ $ rc entitlements show entl_nope --json
     "type": "resource_missing",
     "message": "Could not find entitlement 'entl_nope' within this project",
     "exit_code": 5,
+    "http_status": 404,
     "request_id": "fc53f50e-…",
     "doc_url": "https://errors.rev.cat/resource-missing"
   },
   "schema_version": 1
 }
 ```
+
+API errors also have `http_status`. A `parameter_error` can include `param`
+to name the request field the API refused (for example
+`"param": "audience_id"`).
 
 Exit code reference: `0` success, `1` generic, `2` usage, `4` unauthorized,
 `5` not found, `6` rate limited.
