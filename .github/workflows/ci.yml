@@ -53,6 +53,9 @@ jobs:
       - name: govulncheck
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
       - name: dependency cooldown
+        env:
+          # Urgent security patch (GO-2026-7051, GO-2026-7052); remove after 2026-12-11 21:49 UTC.
+          DEP_COOLDOWN_IGNORE: golang.org/x/net
         run: go list -m -json all | go run ./scripts/checkdepage
 
   darwin-build:
