@@ -35,11 +35,10 @@ internal/cli/   ← user-intent commands. Composes api/ calls into UX.
 endpoints to build one composite view; the `api/` package never knows that
 command exists.
 
-When you add functionality, ask: "is this a new API endpoint, or a new user
-intent?" If endpoint: add a method in `internal/api/<resource>.go`. If intent:
-add a command in `internal/cli/<resource>.go` that composes existing API
-methods. **Do not** auto-generate commands from API endpoints. Do not mirror
-REST shape in command names.
+Add commands in `internal/cli/<resource>.go` and compose existing API methods.
+For a missing API operation, follow [Adding a new resource](#adding-a-new-resource-mechanical-pattern).
+**Do not** auto-generate commands from API endpoints. Do not mirror REST shape
+in command names.
 
 If you find yourself naming a command after the HTTP verb + path
 (`rc post-customer-entitlement`), stop. The right name is the user's intent
@@ -85,20 +84,17 @@ Every command must support both:
 
 ## Adding a new resource (mechanical pattern)
 
-To add e.g. `offerings`:
+1. **API layer.** Check `docs/specs/openapi-cli.yaml` for the operation. For a
+   Khepri operation missing from the CLI spec, add its OpenAPI `operationId` to
+   [Khepri's `cli_operations.txt`](https://github.com/RevenueCat/khepri/blob/main/khepri/api/developer_api_v2/spec_tools/cli_operations.txt).
+   After that change merges, the Khepri sync opens a CLI PR with the updated
+   spec and Go code from `make gen`. If you lack access to Khepri, include the
+   operation ID or HTTP method and path in your CLI issue or PR so a maintainer
+   can update the list. Use the generated client method when it fits, and put
+   any handwritten API wrapper in `internal/api/<resource>.go`.
 
-1. **API layer** — create `internal/api/offerings.go`:
-   ```go
-   type OfferingsService struct{ c *Client }
-   type Offering struct { ID string `json:"id"` /* ... */ }
-
-   func (s *OfferingsService) List(ctx context.Context, projectID string) (*Page[Offering], error) { ... }
-   func (s *OfferingsService) Get(ctx context.Context, projectID, id string) (*Offering, error) { ... }
-   ```
-   Wire it into `Client` struct + `NewClient` in `internal/api/client.go`.
-
-2. **CLI layer** — create `internal/cli/offerings.go` with commands designed
-   around user intent (not endpoint shape). Register in `root.go`.
+2. **CLI layer.** Add the command in `internal/cli/<resource>.go` and register
+   it in `root.go`. Define its flags, help, and output around the user's task.
 
 3. **Test both layers separately.** API tests hit a recorded fixture or
    `httptest.Server`. CLI tests use `cmd.SetArgs(...)` + buffer capture.
@@ -171,7 +167,8 @@ git tag v0.1.0 && git push --tags
 
 | Thing | File |
 |---|---|
-| New endpoint | `internal/api/<resource>.go` |
+| API operation allowlist | `cli_operations.txt` in Khepri (see [Adding a new resource](#adding-a-new-resource-mechanical-pattern)) |
+| Handwritten API wrapper | `internal/api/<resource>.go` |
 | New command | `internal/cli/<resource>.go` (register in `root.go`) |
 | New global flag | `internal/cli/root.go` (`Globals` struct + `pf.*Var` block) |
 | Exit code mapping | `internal/cli/runtime.go:ExitCodeFor` |
