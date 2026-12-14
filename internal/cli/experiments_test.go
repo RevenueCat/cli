@@ -995,10 +995,6 @@ func TestExperimentDuplicateRejectsSourceBeforeWriting(t *testing.T) {
 			source: `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}]}`,
 			want:   "pass --primary-metric",
 		},
-		"pinned audience that no longer exists": {
-			source: `{"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"primary_metric":"initial_conversion_rate","variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}],"audience_id":null,"pinned_audience":{"object":"pinned_audience","name":"US users","pinned_at":1785000000000,"rules":{"groups":[{"conditions":[{"field":"country","operator":"is","value":"US"}]}]}}}`,
-			want:   "no longer exists",
-		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			posted := false

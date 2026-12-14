@@ -9,20 +9,31 @@ import (
 	"testing"
 )
 
-func TestExperimentDuplicateAudienceIDFlagSetsTheCopyAudience(t *testing.T) {
-	const base = `"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"primary_metric":"initial_conversion_rate","variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}]`
-	for name, audience := range map[string]string{
-		"saved audience":                  `"audience_id":"aud_source"`,
-		"no audience":                     `"audience_id":null`,
-		"legacy conditions":               `"audience_id":null,"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]`,
-		"pinned audience that is deleted": `"audience_id":null,"pinned_audience":{"object":"pinned_audience","name":"US users","pinned_at":1785000000000,"rules":{"groups":[]}}`,
+func TestExperimentDuplicateAudience(t *testing.T) {
+	const (
+		base            = `"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"primary_metric":"initial_conversion_rate","variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}]`
+		deletedAudience = `"audience_id":null,"pinned_audience":{"object":"pinned_audience","name":"US users","pinned_at":1785000000000,"rules":{"groups":[]}}`
+		conditions      = `"audience_id":null,"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]`
+	)
+	for name, tc := range map[string]struct {
+		source  string
+		flag    []string
+		want    any
+		wantErr string
+	}{
+		"deleted audience stops the copy":     {source: deletedAudience, wantErr: "no longer exists"},
+		"flag replaces a saved audience":      {source: `"audience_id":"aud_source"`, flag: []string{"--audience-id", "aud_new"}, want: "aud_new"},
+		"flag gives an audience to a source":  {source: `"audience_id":null`, flag: []string{"--audience-id", "aud_new"}, want: "aud_new"},
+		"flag replaces a deleted audience":    {source: deletedAudience, flag: []string{"--audience-id", "aud_new"}, want: "aud_new"},
+		"flag replaces legacy conditions":     {source: conditions, flag: []string{"--audience-id", "aud_new"}, want: "aud_new"},
+		"flag value loses its outside spaces": {source: `"audience_id":null`, flag: []string{"--audience-id", " aud_new "}, want: "aud_new"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			var posted map[string]any
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
 				if r.Method == http.MethodGet {
-					_, _ = io.WriteString(w, "{"+base+","+audience+"}")
+					_, _ = io.WriteString(w, "{"+base+","+tc.source+"}")
 					return
 				}
 				if err := json.NewDecoder(r.Body).Decode(&posted); err != nil {
@@ -32,25 +43,30 @@ func TestExperimentDuplicateAudienceIDFlagSetsTheCopyAudience(t *testing.T) {
 			}))
 			t.Cleanup(srv.Close)
 			t.Setenv("RC_BASE_URL", srv.URL)
-			if _, _, err := runAgentCmd(t, "experiments", "duplicate", "exp1", "--audience-id", "aud_new", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input"); err != nil {
+			args := append([]string{"experiments", "duplicate", "exp1", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input"}, tc.flag...)
+			_, _, err := runAgentCmd(t, args...)
+			if tc.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.wantErr) || posted != nil {
+					t.Fatalf("err=%v posted=%#v", err, posted)
+				}
+				return
+			}
+			if err != nil {
 				t.Fatal(err)
 			}
-			if posted["audience_id"] != "aud_new" {
-				t.Fatalf("want audience_id aud_new: %#v", posted)
+			if posted["audience_id"] != tc.want {
+				t.Fatalf("want audience_id %v: %#v", tc.want, posted)
 			}
 		})
 	}
 }
 
-func TestExperimentDuplicateRejectsEmptyAudienceIDBeforeAnyRequest(t *testing.T) {
-	requests := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
-		requests++
-	}))
-	t.Cleanup(srv.Close)
-	t.Setenv("RC_BASE_URL", srv.URL)
-	_, _, err := runAgentCmd(t, "experiments", "duplicate", "exp1", "--audience-id", "", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input")
-	if err == nil || !strings.Contains(err.Error(), "--audience-id cannot be empty") || requests != 0 {
-		t.Fatalf("err=%v requests=%d", err, requests)
+// No project and no credentials: the flag check runs before both.
+func TestExperimentDuplicateRejectsBlankAudienceIDFirst(t *testing.T) {
+	for _, value := range []string{"", "  "} {
+		_, _, err := runAgentCmd(t, "experiments", "duplicate", "exp1", "--audience-id", value, "--json", "--no-input")
+		if err == nil || !strings.Contains(err.Error(), "--audience-id cannot be empty") {
+			t.Fatalf("value %q: err=%v", value, err)
+		}
 	}
 }

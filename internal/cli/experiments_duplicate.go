@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -23,6 +24,10 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 			if cmd.Flags().Changed("primary-metric") && primaryMetric == "" {
 				return fmt.Errorf("--primary-metric cannot be empty")
 			}
+			audienceID := strings.TrimSpace(audienceID)
+			if cmd.Flags().Changed("audience-id") && audienceID == "" {
+				return fmt.Errorf("--audience-id cannot be empty")
+			}
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -31,9 +36,6 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 			client, err := rt.API()
 			if err != nil {
 				return err
-			}
-			if cmd.Flags().Changed("audience-id") && audienceID == "" {
-				return fmt.Errorf("--audience-id cannot be empty")
 			}
 			id, err := requireID(rt, argAt(args, 0), "experiment", func() ([]PickerItem, error) {
 				return experimentPickerItems(cmd, client, projectID)
