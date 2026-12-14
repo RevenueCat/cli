@@ -220,7 +220,7 @@ rc paywalls detach <paywall-id>                          # make it standalone; u
 rc paywalls delete <id> [--force]                        # attached/published paywalls refuse to delete without --force
 
 # Flows (paywalls, web funnels, and multi-step experiences)
-rc flows list [--type paywall|web-funnel|general] [--exclude-type ...]   # experimental (hidden from --help until Checkpoint rules roll out and RevenueCat's AI Editor v3 is open to public clients); repeatable; shows type and publish state
+rc flows list [--type paywall|web-funnel|general] [--exclude-type ...]   # repeatable; shows type and publish state
 rc flows show [id]                                      # editable draft, including steps and screen content (GET /flows/{id}?expand=steps)
 rc flows export [id] --output <path>                     # save an update request containing the current revision and all steps
 rc flows update [id] --config <path|->                   # save the exported JSON or a partial update; only deleted_step_ids removes steps (PATCH /flows/{id})

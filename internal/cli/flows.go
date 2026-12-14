@@ -14,9 +14,7 @@ func newFlowsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "flows",
 		Aliases: []string{"flow"},
-		// Hidden from --help until Checkpoint rules roll out and RevenueCat's AI Editor v3, behind rc flows edit, is open to public clients.
-		Annotations: map[string]string{annotationSurface: surfaceExperimental},
-		Short:       "Manage Flows (paywalls, web funnels, and multi-step experiences)",
+		Short:   "Manage Flows (paywalls, web funnels, and multi-step experiences)",
 		Long: `A Flow is a multi-step experience built in RevenueCat.
 
   paywall      Served through the Offering its fallback screen's paywall
