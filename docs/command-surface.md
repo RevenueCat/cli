@@ -316,6 +316,10 @@ rc fonts upload <file>                                   # upload a font (ttf/ot
 # Web Billing discounts (agent surface)
 rc discounts list
 rc discounts show [discount-id]
+rc discounts create --config <file|->                  # percentage or fixed amount
+rc discounts update [discount-id] --config <file|-> [--yes]
+rc discounts enable [discount-id] [--yes]
+rc discounts disable [discount-id] [--yes]
 rc discounts codes list [discount-id]
 
 # Webhooks (under /integrations/webhooks)

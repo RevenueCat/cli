@@ -22,6 +22,9 @@ var consentGuardCases = []struct {
 	preflight string
 	config    string
 }{
+	{args: []string{"discounts", "update", "discnt_x"}, config: `{"customer_facing_name":"Summer"}`},
+	{args: []string{"discounts", "enable", "discnt_x"}},
+	{args: []string{"discounts", "disable", "discnt_x"}},
 	{args: []string{"apps", "delete", "app_x"}},
 	{args: []string{"paywalls", "delete", "pw_x"}},
 	{args: []string{"offerings", "delete", "ofrng_x"}},

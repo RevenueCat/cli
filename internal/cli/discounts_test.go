@@ -1,9 +1,13 @@
 package cli_test
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -38,6 +42,72 @@ func TestDiscountReads(t *testing.T) {
 			if !strings.Contains(out, want) {
 				t.Errorf("%s: want %q in %s", tc.args, want, out)
 			}
+		}
+	}
+}
+
+func discountFile(t *testing.T, body string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "discount.json")
+	if err := os.WriteFile(path, []byte(body), 0600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestDiscountWrites(t *testing.T) {
+	for _, tc := range []struct{ args, method, path, config string }{
+		{"create", "POST", "", `{"identifier":"sale","customer_facing_name":"Sale","duration_mode":"one_time","eligibility":"everyone","type":"percentage","percentage":10}`},
+		{"create", "POST", "", `{"identifier":"sale","customer_facing_name":"Sale","duration_mode":"time_window","time_window":"P1M","eligibility":"everyone","type":"fixed_amount","fixed_amounts":{"USD":{"amount":2.50,"currency":"USD"}}}`},
+		{"update d", "PATCH", "/d", `{"type":"percentage","percentage":15,"product_identifiers":[]}`},
+		{"enable d", "POST", "/d/actions/enable", ""},
+		{"disable d", "POST", "/d/actions/disable", ""},
+	} {
+		t.Run(tc.args, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != tc.method || r.URL.Path != "/projects/proj/discounts"+tc.path {
+					t.Errorf("unexpected %s %s", r.Method, r.URL)
+				}
+				if tc.config != "" {
+					var want, got any
+					if err := json.Unmarshal([]byte(tc.config), &want); err != nil {
+						t.Error(err)
+					}
+					if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
+						t.Error(err)
+					}
+					if !reflect.DeepEqual(got, want) {
+						t.Errorf("got %v want %v", got, want)
+					}
+				}
+				_, _ = io.WriteString(w, `{"id":"discnt123","type":"percentage","percentage":15}`)
+			}))
+			defer server.Close()
+			args := strings.Fields("discounts " + tc.args + " --json --yes --no-input")
+			if tc.config != "" {
+				args = append(args, "--config", discountFile(t, tc.config))
+			}
+			out, _, err := runProjectSetupCommand(t, server.URL, args...)
+			if err != nil || !strings.Contains(out, "discnt123") {
+				t.Fatalf("out=%s err=%v", out, err)
+			}
+		})
+	}
+}
+
+func TestDiscountConfigValidation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) { t.Error("unexpected write") }))
+	defer server.Close()
+	for _, tc := range []struct{ args, config string }{
+		{"create", `{"identifier":"missing"}`},
+		{"create", `{"identifier":"test","type":"fixed_amount","duration_mode":"forever","eligibility":"everyone","customer_facing_name":"Discount","fixed_amounts":{"EUR":{"currency":"EUR"}}}`},
+		{"update d", `{}`},
+		{"update d", `{"percentage":10}`},
+		{"update d", `{"identifier":"invalid"}`},
+	} {
+		args := strings.Fields("discounts " + tc.args + " --yes --json --config")
+		if _, _, err := runProjectSetupCommand(t, server.URL, append(args, discountFile(t, tc.config))...); err == nil {
+			t.Errorf("accepted invalid %s", tc.config)
 		}
 	}
 }

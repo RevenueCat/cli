@@ -20,7 +20,9 @@ func newDiscountsCmd() *cobra.Command {
 		Short: "Manage codes for a Web Billing discount",
 	}
 	codes.AddCommand(newDiscountCodesListCmd())
-	cmd.AddCommand(newDiscountsListCmd(), newDiscountsShowCmd(), codes)
+	cmd.AddCommand(newDiscountsListCmd(), newDiscountsShowCmd(),
+		newDiscountsCreateCmd(), newDiscountsUpdateCmd(),
+		newDiscountStatusCmd(true), newDiscountStatusCmd(false), codes)
 	return cmd
 }
 
@@ -166,4 +168,141 @@ func newDiscountCodesListCmd() *cobra.Command {
 	}
 	addListFlags(cmd, &opts)
 	return cmd
+}
+
+func newDiscountsCreateCmd() *cobra.Command {
+	var config string
+	cmd := &cobra.Command{
+		Use:   "create",
+		Short: "Create a Web Billing discount",
+		Args:  cobra.NoArgs,
+		Long: `Read a JSON object with identifier, customer_facing_name, type, duration_mode
+and eligibility. Use type "percentage" with percentage (1 to 100) or
+"fixed_amount" with fixed_amounts such as {"USD":{"currency":"USD","amount":5}}.
+Duration is one_time, forever, or time_window with a time_window like "P1M".
+Eligibility is everyone, never_purchased, never_subscribed or
+never_subscribed_to_the_same_product. Set product_identifiers to limit products.
+Add redemption codes separately with rc discounts codes.`,
+		Example: `  echo '{"identifier":"spring","customer_facing_name":"Spring sale","type":"percentage","percentage":20,"duration_mode":"one_time","eligibility":"everyone"}' | rc discounts create --config - --json`,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			var body api.CreateDiscountRequest
+			if err := readJSONConfigForRequest(config, &body, maxConfigBytes); err != nil {
+				return err
+			}
+			if body.Identifier == "" || body.CustomerFacingName == "" || !body.Type.Valid() || !body.DurationMode.Valid() || !body.Eligibility.Valid() {
+				return fmt.Errorf("check identifier, customer_facing_name, type, duration_mode and eligibility in --config")
+			}
+			if body.Type == "percentage" && (body.Percentage == nil || *body.Percentage < 1 || *body.Percentage > 100 || body.FixedAmounts != nil) {
+				return fmt.Errorf("percentage discounts require percentage from 1 to 100 and no fixed_amounts")
+			}
+			if body.Type == "fixed_amount" && (body.FixedAmounts == nil || len(*body.FixedAmounts) == 0 || body.Percentage != nil) {
+				return fmt.Errorf("fixed discounts require fixed_amounts and no percentage")
+			}
+			if body.DurationMode == "time_window" && (body.TimeWindow == nil || *body.TimeWindow == "") {
+				return fmt.Errorf("time_window duration requires a time_window such as P1M")
+			}
+			rt, s, project, err := discountTarget(cmd)
+			if err != nil {
+				return err
+			}
+			d, err := s.Create(cmd.Context(), project, body)
+			if err != nil {
+				return err
+			}
+			rt.Out.Success("Created discount")
+			return rt.Out.Render(d)
+		},
+	}
+	cmd.Flags().StringVar(&config, "config", "", "discount JSON file, or - for stdin")
+	_ = cmd.MarkFlagRequired("config")
+	return cmd
+}
+
+func newDiscountsUpdateCmd() *cobra.Command {
+	var config string
+	cmd := &cobra.Command{
+		Use:         "update [discount-id]",
+		Short:       "Edit a Web Billing discount",
+		Args:        cobra.MaximumNArgs(1),
+		Annotations: requiresConfirmation(),
+		Long: `Send only the fields to change. Use the same JSON fields as create except
+identifier. Include type when updating percentage or fixed_amounts and
+duration_mode when updating time_window. Send the complete product list.
+Confirm the change or pass --yes.`,
+		Example: `  echo '{"customer_facing_name":"Summer sale"}' | rc discounts update discnt123 --config - --yes`,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			var body api.UpdateDiscountOfferRequest
+			if err := readJSONConfigForRequest(config, &body, maxConfigBytes); err != nil {
+				return err
+			}
+			if body == (api.UpdateDiscountOfferRequest{}) {
+				return fmt.Errorf("provide at least one discount field in --config")
+			}
+			if body.Percentage != nil && (body.Type == nil || *body.Type != "percentage" || *body.Percentage < 1 || *body.Percentage > 100) {
+				return fmt.Errorf("percentage requires type percentage and a value from 1 to 100")
+			}
+			if body.FixedAmounts != nil && (body.Type == nil || *body.Type != "fixed_amount") {
+				return fmt.Errorf("fixed_amounts requires type fixed_amount")
+			}
+			if body.TimeWindow != nil && (body.DurationMode == nil || *body.DurationMode != "time_window") {
+				return fmt.Errorf("time_window requires duration_mode time_window")
+			}
+			rt, s, project, err := discountTarget(cmd)
+			if err != nil {
+				return err
+			}
+			id, err := discountID(cmd, rt, s, project, argAt(args, 0))
+			if err != nil {
+				return err
+			}
+			if err := confirmOrAbort(rt, fmt.Sprintf("Update discount %q in project %q?", id, project)); err != nil {
+				return err
+			}
+			d, err := s.Update(cmd.Context(), project, id, body)
+			if err != nil {
+				return err
+			}
+			rt.Out.Success("Updated discount")
+			return rt.Out.Render(d)
+		},
+	}
+	cmd.Flags().StringVar(&config, "config", "", "discount changes as a JSON file, or - for stdin")
+	_ = cmd.MarkFlagRequired("config")
+	return cmd
+}
+
+func newDiscountStatusCmd(enable bool) *cobra.Command {
+	verb, action := "disable", "Disable"
+	if enable {
+		verb, action = "enable", "Enable"
+	}
+	return &cobra.Command{
+		Use:         verb + " [discount-id]",
+		Short:       action + " a Web Billing discount",
+		Args:        cobra.MaximumNArgs(1),
+		Annotations: requiresConfirmation(),
+		Example:     "  rc discounts " + verb + " discnt123 --yes",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt, s, project, err := discountTarget(cmd)
+			if err != nil {
+				return err
+			}
+			id, err := discountID(cmd, rt, s, project, argAt(args, 0))
+			if err != nil {
+				return err
+			}
+			if err := confirmOrAbort(rt, fmt.Sprintf("%s discount %q in project %q?", action, id, project)); err != nil {
+				return err
+			}
+			setStatus := s.Disable
+			if enable {
+				setStatus = s.Enable
+			}
+			d, err := setStatus(cmd.Context(), project, id)
+			if err != nil {
+				return err
+			}
+			return rt.Out.Render(d)
+		},
+	}
 }
