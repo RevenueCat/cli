@@ -293,8 +293,10 @@ rc fonts upload <file>                                   # upload a font (ttf/ot
 # Webhooks (under /integrations/webhooks)
 rc webhooks list
 rc webhooks show <id>
-rc webhooks create
-rc webhooks update <id>
+rc webhooks create --name <name> --url <url> [--app-id <id>] [--environment sandbox|production] [--event-type <type>...] [--status active|disabled]
+rc webhooks update <id> [--name <name>] [--url <url>] [--app-id <id>|all] [--environment sandbox|production|all] [--event-type <type>|all] [--status active|disabled]
+# Repeat --event-type to replace the event list. Omit a filter to preserve it or use all to clear it.
+# Changing status asks for confirmation (--yes in scripts). Disabled webhooks skip events without replay.
 rc webhooks delete <id>
 
 # Charts & metrics
