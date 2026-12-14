@@ -35,14 +35,7 @@ func (s *PackagesService) ListProducts(ctx context.Context, projectID, id string
 	})
 }
 
-func (s *PackagesService) AttachProducts(ctx context.Context, projectID, id string, productIDs []string) error {
-	products := make([]PackageProductIDAssociation, len(productIDs))
-	for i, productID := range productIDs {
-		products[i] = PackageProductIDAssociation{
-			ProductID:           productID,
-			EligibilityCriteria: EligibilityCriteriaAll,
-		}
-	}
+func (s *PackagesService) AttachProducts(ctx context.Context, projectID, id string, products []PackageProductIDAssociation) error {
 	_, err := s.c.AttachProductsToPackage(ctx, projectID, id, AttachProductsToPackageRequest{Products: products})
 	return err
 }

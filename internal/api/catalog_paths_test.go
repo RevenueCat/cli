@@ -101,7 +101,7 @@ func TestCatalogLivePaths(t *testing.T) {
 			path:     "/projects/proj/packages/pkg/actions/attach_products",
 			response: `{}`,
 			call: func(c *api.Client) error {
-				return c.Packages.AttachProducts(context.Background(), "proj", "pkg", []string{"prod"})
+				return c.Packages.AttachProducts(context.Background(), "proj", "pkg", []api.PackageProductIDAssociation{{ProductID: "prod", EligibilityCriteria: api.EligibilityCriteriaAll}})
 			},
 		},
 		{

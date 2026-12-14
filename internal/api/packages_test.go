@@ -27,10 +27,8 @@ func TestPackagesAttachProductsUsesAssociationBody(t *testing.T) {
 		if len(body.Products) != 2 || body.Products[0].ProductID != "prod_a" || body.Products[1].ProductID != "prod_b" {
 			t.Fatalf("unexpected products: %+v", body.Products)
 		}
-		for _, product := range body.Products {
-			if product.EligibilityCriteria != "all" {
-				t.Fatalf("eligibility = %q, want all", product.EligibilityCriteria)
-			}
+		if body.Products[0].EligibilityCriteria != "google_sdk_lt_6" || body.Products[1].EligibilityCriteria != "google_sdk_ge_6" {
+			t.Errorf("unexpected eligibility: %+v", body.Products)
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{}`))
@@ -38,7 +36,10 @@ func TestPackagesAttachProductsUsesAssociationBody(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	client := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	if err := client.Packages.AttachProducts(context.Background(), "proj", "pkg", []string{"prod_a", "prod_b"}); err != nil {
+	if err := client.Packages.AttachProducts(context.Background(), "proj", "pkg", []api.PackageProductIDAssociation{
+		{ProductID: "prod_a", EligibilityCriteria: api.EligibilityCriteriaGoogleSdkLt6},
+		{ProductID: "prod_b", EligibilityCriteria: api.EligibilityCriteriaGoogleSdkGe6},
+	}); err != nil {
 		t.Fatal(err)
 	}
 }
