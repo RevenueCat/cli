@@ -20,9 +20,12 @@ import (
 var consentGuardCases = []struct {
 	args      []string
 	preflight string
+	response  string
 	config    string
 }{
 	{args: []string{"discounts", "update", "discnt_x"}, config: `{"customer_facing_name":"Summer"}`},
+	{args: []string{"discounts", "codes", "create", "discnt_x", "--code", "SAVE10"}, response: `[{"code":"SAVE10"}]`},
+	{args: []string{"discounts", "codes", "delete", "discnt_x", "SAVE10"}},
 	{args: []string{"discounts", "enable", "discnt_x"}},
 	{args: []string{"discounts", "disable", "discnt_x"}},
 	{args: []string{"apps", "delete", "app_x"}},
@@ -101,6 +104,10 @@ func TestDestructiveCommandsRequireConsentBeforeMutation(t *testing.T) {
 				mutations++
 				if !approved {
 					t.Errorf("%s %s reached the API before consent", r.Method, r.URL.Path)
+				}
+				if tc.response != "" {
+					_, _ = io.WriteString(w, tc.response)
+					return
 				}
 				_, _ = io.WriteString(w, `{"id":"result","status":"running","state":"active"}`)
 			}))

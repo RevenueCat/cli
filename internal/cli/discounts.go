@@ -19,7 +19,7 @@ func newDiscountsCmd() *cobra.Command {
 		Use:   "codes",
 		Short: "Manage codes for a Web Billing discount",
 	}
-	codes.AddCommand(newDiscountCodesListCmd())
+	codes.AddCommand(newDiscountCodesListCmd(), newDiscountCodesCreateCmd(), newDiscountCodesDeleteCmd())
 	cmd.AddCommand(newDiscountsListCmd(), newDiscountsShowCmd(),
 		newDiscountsCreateCmd(), newDiscountsUpdateCmd(),
 		newDiscountStatusCmd(true), newDiscountStatusCmd(false), codes)

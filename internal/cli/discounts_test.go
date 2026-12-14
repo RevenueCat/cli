@@ -112,3 +112,47 @@ func TestDiscountConfigValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestDiscountCodes(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method + " " + r.URL.Path {
+		case "POST /projects/proj/discounts/d/discount_codes":
+			var body struct{ Codes []string }
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil || !reflect.DeepEqual(body.Codes, []string{"A_1", "A_2"}) {
+				t.Errorf("body=%v err=%v", body, err)
+			}
+			_, _ = io.WriteString(w, `[{"code":"A_1"},{"code":"A_2"}]`)
+		case "DELETE /projects/proj/discounts/d/discount_codes/A_1":
+			_, _ = io.WriteString(w, `{"object":"deleted","id":"A_1"}`)
+		default:
+			t.Errorf("unexpected %s %s", r.Method, r.URL)
+		}
+	}))
+	defer server.Close()
+	for _, args := range [][]string{
+		{"create", "d", "--code", "A_1", "--code", "A_2"},
+		{"create", "d", "--config", discountFile(t, `{"codes":["A_1","A_2"]}`)},
+		{"delete", "d", "A_1"},
+	} {
+		out, _, err := runProjectSetupCommand(t, server.URL, append([]string{"discounts", "codes", "--json", "--yes"}, args...)...)
+		if err != nil || !strings.Contains(out, "A_1") {
+			t.Fatalf("args=%v out=%s err=%v", args, out, err)
+		}
+	}
+}
+
+func TestDiscountCodesRejectInvalidInput(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) { t.Error("unexpected write") }))
+	defer server.Close()
+	for _, args := range [][]string{
+		{"create", "d", "--code", "DUP", "--code", "DUP"},
+		{"create", "d", "--config", discountFile(t, `{"codes":[]}`)},
+		{"create", "d", "--code", "CODE", "--config", discountFile(t, `{"codes":["A"]}`)},
+		{"create", "d", "--code", strings.Repeat("A", 256)},
+		{"delete", "d", "../bad"},
+	} {
+		if _, _, err := runProjectSetupCommand(t, server.URL, append([]string{"discounts", "codes", "--json", "--yes"}, args...)...); err == nil {
+			t.Errorf("accepted %v", args)
+		}
+	}
+}

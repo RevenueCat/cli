@@ -321,6 +321,8 @@ rc discounts update [discount-id] --config <file|-> [--yes]
 rc discounts enable [discount-id] [--yes]
 rc discounts disable [discount-id] [--yes]
 rc discounts codes list [discount-id]
+rc discounts codes create [discount-id] (--code <value> ... | --config <file|->) [--yes]
+rc discounts codes delete <discount-id> <code> [--yes]
 
 # Webhooks (under /integrations/webhooks)
 rc webhooks list
