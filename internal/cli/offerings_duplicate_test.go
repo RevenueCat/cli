@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -50,6 +51,36 @@ func TestOfferingsDuplicateSendsFlags(t *testing.T) {
 			}
 			if err := json.Unmarshal([]byte(stdout), &out); err != nil || out.Data.ID != "ofrng_copy" {
 				t.Fatalf("stdout = %s (%v)", stdout, err)
+			}
+		})
+	}
+}
+
+func TestOfferingsDuplicateShowsWhatToPublish(t *testing.T) {
+	for _, tc := range []struct {
+		name, fields, want, notWant string
+	}{
+		{"default flow", `"paywall_id":"pw_copy","default_flow_id":"wf_copy"`, "rc flows publish wf_copy", "rc paywalls publish"},
+		{"plain paywall", `"paywall_id":"pw_copy","default_flow_id":null`, "rc paywalls publish pw_copy", "rc flows publish"},
+		{"packages only", `"paywall_id":null,"default_flow_id":null`, "", "Publish when ready"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusCreated)
+				_, _ = io.WriteString(w, `{"object":"offering","id":"ofrng_copy","lookup_key":"copy","display_name":"Copy","is_current":false,"state":"active","created_at":1,"metadata":null,`+tc.fields+`}`)
+			}))
+			t.Cleanup(srv.Close)
+			t.Setenv("RC_BASE_URL", srv.URL)
+			_, stderr, err := runAgentCmd(t, "offerings", "duplicate", "ofrng_src", "--lookup-key", "copy", "--display-name", "Copy", "--project-id", "proj", "--api-key", "sk_test", "--no-input")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.want != "" && !strings.Contains(stderr, tc.want) {
+				t.Errorf("stderr missing %q:\n%s", tc.want, stderr)
+			}
+			if strings.Contains(stderr, tc.notWant) {
+				t.Errorf("stderr has %q:\n%s", tc.notWant, stderr)
 			}
 		})
 	}

@@ -138,6 +138,10 @@ func newPaywallsPublishCmd() *cobra.Command {
 This changes what customers see. Review the preview screenshot and the
 dashboard builder URL, and get the user's approval before publishing.
 
+When the paywall is a screen of a Flow (its Offering's default_flow_id is set),
+publish the Flow with rc flows publish instead: publishing only the paywall
+leaves the Flow's other screens unpublished.
+
 Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
 		Example: `  rc paywalls publish pw_abc
   rc paywalls publish pw_abc --yes --no-input --json`,
