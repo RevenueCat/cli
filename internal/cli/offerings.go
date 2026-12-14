@@ -527,11 +527,14 @@ func newOfferingsDuplicateCmd() *cobra.Command {
 		Short: "Duplicate an Offering and its Packages",
 		Long: `Copies an Offering into a new one with the given lookup key and display name.
 The copy's Packages attach the same Products. Its paywall is copied as an
-unpublished draft (a new Flow when the paywall belongs to one), along with its
-RC Billing checkout configuration; pass --no-paywall to copy only the Packages.
-The copy is never current, and copying an archived Offering gives an active
-one. Omit the ID in a terminal to pick from a list; prompts for a missing lookup
-key or display name when run interactively.
+unpublished draft, along with its RC Billing checkout configuration. When the
+Offering has a default Flow, that whole Flow is copied instead, and the copy's
+default_flow_id is the new Flow: publish it with rc flows publish
+<default_flow_id>, not rc paywalls publish, so every screen goes live. Pass
+--no-paywall to copy only the Packages. The copy is never current, and copying
+an archived Offering gives an active one. Omit the ID in a terminal to pick
+from a list; prompts for a missing lookup key or display name when run
+interactively.
 
 Confirmation: no prompt — creates a new Offering and leaves the source unchanged.`,
 		Example: `  rc offerings duplicate ofrng_default --lookup-key default_v2 --display-name "Default v2"
@@ -568,12 +571,23 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 				return err
 			}
 			rt.Out.Success(fmt.Sprintf("Duplicated %s as %s", offeringID, o.ID))
-			return rt.Out.Render(o)
+			if err := rt.Out.Render(o); err != nil {
+				return err
+			}
+			switch {
+			case o.DefaultFlowID != nil:
+				rt.Out.Blank()
+				rt.Out.Hint("Publish the whole Flow when ready: rc flows publish " + *o.DefaultFlowID)
+			case o.PaywallID != nil:
+				rt.Out.Blank()
+				rt.Out.Hint("Publish when ready: rc paywalls publish " + *o.PaywallID)
+			}
+			return nil
 		},
 	}
 	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "identifier apps use to fetch the copy; unique, can't be changed (required)")
 	cmd.Flags().StringVar(&displayName, "display-name", "", "label of the copy shown in the dashboard; unique (required)")
-	cmd.Flags().BoolVar(&noPaywall, "no-paywall", false, "copy only the Packages, not the paywall or RC Billing checkout configuration")
+	cmd.Flags().BoolVar(&noPaywall, "no-paywall", false, "copy only the Packages, not the paywall, default Flow, or RC Billing checkout configuration")
 	cmd.Flags().StringVar(&paywallName, "paywall-name", "", "name of the copied paywall (default: \"<source name> (copy)\")")
 	cmd.MarkFlagsMutuallyExclusive("no-paywall", "paywall-name")
 	return cmd
