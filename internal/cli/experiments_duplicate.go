@@ -12,12 +12,12 @@ import (
 )
 
 func newExperimentsDuplicateCmd() *cobra.Command {
-	var name, primaryMetric string
+	var name, audienceID, primaryMetric string
 	cmd := &cobra.Command{
 		Use:     "duplicate [id]",
 		Short:   "Copy an experiment into a new draft",
-		Long:    "Copies an experiment's configuration into a new draft: the variants, enrollment, and placements of its current iteration, its saved audience, and its metrics. Results, status, timeline, and earlier iterations are not copied. The new draft does not enroll customers. Pass --primary-metric to measure the copy with a different metric, or to give one to a source that has none.",
-		Example: "  rc experiments duplicate exp123 --name 'New paywall test'\n  rc experiments duplicate exp123 --primary-metric initial_conversion_rate",
+		Long:    "Copies an experiment's configuration into a new draft: the variants, enrollment, and placements of its current iteration, its saved audience, and its metrics. Results, status, timeline, and earlier iterations are not copied. The new draft does not enroll customers. Pass --audience-id to target a different audience, or to give one to a source whose audience cannot be copied. Pass --primary-metric to measure the copy with a different metric, or to give one to a source that has none.",
+		Example: "  rc experiments duplicate exp123 --name 'New paywall test'\n  rc experiments duplicate exp123 --audience-id aud123\n  rc experiments duplicate exp123 --primary-metric initial_conversion_rate",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if cmd.Flags().Changed("primary-metric") && primaryMetric == "" {
@@ -32,6 +32,9 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if cmd.Flags().Changed("audience-id") && audienceID == "" {
+				return fmt.Errorf("--audience-id cannot be empty")
+			}
 			id, err := requireID(rt, argAt(args, 0), "experiment", func() ([]PickerItem, error) {
 				return experimentPickerItems(cmd, client, projectID)
 			})
@@ -42,7 +45,7 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body, err := duplicateExperimentConfig(source)
+			body, err := duplicateExperimentConfig(source, audienceID)
 			if err != nil {
 				return err
 			}
@@ -80,11 +83,14 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&name, "name", "", "name for the new draft (default: Copy of <source name>)")
+	cmd.Flags().StringVar(&audienceID, "audience-id", "", "audience for the new draft (default: the source's saved audience); rc audiences list shows the IDs")
 	addPrimaryMetricFlag(cmd, &primaryMetric, "primary metric for the new draft (default: the source's primary metric); rc schema experiments create lists all values")
 	return cmd
 }
 
-func duplicateExperimentConfig(source *api.Experiment) (api.ExperimentCreate, error) {
+// duplicateExperimentConfig builds the create request for a copy of source.
+// A non-empty audienceID replaces the audience of the source.
+func duplicateExperimentConfig(source *api.Experiment, audienceID string) (api.ExperimentCreate, error) {
 	variants, err := withConsecutiveVariantKeys(source)
 	if err != nil {
 		return api.ExperimentCreate{}, err
@@ -100,14 +106,18 @@ func duplicateExperimentConfig(source *api.Experiment) (api.ExperimentCreate, er
 	if offeringIDs["a"] == "" || offeringIDs["b"] == "" || source.EnrollmentPercent == nil {
 		return api.ExperimentCreate{}, fmt.Errorf("experiment %s lacks configuration needed to duplicate it", source.ID)
 	}
+	copyAudienceID := source.AudienceID
+	if audienceID != "" {
+		copyAudienceID = &audienceID
+	}
 	// Copying without the conditions would silently widen the copy to every customer.
-	if len(source.TargetingConditions) > 0 && source.AudienceID == nil {
-		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets with conditions, which can no longer be copied; create an audience and pass its audience_id to rc experiments create --config", source.ID)
+	if len(source.TargetingConditions) > 0 && copyAudienceID == nil {
+		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets with conditions, which can no longer be copied; create an audience and pass --audience-id", source.ID)
 	}
 	// A pinned audience with no audience_id is an audience that no longer exists.
 	// Copying without it would silently widen the copy to every customer.
-	if source.PinnedAudience != nil && source.AudienceID == nil {
-		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets an audience that no longer exists; create an audience with the rules that rc experiments show %s lists and pass its audience_id to rc experiments create --config", source.ID, source.ID)
+	if source.PinnedAudience != nil && copyAudienceID == nil {
+		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets an audience that no longer exists; create an audience with the rules that rc experiments show %s lists and pass --audience-id", source.ID, source.ID)
 	}
 	body := api.ExperimentCreate{
 		DisplayName:          "Copy of " + source.DisplayName,
@@ -119,7 +129,7 @@ func duplicateExperimentConfig(source *api.Experiment) (api.ExperimentCreate, er
 		PrimaryMetric:        derefStr(source.PrimaryMetric),
 		SecondaryMetrics:     source.SecondaryMetrics,
 		EnrollmentMode:       source.EnrollmentMode,
-		AudienceID:           source.AudienceID,
+		AudienceID:           copyAudienceID,
 	}
 	if id, ok := offeringIDs["c"]; ok {
 		body.OfferingCID = &id
