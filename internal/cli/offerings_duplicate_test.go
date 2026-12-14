@@ -59,10 +59,12 @@ func TestOfferingsDuplicateSendsFlags(t *testing.T) {
 func TestOfferingsDuplicateShowsWhatToPublish(t *testing.T) {
 	for _, tc := range []struct {
 		name, fields, want, notWant string
+		json                        bool
 	}{
-		{"default flow", `"paywall_id":"pw_copy","default_flow_id":"wf_copy"`, "rc flows publish wf_copy", "rc paywalls publish"},
-		{"plain paywall", `"paywall_id":"pw_copy","default_flow_id":null`, "rc paywalls publish pw_copy", "rc flows publish"},
-		{"packages only", `"paywall_id":null,"default_flow_id":null`, "", "Publish when ready"},
+		{"default flow", `"paywall_id":"pw_copy","default_flow_id":"wf_copy"`, "rc flows publish wf_copy", "rc paywalls publish", false},
+		{"plain paywall", `"paywall_id":"pw_copy","default_flow_id":null`, "rc paywalls publish pw_copy", "rc flows publish", false},
+		{"packages only", `"paywall_id":null,"default_flow_id":null`, "", "when ready", false},
+		{"json", `"paywall_id":"pw_copy","default_flow_id":"wf_copy"`, "", "when ready", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -72,9 +74,26 @@ func TestOfferingsDuplicateShowsWhatToPublish(t *testing.T) {
 			}))
 			t.Cleanup(srv.Close)
 			t.Setenv("RC_BASE_URL", srv.URL)
-			_, stderr, err := runAgentCmd(t, "offerings", "duplicate", "ofrng_src", "--lookup-key", "copy", "--display-name", "Copy", "--project-id", "proj", "--api-key", "sk_test", "--no-input")
+			args := []string{"offerings", "duplicate", "ofrng_src", "--lookup-key", "copy", "--display-name", "Copy", "--project-id", "proj", "--api-key", "sk_test", "--no-input"}
+			if tc.json {
+				args = append(args, "--json")
+			}
+			stdout, stderr, err := runAgentCmd(t, args...)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if strings.Contains(stdout, "publish") {
+				t.Errorf("stdout has a publish hint:\n%s", stdout)
+			}
+			if tc.json {
+				var out struct {
+					Data struct {
+						DefaultFlowID string `json:"default_flow_id"`
+					} `json:"data"`
+				}
+				if err := json.Unmarshal([]byte(stdout), &out); err != nil || out.Data.DefaultFlowID != "wf_copy" {
+					t.Errorf("stdout = %s (%v)", stdout, err)
+				}
 			}
 			if tc.want != "" && !strings.Contains(stderr, tc.want) {
 				t.Errorf("stderr missing %q:\n%s", tc.want, stderr)

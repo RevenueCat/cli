@@ -1,0 +1,13 @@
+$ rc offerings duplicate ofrng_snap --lookup-key default_v2 --display-name Default v2 --no-input --project-id proj_snap --api-key sk_snap
+✓ Duplicated ofrng_snap as ofrng_snapcopy
+id               ofrng_snapcopy
+lookup_key       default_v2
+display_name     Default v2
+created_at       2026-07-17 14:19 UTC
+default_flow_id  wf_snapcopy
+is_current       false
+paywall_id       pw_snapcopy
+project_id       proj_snap
+state            active
+
+  Publish the whole Flow when ready: rc flows publish wf_snapcopy
