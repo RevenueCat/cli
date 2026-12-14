@@ -104,6 +104,11 @@ func duplicateExperimentConfig(source *api.Experiment) (api.ExperimentCreate, er
 	if len(source.TargetingConditions) > 0 && source.AudienceID == nil {
 		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets with conditions, which can no longer be copied; create an audience and pass its audience_id to rc experiments create --config", source.ID)
 	}
+	// A pinned audience with no audience_id is an audience that no longer exists.
+	// Copying without it would silently widen the copy to every customer.
+	if source.PinnedAudience != nil && source.AudienceID == nil {
+		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets an audience that no longer exists, so its copy would target every customer; create an audience with the rules that rc experiments show %s lists and pass its audience_id to rc experiments create --config", source.ID, source.ID)
+	}
 	body := api.ExperimentCreate{
 		DisplayName:          "Copy of " + source.DisplayName,
 		EnrollmentPercentage: *source.EnrollmentPercent,
