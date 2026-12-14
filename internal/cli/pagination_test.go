@@ -37,6 +37,8 @@ var listCases = []struct {
 	{"customers attributes", []string{"cus_1"}, nil},
 	{"customers balances", []string{"cus_1"}, nil},
 	{"customers list", []string{"--search", "user+test@example.com"}, url.Values{"search": {"user+test@example.com"}}},
+	{"discounts list", nil, nil},
+	{"discounts codes list", []string{"discnt_1"}, nil},
 	{"entitlements list", nil, nil},
 	{"entitlements products", []string{"ent_1"}, nil},
 	{"experiments iterations", []string{"exp_1"}, nil},
