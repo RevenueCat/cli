@@ -249,7 +249,7 @@ func rewardedAdUnitPickerItems(ctx context.Context, client *api.Client, projectI
 	}
 	items := make([]PickerItem, len(page.Items))
 	for i, u := range page.Items {
-		items[i] = PickerItem{ID: u.ID, Label: fmt.Sprintf("%s  (%s)", u.DisplayName, u.AdFormat)}
+		items[i] = PickerItem{ID: u.ID, Label: fmt.Sprintf("%s  (%s)", u.DisplayName, u.ID)}
 	}
 	return items, nil
 }
@@ -489,11 +489,19 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			if err != nil {
 				return err
 			}
+			if isEntitlement && (flags.Changed("currency") || flags.Changed("amount")) {
+				return usageError{errors.New("an entitlement reward takes --entitlement and --duration")}
+			}
+			if !isEntitlement && (flags.Changed("entitlement") || flags.Changed("duration")) {
+				return usageError{errors.New("an in-app currency reward takes --currency and --amount")}
+			}
+			// Confirm before reading the reward, so an edit made while the
+			// prompt is open isn't overwritten with the old values.
+			if err := confirmOrAbort(rt, fmt.Sprintf("Update ad reward %q?", id)); err != nil {
+				return err
+			}
 			var reward adReward
 			if isEntitlement {
-				if flags.Changed("currency") || flags.Changed("amount") {
-					return usageError{errors.New("an entitlement reward takes --entitlement and --duration")}
-				}
 				current, err := client.Ads.EntitlementReward(ctx, projectID, id)
 				if err != nil {
 					return err
@@ -505,18 +513,12 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				if flags.Changed("duration") {
 					body.DurationSeconds = int(duration / time.Second)
 				}
-				if err := confirmOrAbort(rt, fmt.Sprintf("Update ad reward %q?", id)); err != nil {
-					return err
-				}
 				r, err := client.Ads.UpdateEntitlementReward(ctx, projectID, id, body)
 				if err != nil {
 					return err
 				}
 				reward = entitlementAdReward(*r)
 			} else {
-				if flags.Changed("entitlement") || flags.Changed("duration") {
-					return usageError{errors.New("an in-app currency reward takes --currency and --amount")}
-				}
 				current, err := client.Ads.CurrencyReward(ctx, projectID, id)
 				if err != nil {
 					return err
@@ -527,9 +529,6 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				}
 				if flags.Changed("amount") {
 					body.Amount = amount
-				}
-				if err := confirmOrAbort(rt, fmt.Sprintf("Update ad reward %q?", id)); err != nil {
-					return err
 				}
 				r, err := client.Ads.UpdateCurrencyReward(ctx, projectID, id, body)
 				if err != nil {
