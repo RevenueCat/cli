@@ -55,6 +55,7 @@ type Client struct {
 	Audiences       *AudiencesService
 	Checkpoints     *CheckpointsService
 	Entitlements    *EntitlementsService
+	Currencies      *CurrenciesService
 	Flows           *FlowsService
 	CustomerCenter  *CustomerCenterService
 	Offerings       *OfferingsService
@@ -75,7 +76,6 @@ type Client struct {
 	Apps            *AppsService
 	StoreStatePlans *StoreStatePlansService
 	StoreState      *StoreStateService
-	// add as we go: Discounts, VirtualCurrencies catalog
 }
 
 func NewClient(opts Options) *Client {
@@ -104,6 +104,7 @@ func NewClient(opts Options) *Client {
 	c.Audiences = &AudiencesService{c: c}
 	c.Checkpoints = &CheckpointsService{c: c}
 	c.Entitlements = &EntitlementsService{c: c}
+	c.Currencies = &CurrenciesService{c: c}
 	c.Flows = &FlowsService{c: c}
 	c.CustomerCenter = &CustomerCenterService{c: c}
 	c.Offerings = &OfferingsService{c: c}

@@ -158,6 +158,7 @@ Agent-friendly entrypoints:
 		{newAudiencesCmd(), "revenue"},
 		{newEntitlementsCmd(), "catalog"},
 		{newOfferingsCmd(), "catalog"},
+		{newVirtualCurrenciesCmd(), "catalog"},
 		{newCheckpointsCmd(), "catalog"},
 		{newExperimentsCmd(), "revenue"},
 		{newTargetingCmd(), "catalog"},

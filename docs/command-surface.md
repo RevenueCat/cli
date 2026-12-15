@@ -163,6 +163,14 @@ rc entitlements products <id>
 rc entitlements attach <id> <product-id> [...]
 rc entitlements detach <id> <product-id> [...]
 
+# In-App Currency catalog (customer balances are under rc customers balances)
+rc virtual-currencies list [--limit N] [--cursor CODE]
+rc virtual-currencies show [code]
+rc virtual-currencies create --config <file|->             # code, name, optional description and product_grants
+rc virtual-currencies archive [code] [--yes]
+rc virtual-currencies restore [code] [--yes]
+rc virtual-currencies delete [code] [--yes]                # permanent, only unused currencies can be deleted
+
 # Offerings + packages
 rc offerings list
 rc offerings show <id>

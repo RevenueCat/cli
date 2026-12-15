@@ -56,6 +56,7 @@ var listCases = []struct {
 	{"subscriptions entitlements", []string{"sub_1"}, nil},
 	{"subscriptions transactions", []string{"sub_1"}, nil},
 	{"targeting list", []string{"--state", "active"}, url.Values{"state": {"active"}}},
+	{"virtual-currencies list", nil, nil},
 	{"webhooks list", nil, nil},
 }
 

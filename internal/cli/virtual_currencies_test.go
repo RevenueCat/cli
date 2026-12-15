@@ -1,0 +1,87 @@
+package cli_test
+
+import (
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/revenuecat/cli/internal/cli"
+)
+
+func TestVirtualCurrencyCommands(t *testing.T) {
+	const base = "/projects/proj/virtual_currencies"
+	const grants = `[{"product_ids":["prod_a","prod_b"],"amount":25,"trial_amount":0,"expire_at_cycle_end":false}]`
+	for _, tc := range []struct {
+		args, method, path, config string
+	}{
+		{"show GLD", "GET", "/GLD", ""},
+		{"create", "POST", "", `{"name":"Gold","code":"GLD","product_grants":` + grants + `}`},
+		{"archive GLD", "POST", "/GLD/actions/archive", ""},
+		{"restore GLD", "POST", "/GLD/actions/unarchive", ""},
+		{"delete GLD", "DELETE", "/GLD", ""},
+	} {
+		t.Run(tc.args, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != tc.method || r.URL.Path != base+tc.path {
+					t.Errorf("unexpected request %s %s", r.Method, r.URL)
+				}
+				if tc.config != "" {
+					var want, got map[string]any
+					if err := json.Unmarshal([]byte(tc.config), &want); err != nil {
+						t.Error(err)
+					}
+					if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
+						t.Error(err)
+					}
+					if !reflect.DeepEqual(got, want) {
+						t.Errorf("body got %v want %v", got, want)
+					}
+				}
+				w.Header().Set("Content-Type", "application/json")
+				if tc.method == "DELETE" {
+					_, _ = io.WriteString(w, `{"id":"GLD","object":"virtual_currency","deleted_at":1234}`)
+					return
+				}
+				_, _ = io.WriteString(w, `{"code":"GLD","name":"Gold","state":"active"}`)
+			}))
+			defer srv.Close()
+			args := append([]string{"virtual-currencies", "--no-input", "--json", "--yes"}, strings.Fields(tc.args)...)
+			if tc.config != "" {
+				path := filepath.Join(t.TempDir(), "currency.json")
+				if err := os.WriteFile(path, []byte(tc.config), 0600); err != nil {
+					t.Fatal(err)
+				}
+				args = append(args, "--config", path)
+			}
+			out, stderr, err := runProjectSetupCommand(t, srv.URL, args...)
+			if err != nil || stderr != "" || !json.Valid([]byte(out)) || !strings.Contains(out, "GLD") {
+				t.Fatalf("out=%s stderr=%s err=%v", out, stderr, err)
+			}
+		})
+	}
+}
+
+func TestVirtualCurrencyInvalidConfig(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { t.Errorf("unexpected request %s %s", r.Method, r.URL) }))
+	defer srv.Close()
+	for _, tc := range []struct{ args, config, want string }{
+		{"create", `{"name":"Gold"}`, "code"},
+		{"create", `{"code":"GLD","name":"Gold","product_grants":[{"product_ids":["prod_a"]}]}`, "amount"},
+	} {
+		path := filepath.Join(t.TempDir(), "currency.json")
+		if err := os.WriteFile(path, []byte(tc.config), 0600); err != nil {
+			t.Fatal(err)
+		}
+		args := append([]string{"virtual-currencies", "--no-input", "--yes"}, strings.Fields(tc.args)...)
+		_, _, err := runProjectSetupCommand(t, srv.URL, append(args, "--config", path)...)
+		if cli.ExitCodeFor(err) != 2 || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s %s: expected usage error containing %q, got %v", tc.args, tc.config, tc.want, err)
+		}
+	}
+}
