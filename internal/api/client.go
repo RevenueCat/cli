@@ -17,6 +17,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -225,6 +226,9 @@ type Page[T any] struct {
 // Millis is a unix-millisecond timestamp. The v2 API emits these as ints.
 type Millis int64
 
+// Match valid escapes before a lone percent sign or a run of literal text.
+var pathPart = regexp.MustCompile(`%[[:xdigit:]]{2}|%|[^%]+`)
+
 // buildURL combines the client's base URL with a path that may include a
 // query string. Query must go in URL.RawQuery, not concatenated into Path —
 // otherwise the server receives a literal "?" in the path and 404s.
@@ -234,7 +238,14 @@ func (c *Client) buildURL(path string) (string, error) {
 	if hasQuery {
 		u.RawQuery = query
 	}
-	// Generated paths already escape each ID. Keep escaped slashes inside the ID.
+	// rc api can mix literal text with escaped IDs. If RawPath contains even
+	// one invalid byte, net/url discards it and turns escaped slashes into separators.
+	rawPath = pathPart.ReplaceAllStringFunc(rawPath, func(part string) string {
+		if len(part) == 3 && part[0] == '%' {
+			return part
+		}
+		return (&url.URL{Path: part, RawPath: part}).EscapedPath()
+	})
 	decoded, err := url.PathUnescape(rawPath)
 	if err != nil {
 		return "", err

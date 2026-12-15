@@ -144,15 +144,24 @@ func TestClientPreservesEscapedCustomerID(t *testing.T) {
 }
 
 func TestClientRawPreservesEscapedPathAndQuery(t *testing.T) {
-	const path = "/projects/proj/customers/a%2Fb?filter=A%26B"
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.RequestURI != path {
-			t.Errorf("got %s, want %s", r.RequestURI, path)
-		}
-	}))
-	defer srv.Close()
-	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	if _, _, err := c.Raw(context.Background(), http.MethodGet, path, nil); err != nil {
-		t.Fatal(err)
+	for _, tc := range []struct{ path, want string }{
+		{"/a%2Fb?filter=A%26B", "/a%2Fb?filter=A%26B"},
+		{"/50%off", "/50%25off"},
+		{"/a b%2Fc", "/a%20b%2Fc"},
+		{"/café%2F50%?filter=A%26B", "/caf%C3%A9%2F50%25?filter=A%26B"},
+		{"/%2F%252F%%2f", "/%2F%252F%25%2f"},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if want := "/v2" + tc.want; r.RequestURI != want {
+					t.Errorf("got %s, want %s", r.RequestURI, want)
+				}
+			}))
+			defer srv.Close()
+			c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL + "/v2"})
+			if _, _, err := c.Raw(context.Background(), http.MethodGet, tc.path, nil); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }
