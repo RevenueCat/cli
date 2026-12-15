@@ -188,11 +188,13 @@ rc offerings archive <id>
 rc offerings restore <id>
 rc offerings packages <offering-id>                      # nested resource
 rc packages show <package-id>
-rc packages create <offering-id>
-rc packages update <package-id>
+rc packages create <offering-id> [--position N]          # 1-based, append when omitted
+rc packages update <package-id> [--position N]           # move within the offering, keep existing name
 rc packages delete <package-id>
 rc packages products <package-id>                       # list attached products and eligibility criteria
-rc packages attach <package-id> <product-id> [...]
+rc packages attach <package-id> <product-id> [...] [--eligibility <product-id>=<criterion> ...]
+# Repeat --eligibility for SDK-specific products. Each unspecified product defaults to all.
+# Example: rc packages attach pkg_x prod_old prod_new --eligibility prod_old=google_sdk_lt_6 --eligibility prod_new=google_sdk_ge_6
 rc packages detach <package-id> <product-id> [...]
 
 # Products

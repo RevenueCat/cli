@@ -48,8 +48,8 @@ func newPackagesListCmd() *cobra.Command {
 		Long: `Lists every Package in the active project, grouped across all Offerings.
 Each row includes the Offering ID so you know where the Package lives.
 
-To create, update, or delete a Package you need both the Offering ID and
-the Package ID. This command is the fastest way to discover them.`,
+Create a Package with its Offering ID. Update or delete it with its Package ID.
+Use --json to see the position of each Package in its Offering.`,
 		Example: `  rc packages list
   rc packages list --json | jq '.data.items[] | select(.lookup_key == "$rc_monthly")'`,
 		RunE: runPackagesList,
@@ -120,6 +120,7 @@ func runPackagesList(cmd *cobra.Command, _ []string) error {
 			"id":           fp.pkg.ID,
 			"lookup_key":   fp.pkg.LookupKey,
 			"display_name": fp.pkg.DisplayName,
+			"position":     fp.pkg.Position,
 			"offering_id":  fp.offeringID,
 			"offering_key": fp.offeringKey,
 		}
@@ -135,7 +136,7 @@ func newPackagesShowCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "show [package-id]",
 		Short: "Show a Package",
-		Long: `Shows a Package's lookup key and display name. Omit the ID in a terminal
+		Long: `Shows a Package's lookup key, display name and position. Omit the ID in a terminal
 to pick from a list.`,
 		Example: `  rc packages show pkg_x
   rc packages show          # pick interactively`,
@@ -165,8 +166,19 @@ to pick from a list.`,
 	}
 }
 
+func packagePosition(cmd *cobra.Command, position int) (*int, error) {
+	if !cmd.Flags().Changed("position") {
+		return nil, nil
+	}
+	if position < 1 || position > 32767 {
+		return nil, usageError{fmt.Errorf("--position must be between 1 and 32767")}
+	}
+	return &position, nil
+}
+
 func newPackagesCreateCmd() *cobra.Command {
 	var lookupKey, displayName string
+	var position int
 	cmd := &cobra.Command{
 		Use:   "create [offering-id]",
 		Short: "Create a Package in an Offering",
@@ -174,9 +186,14 @@ func newPackagesCreateCmd() *cobra.Command {
 $rc_monthly or $rc_annual so SDKs and paywalls resolve it automatically. Omit
 the Offering ID in a terminal to pick from a list. Attach Products afterward
 with ` + "`rc packages attach`" + `.`,
-		Example: `  rc packages create ofrng_default --lookup-key '$rc_monthly' --display-name "Monthly"`,
-		Args:    cobra.MaximumNArgs(1),
+		Example: `  rc packages create ofrng_default --lookup-key '$rc_monthly' --display-name "Monthly"
+  rc packages create ofrng_default --lookup-key '$rc_annual' --display-name "Annual" --position 1`,
+		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			pos, err := packagePosition(cmd, position)
+			if err != nil {
+				return err
+			}
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -199,7 +216,7 @@ with ` + "`rc packages attach`" + `.`,
 				return fmt.Errorf("--display-name is required")
 			}
 			pkg, err := client.Packages.Create(cmd.Context(), projectID, offeringID, api.CreatePackagesRequest{
-				LookupKey: lookupKey, DisplayName: displayName,
+				LookupKey: lookupKey, DisplayName: displayName, Position: pos,
 			})
 			if err != nil {
 				return err
@@ -210,18 +227,25 @@ with ` + "`rc packages attach`" + `.`,
 	}
 	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key (required)")
 	cmd.Flags().StringVar(&displayName, "display-name", "", "display name (required)")
+	cmd.Flags().IntVar(&position, "position", 0, "position within the offering (1-32767, omit to append to the end)")
 	return cmd
 }
 
 func newPackagesUpdateCmd() *cobra.Command {
 	var displayName string
+	var position int
 	cmd := &cobra.Command{
-		Use:     "update [package-id]",
-		Short:   "Update a Package",
-		Long:    `Updates a Package's display name. Omit the ID in a terminal to pick from a list.`,
-		Example: `  rc packages update pkg_x --display-name "Monthly"`,
-		Args:    cobra.MaximumNArgs(1),
+		Use:   "update [package-id]",
+		Short: "Update a Package",
+		Long:  `Changes the display name or moves a Package within its Offering. Omit the ID in a terminal to pick from a list.`,
+		Example: `  rc packages update pkg_x --display-name "Monthly"
+  rc packages update pkg_x --position 1`,
+		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			pos, err := packagePosition(cmd, position)
+			if err != nil {
+				return err
+			}
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -237,7 +261,7 @@ func newPackagesUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body := api.UpdatePackageRequest{}
+			body := api.UpdatePackageRequest{Position: pos}
 			if cmd.Flags().Changed("display-name") {
 				body.DisplayName = &displayName
 			}
@@ -250,6 +274,7 @@ func newPackagesUpdateCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&displayName, "display-name", "", "new display name")
+	cmd.Flags().IntVar(&position, "position", 0, "position within the offering (1-32767, omit to keep the current position)")
 	return cmd
 }
 
@@ -364,16 +389,22 @@ func allPackagePickerItems(ctx context.Context, client *api.Client, projectID st
 }
 
 func newPackagesAttachCmd() *cobra.Command {
-	return &cobra.Command{
+	var eligibility []string
+	cmd := &cobra.Command{
 		Use:   "attach <package-id> <product-id> [product-id...]",
 		Short: "Attach Products to a Package",
 		Long: `Attaches one or more Products to a Package. Positional arguments are the
 Package ID followed by every Product ID to attach. Products default to the
-"all" eligibility criteria, which applies to every supported SDK version.`,
+"all" eligibility criteria, which applies to every supported SDK version.
+Use --eligibility product-id=criterion once per Product to override it.`,
 		Example: `  rc packages attach pkg_x prod_monthly
-  rc packages attach pkg_x prod_ios_monthly prod_android_monthly --json --no-input`,
+  rc packages attach pkg_x prod_old prod_new --eligibility prod_old=google_sdk_lt_6 --eligibility prod_new=google_sdk_ge_6`,
 		Args: cobra.MinimumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			products, err := packageProducts(args[1:], eligibility)
+			if err != nil {
+				return usageError{err}
+			}
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -383,13 +414,51 @@ Package ID followed by every Product ID to attach. Products default to the
 			if err != nil {
 				return err
 			}
-			if err := client.Packages.AttachProducts(cmd.Context(), projectID, args[0], args[1:]); err != nil {
+			if err := client.Packages.AttachProducts(cmd.Context(), projectID, args[0], products); err != nil {
 				return err
 			}
 			rt.Out.Success(fmt.Sprintf("Attached %d product(s)", len(args)-1))
 			return rt.Out.Render(map[string]any{"ok": true, "package_id": args[0], "product_ids": args[1:]})
 		},
 	}
+	cmd.Flags().StringArrayVar(&eligibility, "eligibility", nil, "product-id=criterion (all, google_sdk_lt_6 or google_sdk_ge_6), repeat once per override")
+	return cmd
+}
+
+func packageProducts(ids, eligibility []string) ([]api.PackageProductIDAssociation, error) {
+	products := make([]api.PackageProductIDAssociation, len(ids))
+	indices := make(map[string]int, len(ids))
+	for i, id := range ids {
+		if _, exists := indices[id]; exists {
+			return nil, fmt.Errorf("duplicate product ID %q", id)
+		}
+		indices[id] = i
+		products[i].ProductID = id
+	}
+	for _, raw := range eligibility {
+		id, value, ok := splitKV(raw)
+		if !ok || id == "" {
+			return nil, fmt.Errorf("--eligibility expects product-id=criterion, got %q", raw)
+		}
+		i, exists := indices[id]
+		if !exists {
+			return nil, fmt.Errorf("--eligibility refers to %q, which is missing from the product IDs", id)
+		}
+		if products[i].EligibilityCriteria != "" {
+			return nil, fmt.Errorf("duplicate --eligibility for %q", id)
+		}
+		criterion := api.EligibilityCriteria(value)
+		if !criterion.Valid() {
+			return nil, fmt.Errorf("--eligibility for %q must be all, google_sdk_lt_6 or google_sdk_ge_6", id)
+		}
+		products[i].EligibilityCriteria = criterion
+	}
+	for i := range products {
+		if products[i].EligibilityCriteria == "" {
+			products[i].EligibilityCriteria = api.EligibilityCriteriaAll
+		}
+	}
+	return products, nil
 }
 
 func newPackagesDetachCmd() *cobra.Command {

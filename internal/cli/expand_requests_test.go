@@ -93,7 +93,9 @@ func TestPackagesListReadsPackagesFromEmbeddedOfferings(t *testing.T) {
 	pkgID := func(o int) func(int) string {
 		return func(k int) string { return fmt.Sprintf("pkg_%d_%d", o, k) }
 	}
-	pkg := func(id string) string { return fmt.Sprintf(`{"id":%q,"lookup_key":%q}`, id, id) }
+	pkg := func(id string) string {
+		return fmt.Sprintf(`{"id":%q,"lookup_key":%q,"position":%d}`, id, id, cursorIndex(id))
+	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		log.add(r.URL.Path)
 		q := r.URL.Query()
@@ -125,7 +127,8 @@ func TestPackagesListReadsPackagesFromEmbeddedOfferings(t *testing.T) {
 	var env struct {
 		Data struct {
 			Items []struct {
-				ID string `json:"id"`
+				ID       string `json:"id"`
+				Position int    `json:"position"`
 			} `json:"items"`
 		} `json:"data"`
 	}
@@ -134,6 +137,11 @@ func TestPackagesListReadsPackagesFromEmbeddedOfferings(t *testing.T) {
 	}
 	if want := (offerings-1)*2 + 12; len(env.Data.Items) != want {
 		t.Errorf("packages = %d, want %d", len(env.Data.Items), want)
+	}
+	for _, item := range env.Data.Items {
+		if want := cursorIndex(item.ID); item.Position != want {
+			t.Errorf("%s position = %d, want %d", item.ID, item.Position, want)
+		}
 	}
 	// 11 pages of offerings + one request for the big offering's remaining packages.
 	if got := len(log.paths); got != 12 {
