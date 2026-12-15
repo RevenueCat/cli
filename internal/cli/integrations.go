@@ -19,7 +19,7 @@ func newIntegrationsCmd() *cobra.Command {
 	}
 	vendors := &cobra.Command{Use: "vendors", Short: "Discover supported vendors and their settings"}
 	vendors.AddCommand(newIntegrationVendorsListCmd(), newIntegrationVendorsShowCmd())
-	cmd.AddCommand(newIntegrationsListCmd(), newIntegrationsShowCmd(), vendors,
+	cmd.AddCommand(newIntegrationsListCmd(), newIntegrationsShowCmd(), vendors, newIntegrationDeliveriesCmd(),
 		newIntegrationWriteCmd(false), newIntegrationWriteCmd(true), newIntegrationDeleteCmd())
 	return cmd
 }

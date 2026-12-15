@@ -307,6 +307,8 @@ rc integrations update <id> --config <path|->           # vendor and changed fie
 rc integrations delete <id>
 # Confirm all three writes or pass --yes. Use stdin for local credentials.
 # Dashboard links support initial secret setup on disabled integrations and OAuth connection or reconnection.
+rc integrations deliveries list <id> [--status <status>] [--event-id <uuid>] [--template <name>] [--start-date <date>] [--end-date <date>]
+rc integrations deliveries show <id> <event-id>        # attempt metadata only, no bodies or headers
 rc integrations vendors list
 rc integrations vendors show <vendor>                   # settings schema for this project
 

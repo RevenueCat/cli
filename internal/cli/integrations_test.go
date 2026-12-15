@@ -142,3 +142,46 @@ func TestIntegrationDashboardLinks(t *testing.T) {
 		})
 	}
 }
+func TestIntegrationDeliveryCommands(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `{"items":[{"template":"track","status":"failed","attempts":[{"response_code":502,"response_body":"secret"}]},{"template":"identify","status":"skipped","attempts":[{"skip_reasons":["missing_id"]}]}]}`)
+	}))
+	defer srv.Close()
+	for _, tc := range []struct {
+		args, want string
+		exit       int
+	}{
+		{"list intg --no-input", "failed", 0}, {"list intg --json", "track", 0},
+		{"show intg " + uuidItemID(1) + " --json", "missing_id", 0},
+		{"show intg invalid", "", 2}, {"list intg --event-id invalid", "", 2},
+		{"list intg --status invalid", "", 2}, {"list intg --end-date yesterday", "", 2},
+	} {
+		args := append([]string{"integrations", "deliveries"}, strings.Fields(tc.args)...)
+		out, stderr, err := runProjectSetupCommand(t, srv.URL, args...)
+		if cli.ExitCodeFor(err) != tc.exit || !strings.Contains(out, tc.want) || strings.Contains(out+stderr, "secret") {
+			t.Errorf("%s: %s %s %v", tc.args, out, stderr, err)
+		}
+	}
+}
+
+func TestIntegrationDeliveryEventFilter(t *testing.T) {
+	eventID := uuidItemID(1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		if q.Get("event_id") != eventID || q.Has("starting_after") || q.Has("start_date") || q.Has("end_date") {
+			t.Errorf("unexpected filters: %s", r.URL)
+		}
+		io.WriteString(w, `{"items":[]}`)
+	}))
+	defer srv.Close()
+	args := []string{"integrations", "deliveries", "list", "intg", "--event-id", eventID}
+	if _, _, err := runProjectSetupCommand(t, srv.URL, args...); err != nil {
+		t.Fatal(err)
+	}
+	for _, flag := range []string{"--start-date", "--end-date", "--cursor"} {
+		_, _, err := runProjectSetupCommand(t, srv.URL, append(args, flag, "2026-09-01")...)
+		if cli.ExitCodeFor(err) != 2 || !strings.Contains(err.Error(), "--event-id") {
+			t.Errorf("%s: got %v", flag, err)
+		}
+	}
+}
