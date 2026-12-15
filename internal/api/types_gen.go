@@ -13,6 +13,210 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for AdIntegrationWarningObject.
+const (
+	AdIntegrationWarningObjectAdIntegrationWarning AdIntegrationWarningObject = "ad_integration_warning"
+)
+
+// Valid indicates whether the value is a known member of the AdIntegrationWarningObject enum.
+func (e AdIntegrationWarningObject) Valid() bool {
+	switch e {
+	case AdIntegrationWarningObjectAdIntegrationWarning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdIntegrationWarningSeverity.
+const (
+	AdIntegrationWarningSeverityInfo    AdIntegrationWarningSeverity = "info"
+	AdIntegrationWarningSeverityWarning AdIntegrationWarningSeverity = "warning"
+)
+
+// Valid indicates whether the value is a known member of the AdIntegrationWarningSeverity enum.
+func (e AdIntegrationWarningSeverity) Valid() bool {
+	switch e {
+	case AdIntegrationWarningSeverityInfo:
+		return true
+	case AdIntegrationWarningSeverityWarning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdMobConnectionObject.
+const (
+	AdMobConnectionObjectAdmobConnection AdMobConnectionObject = "admob_connection"
+)
+
+// Valid indicates whether the value is a known member of the AdMobConnectionObject enum.
+func (e AdMobConnectionObject) Valid() bool {
+	switch e {
+	case AdMobConnectionObjectAdmobConnection:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdMobConnectionStatus.
+const (
+	AdMobConnectionStatusActive            AdMobConnectionStatus = "active"
+	AdMobConnectionStatusBroken            AdMobConnectionStatus = "broken"
+	AdMobConnectionStatusNotConnected      AdMobConnectionStatus = "not_connected"
+	AdMobConnectionStatusRevoked           AdMobConnectionStatus = "revoked"
+	AdMobConnectionStatusScopeInsufficient AdMobConnectionStatus = "scope_insufficient"
+)
+
+// Valid indicates whether the value is a known member of the AdMobConnectionStatus enum.
+func (e AdMobConnectionStatus) Valid() bool {
+	switch e {
+	case AdMobConnectionStatusActive:
+		return true
+	case AdMobConnectionStatusBroken:
+		return true
+	case AdMobConnectionStatusNotConnected:
+		return true
+	case AdMobConnectionStatusRevoked:
+		return true
+	case AdMobConnectionStatusScopeInsufficient:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdSandboxEventObject.
+const (
+	AdSandboxEventObjectAdSandboxEvent AdSandboxEventObject = "ad_sandbox_event"
+)
+
+// Valid indicates whether the value is a known member of the AdSandboxEventObject enum.
+func (e AdSandboxEventObject) Valid() bool {
+	switch e {
+	case AdSandboxEventObjectAdSandboxEvent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdSandboxEventType.
+const (
+	AdSandboxEventTypeAdDisplayed               AdSandboxEventType = "ad_displayed"
+	AdSandboxEventTypeAdFailedToLoad            AdSandboxEventType = "ad_failed_to_load"
+	AdSandboxEventTypeAdLoaded                  AdSandboxEventType = "ad_loaded"
+	AdSandboxEventTypeAdOpened                  AdSandboxEventType = "ad_opened"
+	AdSandboxEventTypeAdRevenue                 AdSandboxEventType = "ad_revenue"
+	AdSandboxEventTypeAdRewardBackendGranted    AdSandboxEventType = "ad_reward_backend_granted"
+	AdSandboxEventTypeAdRewardBackendVerified   AdSandboxEventType = "ad_reward_backend_verified"
+	AdSandboxEventTypeAdRewardSdkEarned         AdSandboxEventType = "ad_reward_sdk_earned"
+	AdSandboxEventTypeAdRewardSdkFailedToVerify AdSandboxEventType = "ad_reward_sdk_failed_to_verify"
+	AdSandboxEventTypeAdRewardSdkGranted        AdSandboxEventType = "ad_reward_sdk_granted"
+	AdSandboxEventTypeAdRewardSdkVerified       AdSandboxEventType = "ad_reward_sdk_verified"
+	AdSandboxEventTypeRewardedAdPromptAccepted  AdSandboxEventType = "rewarded_ad_prompt_accepted"
+	AdSandboxEventTypeRewardedAdPromptShown     AdSandboxEventType = "rewarded_ad_prompt_shown"
+)
+
+// Valid indicates whether the value is a known member of the AdSandboxEventType enum.
+func (e AdSandboxEventType) Valid() bool {
+	switch e {
+	case AdSandboxEventTypeAdDisplayed:
+		return true
+	case AdSandboxEventTypeAdFailedToLoad:
+		return true
+	case AdSandboxEventTypeAdLoaded:
+		return true
+	case AdSandboxEventTypeAdOpened:
+		return true
+	case AdSandboxEventTypeAdRevenue:
+		return true
+	case AdSandboxEventTypeAdRewardBackendGranted:
+		return true
+	case AdSandboxEventTypeAdRewardBackendVerified:
+		return true
+	case AdSandboxEventTypeAdRewardSdkEarned:
+		return true
+	case AdSandboxEventTypeAdRewardSdkFailedToVerify:
+		return true
+	case AdSandboxEventTypeAdRewardSdkGranted:
+		return true
+	case AdSandboxEventTypeAdRewardSdkVerified:
+		return true
+	case AdSandboxEventTypeRewardedAdPromptAccepted:
+		return true
+	case AdSandboxEventTypeRewardedAdPromptShown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdUnitAdFormat.
+const (
+	AdUnitAdFormatAppOpen              AdUnitAdFormat = "app_open"
+	AdUnitAdFormatBanner               AdUnitAdFormat = "banner"
+	AdUnitAdFormatInterstitial         AdUnitAdFormat = "interstitial"
+	AdUnitAdFormatNative               AdUnitAdFormat = "native"
+	AdUnitAdFormatOther                AdUnitAdFormat = "other"
+	AdUnitAdFormatRewarded             AdUnitAdFormat = "rewarded"
+	AdUnitAdFormatRewardedInterstitial AdUnitAdFormat = "rewarded_interstitial"
+)
+
+// Valid indicates whether the value is a known member of the AdUnitAdFormat enum.
+func (e AdUnitAdFormat) Valid() bool {
+	switch e {
+	case AdUnitAdFormatAppOpen:
+		return true
+	case AdUnitAdFormatBanner:
+		return true
+	case AdUnitAdFormatInterstitial:
+		return true
+	case AdUnitAdFormatNative:
+		return true
+	case AdUnitAdFormatOther:
+		return true
+	case AdUnitAdFormatRewarded:
+		return true
+	case AdUnitAdFormatRewardedInterstitial:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdUnitMediator.
+const (
+	AdUnitMediatorAdmob AdUnitMediator = "admob"
+)
+
+// Valid indicates whether the value is a known member of the AdUnitMediator enum.
+func (e AdUnitMediator) Valid() bool {
+	switch e {
+	case AdUnitMediatorAdmob:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdUnitObject.
+const (
+	AdUnitObjectAdUnit AdUnitObject = "ad_unit"
+)
+
+// Valid indicates whether the value is a known member of the AdUnitObject enum.
+func (e AdUnitObject) Valid() bool {
+	switch e {
+	case AdUnitObjectAdUnit:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AdjustIntegrationObject.
 const (
 	AdjustIntegrationObjectIntegration AdjustIntegrationObject = "integration"
@@ -127,6 +331,141 @@ func (e AdjustIntegrationSettingsInputWebStoreTypes) Valid() bool {
 	case AdjustIntegrationSettingsInputWebStoreTypesRcBilling:
 		return true
 	case AdjustIntegrationSettingsInputWebStoreTypesStripe:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdsOnboardingAppFramework.
+const (
+	AdsOnboardingAppFrameworkFlutter     AdsOnboardingAppFramework = "flutter"
+	AdsOnboardingAppFrameworkKmp         AdsOnboardingAppFramework = "kmp"
+	AdsOnboardingAppFrameworkLessThanNil AdsOnboardingAppFramework = "<nil>"
+	AdsOnboardingAppFrameworkNative      AdsOnboardingAppFramework = "native"
+	AdsOnboardingAppFrameworkReactNative AdsOnboardingAppFramework = "react-native"
+	AdsOnboardingAppFrameworkUnity       AdsOnboardingAppFramework = "unity"
+)
+
+// Valid indicates whether the value is a known member of the AdsOnboardingAppFramework enum.
+func (e AdsOnboardingAppFramework) Valid() bool {
+	switch e {
+	case AdsOnboardingAppFrameworkFlutter:
+		return true
+	case AdsOnboardingAppFrameworkKmp:
+		return true
+	case AdsOnboardingAppFrameworkLessThanNil:
+		return true
+	case AdsOnboardingAppFrameworkNative:
+		return true
+	case AdsOnboardingAppFrameworkReactNative:
+		return true
+	case AdsOnboardingAppFrameworkUnity:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdsOnboardingAppMediator.
+const (
+	AdsOnboardingAppMediatorAdmob       AdsOnboardingAppMediator = "admob"
+	AdsOnboardingAppMediatorApplovinMax AdsOnboardingAppMediator = "applovin_max"
+	AdsOnboardingAppMediatorIronsource  AdsOnboardingAppMediator = "ironsource"
+	AdsOnboardingAppMediatorLessThanNil AdsOnboardingAppMediator = "<nil>"
+	AdsOnboardingAppMediatorOther       AdsOnboardingAppMediator = "other"
+	AdsOnboardingAppMediatorUnityAds    AdsOnboardingAppMediator = "unity_ads"
+)
+
+// Valid indicates whether the value is a known member of the AdsOnboardingAppMediator enum.
+func (e AdsOnboardingAppMediator) Valid() bool {
+	switch e {
+	case AdsOnboardingAppMediatorAdmob:
+		return true
+	case AdsOnboardingAppMediatorApplovinMax:
+		return true
+	case AdsOnboardingAppMediatorIronsource:
+		return true
+	case AdsOnboardingAppMediatorLessThanNil:
+		return true
+	case AdsOnboardingAppMediatorOther:
+		return true
+	case AdsOnboardingAppMediatorUnityAds:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdsOnboardingAppObject.
+const (
+	AdsOnboardingAppObjectAdsOnboardingApp AdsOnboardingAppObject = "ads_onboarding_app"
+)
+
+// Valid indicates whether the value is a known member of the AdsOnboardingAppObject enum.
+func (e AdsOnboardingAppObject) Valid() bool {
+	switch e {
+	case AdsOnboardingAppObjectAdsOnboardingApp:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdsOnboardingAppOnboardingStatus.
+const (
+	AdsOnboardingAppOnboardingStatusCompleted       AdsOnboardingAppOnboardingStatus = "completed"
+	AdsOnboardingAppOnboardingStatusLive            AdsOnboardingAppOnboardingStatus = "live"
+	AdsOnboardingAppOnboardingStatusNotApplicable   AdsOnboardingAppOnboardingStatus = "not_applicable"
+	AdsOnboardingAppOnboardingStatusNotStarted      AdsOnboardingAppOnboardingStatus = "not_started"
+	AdsOnboardingAppOnboardingStatusSandboxVerified AdsOnboardingAppOnboardingStatus = "sandbox_verified"
+	AdsOnboardingAppOnboardingStatusTrackingPending AdsOnboardingAppOnboardingStatus = "tracking_pending"
+)
+
+// Valid indicates whether the value is a known member of the AdsOnboardingAppOnboardingStatus enum.
+func (e AdsOnboardingAppOnboardingStatus) Valid() bool {
+	switch e {
+	case AdsOnboardingAppOnboardingStatusCompleted:
+		return true
+	case AdsOnboardingAppOnboardingStatusLive:
+		return true
+	case AdsOnboardingAppOnboardingStatusNotApplicable:
+		return true
+	case AdsOnboardingAppOnboardingStatusNotStarted:
+		return true
+	case AdsOnboardingAppOnboardingStatusSandboxVerified:
+		return true
+	case AdsOnboardingAppOnboardingStatusTrackingPending:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdsOnboardingDetectedSdkFramework.
+const (
+	AdsOnboardingDetectedSdkFrameworkFlutter     AdsOnboardingDetectedSdkFramework = "flutter"
+	AdsOnboardingDetectedSdkFrameworkKmp         AdsOnboardingDetectedSdkFramework = "kmp"
+	AdsOnboardingDetectedSdkFrameworkLessThanNil AdsOnboardingDetectedSdkFramework = "<nil>"
+	AdsOnboardingDetectedSdkFrameworkNative      AdsOnboardingDetectedSdkFramework = "native"
+	AdsOnboardingDetectedSdkFrameworkReactNative AdsOnboardingDetectedSdkFramework = "react-native"
+	AdsOnboardingDetectedSdkFrameworkUnity       AdsOnboardingDetectedSdkFramework = "unity"
+)
+
+// Valid indicates whether the value is a known member of the AdsOnboardingDetectedSdkFramework enum.
+func (e AdsOnboardingDetectedSdkFramework) Valid() bool {
+	switch e {
+	case AdsOnboardingDetectedSdkFrameworkFlutter:
+		return true
+	case AdsOnboardingDetectedSdkFrameworkKmp:
+		return true
+	case AdsOnboardingDetectedSdkFrameworkLessThanNil:
+		return true
+	case AdsOnboardingDetectedSdkFrameworkNative:
+		return true
+	case AdsOnboardingDetectedSdkFrameworkReactNative:
+		return true
+	case AdsOnboardingDetectedSdkFrameworkUnity:
 		return true
 	default:
 		return false
@@ -2788,6 +3127,21 @@ func (e CreateDiscountRequestType) Valid() bool {
 	}
 }
 
+// Defines values for CreateEntitlementAdRewardRequestMediator.
+const (
+	CreateEntitlementAdRewardRequestMediatorAdmob CreateEntitlementAdRewardRequestMediator = "admob"
+)
+
+// Valid indicates whether the value is a known member of the CreateEntitlementAdRewardRequestMediator enum.
+func (e CreateEntitlementAdRewardRequestMediator) Valid() bool {
+	switch e {
+	case CreateEntitlementAdRewardRequestMediatorAdmob:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateExperimentRequestEnrollmentMode.
 const (
 	CreateExperimentRequestEnrollmentModeLessThanNil    CreateExperimentRequestEnrollmentMode = "<nil>"
@@ -3289,6 +3643,21 @@ const (
 func (e CreateTenjinIntegrationRequestVendor) Valid() bool {
 	switch e {
 	case CreateTenjinIntegrationRequestVendorTenjin:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateVirtualCurrencyAdRewardRequestMediator.
+const (
+	CreateVirtualCurrencyAdRewardRequestMediatorAdmob CreateVirtualCurrencyAdRewardRequestMediator = "admob"
+)
+
+// Valid indicates whether the value is a known member of the CreateVirtualCurrencyAdRewardRequestMediator enum.
+func (e CreateVirtualCurrencyAdRewardRequestMediator) Valid() bool {
+	switch e {
+	case CreateVirtualCurrencyAdRewardRequestMediatorAdmob:
 		return true
 	default:
 		return false
@@ -3973,6 +4342,51 @@ func (e CustomerObject) Valid() bool {
 	}
 }
 
+// Defines values for CustomerAdRewardGrantMediator.
+const (
+	CustomerAdRewardGrantMediatorAdmob CustomerAdRewardGrantMediator = "admob"
+)
+
+// Valid indicates whether the value is a known member of the CustomerAdRewardGrantMediator enum.
+func (e CustomerAdRewardGrantMediator) Valid() bool {
+	switch e {
+	case CustomerAdRewardGrantMediatorAdmob:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerAdRewardGrantObject.
+const (
+	CustomerAdRewardGrantObjectCustomerAdRewardGrant CustomerAdRewardGrantObject = "customer.ad_reward_grant"
+)
+
+// Valid indicates whether the value is a known member of the CustomerAdRewardGrantObject enum.
+func (e CustomerAdRewardGrantObject) Valid() bool {
+	switch e {
+	case CustomerAdRewardGrantObjectCustomerAdRewardGrant:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomerAdStatsObject.
+const (
+	CustomerAdStatsObjectCustomerAdStats CustomerAdStatsObject = "customer.ad_stats"
+)
+
+// Valid indicates whether the value is a known member of the CustomerAdStatsObject enum.
+func (e CustomerAdStatsObject) Valid() bool {
+	switch e {
+	case CustomerAdStatsObjectCustomerAdStats:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CustomerAliasObject.
 const (
 	CustomerAliasObjectCustomerAlias CustomerAliasObject = "customer.alias"
@@ -4633,6 +5047,21 @@ func (e CustomerEntitlementObject) Valid() bool {
 	}
 }
 
+// Defines values for CustomerEventObject.
+const (
+	CustomerEventObjectCustomerEvent CustomerEventObject = "customer.event"
+)
+
+// Valid indicates whether the value is a known member of the CustomerEventObject enum.
+func (e CustomerEventObject) Valid() bool {
+	switch e {
+	case CustomerEventObjectCustomerEvent:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CustomerioIntegrationObject.
 const (
 	CustomerioIntegrationObjectIntegration CustomerioIntegrationObject = "integration"
@@ -5188,6 +5617,36 @@ func (e EntitlementState) Valid() bool {
 	case EntitlementStateActive:
 		return true
 	case EntitlementStateInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EntitlementAdRewardMediator.
+const (
+	EntitlementAdRewardMediatorAdmob EntitlementAdRewardMediator = "admob"
+)
+
+// Valid indicates whether the value is a known member of the EntitlementAdRewardMediator enum.
+func (e EntitlementAdRewardMediator) Valid() bool {
+	switch e {
+	case EntitlementAdRewardMediatorAdmob:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EntitlementAdRewardObject.
+const (
+	EntitlementAdRewardObjectEntitlementAdReward EntitlementAdRewardObject = "entitlement_ad_reward"
+)
+
+// Valid indicates whether the value is a known member of the EntitlementAdRewardObject enum.
+func (e EntitlementAdRewardObject) Valid() bool {
+	switch e {
+	case EntitlementAdRewardObjectEntitlementAdReward:
 		return true
 	default:
 		return false
@@ -13111,6 +13570,36 @@ func (e VirtualCurrencyState) Valid() bool {
 	}
 }
 
+// Defines values for VirtualCurrencyAdRewardMediator.
+const (
+	VirtualCurrencyAdRewardMediatorAdmob VirtualCurrencyAdRewardMediator = "admob"
+)
+
+// Valid indicates whether the value is a known member of the VirtualCurrencyAdRewardMediator enum.
+func (e VirtualCurrencyAdRewardMediator) Valid() bool {
+	switch e {
+	case VirtualCurrencyAdRewardMediatorAdmob:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VirtualCurrencyAdRewardObject.
+const (
+	VirtualCurrencyAdRewardObjectVirtualCurrencyAdReward VirtualCurrencyAdRewardObject = "virtual_currency_ad_reward"
+)
+
+// Valid indicates whether the value is a known member of the VirtualCurrencyAdRewardObject enum.
+func (e VirtualCurrencyAdRewardObject) Valid() bool {
+	switch e {
+	case VirtualCurrencyAdRewardObjectVirtualCurrencyAdReward:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for VirtualCurrencyBalanceObject.
 const (
 	VirtualCurrencyBalanceObjectVirtualCurrencyBalance VirtualCurrencyBalanceObject = "virtual_currency_balance"
@@ -13906,6 +14395,54 @@ func (e WebhooksIntegrationSettingsInputEventsVirtualCurrencyTransactionEventNam
 	}
 }
 
+// Defines values for ListAdUnitsParamsMediator.
+const (
+	ListAdUnitsParamsMediatorAdmob ListAdUnitsParamsMediator = "admob"
+)
+
+// Valid indicates whether the value is a known member of the ListAdUnitsParamsMediator enum.
+func (e ListAdUnitsParamsMediator) Valid() bool {
+	switch e {
+	case ListAdUnitsParamsMediatorAdmob:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListAdUnitsParamsAdFormat.
+const (
+	ListAdUnitsParamsAdFormatAppOpen              ListAdUnitsParamsAdFormat = "app_open"
+	ListAdUnitsParamsAdFormatBanner               ListAdUnitsParamsAdFormat = "banner"
+	ListAdUnitsParamsAdFormatInterstitial         ListAdUnitsParamsAdFormat = "interstitial"
+	ListAdUnitsParamsAdFormatNative               ListAdUnitsParamsAdFormat = "native"
+	ListAdUnitsParamsAdFormatOther                ListAdUnitsParamsAdFormat = "other"
+	ListAdUnitsParamsAdFormatRewarded             ListAdUnitsParamsAdFormat = "rewarded"
+	ListAdUnitsParamsAdFormatRewardedInterstitial ListAdUnitsParamsAdFormat = "rewarded_interstitial"
+)
+
+// Valid indicates whether the value is a known member of the ListAdUnitsParamsAdFormat enum.
+func (e ListAdUnitsParamsAdFormat) Valid() bool {
+	switch e {
+	case ListAdUnitsParamsAdFormatAppOpen:
+		return true
+	case ListAdUnitsParamsAdFormatBanner:
+		return true
+	case ListAdUnitsParamsAdFormatInterstitial:
+		return true
+	case ListAdUnitsParamsAdFormatNative:
+		return true
+	case ListAdUnitsParamsAdFormatOther:
+		return true
+	case ListAdUnitsParamsAdFormatRewarded:
+		return true
+	case ListAdUnitsParamsAdFormatRewardedInterstitial:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetAudienceParamsExpand.
 const (
 	GetAudienceParamsExpandCustomerSample GetAudienceParamsExpand = "customer_sample"
@@ -14632,6 +15169,42 @@ const (
 func (e GetCustomerParamsExpand) Valid() bool {
 	switch e {
 	case GetCustomerParamsExpandAttributes:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetCustomerAdStatsParamsEnvironment.
+const (
+	GetCustomerAdStatsParamsEnvironmentProduction GetCustomerAdStatsParamsEnvironment = "production"
+	GetCustomerAdStatsParamsEnvironmentSandbox    GetCustomerAdStatsParamsEnvironment = "sandbox"
+)
+
+// Valid indicates whether the value is a known member of the GetCustomerAdStatsParamsEnvironment enum.
+func (e GetCustomerAdStatsParamsEnvironment) Valid() bool {
+	switch e {
+	case GetCustomerAdStatsParamsEnvironmentProduction:
+		return true
+	case GetCustomerAdStatsParamsEnvironmentSandbox:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListCustomerEventsParamsEnvironment.
+const (
+	ListCustomerEventsParamsEnvironmentProduction ListCustomerEventsParamsEnvironment = "production"
+	ListCustomerEventsParamsEnvironmentSandbox    ListCustomerEventsParamsEnvironment = "sandbox"
+)
+
+// Valid indicates whether the value is a known member of the ListCustomerEventsParamsEnvironment enum.
+func (e ListCustomerEventsParamsEnvironment) Valid() bool {
+	switch e {
+	case ListCustomerEventsParamsEnvironmentProduction:
+		return true
+	case ListCustomerEventsParamsEnvironmentSandbox:
 		return true
 	default:
 		return false
@@ -15405,6 +15978,149 @@ func (e ListTargetingRulesParamsExpand) Valid() bool {
 		return false
 	}
 }
+
+// AdIntegrationWarning A likely problem in the project's ad monetization integration.
+type AdIntegrationWarning struct {
+	// DocsURL Documentation about the problem.
+	DocsURL string `json:"docs_url"`
+
+	// Evidence The values the check was based on. The keys depend on the check.
+	Evidence map[string]AdIntegrationWarning_Evidence_AdditionalProperties `json:"evidence"`
+
+	// Key Identifier of the check that raised the warning.
+	Key string `json:"key"`
+
+	// Message Explanation of the problem and how to fix it.
+	Message string `json:"message"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object AdIntegrationWarningObject `json:"object"`
+
+	// Severity How serious the warning is.
+	Severity AdIntegrationWarningSeverity `json:"severity"`
+
+	// Title Short summary of the problem.
+	Title                string                 `json:"title"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// AdIntegrationWarningEvidence0 defines model for AdIntegrationWarning.Evidence.0.
+type AdIntegrationWarningEvidence0 = string
+
+// AdIntegrationWarningEvidence1 defines model for AdIntegrationWarning.Evidence.1.
+type AdIntegrationWarningEvidence1 = float32
+
+// AdIntegrationWarningEvidence2 defines model for AdIntegrationWarning.Evidence.2.
+type AdIntegrationWarningEvidence2 = []string
+
+// AdIntegrationWarning_Evidence_AdditionalProperties defines model for AdIntegrationWarning.evidence.AdditionalProperties.
+type AdIntegrationWarning_Evidence_AdditionalProperties struct {
+	union json.RawMessage
+}
+
+// AdIntegrationWarningObject String representing the object's type. Objects of the same type share the same value.
+type AdIntegrationWarningObject string
+
+// AdIntegrationWarningSeverity How serious the warning is.
+type AdIntegrationWarningSeverity string
+
+// AdMobConnection The project's AdMob connection, which RevenueCat uses to sync ad units and AdMob mediation reports, and the server-side verification (SSV) callback URL for rewarded ad units.
+type AdMobConnection struct {
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object AdMobConnectionObject `json:"object"`
+
+	// PublisherID The AdMob publisher ID of the connected account. Null if unknown.
+	PublisherID *string `json:"publisher_id"`
+
+	// SsvCallbackURL The server-side verification (SSV) callback URL to set on rewarded ad units in AdMob, so RevenueCat can verify rewarded ad views and grant their rewards.
+	SsvCallbackURL string `json:"ssv_callback_url"`
+
+	// Status The state of the AdMob connection. `not_connected`: AdMob has not been connected. `active`: the connection works. `revoked`: the Google account revoked RevenueCat's access. `scope_insufficient`: the connection is missing required permissions. `broken`: the connection can't be used, for example because the OAuth flow was never completed. Every status but `active` is fixed by connecting AdMob again in the RevenueCat dashboard.
+	Status               AdMobConnectionStatus  `json:"status"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// AdMobConnectionObject String representing the object's type. Objects of the same type share the same value.
+type AdMobConnectionObject string
+
+// AdMobConnectionStatus The state of the AdMob connection. `not_connected`: AdMob has not been connected. `active`: the connection works. `revoked`: the Google account revoked RevenueCat's access. `scope_insufficient`: the connection is missing required permissions. `broken`: the connection can't be used, for example because the OAuth flow was never completed. Every status but `active` is fixed by connecting AdMob again in the RevenueCat dashboard.
+type AdMobConnectionStatus string
+
+// AdSandboxEvent An ad event sent from a sandbox or debug build. Values the SDK didn't report come through as placeholder text (for example `Unknown placement`, `Unknown network` or `other`), not null.
+type AdSandboxEvent struct {
+	// AdFormat The format of the ad, or `other`.
+	AdFormat *string `json:"ad_format"`
+
+	// AppVersion The version of the app that sent the event, or `Unknown`.
+	AppVersion *string `json:"app_version"`
+
+	// ID The ID of the event.
+	ID string `json:"id"`
+
+	// ImpressionID The ID of the ad impression the event belongs to.
+	ImpressionID *string `json:"impression_id"`
+
+	// MediatorName The mediator that served the ad, or `Unknown mediator`.
+	MediatorName *string `json:"mediator_name"`
+
+	// NetworkName The ad network that served the ad, or `Unknown network`.
+	NetworkName *string `json:"network_name"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object AdSandboxEventObject `json:"object"`
+
+	// OccurredAt The date when the event occurred in ms since epoch.
+	OccurredAt int64 `json:"occurred_at"`
+
+	// Placement The placement the ad was shown in, or `Unknown placement`.
+	Placement *string `json:"placement"`
+
+	// Platform The platform the event was sent from.
+	Platform *string `json:"platform"`
+
+	// RevenueInUsd The revenue of the impression in USD. Only set on `ad_revenue` events.
+	RevenueInUsd *float64 `json:"revenue_in_usd"`
+
+	// SdkVersion The version of the RevenueCat SDK that sent the event, or `Unknown`.
+	SdkVersion *string `json:"sdk_version"`
+
+	// Type The type of the event.
+	Type                 AdSandboxEventType     `json:"type"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// AdSandboxEventObject String representing the object's type. Objects of the same type share the same value.
+type AdSandboxEventObject string
+
+// AdSandboxEventType The type of the event.
+type AdSandboxEventType string
+
+// AdUnit An ad unit synced to the project from an ad mediation platform.
+type AdUnit struct {
+	// AdFormat The format of the ad unit. `other` means a format with no RevenueCat equivalent, such as AdMob's legacy banner interstitial format.
+	AdFormat AdUnitAdFormat `json:"ad_format"`
+
+	// DisplayName The name of the ad unit in the mediation platform.
+	DisplayName string `json:"display_name"`
+
+	// ID The ID of the ad unit in the mediation platform. For AdMob, this is the full ad unit ID.
+	ID string `json:"id"`
+
+	// Mediator The ad mediation platform of the ad unit.
+	Mediator AdUnitMediator `json:"mediator"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object AdUnitObject `json:"object"`
+}
+
+// AdUnitAdFormat The format of the ad unit. `other` means a format with no RevenueCat equivalent, such as AdMob's legacy banner interstitial format.
+type AdUnitAdFormat string
+
+// AdUnitMediator The ad mediation platform of the ad unit.
+type AdUnitMediator string
+
+// AdUnitObject String representing the object's type. Objects of the same type share the same value.
+type AdUnitObject string
 
 // AdjustIntegration An integration of a project with Adjust. A project can have several, each with a name and limited to some of its apps.
 type AdjustIntegration struct {
@@ -16220,6 +16936,68 @@ type AdjustIntegrationSettingsInputEventsWebTrialStartedEventToken struct {
 	// Name The token of the event in Adjust, which the event is sent under. Adjust calls it an event token; it is written as `name` like the name of an event of any other vendor.
 	Name *string `json:"name,omitempty"`
 }
+
+// AdsOnboardingApp Where a mobile app is in the RevenueCat dashboard's Ads setup flow.
+type AdsOnboardingApp struct {
+	// AppID The ID of the app.
+	AppID string `json:"app_id"`
+
+	// CompletedAt When the Ads setup was finished, in ms since epoch. Null if not finished.
+	CompletedAt *int64 `json:"completed_at"`
+
+	// DetectedSdk The RevenueCat SDK detected from the app's traffic. Null if none was detected.
+	DetectedSdk *AdsOnboardingDetectedSdk `json:"detected_sdk"`
+
+	// Framework The framework chosen in the Ads setup flow. Null if not chosen yet.
+	Framework *AdsOnboardingAppFramework `json:"framework"`
+
+	// HasRecentProductionEvents Whether production ad events arrived for the app in the last 28 days.
+	HasRecentProductionEvents bool `json:"has_recent_production_events"`
+
+	// HasRecentSandboxEvents Whether sandbox ad events arrived for the app in the last 28 days.
+	HasRecentSandboxEvents bool `json:"has_recent_sandbox_events"`
+
+	// IlrdConfirmed Whether impression-level ad revenue data (ILRD) was confirmed as enabled in the mediator.
+	IlrdConfirmed bool `json:"ilrd_confirmed"`
+
+	// Mediator The ad mediator chosen in the Ads setup flow. Null if not chosen yet.
+	Mediator *AdsOnboardingAppMediator `json:"mediator"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object AdsOnboardingAppObject `json:"object"`
+
+	// OnboardingStatus `not_started`: no framework and mediator chosen. `tracking_pending`: chosen, ad tracking not verified with sandbox events. `sandbox_verified`: verified, setup not finished. `completed`: finished, no production ad events yet. `live`: production ad events in the last 28 days. `not_applicable`: marked as not showing ads.
+	OnboardingStatus AdsOnboardingAppOnboardingStatus `json:"onboarding_status"`
+
+	// VerifiedAt When ad tracking was verified, in ms since epoch. Null if not verified.
+	VerifiedAt           *int64                 `json:"verified_at"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// AdsOnboardingAppFramework The framework chosen in the Ads setup flow. Null if not chosen yet.
+type AdsOnboardingAppFramework string
+
+// AdsOnboardingAppMediator The ad mediator chosen in the Ads setup flow. Null if not chosen yet.
+type AdsOnboardingAppMediator string
+
+// AdsOnboardingAppObject String representing the object's type. Objects of the same type share the same value.
+type AdsOnboardingAppObject string
+
+// AdsOnboardingAppOnboardingStatus `not_started`: no framework and mediator chosen. `tracking_pending`: chosen, ad tracking not verified with sandbox events. `sandbox_verified`: verified, setup not finished. `completed`: finished, no production ad events yet. `live`: production ad events in the last 28 days. `not_applicable`: marked as not showing ads.
+type AdsOnboardingAppOnboardingStatus string
+
+// AdsOnboardingDetectedSdk The RevenueCat SDK detected from an app's traffic.
+type AdsOnboardingDetectedSdk struct {
+	// Framework The framework of the detected SDK. Null if it couldn't be determined.
+	Framework *AdsOnboardingDetectedSdkFramework `json:"framework"`
+
+	// SdkVersion The version of the detected SDK. Null if unknown.
+	SdkVersion           *string                `json:"sdk_version"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// AdsOnboardingDetectedSdkFramework The framework of the detected SDK. Null if it couldn't be determined.
+type AdsOnboardingDetectedSdkFramework string
 
 // AirbridgeIntegration An integration of a project with Airbridge.
 type AirbridgeIntegration struct {
@@ -20418,6 +21196,24 @@ type CreateDiscountRequestFixedAmountsValue struct {
 	Currency string  `json:"currency"`
 }
 
+// CreateEntitlementAdRewardRequest defines model for CreateEntitlementAdRewardRequest.
+type CreateEntitlementAdRewardRequest struct {
+	// AdUnitID The ID of a rewarded or rewarded interstitial ad unit synced to the project. Use the `id` of an ad unit from the list ad units endpoint.
+	AdUnitID string `json:"ad_unit_id"`
+
+	// DurationSeconds How long the customer has access to the entitlement, in seconds. At least 30 minutes.
+	DurationSeconds int `json:"duration_seconds"`
+
+	// EntitlementID The ID or lookup key of an entitlement of the project.
+	EntitlementID string `json:"entitlement_id"`
+
+	// Mediator The ad mediation platform of the ad unit.
+	Mediator CreateEntitlementAdRewardRequestMediator `json:"mediator"`
+}
+
+// CreateEntitlementAdRewardRequestMediator The ad mediation platform of the ad unit.
+type CreateEntitlementAdRewardRequestMediator string
+
 // CreateEntitlementRequest defines model for CreateEntitlementRequest.
 type CreateEntitlementRequest struct {
 	// DisplayName The display name of the entitlement
@@ -20591,7 +21387,7 @@ type CreateLegacyTargetingRule struct {
 	// ID Optional custom ID for the Targeting rule. If omitted, RevenueCat generates one.
 	ID *string `json:"id,omitempty"`
 
-	// OfferingID The ID of the offering served when the Targeting rule matches
+	// OfferingID The ID of the offering served when the Targeting rule matches. An active rule can't start using an offering, here or in `placements`, that has no product in any of its packages.
 	OfferingID string `json:"offering_id"`
 
 	// Placements Optional per-placement offering overrides for the rule
@@ -20964,6 +21760,24 @@ type CreateVirtualCurrenciesTransactionRequest struct {
 	Reference *string `json:"reference,omitempty"`
 }
 
+// CreateVirtualCurrencyAdRewardRequest defines model for CreateVirtualCurrencyAdRewardRequest.
+type CreateVirtualCurrencyAdRewardRequest struct {
+	// AdUnitID The ID of a rewarded or rewarded interstitial ad unit synced to the project. Use the `id` of an ad unit from the list ad units endpoint.
+	AdUnitID string `json:"ad_unit_id"`
+
+	// Amount The amount of the in-app currency (virtual currency) granted per ad view.
+	Amount int `json:"amount"`
+
+	// Mediator The ad mediation platform of the ad unit.
+	Mediator CreateVirtualCurrencyAdRewardRequestMediator `json:"mediator"`
+
+	// VirtualCurrencyCode The code of an in-app currency (virtual currency) of the project.
+	VirtualCurrencyCode string `json:"virtual_currency_code"`
+}
+
+// CreateVirtualCurrencyAdRewardRequestMediator The ad mediation platform of the ad unit.
+type CreateVirtualCurrencyAdRewardRequestMediator string
+
 // CreateVirtualCurrencyRequest defines model for CreateVirtualCurrencyRequest.
 type CreateVirtualCurrencyRequest struct {
 	// Code The unique code for this in-app currency (virtual currency)
@@ -21123,6 +21937,80 @@ type Customer struct {
 
 // CustomerObject String representing the object's type. Objects of the same type share the same value.
 type CustomerObject string
+
+// CustomerAdRewardGrant An entitlement the customer was granted for watching a rewarded ad.
+type CustomerAdRewardGrant struct {
+	// AdUnitDisplayName The name of the ad unit in the mediation platform, if known.
+	AdUnitDisplayName *string `json:"ad_unit_display_name"`
+
+	// AdUnitID The ID of the ad unit in the mediation platform. For AdMob, this is the full ad unit ID.
+	AdUnitID string `json:"ad_unit_id"`
+
+	// ClientTransactionID The ID of the rewarded ad transaction, sent by the RevenueCat SDK.
+	ClientTransactionID string `json:"client_transaction_id"`
+
+	// EntitlementID The ID of the entitlement the customer was granted. Null if the entitlement was deleted.
+	EntitlementID *string `json:"entitlement_id"`
+
+	// EntitlementLookupKey The lookup key of the entitlement the customer was granted.
+	EntitlementLookupKey string `json:"entitlement_lookup_key"`
+
+	// ExpiresAt The date when the granted entitlement expires in ms since epoch.
+	ExpiresAt int64 `json:"expires_at"`
+
+	// GrantedAt The date when the entitlement was granted in ms since epoch.
+	GrantedAt int64 `json:"granted_at"`
+
+	// ID The ID of the ad reward grant.
+	ID string `json:"id"`
+
+	// Mediator The ad mediation platform that served the rewarded ad.
+	Mediator CustomerAdRewardGrantMediator `json:"mediator"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object               CustomerAdRewardGrantObject `json:"object"`
+	AdditionalProperties map[string]interface{}      `json:"-"`
+}
+
+// CustomerAdRewardGrantMediator The ad mediation platform that served the rewarded ad.
+type CustomerAdRewardGrantMediator string
+
+// CustomerAdRewardGrantObject String representing the object's type. Objects of the same type share the same value.
+type CustomerAdRewardGrantObject string
+
+// CustomerAdStats The customer's lifetime ad totals from production ads. Sandbox activity is not included.
+type CustomerAdStats struct {
+	// ClicksCount The number of ads the customer clicked.
+	ClicksCount int64 `json:"clicks_count"`
+
+	// Ctr The click-through rate, the percentage of impressions that were clicked, from 0 to 100. Null if the customer has no ad activity.
+	Ctr *float64 `json:"ctr"`
+
+	// FillRate The percentage of ad requests that loaded an ad, from 0 to 100. Null if the customer has no ad activity.
+	FillRate *float64 `json:"fill_rate"`
+
+	// FirstImpressionAt The date of the customer's first ad impression in ms since epoch. Null if the customer has never been shown an ad.
+	FirstImpressionAt *int64 `json:"first_impression_at"`
+
+	// ImpressionsCount The number of ads shown to the customer.
+	ImpressionsCount int64 `json:"impressions_count"`
+
+	// LastImpressionAt The date of the customer's last ad impression in ms since epoch. Null if the customer has never been shown an ad.
+	LastImpressionAt *int64 `json:"last_impression_at"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object CustomerAdStatsObject `json:"object"`
+
+	// RevenueInUsd The ad revenue earned from the customer in USD.
+	RevenueInUsd float64 `json:"revenue_in_usd"`
+
+	// RpmInUsd The ad revenue per 1000 impressions in USD. Null if the customer has no ad activity.
+	RpmInUsd             *float64               `json:"rpm_in_usd"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// CustomerAdStatsObject String representing the object's type. Objects of the same type share the same value.
+type CustomerAdStatsObject string
 
 // CustomerAlias defines model for CustomerAlias.
 type CustomerAlias struct {
@@ -21645,6 +22533,33 @@ type CustomerEntitlement struct {
 
 // CustomerEntitlementObject String representing the object's type. Objects of the same type share the same value.
 type CustomerEntitlementObject string
+
+// CustomerEvent defines model for CustomerEvent.
+type CustomerEvent struct {
+	// AppID The ID of the app associated with the event.
+	AppID *string `json:"app_id,omitempty"`
+
+	// Body Event payload. Fields vary by event type.
+	Body map[string]interface{} `json:"body"`
+
+	// CreatedAt The creation date of the event in RevenueCat.
+	CreatedAt int64 `json:"created_at"`
+
+	// ID The identifier of the event.
+	ID string `json:"id"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object CustomerEventObject `json:"object"`
+
+	// OccurredAt The date when the event occurred, sourced from event_timestamp_ms when available.
+	OccurredAt *int64 `json:"occurred_at,omitempty"`
+
+	// Type The type of event.
+	Type string `json:"type"`
+}
+
+// CustomerEventObject String representing the object's type. Objects of the same type share the same value.
+type CustomerEventObject string
 
 // CustomerioIntegration An integration of a project with Customer.io.
 type CustomerioIntegration struct {
@@ -22337,6 +23252,40 @@ type EntitlementObject string
 
 // EntitlementState Whether the entitlement is active or inactive (archived).
 type EntitlementState string
+
+// EntitlementAdReward defines model for EntitlementAdReward.
+type EntitlementAdReward struct {
+	// AdUnitID The ID of the ad unit in the mediation platform. For AdMob, this is the full ad unit ID.
+	AdUnitID string `json:"ad_unit_id"`
+
+	// CreatedAt The date the ad reward was created at in ms since epoch.
+	CreatedAt int64 `json:"created_at"`
+
+	// DurationSeconds How long the customer has access to the entitlement, in seconds.
+	DurationSeconds int `json:"duration_seconds"`
+
+	// EntitlementID The ID of the entitlement a customer gets temporary access to for watching the ad.
+	EntitlementID string `json:"entitlement_id"`
+
+	// ID The ID of the ad reward.
+	ID string `json:"id"`
+
+	// Mediator The ad mediation platform of the ad unit.
+	Mediator EntitlementAdRewardMediator `json:"mediator"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object EntitlementAdRewardObject `json:"object"`
+
+	// UpdatedAt The date the ad reward was last updated at in ms since epoch.
+	UpdatedAt            int64                  `json:"updated_at"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// EntitlementAdRewardMediator The ad mediation platform of the ad unit.
+type EntitlementAdRewardMediator string
+
+// EntitlementAdRewardObject String representing the object's type. Objects of the same type share the same value.
+type EntitlementAdRewardObject string
 
 // EntitlementProducts List of products attached to the entitlement
 type EntitlementProducts = Page[Product]
@@ -24122,6 +25071,18 @@ type KochavaIntegrationSettingsInputEventsTrialStartedEvent struct {
 	Name *string `json:"name,omitempty"`
 }
 
+// ListAdIntegrationWarnings defines model for ListAdIntegrationWarnings.
+type ListAdIntegrationWarnings = Page[AdIntegrationWarning]
+
+// ListAdSandboxEvents defines model for ListAdSandboxEvents.
+type ListAdSandboxEvents = Page[AdSandboxEvent]
+
+// ListAdUnits defines model for ListAdUnits.
+type ListAdUnits = Page[AdUnit]
+
+// ListAdsOnboarding defines model for ListAdsOnboarding.
+type ListAdsOnboarding = Page[AdsOnboardingApp]
+
 // ListApps defines model for ListApps.
 type ListApps = Page[App]
 
@@ -24150,11 +25111,17 @@ type ListCheckpoints = Page[Checkpoint]
 // ListCustomerActiveEntitlements List of the entitlements currently active for the customer. This property is only available in the "Get a customer" endpoint.
 type ListCustomerActiveEntitlements = Page[CustomerEntitlement]
 
+// ListCustomerAdRewardGrants defines model for ListCustomerAdRewardGrants.
+type ListCustomerAdRewardGrants = Page[CustomerAdRewardGrant]
+
 // ListCustomerAliases defines model for ListCustomerAliases.
 type ListCustomerAliases = Page[CustomerAlias]
 
 // ListCustomerAttributes defines model for ListCustomerAttributes.
 type ListCustomerAttributes = Page[CustomerAttribute]
+
+// ListCustomerEvents defines model for ListCustomerEvents.
+type ListCustomerEvents = Page[CustomerEvent]
 
 // ListCustomerInvoices defines model for ListCustomerInvoices.
 type ListCustomerInvoices = Page[Invoice]
@@ -24167,6 +25134,9 @@ type ListDiscountCodes = Page[DiscountCode]
 
 // ListDiscounts A paginated list of RevenueCat Billing discounts.
 type ListDiscounts = Page[Discount]
+
+// ListEntitlementAdRewards defines model for ListEntitlementAdRewards.
+type ListEntitlementAdRewards = Page[EntitlementAdReward]
 
 // ListEntitlements defines model for ListEntitlements.
 type ListEntitlements = Page[Entitlement]
@@ -24249,6 +25219,9 @@ type ListVirtualCurrencies = Page[VirtualCurrency]
 
 // ListVirtualCurrenciesBalances defines model for ListVirtualCurrenciesBalances.
 type ListVirtualCurrenciesBalances = Page[VirtualCurrencyBalance]
+
+// ListVirtualCurrencyAdRewards defines model for ListVirtualCurrencyAdRewards.
+type ListVirtualCurrencyAdRewards = Page[VirtualCurrencyAdReward]
 
 // ListWebhookIntegrations defines model for ListWebhookIntegrations.
 type ListWebhookIntegrations = Page[WebhookIntegration]
@@ -32197,6 +33170,15 @@ type UpdateDiscountOfferRequestFixedAmountsValue struct {
 	Currency string  `json:"currency"`
 }
 
+// UpdateEntitlementAdRewardRequest defines model for UpdateEntitlementAdRewardRequest.
+type UpdateEntitlementAdRewardRequest struct {
+	// DurationSeconds How long the customer has access to the entitlement, in seconds. At least 30 minutes.
+	DurationSeconds int `json:"duration_seconds"`
+
+	// EntitlementID The ID or lookup key of an entitlement of the project.
+	EntitlementID string `json:"entitlement_id"`
+}
+
 // UpdateEntitlementRequest defines model for UpdateEntitlementRequest.
 type UpdateEntitlementRequest struct {
 	// DisplayName The display name of the entitlement
@@ -32569,16 +33551,19 @@ type UpdateTargetingRule struct {
 	// Conditions Legacy targeting conditions that must match for the rule to apply. Prefer audience_rules, which accepts every Audience filter. Must be empty when audience_id is set.
 	Conditions *[]TargetingCondition `json:"conditions,omitempty"`
 
+	// DiscardDraft Only applies to Checkpoint rules. Unpublished changes saved in the Dashboard (drafts aren't available in this API) can conflict with this update: a draft that changes the audience, Flow, Checkpoints or frequency limit you're setting to another value. The update then fails with a 409, unless this is true: the Dashboard draft is discarded and the update is applied. A draft that doesn't conflict is kept.
+	DiscardDraft *bool `json:"discard_draft,omitempty"`
+
 	// DisplayName The display name of the Targeting rule
 	DisplayName *string `json:"display_name,omitempty"`
 
 	// FlowID The ID of the Flow served when the rule matches. Only applies to Checkpoint rules.
 	FlowID *string `json:"flow_id,omitempty"`
 
-	// FrequencyCap Limits how often this rule can show its Flow to a matching customer. For example, `max: 3` and `window_seconds: 86400` let the rule show its Flow up to three times in any 24-hour period. Send one limit to replace the current one, omit this field to keep it, or send null to remove it. If a Dashboard draft changes the limit, publish or discard it before updating this field.
+	// FrequencyCap Limits how often this rule can show its Flow to a matching customer. For example, `max: 3` and `window_seconds: 86400` let the rule show its Flow up to three times in any 24-hour period. Send one limit to replace the current one, omit this field to keep it, or send null to remove it. If a Dashboard draft changes the limit, publish or discard it before updating this field, or set `discard_draft`.
 	FrequencyCap *[]CheckpointFrequencyCapPeriod `json:"frequency_cap,omitempty"`
 
-	// OfferingID The ID of the offering served when the Targeting rule matches
+	// OfferingID The ID of the offering served when the Targeting rule matches. An active rule can't start using an offering, here or in `placements`, that has no product in any of its packages.
 	OfferingID *string `json:"offering_id,omitempty"`
 
 	// Placements Optional per-placement offering overrides for the rule
@@ -32667,6 +33652,15 @@ type UpdateVirtualCurrenciesBalanceRequest struct {
 
 	// Reference The reference of the transaction
 	Reference *string `json:"reference,omitempty"`
+}
+
+// UpdateVirtualCurrencyAdRewardRequest defines model for UpdateVirtualCurrencyAdRewardRequest.
+type UpdateVirtualCurrencyAdRewardRequest struct {
+	// Amount The amount of the in-app currency (virtual currency) granted per ad view.
+	Amount int `json:"amount"`
+
+	// VirtualCurrencyCode The code of an in-app currency (virtual currency) of the project.
+	VirtualCurrencyCode string `json:"virtual_currency_code"`
 }
 
 // UpdateVirtualCurrencyRequest defines model for UpdateVirtualCurrencyRequest.
@@ -32779,6 +33773,40 @@ type VirtualCurrencyObject string
 
 // VirtualCurrencyState Whether the in-app currency (virtual currency) is active or inactive (archived).
 type VirtualCurrencyState string
+
+// VirtualCurrencyAdReward defines model for VirtualCurrencyAdReward.
+type VirtualCurrencyAdReward struct {
+	// AdUnitID The ID of the ad unit in the mediation platform. For AdMob, this is the full ad unit ID.
+	AdUnitID string `json:"ad_unit_id"`
+
+	// Amount The amount of the in-app currency (virtual currency) granted per ad view.
+	Amount int `json:"amount"`
+
+	// CreatedAt The date the ad reward was created at in ms since epoch.
+	CreatedAt int64 `json:"created_at"`
+
+	// ID The ID of the ad reward.
+	ID string `json:"id"`
+
+	// Mediator The ad mediation platform of the ad unit.
+	Mediator VirtualCurrencyAdRewardMediator `json:"mediator"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object VirtualCurrencyAdRewardObject `json:"object"`
+
+	// UpdatedAt The date the ad reward was last updated at in ms since epoch.
+	UpdatedAt int64 `json:"updated_at"`
+
+	// VirtualCurrencyCode The code of the in-app currency (virtual currency) a customer gets for watching the ad.
+	VirtualCurrencyCode  string                 `json:"virtual_currency_code"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// VirtualCurrencyAdRewardMediator The ad mediation platform of the ad unit.
+type VirtualCurrencyAdRewardMediator string
+
+// VirtualCurrencyAdRewardObject String representing the object's type. Objects of the same type share the same value.
+type VirtualCurrencyAdRewardObject string
 
 // VirtualCurrencyBalance defines model for VirtualCurrencyBalance.
 type VirtualCurrencyBalance struct {
@@ -33681,6 +34709,54 @@ type ListProjectsParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// ListAdUnitsParams defines parameters for ListAdUnits.
+type ListAdUnitsParams struct {
+	// DisplayName Only return ad units whose name contains this text, ignoring case.
+	DisplayName *string `form:"display_name,omitempty" json:"display_name,omitempty"`
+
+	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
+	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
+
+	// Mediator Only return ad units of these ad mediation platforms.
+	Mediator *[]ListAdUnitsParamsMediator `form:"mediator,omitempty" json:"mediator,omitempty"`
+
+	// AdFormat Only return ad units of these formats.
+	AdFormat *[]ListAdUnitsParamsAdFormat `form:"ad_format,omitempty" json:"ad_format,omitempty"`
+}
+
+// ListAdUnitsParamsMediator defines parameters for ListAdUnits.
+type ListAdUnitsParamsMediator string
+
+// ListAdUnitsParamsAdFormat defines parameters for ListAdUnits.
+type ListAdUnitsParamsAdFormat string
+
+// ListEntitlementAdRewardsParams defines parameters for ListEntitlementAdRewards.
+type ListEntitlementAdRewardsParams struct {
+	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
+	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
+
+	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListAdSandboxEventsParams defines parameters for ListAdSandboxEvents.
+type ListAdSandboxEventsParams struct {
+	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListVirtualCurrencyAdRewardsParams defines parameters for ListVirtualCurrencyAdRewards.
+type ListVirtualCurrencyAdRewardsParams struct {
+	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
+	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
+
+	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // ListAppsParams defines parameters for ListApps.
 type ListAppsParams struct {
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
@@ -33836,6 +34912,21 @@ type ListCustomerActiveEntitlementsParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// ListCustomerAdRewardGrantsParams defines parameters for ListCustomerAdRewardGrants.
+type ListCustomerAdRewardGrantsParams struct {
+	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetCustomerAdStatsParams defines parameters for GetCustomerAdStats.
+type GetCustomerAdStatsParams struct {
+	// Environment Filter by environment, omit to include both.
+	Environment *GetCustomerAdStatsParamsEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
+}
+
+// GetCustomerAdStatsParamsEnvironment defines parameters for GetCustomerAdStats.
+type GetCustomerAdStatsParamsEnvironment string
+
 // ListCustomerAliasesParams defines parameters for ListCustomerAliases.
 type ListCustomerAliasesParams struct {
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
@@ -33853,6 +34944,21 @@ type ListCustomerAttributesParams struct {
 	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
+
+// ListCustomerEventsParams defines parameters for ListCustomerEvents.
+type ListCustomerEventsParams struct {
+	// Environment Filter by environment, omit to include both.
+	Environment *ListCustomerEventsParamsEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
+
+	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
+	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
+
+	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListCustomerEventsParamsEnvironment defines parameters for ListCustomerEvents.
+type ListCustomerEventsParamsEnvironment string
 
 // ListCustomerInvoicesParams defines parameters for ListCustomerInvoices.
 type ListCustomerInvoicesParams struct {
@@ -34424,6 +35530,18 @@ type ListVirtualCurrenciesParams struct {
 // CreateProjectJSONRequestBody defines body for CreateProject for application/json ContentType.
 type CreateProjectJSONRequestBody = ProjectCreate
 
+// CreateEntitlementAdRewardJSONRequestBody defines body for CreateEntitlementAdReward for application/json ContentType.
+type CreateEntitlementAdRewardJSONRequestBody = CreateEntitlementAdRewardRequest
+
+// UpdateEntitlementAdRewardJSONRequestBody defines body for UpdateEntitlementAdReward for application/json ContentType.
+type UpdateEntitlementAdRewardJSONRequestBody = UpdateEntitlementAdRewardRequest
+
+// CreateVirtualCurrencyAdRewardJSONRequestBody defines body for CreateVirtualCurrencyAdReward for application/json ContentType.
+type CreateVirtualCurrencyAdRewardJSONRequestBody = CreateVirtualCurrencyAdRewardRequest
+
+// UpdateVirtualCurrencyAdRewardJSONRequestBody defines body for UpdateVirtualCurrencyAdReward for application/json ContentType.
+type UpdateVirtualCurrencyAdRewardJSONRequestBody = UpdateVirtualCurrencyAdRewardRequest
+
 // CreateAppJSONRequestBody defines body for CreateApp for application/json ContentType.
 type CreateAppJSONRequestBody = AppCreate
 
@@ -34597,6 +35715,479 @@ type CreateVirtualCurrencyJSONRequestBody = CreateVirtualCurrencyRequest
 
 // UpdateVirtualCurrencyJSONRequestBody defines body for UpdateVirtualCurrency for application/json ContentType.
 type UpdateVirtualCurrencyJSONRequestBody = UpdateVirtualCurrencyRequest
+
+// Getter for additional properties for AdIntegrationWarning. Returns the specified
+// element and whether it was found
+func (a AdIntegrationWarning) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AdIntegrationWarning
+func (a *AdIntegrationWarning) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AdIntegrationWarning to handle AdditionalProperties
+func (a *AdIntegrationWarning) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["docs_url"]; found {
+		err = json.Unmarshal(raw, &a.DocsURL)
+		if err != nil {
+			return fmt.Errorf("error reading 'docs_url': %w", err)
+		}
+		delete(object, "docs_url")
+	}
+
+	if raw, found := object["evidence"]; found {
+		err = json.Unmarshal(raw, &a.Evidence)
+		if err != nil {
+			return fmt.Errorf("error reading 'evidence': %w", err)
+		}
+		delete(object, "evidence")
+	}
+
+	if raw, found := object["key"]; found {
+		err = json.Unmarshal(raw, &a.Key)
+		if err != nil {
+			return fmt.Errorf("error reading 'key': %w", err)
+		}
+		delete(object, "key")
+	}
+
+	if raw, found := object["message"]; found {
+		err = json.Unmarshal(raw, &a.Message)
+		if err != nil {
+			return fmt.Errorf("error reading 'message': %w", err)
+		}
+		delete(object, "message")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["severity"]; found {
+		err = json.Unmarshal(raw, &a.Severity)
+		if err != nil {
+			return fmt.Errorf("error reading 'severity': %w", err)
+		}
+		delete(object, "severity")
+	}
+
+	if raw, found := object["title"]; found {
+		err = json.Unmarshal(raw, &a.Title)
+		if err != nil {
+			return fmt.Errorf("error reading 'title': %w", err)
+		}
+		delete(object, "title")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AdIntegrationWarning to handle AdditionalProperties
+func (a AdIntegrationWarning) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["docs_url"], err = json.Marshal(a.DocsURL)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'docs_url': %w", err)
+	}
+
+	if a.Evidence != nil {
+		object["evidence"], err = json.Marshal(a.Evidence)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'evidence': %w", err)
+		}
+	}
+
+	object["key"], err = json.Marshal(a.Key)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'key': %w", err)
+	}
+
+	object["message"], err = json.Marshal(a.Message)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'message': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["severity"], err = json.Marshal(a.Severity)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'severity': %w", err)
+	}
+
+	object["title"], err = json.Marshal(a.Title)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'title': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for AdMobConnection. Returns the specified
+// element and whether it was found
+func (a AdMobConnection) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AdMobConnection
+func (a *AdMobConnection) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AdMobConnection to handle AdditionalProperties
+func (a *AdMobConnection) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["publisher_id"]; found {
+		err = json.Unmarshal(raw, &a.PublisherID)
+		if err != nil {
+			return fmt.Errorf("error reading 'publisher_id': %w", err)
+		}
+		delete(object, "publisher_id")
+	}
+
+	if raw, found := object["ssv_callback_url"]; found {
+		err = json.Unmarshal(raw, &a.SsvCallbackURL)
+		if err != nil {
+			return fmt.Errorf("error reading 'ssv_callback_url': %w", err)
+		}
+		delete(object, "ssv_callback_url")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AdMobConnection to handle AdditionalProperties
+func (a AdMobConnection) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["publisher_id"], err = json.Marshal(a.PublisherID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'publisher_id': %w", err)
+	}
+
+	object["ssv_callback_url"], err = json.Marshal(a.SsvCallbackURL)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ssv_callback_url': %w", err)
+	}
+
+	object["status"], err = json.Marshal(a.Status)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for AdSandboxEvent. Returns the specified
+// element and whether it was found
+func (a AdSandboxEvent) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AdSandboxEvent
+func (a *AdSandboxEvent) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AdSandboxEvent to handle AdditionalProperties
+func (a *AdSandboxEvent) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ad_format"]; found {
+		err = json.Unmarshal(raw, &a.AdFormat)
+		if err != nil {
+			return fmt.Errorf("error reading 'ad_format': %w", err)
+		}
+		delete(object, "ad_format")
+	}
+
+	if raw, found := object["app_version"]; found {
+		err = json.Unmarshal(raw, &a.AppVersion)
+		if err != nil {
+			return fmt.Errorf("error reading 'app_version': %w", err)
+		}
+		delete(object, "app_version")
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.ID)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["impression_id"]; found {
+		err = json.Unmarshal(raw, &a.ImpressionID)
+		if err != nil {
+			return fmt.Errorf("error reading 'impression_id': %w", err)
+		}
+		delete(object, "impression_id")
+	}
+
+	if raw, found := object["mediator_name"]; found {
+		err = json.Unmarshal(raw, &a.MediatorName)
+		if err != nil {
+			return fmt.Errorf("error reading 'mediator_name': %w", err)
+		}
+		delete(object, "mediator_name")
+	}
+
+	if raw, found := object["network_name"]; found {
+		err = json.Unmarshal(raw, &a.NetworkName)
+		if err != nil {
+			return fmt.Errorf("error reading 'network_name': %w", err)
+		}
+		delete(object, "network_name")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["occurred_at"]; found {
+		err = json.Unmarshal(raw, &a.OccurredAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'occurred_at': %w", err)
+		}
+		delete(object, "occurred_at")
+	}
+
+	if raw, found := object["placement"]; found {
+		err = json.Unmarshal(raw, &a.Placement)
+		if err != nil {
+			return fmt.Errorf("error reading 'placement': %w", err)
+		}
+		delete(object, "placement")
+	}
+
+	if raw, found := object["platform"]; found {
+		err = json.Unmarshal(raw, &a.Platform)
+		if err != nil {
+			return fmt.Errorf("error reading 'platform': %w", err)
+		}
+		delete(object, "platform")
+	}
+
+	if raw, found := object["revenue_in_usd"]; found {
+		err = json.Unmarshal(raw, &a.RevenueInUsd)
+		if err != nil {
+			return fmt.Errorf("error reading 'revenue_in_usd': %w", err)
+		}
+		delete(object, "revenue_in_usd")
+	}
+
+	if raw, found := object["sdk_version"]; found {
+		err = json.Unmarshal(raw, &a.SdkVersion)
+		if err != nil {
+			return fmt.Errorf("error reading 'sdk_version': %w", err)
+		}
+		delete(object, "sdk_version")
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AdSandboxEvent to handle AdditionalProperties
+func (a AdSandboxEvent) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["ad_format"], err = json.Marshal(a.AdFormat)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ad_format': %w", err)
+	}
+
+	object["app_version"], err = json.Marshal(a.AppVersion)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'app_version': %w", err)
+	}
+
+	object["id"], err = json.Marshal(a.ID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["impression_id"], err = json.Marshal(a.ImpressionID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'impression_id': %w", err)
+	}
+
+	object["mediator_name"], err = json.Marshal(a.MediatorName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'mediator_name': %w", err)
+	}
+
+	object["network_name"], err = json.Marshal(a.NetworkName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'network_name': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["occurred_at"], err = json.Marshal(a.OccurredAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'occurred_at': %w", err)
+	}
+
+	object["placement"], err = json.Marshal(a.Placement)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'placement': %w", err)
+	}
+
+	object["platform"], err = json.Marshal(a.Platform)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'platform': %w", err)
+	}
+
+	object["revenue_in_usd"], err = json.Marshal(a.RevenueInUsd)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'revenue_in_usd': %w", err)
+	}
+
+	object["sdk_version"], err = json.Marshal(a.SdkVersion)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'sdk_version': %w", err)
+	}
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
 
 // Getter for additional properties for AdjustIntegrationSettings. Returns the specified
 // element and whether it was found
@@ -37348,6 +38939,281 @@ func (a AdjustIntegrationSettingsEventsWebTrialStartedEventToken) MarshalJSON() 
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for AdsOnboardingApp. Returns the specified
+// element and whether it was found
+func (a AdsOnboardingApp) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AdsOnboardingApp
+func (a *AdsOnboardingApp) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AdsOnboardingApp to handle AdditionalProperties
+func (a *AdsOnboardingApp) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["app_id"]; found {
+		err = json.Unmarshal(raw, &a.AppID)
+		if err != nil {
+			return fmt.Errorf("error reading 'app_id': %w", err)
+		}
+		delete(object, "app_id")
+	}
+
+	if raw, found := object["completed_at"]; found {
+		err = json.Unmarshal(raw, &a.CompletedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'completed_at': %w", err)
+		}
+		delete(object, "completed_at")
+	}
+
+	if raw, found := object["detected_sdk"]; found {
+		err = json.Unmarshal(raw, &a.DetectedSdk)
+		if err != nil {
+			return fmt.Errorf("error reading 'detected_sdk': %w", err)
+		}
+		delete(object, "detected_sdk")
+	}
+
+	if raw, found := object["framework"]; found {
+		err = json.Unmarshal(raw, &a.Framework)
+		if err != nil {
+			return fmt.Errorf("error reading 'framework': %w", err)
+		}
+		delete(object, "framework")
+	}
+
+	if raw, found := object["has_recent_production_events"]; found {
+		err = json.Unmarshal(raw, &a.HasRecentProductionEvents)
+		if err != nil {
+			return fmt.Errorf("error reading 'has_recent_production_events': %w", err)
+		}
+		delete(object, "has_recent_production_events")
+	}
+
+	if raw, found := object["has_recent_sandbox_events"]; found {
+		err = json.Unmarshal(raw, &a.HasRecentSandboxEvents)
+		if err != nil {
+			return fmt.Errorf("error reading 'has_recent_sandbox_events': %w", err)
+		}
+		delete(object, "has_recent_sandbox_events")
+	}
+
+	if raw, found := object["ilrd_confirmed"]; found {
+		err = json.Unmarshal(raw, &a.IlrdConfirmed)
+		if err != nil {
+			return fmt.Errorf("error reading 'ilrd_confirmed': %w", err)
+		}
+		delete(object, "ilrd_confirmed")
+	}
+
+	if raw, found := object["mediator"]; found {
+		err = json.Unmarshal(raw, &a.Mediator)
+		if err != nil {
+			return fmt.Errorf("error reading 'mediator': %w", err)
+		}
+		delete(object, "mediator")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["onboarding_status"]; found {
+		err = json.Unmarshal(raw, &a.OnboardingStatus)
+		if err != nil {
+			return fmt.Errorf("error reading 'onboarding_status': %w", err)
+		}
+		delete(object, "onboarding_status")
+	}
+
+	if raw, found := object["verified_at"]; found {
+		err = json.Unmarshal(raw, &a.VerifiedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'verified_at': %w", err)
+		}
+		delete(object, "verified_at")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AdsOnboardingApp to handle AdditionalProperties
+func (a AdsOnboardingApp) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["app_id"], err = json.Marshal(a.AppID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'app_id': %w", err)
+	}
+
+	object["completed_at"], err = json.Marshal(a.CompletedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'completed_at': %w", err)
+	}
+
+	object["detected_sdk"], err = json.Marshal(a.DetectedSdk)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'detected_sdk': %w", err)
+	}
+
+	object["framework"], err = json.Marshal(a.Framework)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'framework': %w", err)
+	}
+
+	object["has_recent_production_events"], err = json.Marshal(a.HasRecentProductionEvents)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'has_recent_production_events': %w", err)
+	}
+
+	object["has_recent_sandbox_events"], err = json.Marshal(a.HasRecentSandboxEvents)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'has_recent_sandbox_events': %w", err)
+	}
+
+	object["ilrd_confirmed"], err = json.Marshal(a.IlrdConfirmed)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ilrd_confirmed': %w", err)
+	}
+
+	object["mediator"], err = json.Marshal(a.Mediator)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'mediator': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["onboarding_status"], err = json.Marshal(a.OnboardingStatus)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'onboarding_status': %w", err)
+	}
+
+	object["verified_at"], err = json.Marshal(a.VerifiedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'verified_at': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for AdsOnboardingDetectedSdk. Returns the specified
+// element and whether it was found
+func (a AdsOnboardingDetectedSdk) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AdsOnboardingDetectedSdk
+func (a *AdsOnboardingDetectedSdk) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AdsOnboardingDetectedSdk to handle AdditionalProperties
+func (a *AdsOnboardingDetectedSdk) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["framework"]; found {
+		err = json.Unmarshal(raw, &a.Framework)
+		if err != nil {
+			return fmt.Errorf("error reading 'framework': %w", err)
+		}
+		delete(object, "framework")
+	}
+
+	if raw, found := object["sdk_version"]; found {
+		err = json.Unmarshal(raw, &a.SdkVersion)
+		if err != nil {
+			return fmt.Errorf("error reading 'sdk_version': %w", err)
+		}
+		delete(object, "sdk_version")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AdsOnboardingDetectedSdk to handle AdditionalProperties
+func (a AdsOnboardingDetectedSdk) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["framework"], err = json.Marshal(a.Framework)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'framework': %w", err)
+	}
+
+	object["sdk_version"], err = json.Marshal(a.SdkVersion)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'sdk_version': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -49434,6 +51300,359 @@ func (a CurrencyPricedProductStoreStateResponse) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for CustomerAdRewardGrant. Returns the specified
+// element and whether it was found
+func (a CustomerAdRewardGrant) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CustomerAdRewardGrant
+func (a *CustomerAdRewardGrant) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CustomerAdRewardGrant to handle AdditionalProperties
+func (a *CustomerAdRewardGrant) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ad_unit_display_name"]; found {
+		err = json.Unmarshal(raw, &a.AdUnitDisplayName)
+		if err != nil {
+			return fmt.Errorf("error reading 'ad_unit_display_name': %w", err)
+		}
+		delete(object, "ad_unit_display_name")
+	}
+
+	if raw, found := object["ad_unit_id"]; found {
+		err = json.Unmarshal(raw, &a.AdUnitID)
+		if err != nil {
+			return fmt.Errorf("error reading 'ad_unit_id': %w", err)
+		}
+		delete(object, "ad_unit_id")
+	}
+
+	if raw, found := object["client_transaction_id"]; found {
+		err = json.Unmarshal(raw, &a.ClientTransactionID)
+		if err != nil {
+			return fmt.Errorf("error reading 'client_transaction_id': %w", err)
+		}
+		delete(object, "client_transaction_id")
+	}
+
+	if raw, found := object["entitlement_id"]; found {
+		err = json.Unmarshal(raw, &a.EntitlementID)
+		if err != nil {
+			return fmt.Errorf("error reading 'entitlement_id': %w", err)
+		}
+		delete(object, "entitlement_id")
+	}
+
+	if raw, found := object["entitlement_lookup_key"]; found {
+		err = json.Unmarshal(raw, &a.EntitlementLookupKey)
+		if err != nil {
+			return fmt.Errorf("error reading 'entitlement_lookup_key': %w", err)
+		}
+		delete(object, "entitlement_lookup_key")
+	}
+
+	if raw, found := object["expires_at"]; found {
+		err = json.Unmarshal(raw, &a.ExpiresAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'expires_at': %w", err)
+		}
+		delete(object, "expires_at")
+	}
+
+	if raw, found := object["granted_at"]; found {
+		err = json.Unmarshal(raw, &a.GrantedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'granted_at': %w", err)
+		}
+		delete(object, "granted_at")
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.ID)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["mediator"]; found {
+		err = json.Unmarshal(raw, &a.Mediator)
+		if err != nil {
+			return fmt.Errorf("error reading 'mediator': %w", err)
+		}
+		delete(object, "mediator")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CustomerAdRewardGrant to handle AdditionalProperties
+func (a CustomerAdRewardGrant) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["ad_unit_display_name"], err = json.Marshal(a.AdUnitDisplayName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ad_unit_display_name': %w", err)
+	}
+
+	object["ad_unit_id"], err = json.Marshal(a.AdUnitID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ad_unit_id': %w", err)
+	}
+
+	object["client_transaction_id"], err = json.Marshal(a.ClientTransactionID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'client_transaction_id': %w", err)
+	}
+
+	object["entitlement_id"], err = json.Marshal(a.EntitlementID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'entitlement_id': %w", err)
+	}
+
+	object["entitlement_lookup_key"], err = json.Marshal(a.EntitlementLookupKey)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'entitlement_lookup_key': %w", err)
+	}
+
+	object["expires_at"], err = json.Marshal(a.ExpiresAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'expires_at': %w", err)
+	}
+
+	object["granted_at"], err = json.Marshal(a.GrantedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'granted_at': %w", err)
+	}
+
+	object["id"], err = json.Marshal(a.ID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["mediator"], err = json.Marshal(a.Mediator)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'mediator': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CustomerAdStats. Returns the specified
+// element and whether it was found
+func (a CustomerAdStats) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CustomerAdStats
+func (a *CustomerAdStats) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CustomerAdStats to handle AdditionalProperties
+func (a *CustomerAdStats) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["clicks_count"]; found {
+		err = json.Unmarshal(raw, &a.ClicksCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'clicks_count': %w", err)
+		}
+		delete(object, "clicks_count")
+	}
+
+	if raw, found := object["ctr"]; found {
+		err = json.Unmarshal(raw, &a.Ctr)
+		if err != nil {
+			return fmt.Errorf("error reading 'ctr': %w", err)
+		}
+		delete(object, "ctr")
+	}
+
+	if raw, found := object["fill_rate"]; found {
+		err = json.Unmarshal(raw, &a.FillRate)
+		if err != nil {
+			return fmt.Errorf("error reading 'fill_rate': %w", err)
+		}
+		delete(object, "fill_rate")
+	}
+
+	if raw, found := object["first_impression_at"]; found {
+		err = json.Unmarshal(raw, &a.FirstImpressionAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'first_impression_at': %w", err)
+		}
+		delete(object, "first_impression_at")
+	}
+
+	if raw, found := object["impressions_count"]; found {
+		err = json.Unmarshal(raw, &a.ImpressionsCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'impressions_count': %w", err)
+		}
+		delete(object, "impressions_count")
+	}
+
+	if raw, found := object["last_impression_at"]; found {
+		err = json.Unmarshal(raw, &a.LastImpressionAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'last_impression_at': %w", err)
+		}
+		delete(object, "last_impression_at")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["revenue_in_usd"]; found {
+		err = json.Unmarshal(raw, &a.RevenueInUsd)
+		if err != nil {
+			return fmt.Errorf("error reading 'revenue_in_usd': %w", err)
+		}
+		delete(object, "revenue_in_usd")
+	}
+
+	if raw, found := object["rpm_in_usd"]; found {
+		err = json.Unmarshal(raw, &a.RpmInUsd)
+		if err != nil {
+			return fmt.Errorf("error reading 'rpm_in_usd': %w", err)
+		}
+		delete(object, "rpm_in_usd")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CustomerAdStats to handle AdditionalProperties
+func (a CustomerAdStats) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["clicks_count"], err = json.Marshal(a.ClicksCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'clicks_count': %w", err)
+	}
+
+	object["ctr"], err = json.Marshal(a.Ctr)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ctr': %w", err)
+	}
+
+	object["fill_rate"], err = json.Marshal(a.FillRate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'fill_rate': %w", err)
+	}
+
+	object["first_impression_at"], err = json.Marshal(a.FirstImpressionAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'first_impression_at': %w", err)
+	}
+
+	object["impressions_count"], err = json.Marshal(a.ImpressionsCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'impressions_count': %w", err)
+	}
+
+	object["last_impression_at"], err = json.Marshal(a.LastImpressionAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'last_impression_at': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["revenue_in_usd"], err = json.Marshal(a.RevenueInUsd)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'revenue_in_usd': %w", err)
+	}
+
+	object["rpm_in_usd"], err = json.Marshal(a.RpmInUsd)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'rpm_in_usd': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for CustomerCenter. Returns the specified
 // element and whether it was found
 func (a CustomerCenter) Get(fieldName string) (value interface{}, found bool) {
@@ -51073,6 +53292,163 @@ func (a DiscordIntegrationSettings) MarshalJSON() ([]byte, error) {
 	object["sandbox_enabled"], err = json.Marshal(a.SandboxEnabled)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'sandbox_enabled': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for EntitlementAdReward. Returns the specified
+// element and whether it was found
+func (a EntitlementAdReward) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for EntitlementAdReward
+func (a *EntitlementAdReward) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for EntitlementAdReward to handle AdditionalProperties
+func (a *EntitlementAdReward) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ad_unit_id"]; found {
+		err = json.Unmarshal(raw, &a.AdUnitID)
+		if err != nil {
+			return fmt.Errorf("error reading 'ad_unit_id': %w", err)
+		}
+		delete(object, "ad_unit_id")
+	}
+
+	if raw, found := object["created_at"]; found {
+		err = json.Unmarshal(raw, &a.CreatedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'created_at': %w", err)
+		}
+		delete(object, "created_at")
+	}
+
+	if raw, found := object["duration_seconds"]; found {
+		err = json.Unmarshal(raw, &a.DurationSeconds)
+		if err != nil {
+			return fmt.Errorf("error reading 'duration_seconds': %w", err)
+		}
+		delete(object, "duration_seconds")
+	}
+
+	if raw, found := object["entitlement_id"]; found {
+		err = json.Unmarshal(raw, &a.EntitlementID)
+		if err != nil {
+			return fmt.Errorf("error reading 'entitlement_id': %w", err)
+		}
+		delete(object, "entitlement_id")
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.ID)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["mediator"]; found {
+		err = json.Unmarshal(raw, &a.Mediator)
+		if err != nil {
+			return fmt.Errorf("error reading 'mediator': %w", err)
+		}
+		delete(object, "mediator")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["updated_at"]; found {
+		err = json.Unmarshal(raw, &a.UpdatedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'updated_at': %w", err)
+		}
+		delete(object, "updated_at")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for EntitlementAdReward to handle AdditionalProperties
+func (a EntitlementAdReward) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["ad_unit_id"], err = json.Marshal(a.AdUnitID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ad_unit_id': %w", err)
+	}
+
+	object["created_at"], err = json.Marshal(a.CreatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'created_at': %w", err)
+	}
+
+	object["duration_seconds"], err = json.Marshal(a.DurationSeconds)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'duration_seconds': %w", err)
+	}
+
+	object["entitlement_id"], err = json.Marshal(a.EntitlementID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'entitlement_id': %w", err)
+	}
+
+	object["id"], err = json.Marshal(a.ID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["mediator"], err = json.Marshal(a.Mediator)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'mediator': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["updated_at"], err = json.Marshal(a.UpdatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'updated_at': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -71526,6 +73902,163 @@ func (a Transfer) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for VirtualCurrencyAdReward. Returns the specified
+// element and whether it was found
+func (a VirtualCurrencyAdReward) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for VirtualCurrencyAdReward
+func (a *VirtualCurrencyAdReward) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for VirtualCurrencyAdReward to handle AdditionalProperties
+func (a *VirtualCurrencyAdReward) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ad_unit_id"]; found {
+		err = json.Unmarshal(raw, &a.AdUnitID)
+		if err != nil {
+			return fmt.Errorf("error reading 'ad_unit_id': %w", err)
+		}
+		delete(object, "ad_unit_id")
+	}
+
+	if raw, found := object["amount"]; found {
+		err = json.Unmarshal(raw, &a.Amount)
+		if err != nil {
+			return fmt.Errorf("error reading 'amount': %w", err)
+		}
+		delete(object, "amount")
+	}
+
+	if raw, found := object["created_at"]; found {
+		err = json.Unmarshal(raw, &a.CreatedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'created_at': %w", err)
+		}
+		delete(object, "created_at")
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.ID)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["mediator"]; found {
+		err = json.Unmarshal(raw, &a.Mediator)
+		if err != nil {
+			return fmt.Errorf("error reading 'mediator': %w", err)
+		}
+		delete(object, "mediator")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["updated_at"]; found {
+		err = json.Unmarshal(raw, &a.UpdatedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'updated_at': %w", err)
+		}
+		delete(object, "updated_at")
+	}
+
+	if raw, found := object["virtual_currency_code"]; found {
+		err = json.Unmarshal(raw, &a.VirtualCurrencyCode)
+		if err != nil {
+			return fmt.Errorf("error reading 'virtual_currency_code': %w", err)
+		}
+		delete(object, "virtual_currency_code")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for VirtualCurrencyAdReward to handle AdditionalProperties
+func (a VirtualCurrencyAdReward) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["ad_unit_id"], err = json.Marshal(a.AdUnitID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ad_unit_id': %w", err)
+	}
+
+	object["amount"], err = json.Marshal(a.Amount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'amount': %w", err)
+	}
+
+	object["created_at"], err = json.Marshal(a.CreatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'created_at': %w", err)
+	}
+
+	object["id"], err = json.Marshal(a.ID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["mediator"], err = json.Marshal(a.Mediator)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'mediator': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["updated_at"], err = json.Marshal(a.UpdatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'updated_at': %w", err)
+	}
+
+	object["virtual_currency_code"], err = json.Marshal(a.VirtualCurrencyCode)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'virtual_currency_code': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for WebhooksIntegrationSettings. Returns the specified
 // element and whether it was found
 func (a WebhooksIntegrationSettings) Get(fieldName string) (value interface{}, found bool) {
@@ -74373,6 +76906,94 @@ func (a WebhooksIntegrationSettingsInputEvents) MarshalJSON() ([]byte, error) {
 		}
 	}
 	return json.Marshal(object)
+}
+
+// AsAdIntegrationWarningEvidence0 returns the union data inside the AdIntegrationWarning_Evidence_AdditionalProperties as a AdIntegrationWarningEvidence0
+func (t AdIntegrationWarning_Evidence_AdditionalProperties) AsAdIntegrationWarningEvidence0() (AdIntegrationWarningEvidence0, error) {
+	var body AdIntegrationWarningEvidence0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAdIntegrationWarningEvidence0 overwrites any union data inside the AdIntegrationWarning_Evidence_AdditionalProperties as the provided AdIntegrationWarningEvidence0
+func (t *AdIntegrationWarning_Evidence_AdditionalProperties) FromAdIntegrationWarningEvidence0(v AdIntegrationWarningEvidence0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAdIntegrationWarningEvidence0 performs a merge with any union data inside the AdIntegrationWarning_Evidence_AdditionalProperties, using the provided AdIntegrationWarningEvidence0
+func (t *AdIntegrationWarning_Evidence_AdditionalProperties) MergeAdIntegrationWarningEvidence0(v AdIntegrationWarningEvidence0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAdIntegrationWarningEvidence1 returns the union data inside the AdIntegrationWarning_Evidence_AdditionalProperties as a AdIntegrationWarningEvidence1
+func (t AdIntegrationWarning_Evidence_AdditionalProperties) AsAdIntegrationWarningEvidence1() (AdIntegrationWarningEvidence1, error) {
+	var body AdIntegrationWarningEvidence1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAdIntegrationWarningEvidence1 overwrites any union data inside the AdIntegrationWarning_Evidence_AdditionalProperties as the provided AdIntegrationWarningEvidence1
+func (t *AdIntegrationWarning_Evidence_AdditionalProperties) FromAdIntegrationWarningEvidence1(v AdIntegrationWarningEvidence1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAdIntegrationWarningEvidence1 performs a merge with any union data inside the AdIntegrationWarning_Evidence_AdditionalProperties, using the provided AdIntegrationWarningEvidence1
+func (t *AdIntegrationWarning_Evidence_AdditionalProperties) MergeAdIntegrationWarningEvidence1(v AdIntegrationWarningEvidence1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAdIntegrationWarningEvidence2 returns the union data inside the AdIntegrationWarning_Evidence_AdditionalProperties as a AdIntegrationWarningEvidence2
+func (t AdIntegrationWarning_Evidence_AdditionalProperties) AsAdIntegrationWarningEvidence2() (AdIntegrationWarningEvidence2, error) {
+	var body AdIntegrationWarningEvidence2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAdIntegrationWarningEvidence2 overwrites any union data inside the AdIntegrationWarning_Evidence_AdditionalProperties as the provided AdIntegrationWarningEvidence2
+func (t *AdIntegrationWarning_Evidence_AdditionalProperties) FromAdIntegrationWarningEvidence2(v AdIntegrationWarningEvidence2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAdIntegrationWarningEvidence2 performs a merge with any union data inside the AdIntegrationWarning_Evidence_AdditionalProperties, using the provided AdIntegrationWarningEvidence2
+func (t *AdIntegrationWarning_Evidence_AdditionalProperties) MergeAdIntegrationWarningEvidence2(v AdIntegrationWarningEvidence2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AdIntegrationWarning_Evidence_AdditionalProperties) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AdIntegrationWarning_Evidence_AdditionalProperties) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
 }
 
 // AsCheckpointFrequencyCapPeriod returns the union data inside the CheckpointFrequencyCap as a CheckpointFrequencyCapPeriod
