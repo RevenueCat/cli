@@ -79,6 +79,10 @@ func TestProjectsGetWorkaround(t *testing.T) {
 	if !errors.As(err, &apiErr) || apiErr.Type != "resource_missing" {
 		t.Errorf("want resource_missing error, got %v", err)
 	}
+	// The list request succeeded, so the error must not claim an HTTP 404.
+	if want := "resource_missing: project missing not found"; err.Error() != want {
+		t.Errorf("Error() = %q, want %q", err.Error(), want)
+	}
 }
 
 // ListAll must follow next_page: an account with more projects than fit on one

@@ -48,6 +48,28 @@ func TestAPIError_ScopeHintNamesEnv(t *testing.T) {
 	}
 }
 
+func TestAPIError_ShowsStatusAndParam(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		w.Write([]byte(`{"type":"parameter_error","message":"Targeting cannot be modified","param":"audience_id","object":"error"}`))
+	}))
+	defer srv.Close()
+
+	c := newClient(t, srv.URL)
+	_, _, err := c.Raw(context.Background(), http.MethodPost, "/projects/proj/experiments/exp1", []byte(`{}`))
+	var apiErr *api.APIError
+	if !errors.As(err, &apiErr) || apiErr.Param != "audience_id" {
+		t.Fatalf("want APIError with param, got %#v", err)
+	}
+	if want := "parameter_error (HTTP 422, param: audience_id): Targeting cannot be modified"; err.Error() != want {
+		t.Errorf("Error() = %q, want %q", err.Error(), want)
+	}
+	withoutParam := &api.APIError{Status: 404, Type: "resource_missing", Message: "not found"}
+	if want := "resource_missing (HTTP 404): not found"; withoutParam.Error() != want {
+		t.Errorf("Error() = %q, want %q", withoutParam.Error(), want)
+	}
+}
+
 func TestAPIError_UnauthorizedHintMentionsLogin(t *testing.T) {
 	e := &api.APIError{Status: 401, Type: "unauthorized", Message: "bad key"}
 	if hint := e.Hint(); !strings.Contains(hint, "rc login") {

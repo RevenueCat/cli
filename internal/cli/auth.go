@@ -354,7 +354,7 @@ Shows which credential is in control — precedence is the --api-key flag, then 
 				if client, err := rt.API(); err == nil {
 					if _, err := client.Projects.Get(cmd.Context(), rt.Config.ProjectID); err == nil {
 						projectStatus = "valid"
-					} else if apiErr, ok := err.(*api.APIError); ok && apiErr.Status == http.StatusNotFound {
+					} else if api.IsNotFound(err) {
 						projectStatus = "not_found"
 					}
 				}

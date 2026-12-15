@@ -28,5 +28,5 @@ func (s *ProjectsService) Get(ctx context.Context, id string) (*Project, error) 
 			return &page.Items[i], nil
 		}
 	}
-	return nil, &APIError{Status: 404, Type: string(ErrorTypeResourceMissing), Message: "project " + id + " not found"}
+	return nil, &APIError{Type: string(ErrorTypeResourceMissing), Message: "project " + id + " not found"}
 }

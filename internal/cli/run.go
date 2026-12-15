@@ -109,11 +109,14 @@ func hintFor(err error) string {
 //   - type: stable identifier (resource_missing, unauthorized, usage_error, …)
 //   - message: human-readable
 //   - exit_code: stable mapping from runtime.go:ExitCodeFor
-//   - request_id, doc_url: present only for API-origin errors
+//   - http_status, request_id, doc_url: present only for API-origin errors
+//   - param: the request field the API refused, when it names one
 type errorEnvelope struct {
 	Type              string `json:"type"`
 	Message           string `json:"message"`
 	ExitCode          int    `json:"exit_code"`
+	HTTPStatus        int    `json:"http_status,omitempty"`
+	Param             string `json:"param,omitempty"`
 	RequestID         string `json:"request_id,omitempty"`
 	DocURL            string `json:"doc_url,omitempty"`
 	Hint              string `json:"hint,omitempty"`
@@ -131,6 +134,8 @@ func writeJSONError(w io.Writer, err error, advisory ...*output.UpdateAdvisory) 
 	if errors.As(err, &apiErr) {
 		env.Type = apiErr.Type
 		env.Message = apiErr.Message
+		env.HTTPStatus = apiErr.Status
+		env.Param = apiErr.Param
 		env.RequestID = apiErr.RequestID
 		env.DocURL = apiErr.DocURL
 		env.RetryAfterSeconds = apiErr.RetryAfterSeconds
