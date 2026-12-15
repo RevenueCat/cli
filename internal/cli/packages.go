@@ -171,7 +171,7 @@ func packagePosition(cmd *cobra.Command, position int) (*int, error) {
 		return nil, nil
 	}
 	if position < 1 || position > 32767 {
-		return nil, fmt.Errorf("--position must be between 1 and 32767")
+		return nil, usageError{fmt.Errorf("--position must be between 1 and 32767")}
 	}
 	return &position, nil
 }
@@ -401,7 +401,7 @@ Package ID followed by every Product ID to attach. Products default to the
 		RunE: func(cmd *cobra.Command, args []string) error {
 			products, err := packageProducts(args[1:], eligibility)
 			if err != nil {
-				return err
+				return usageError{err}
 			}
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)

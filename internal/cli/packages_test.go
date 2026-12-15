@@ -8,6 +8,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/revenuecat/cli/internal/cli"
 )
 
 func TestPackagesWriteFlags(t *testing.T) {
@@ -91,8 +93,8 @@ func TestPackageFlagValidationBeforeRequest(t *testing.T) {
 		{[]string{"attach", "pkg", "a", "a"}, "duplicate product ID"},
 	} {
 		_, _, err := runProjectSetupCommand(t, srv.URL, append([]string{"packages", "--no-input"}, tt.args...)...)
-		if err == nil || !strings.Contains(err.Error(), tt.want) {
-			t.Errorf("packages %v got %v, want error containing %q", tt.args, err, tt.want)
+		if cli.ExitCodeFor(err) != 2 || !strings.Contains(err.Error(), tt.want) {
+			t.Errorf("packages %v got %v (exit %d), want usage error containing %q", tt.args, err, cli.ExitCodeFor(err), tt.want)
 		}
 	}
 }
