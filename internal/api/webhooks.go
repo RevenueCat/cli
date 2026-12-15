@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"net/http"
 )
 
 // WebhooksService wraps the webhook-specific /integrations/webhooks endpoints.
@@ -21,8 +22,42 @@ func (s *WebhooksService) Create(ctx context.Context, projectID string, body Cre
 	return s.c.CreateWebhookIntegration(ctx, projectID, body)
 }
 
-func (s *WebhooksService) Update(ctx context.Context, projectID, id string, body UpdateWebhookIntegrationInput) (*WebhookIntegration, error) {
-	return s.c.UpdateWebhookIntegration(ctx, projectID, id, body)
+// WebhookUpdate distinguishes an omitted filter (keep) from explicit null (clear).
+// The generated input collapses both into nil. A pointer to a nil value sends null.
+type WebhookUpdate struct {
+	Name        *string                                    `json:"name,omitempty"`
+	URL         *string                                    `json:"url,omitempty"`
+	AppID       **string                                   `json:"app_id,omitempty"`
+	Environment **UpdateWebhookIntegrationInputEnvironment `json:"environment,omitempty"`
+	EventTypes  *[]WebhookEventType                        `json:"event_types,omitempty"`
+	Status      *UpdateWebhookIntegrationInputStatus       `json:"status,omitempty"`
+}
+
+// CreateInput omits cleared filters so new webhooks use the server defaults.
+func (w WebhookUpdate) CreateInput(name, url string) CreateWebhookIntegrationInput {
+	body := CreateWebhookIntegrationInput{Name: name, URL: url, Status: (*CreateWebhookIntegrationInputStatus)(w.Status)}
+	if w.AppID != nil {
+		body.AppID = *w.AppID
+	}
+	if w.Environment != nil {
+		body.Environment = (*CreateWebhookIntegrationInputEnvironment)(*w.Environment)
+	}
+	if w.EventTypes != nil && *w.EventTypes != nil {
+		body.EventTypes = w.EventTypes
+	}
+	return body
+}
+
+func (s *WebhooksService) Update(ctx context.Context, projectID, id string, body WebhookUpdate) (*WebhookIntegration, error) {
+	path, err := updateWebhookIntegrationPath(projectID, id)
+	if err != nil {
+		return nil, err
+	}
+	var out WebhookIntegration
+	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (s *WebhooksService) Delete(ctx context.Context, projectID, id string) error {
