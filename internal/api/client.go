@@ -50,33 +50,34 @@ type Client struct {
 	extraHeaders     http.Header
 	cache            sync.Map // url string → cacheEntry; GET-only, session-scoped
 
-	Projects        *ProjectsService
-	Customers       *CustomersService
-	Audiences       *AudiencesService
-	Checkpoints     *CheckpointsService
-	Ads             *AdsService
-	Entitlements    *EntitlementsService
-	Flows           *FlowsService
-	CustomerCenter  *CustomerCenterService
-	Offerings       *OfferingsService
-	Experiments     *ExperimentsService
-	TargetingRules  *TargetingRulesService
-	Packages        *PackagesService
-	Products        *ProductsService
-	Subscriptions   *SubscriptionsService
-	Purchases       *PurchasesService
-	Invoices        *InvoicesService
-	Webhooks        *WebhooksService
-	Paywalls        *PaywallsService
-	MediaAssets     *MediaAssetsService
-	Fonts           *FontsService
-	Charts          *ChartsService
-	Metrics         *MetricsService
-	Audit           *AuditService
-	Apps            *AppsService
-	StoreStatePlans *StoreStatePlansService
-	StoreState      *StoreStateService
-	// add as we go: Discounts, VirtualCurrencies catalog
+	Projects          *ProjectsService
+	Customers         *CustomersService
+	Audiences         *AudiencesService
+	Checkpoints       *CheckpointsService
+	Ads               *AdsService
+	Entitlements      *EntitlementsService
+	Flows             *FlowsService
+	CustomerCenter    *CustomerCenterService
+	Offerings         *OfferingsService
+	Experiments       *ExperimentsService
+	TargetingRules    *TargetingRulesService
+	Packages          *PackagesService
+	Products          *ProductsService
+	Subscriptions     *SubscriptionsService
+	Purchases         *PurchasesService
+	Invoices          *InvoicesService
+	Webhooks          *WebhooksService
+	Paywalls          *PaywallsService
+	MediaAssets       *MediaAssetsService
+	Fonts             *FontsService
+	Charts            *ChartsService
+	Metrics           *MetricsService
+	Audit             *AuditService
+	Apps              *AppsService
+	StoreStatePlans   *StoreStatePlansService
+	StoreState        *StoreStateService
+	VirtualCurrencies *VirtualCurrenciesService
+	// add as we go: Discounts
 }
 
 func NewClient(opts Options) *Client {
@@ -105,6 +106,7 @@ func NewClient(opts Options) *Client {
 	c.Audiences = &AudiencesService{c: c}
 	c.Checkpoints = &CheckpointsService{c: c}
 	c.Ads = &AdsService{c: c}
+	c.VirtualCurrencies = &VirtualCurrenciesService{c: c}
 	c.Entitlements = &EntitlementsService{c: c}
 	c.Flows = &FlowsService{c: c}
 	c.CustomerCenter = &CustomerCenterService{c: c}

@@ -50,6 +50,32 @@ func (s *AdsService) CurrencyReward(ctx context.Context, projectID, id string) (
 	return s.c.GetVirtualCurrencyAdReward(ctx, projectID, id)
 }
 
+func (s *AdsService) CreateEntitlementReward(ctx context.Context, projectID string, body CreateEntitlementAdRewardRequest) (*EntitlementAdReward, error) {
+	return s.c.CreateEntitlementAdReward(ctx, projectID, body)
+}
+
+func (s *AdsService) CreateCurrencyReward(ctx context.Context, projectID string, body CreateVirtualCurrencyAdRewardRequest) (*VirtualCurrencyAdReward, error) {
+	return s.c.CreateVirtualCurrencyAdReward(ctx, projectID, body)
+}
+
+func (s *AdsService) UpdateEntitlementReward(ctx context.Context, projectID, id string, body UpdateEntitlementAdRewardRequest) (*EntitlementAdReward, error) {
+	return s.c.UpdateEntitlementAdReward(ctx, projectID, id, body)
+}
+
+func (s *AdsService) UpdateCurrencyReward(ctx context.Context, projectID, id string, body UpdateVirtualCurrencyAdRewardRequest) (*VirtualCurrencyAdReward, error) {
+	return s.c.UpdateVirtualCurrencyAdReward(ctx, projectID, id, body)
+}
+
+func (s *AdsService) DeleteEntitlementReward(ctx context.Context, projectID, id string) error {
+	_, err := s.c.DeleteEntitlementAdReward(ctx, projectID, id)
+	return err
+}
+
+func (s *AdsService) DeleteCurrencyReward(ctx context.Context, projectID, id string) error {
+	_, err := s.c.DeleteVirtualCurrencyAdReward(ctx, projectID, id)
+	return err
+}
+
 func (s *AdsService) Onboarding(ctx context.Context, projectID string) (*Page[AdsOnboardingApp], error) {
 	return s.c.ListAdsOnboarding(ctx, projectID)
 }
