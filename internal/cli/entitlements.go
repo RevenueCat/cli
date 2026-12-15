@@ -444,7 +444,7 @@ func deleteEntitlementQuestion(ctx context.Context, rt *Runtime, client *api.Cli
 	question := fmt.Sprintf("Delete entitlement %q?", entitlementID)
 	rewards, err := client.Ads.EntitlementRewards(ctx, projectID, api.ListOptions{All: true})
 	if err != nil {
-		rt.Out.Warn("Couldn't check the entitlement's ad rewards: " + err.Error())
+		rt.Out.AlwaysWarn("Couldn't check the entitlement's ad rewards: " + err.Error())
 		return question
 	}
 	var ids []string
@@ -456,7 +456,7 @@ func deleteEntitlementQuestion(ctx context.Context, rt *Runtime, client *api.Cli
 	if len(ids) == 0 {
 		return question
 	}
-	return fmt.Sprintf("Delete entitlement %q and its %s (%s)?", entitlementID, pluralize(len(ids), "ad reward"), strings.Join(ids, ", "))
+	return fmt.Sprintf("Delete entitlement %q and its %s (%s)?", entitlementID, pluralize(len(ids), "ad reward"), output.SanitizeLine(strings.Join(ids, ", ")))
 }
 
 // ── picker helpers ───────────────────────────────────────────────────────────
