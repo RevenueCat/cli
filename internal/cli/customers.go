@@ -74,6 +74,9 @@ one Customer are aliases.`,
 	}
 	cmd.AddCommand(
 		newCustomerListCmd(),
+		newCustomersBlockedCmd(),
+		newCustomerBlockCmd(true),
+		newCustomerBlockCmd(false),
 		newCustomerShowCmd(),
 		newCustomerGrantCmd(),
 		newCustomerRevokeCmd(),

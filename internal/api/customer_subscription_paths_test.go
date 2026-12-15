@@ -21,6 +21,22 @@ func TestCustomerAndSubscriptionLivePaths(t *testing.T) {
 		check    func(t *testing.T, body []byte)
 	}{
 		{
+			name: "blocked customers", method: http.MethodGet, path: "/projects/proj/customers/blocked_customers",
+			response: `{"object":"blocked_customer","cust":{"updated_at_ms":1710000000000}}`,
+			call: func(c *api.Client) error {
+				_, err := c.Customers.Blocked(context.Background(), "proj")
+				return err
+			},
+		},
+		{
+			name: "block customer", method: http.MethodPost, path: "/projects/proj/customers/blocked_customers/cust",
+			call: func(c *api.Client) error { return c.Customers.Block(context.Background(), "proj", "cust") },
+		},
+		{
+			name: "unblock customer", method: http.MethodDelete, path: "/projects/proj/customers/blocked_customers/cust",
+			call: func(c *api.Client) error { return c.Customers.Unblock(context.Background(), "proj", "cust") },
+		},
+		{
 			name:     "customer revoke granted entitlement",
 			method:   http.MethodPost,
 			path:     "/projects/proj/customers/cust/actions/revoke_granted_entitlement",

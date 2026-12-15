@@ -97,6 +97,7 @@ func TestDesignSystemBoundaries(t *testing.T) {
 				"pagination.go":      "renderList itself",
 				"apps.go":            "API keys table, not a list endpoint",
 				"charts.go":          "chart data, not a list endpoint",
+				"customers_block.go": "blocked customers are a single map keyed by ID with no pagination",
 				"metrics.go":         "overview metrics, not a list endpoint",
 				"experiments.go":     "experiment results tables",
 				"flows_authoring.go": "flow validation issues",

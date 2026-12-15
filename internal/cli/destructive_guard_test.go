@@ -37,6 +37,8 @@ var consentGuardCases = []struct {
 	{args: []string{"subscriptions", "cancel", "sub_x"}},
 	{args: []string{"subscriptions", "refund", "sub_x"}},
 	{args: []string{"products", "store", "discard", "3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01"}},
+	{args: []string{"customers", "block", "cust_x"}},
+	{args: []string{"customers", "unblock", "cust_x"}},
 	{args: []string{"customers", "revoke", "cust_x", "entl_x"}},
 	{args: []string{"customers", "grant", "cust_x", "entl_x", "--duration", "monthly"}},
 	{args: []string{"customers", "transfer", "cust_x", "--to", "cust_y"}},
