@@ -136,16 +136,34 @@ func newIntegrationsShowCmd() *cobra.Command {
 	}
 }
 
+// Presence flags don't say which credentials are required. Offer initial setup
+// only for a disabled integration with no user-supplied credentials yet.
+// Webhook authentication is optional and generated secrets aren't entered here.
+func (v integrationView) offerSecretSetup() bool {
+	if v.Status != "disabled" || v.Vendor == "webhooks" {
+		return false
+	}
+	missing := false
+	for key, value := range v.Settings {
+		set, ok := value.(bool)
+		if !ok || !strings.HasPrefix(key, "has_") || key == "has_signing_secret" || key == "has_extension_function_shared_secret" {
+			continue
+		}
+		if set {
+			return false
+		}
+		missing = true
+	}
+	return missing
+}
+
 func renderIntegration(rt *Runtime, project string, i *api.Integration) error {
 	v, err := viewIntegration(*i)
 	if err != nil {
 		return err
 	}
-	for key, value := range v.Settings {
-		if strings.HasPrefix(key, "has_") && value == false {
-			v.SecretsURL = dashboardURL(project, "secrets", "integrations", v.ID)
-			break
-		}
+	if v.offerSecretSetup() {
+		v.SecretsURL = dashboardURL(project, "secrets", "integrations", v.ID)
 	}
 	if v.Status == "not_connected" || v.Status == "connection_revoked" {
 		v.ConnectionURL = dashboardURL(project, "connections", "integrations", v.ID)

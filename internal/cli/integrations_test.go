@@ -92,12 +92,36 @@ func TestIntegrationConfig(t *testing.T) {
 	}
 }
 
+func TestIntegrationValidationMessage(t *testing.T) {
+	const config = `{"vendor":"adjust","settings":{"ios_app_token":"app","android_app_token":"app-private","web_app_token":"a"}}`
+	path := filepath.Join(t.TempDir(), "config.json")
+	if err := os.WriteFile(path, []byte(config), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, status := range []int{400, 422} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(status)
+			io.WriteString(w, `{"type":"parameter_error","message":"invalid android_app_token: app-private, 'app', 'a'"}`)
+		}))
+		_, _, err := runProjectSetupCommand(t, srv.URL, "integrations", "create", "--config", path, "--yes", "--json")
+		srv.Close()
+		if err == nil || !strings.Contains(err.Error(), "invalid android_app_token: [redacted], '[redacted]', '[redacted]'") {
+			t.Errorf("HTTP %d: %v", status, err)
+		}
+	}
+}
+
 func TestIntegrationDashboardLinks(t *testing.T) {
 	for _, tc := range []struct{ vendor, status, settings, path string }{
 		{"apple_search_ads", "not_connected", "{}", "connections"},
 		{"admob", "connection_revoked", "{}", "connections"},
-		{"intercom", "not_connected", "{}", "connections"},
-		{"adjust", "active", `{"has_ios_app_token":false}`, "secrets"},
+		{"intercom", "not_connected", `{"has_api_key":false}`, "connections"},
+		{"adjust", "disabled", `{"has_ios_app_token":false,"has_android_app_token":false}`, "secrets"},
+		{"adjust", "active", `{"has_ios_app_token":false,"has_android_app_token":true}`, ""},
+		{"webhooks", "active", `{"has_authorization_header":false}`, ""},
+		{"webhooks", "disabled", `{"has_authorization_header":false,"has_signing_secret":false}`, ""},
+		{"adjust", "disabled", `{"has_ios_app_token":true,"has_android_app_token":false}`, ""},
+		{"braze", "disabled", `{"has_extension_function_shared_secret":false}`, ""},
 		{"adjust", "active", `{"has_ios_app_token":true,"enabled":false}`, ""},
 	} {
 		t.Run(tc.vendor+tc.status, func(t *testing.T) {

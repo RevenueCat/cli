@@ -305,7 +305,8 @@ rc integrations show <id>                               # app scope, status, set
 rc integrations create --config <path|->                # vendor and settings, active by default
 rc integrations update <id> --config <path|->           # vendor and changed fields only
 rc integrations delete <id>
-# Confirm all three writes or pass --yes. Use dashboard links for missing secrets or OAuth. Use stdin for local credentials.
+# Confirm all three writes or pass --yes. Use stdin for local credentials.
+# Dashboard links support initial secret setup on disabled integrations and OAuth connection or reconnection.
 rc integrations vendors list
 rc integrations vendors show <vendor>                   # settings schema for this project
 

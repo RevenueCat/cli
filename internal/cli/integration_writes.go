@@ -99,18 +99,58 @@ Changing settings can redirect events. Disabling stops delivery.`
 			// Keep field-level feedback, but mask any submitted string settings echoed by the API.
 			var e *api.APIError
 			if errors.As(err, &e) && (e.Status == 400 || e.Status == 422) {
-				for _, raw := range input.Settings {
-					var value string
-					if json.Unmarshal(raw, &value) == nil && value != "" {
-						e.Message = strings.ReplaceAll(e.Message, value, "[redacted]")
-					}
-				}
+				e.Message = redactIntegrationSettings(e.Message, input.Settings)
 			}
 			return err
 		}
 		return renderIntegration(rt, project, result)
 	}
 	return cmd
+}
+
+// Match against the original message so overlapping values cannot expose a
+// suffix or match a replacement. Ignore fragments of words and field names.
+func redactIntegrationSettings(message string, settings map[string]json.RawMessage) string {
+	word := func(i int) bool {
+		if i < 0 || i >= len(message) {
+			return false
+		}
+		c := message[i]
+		return c == '_' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+	}
+	ends := make([]int, len(message))
+	for _, raw := range settings {
+		var value string
+		if json.Unmarshal(raw, &value) != nil || value == "" {
+			continue
+		}
+		for offset := 0; offset < len(message); {
+			pos := strings.Index(message[offset:], value)
+			if pos < 0 {
+				break
+			}
+			start := offset + pos
+			end := start + len(value)
+			offset = start + 1
+			if (word(start-1) && word(start)) || (word(end-1) && word(end)) {
+				continue
+			}
+			ends[start] = max(ends[start], end)
+		}
+	}
+	var out strings.Builder
+	until := 0
+	for i, end := range ends {
+		if i >= until {
+			if end == 0 {
+				out.WriteByte(message[i])
+			} else {
+				out.WriteString("[redacted]")
+			}
+		}
+		until = max(until, end)
+	}
+	return out.String()
 }
 
 func newIntegrationDeleteCmd() *cobra.Command {
