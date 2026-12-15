@@ -175,6 +175,7 @@ Agent-friendly entrypoints:
 		{newFontsCmd(), "design"},
 		{newChartsCmd(), "revenue"},
 		{newMetricsCmd(), "revenue"},
+		{newAdsCmd(), "revenue"},
 		{newAuditCmd(), "advanced"},
 		{newAppsCmd(), "integrations"},
 		{newPackagesCmd(), "catalog"},
