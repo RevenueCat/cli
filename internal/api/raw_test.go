@@ -35,3 +35,19 @@ func TestRawWrapsNonJSONErrors(t *testing.T) {
 		t.Fatalf("request ID = %q", apiErr.RequestID)
 	}
 }
+
+func TestRawEscapesPlainTextPaths(t *testing.T) {
+	var gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.EscapedPath()
+	}))
+	t.Cleanup(srv.Close)
+
+	client := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
+	if _, _, err := client.Raw(context.Background(), http.MethodGet, "/customers/50% off", nil); err != nil {
+		t.Fatal(err)
+	}
+	if want := "/customers/50%25%20off"; gotPath != want {
+		t.Errorf("path = %s, want %s", gotPath, want)
+	}
+}

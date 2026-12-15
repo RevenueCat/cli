@@ -143,7 +143,7 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any) err
 		rdr = bytes.NewReader(b)
 	}
 
-	urlStr, err := c.buildURL(path)
+	urlStr, err := c.buildURL(path, true)
 	if err != nil {
 		return err
 	}
@@ -231,15 +231,25 @@ type Millis int64
 
 // buildURL combines the client's base URL with a path that may include a
 // query string. Query must go in URL.RawQuery, not concatenated into Path —
-// otherwise the server receives a literal "?" in the path and 404s.
-func (c *Client) buildURL(path string) (string, error) {
+// otherwise the server receives a literal "?" in the path and 404s. An escaped
+// path keeps its escaping in RawPath, so an ID like "auth0|123" isn't escaped
+// twice; rc api paths are plain text and get escaped here.
+func (c *Client) buildURL(path string, escaped bool) (string, error) {
 	u := *c.baseURL
 	if i := strings.IndexByte(path, '?'); i >= 0 {
-		u.Path = u.Path + path[:i]
 		u.RawQuery = path[i+1:]
-	} else {
-		u.Path = u.Path + path
+		path = path[:i]
 	}
+	if !escaped {
+		u.Path += path
+		return u.String(), nil
+	}
+	unescaped, err := url.PathUnescape(path)
+	if err != nil {
+		return "", err
+	}
+	u.RawPath = u.EscapedPath() + path
+	u.Path += unescaped
 	return u.String(), nil
 }
 
@@ -259,7 +269,7 @@ func (c *Client) Raw(ctx context.Context, method, path string, body []byte) ([]b
 	if len(body) > 0 {
 		rdr = bytes.NewReader(body)
 	}
-	urlStr, err := c.buildURL(path)
+	urlStr, err := c.buildURL(path, false)
 	if err != nil {
 		return nil, 0, err
 	}

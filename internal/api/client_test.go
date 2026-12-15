@@ -37,6 +37,23 @@ func TestClient_SetsAuthAndHeaders(t *testing.T) {
 	}
 }
 
+func TestClient_EscapesPathIDsOnce(t *testing.T) {
+	var gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.EscapedPath()
+		w.Write([]byte(`{"id":"x"}`))
+	}))
+	defer srv.Close()
+
+	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL + "/v2"})
+	if _, err := c.Customers.Get(context.Background(), "proj", "auth0|a/b c%d"); err != nil {
+		t.Fatal(err)
+	}
+	if want := "/v2/projects/proj/customers/auth0%7Ca%2Fb%20c%25d"; gotPath != want {
+		t.Errorf("path = %s, want %s", gotPath, want)
+	}
+}
+
 func TestClient_ParsesAPIError(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Request-Id", "req_123")
