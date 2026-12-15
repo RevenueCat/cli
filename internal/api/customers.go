@@ -112,6 +112,20 @@ func (s *CustomersService) VirtualCurrencies(ctx context.Context, projectID, cus
 	})
 }
 
+func (s *CustomersService) AdStats(ctx context.Context, projectID, customerID string, sandbox bool) (*CustomerAdStats, error) {
+	env := GetCustomerAdStatsParamsEnvironmentProduction
+	if sandbox {
+		env = GetCustomerAdStatsParamsEnvironmentSandbox
+	}
+	return s.c.GetCustomerAdStats(ctx, projectID, customerID, &GetCustomerAdStatsParams{Environment: &env})
+}
+
+// AdRewardGrants returns the newest grants, expired ones included. The API
+// never returns a next page.
+func (s *CustomersService) AdRewardGrants(ctx context.Context, projectID, customerID string, limit int) (*Page[CustomerAdRewardGrant], error) {
+	return s.c.ListCustomerAdRewardGrants(ctx, projectID, customerID, &ListCustomerAdRewardGrantsParams{Limit: &limit})
+}
+
 // VirtualCurrenciesUpdateBalance sets balances directly; adjustments maps
 // currency code to amount.
 func (s *CustomersService) VirtualCurrenciesUpdateBalance(ctx context.Context, projectID, customerID string, adjustments map[string]int) error {

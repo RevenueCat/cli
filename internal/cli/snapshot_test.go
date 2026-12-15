@@ -133,6 +133,10 @@ func snapshotServer(t *testing.T) *httptest.Server {
 			io.WriteString(w, `{"object":"list","items":[{"object":"ad_integration_warning","key":"ad_format_missing_revenue:app_open","severity":"warning","title":"No revenue for app open ads","message":"Your app reported 5,600 app open impressions in the last 7 days but no revenue.","docs_url":"https://www.revenuecat.com/docs/ad-monetization","evidence":{"ad_format":"app_open","impressions":5600}}],"next_page":null}`)
 		case strings.HasSuffix(r.URL.Path, "/ads/sandbox_events") && r.URL.Query().Get("limit") == "10":
 			io.WriteString(w, `{"object":"list","items":[{"object":"ad_sandbox_event","id":"evt_2","type":"ad_revenue","occurred_at":1784241969459,"ad_format":"rewarded","placement":"level_end","platform":"iOS","revenue_in_usd":0.0125,"mediator_name":"AdMob","network_name":"AdMob","app_version":"1.0","sdk_version":"5.107.0","impression_id":"imp_1"},{"object":"ad_sandbox_event","id":"evt_1","type":"ad_failed_to_load","occurred_at":1784241909459,"ad_format":"banner","placement":null,"platform":"Android","revenue_in_usd":null,"mediator_name":"AdMob","network_name":null,"app_version":"1.0","sdk_version":"8.4.0","impression_id":null}],"next_page":null}`)
+		case strings.HasSuffix(r.URL.Path, "/customers/cus_snap/ads/stats") && r.URL.Query().Get("environment") == "production":
+			io.WriteString(w, `{"object":"customer.ad_stats","impressions_count":28,"clicks_count":12,"revenue_in_usd":0.797735,"first_impression_at":1784241909459,"last_impression_at":1785000000000,"fill_rate":96.55172413793103,"ctr":42.857142857142854,"rpm_in_usd":28.490535714285716}`)
+		case strings.HasSuffix(r.URL.Path, "/customers/cus_snap/ads/reward_grants") && r.URL.Query().Get("limit") == "20":
+			io.WriteString(w, `{"object":"list","items":[{"object":"customer.ad_reward_grant","id":"grant_2","entitlement_id":"entl_pro","entitlement_lookup_key":"pro","granted_at":1785000000000,"expires_at":1785003600000,"mediator":"admob","ad_unit_id":"ca-app-pub-3940256099942544/1712485313","ad_unit_display_name":"Level end reward","client_transaction_id":"txn_2"},{"object":"customer.ad_reward_grant","id":"grant_1","entitlement_id":null,"entitlement_lookup_key":"old_pro","granted_at":1784241909459,"expires_at":1784243709459,"mediator":"admob","ad_unit_id":"ca-app-pub-3940256099942544/5224354917","ad_unit_display_name":null,"client_transaction_id":"txn_1"}],"next_page":null}`)
 		case strings.HasSuffix(r.URL.Path, "/offerings/ofrng_snap/actions/duplicate"):
 			w.WriteHeader(http.StatusCreated)
 			io.WriteString(w, `{"object":"offering","id":"ofrng_snapcopy","lookup_key":"default_v2","display_name":"Default v2","is_current":false,"state":"active","created_at":1784297950368,"project_id":"proj_snap","paywall_id":"pw_snapcopy","default_flow_id":"wf_snapcopy"}`)
@@ -195,6 +199,7 @@ func TestOutputSnapshots(t *testing.T) {
 		{"flows-edit-sibling", []string{"flows", "edit", "wf_sibling", "--step-ids", "welcome", "--prompt", "Bolder CTA", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"charts-show-segment", []string{"charts", "show", "ad_revenue", "--segment", "ad_placement", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"ads-status", []string{"ads", "status", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"customers-ads", []string{"customers", "ads", "cus_snap", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"apps-apple-setup", []string{"apps", "apple", "setup", "app_snap1", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 	}
 
