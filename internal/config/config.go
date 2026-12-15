@@ -235,7 +235,7 @@ func (c *Config) SetFlagAPIKey(key string) { c.flagAPIKey = key }
 // SetAPIKey sets an explicit stored API key, clearing any flag or env override.
 func (c *Config) SetAPIKey(key string) {
 	c.APIKey = key
-	c.Claimable = nil
+	c.dropUnclaimedIdentity()
 	c.flagAPIKey = ""
 	c.envAPIKey = envOverride{}
 }
@@ -250,7 +250,7 @@ func (c *Config) SetOAuthTokens(accessToken, refreshToken string, expiresAt time
 	c.RefreshToken = refreshToken
 	c.TokenExpiresAt = expiresAt
 	c.APIKey = ""
-	c.Claimable = nil
+	c.dropUnclaimedIdentity()
 	c.flagAPIKey = ""
 	c.envAPIKey = envOverride{}
 }

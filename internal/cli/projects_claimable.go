@@ -104,6 +104,7 @@ func createClaimableProject(rt *Runtime, name string) error {
 	}
 	rt.Out.Notice(notice...)
 	rt.Out.Hint("Build with the usual commands:  rc products create, rc entitlements create, rc offerings create")
+	rt.Out.Hint("Try a Test Store purchase:  rc customers simulate-purchase --app-id <test store app> --product <product> --app-user-id <user> --yes")
 	rt.Out.Hint("When your human is ready:  rc auth claim")
 	if identity.TermsURL != "" {
 		rt.Out.Hint("Terms: " + identity.TermsURL)

@@ -867,11 +867,22 @@ func signupAuthenticationError(err error) error {
 // change: the new account may not own it, and a stale binding surfaces as
 // confusing authorization errors on every project-scoped command. An explicit
 // --project-id / RC_PROJECT_ID passed alongside the login is kept.
+//
+// The exception is a project this profile started with `rc projects create
+// --claimable` and a human has since claimed: the login that follows the claim
+// is how the agent keeps working on it, so that project stays active.
 func clearProjectBinding(rt *Runtime) {
+	claimed := rt.Config.Claimable
+	rt.Config.Claimable = nil
 	if rt.Globals.ProjectID != "" {
 		// Login is the one path that adopts an explicit --project-id as the new
 		// default; promote it from a transient override to a persisted choice.
 		rt.Config.UseProjectID(rt.Globals.ProjectID)
+		return
+	}
+	if claimed != nil && claimed.Status == config.ClaimStatusClaimed && claimed.ProjectID == rt.Config.StoredProjectID() {
+		rt.Config.UseProjectID(claimed.ProjectID)
+		rt.Out.Info("Kept project " + claimed.ProjectID + " (claimed from this profile) as the active project.")
 		return
 	}
 	if stored := rt.Config.StoredProjectID(); stored != "" {

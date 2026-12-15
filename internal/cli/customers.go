@@ -189,6 +189,11 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 					return err
 				}
 			}
+			// A project started with `rc projects create --claimable` already
+			// carries its Test Store key, and its token may not list API keys.
+			if ci := rt.Config.Claimable; publicAPIKey == "" && rt.Config.HasClaimableIdentity() && ci.ProjectID == projectID {
+				publicAPIKey = ci.TestStorePublicKey
+			}
 			if publicAPIKey == "" {
 				keys, err := client.Apps.PublicAPIKeys(cmd.Context(), projectID, appID)
 				if err != nil {

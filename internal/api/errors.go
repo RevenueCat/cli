@@ -116,7 +116,7 @@ func (e *APIError) Hint() string {
 	case ErrorCodeRequiresClaim:
 		return "Run `rc auth claim` and give your human the link and code it prints, then retry once the project is claimed."
 	case ErrorCodeProjectClaimed:
-		return "The project now belongs to its owner. Ask them for a secret API key, then run `rc auth login --api-key <key>`."
+		return "The project now belongs to its owner. To keep working on it, run `rc auth login --oauth` (they approve in the browser)."
 	}
 	if scope := MissingScope(e.Message); scope != "" {
 		return e.scopeHint(scope)

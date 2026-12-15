@@ -59,3 +59,12 @@ func (ci *ClaimableIdentity) MarkClaimed() {
 	ci.AccessTokenExpiresAt = time.Time{}
 	ci.PendingClaim = nil
 }
+
+// dropUnclaimedIdentity runs when a login replaces the credential. An
+// unclaimed identity would otherwise outrank the new login; a claimed one holds
+// no secrets and is kept so the login can keep the claimed project active.
+func (c *Config) dropUnclaimedIdentity() {
+	if c.Claimable != nil && c.Claimable.Status != ClaimStatusClaimed {
+		c.Claimable = nil
+	}
+}

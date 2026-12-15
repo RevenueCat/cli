@@ -13,6 +13,10 @@ import (
 	"github.com/revenuecat/cli/internal/output"
 )
 
+// afterClaimLogin is how the agent regains access once its human owns the
+// project: browser login runs without prompts and waits for their approval.
+const afterClaimLogin = "rc auth login --oauth"
+
 const (
 	defaultClaimInterval = 5 * time.Second
 	slowDownStep         = 5 * time.Second
@@ -47,11 +51,12 @@ With --no-wait it prints the link and code and exits; run it again with
 
 With --json, each state change is one JSON object on its own line:
   {"status":"pending","project_id":"...","user_code":"...","verification_uri_complete":"...","expires_at":"..."}
-  {"status":"claimed","project_id":"..."}
+  {"status":"claimed","project_id":"...","next":"rc auth login --oauth"}
   {"status":"expired","project_id":"...","next":"rc auth claim"}  (exit 1)
 
-After the claim this profile's access ends. To keep working, the owner can give
-you a secret API key (` + "`rc auth login --api-key <key>`" + `).`,
+After the claim this profile's access ends. To keep working on the project,
+run ` + "`rc auth login --oauth`" + ` (your human approves in the browser); the claimed
+project stays active in this profile.`,
 		Example: `  rc auth claim
   rc auth claim --email dev@example.com
   rc auth claim --no-wait --json
@@ -128,14 +133,17 @@ you a secret API key (` + "`rc auth login --api-key <key>`" + `).`,
 				return err
 			}
 			if rt.Out.IsJSON() {
-				return rt.Out.Event(claimEvent(ci.ProjectID, config.ClaimStatusClaimed, nil))
+				event := claimEvent(ci.ProjectID, config.ClaimStatusClaimed, nil)
+				event["next"] = afterClaimLogin
+				return rt.Out.Event(event)
 			}
 			rt.Out.Success(fmt.Sprintf("Project %s was claimed.", ci.ProjectID))
 			rt.Out.Notice(
-				"Your access to this project has ended.",
-				"The owner can give you a secret API key to keep working.",
+				"The project is now owned by your human, and this profile's access has ended.",
+				"To keep working on it, run `"+afterClaimLogin+"`: it opens their browser to approve,",
+				"and this project stays active in this profile.",
 			)
-			rt.Out.Hint("With a key:  rc auth login --api-key <key>")
+			rt.Out.Hint("Or, with a secret API key from them:  rc auth login --api-key <key>")
 			return nil
 		},
 	}

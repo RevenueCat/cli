@@ -13,7 +13,7 @@ import (
 // identity this profile held no longer works.
 var ErrProjectClaimed = errors.New("project was claimed")
 
-const claimedHint = "Ask the project owner for a secret API key, then run `rc auth login --api-key <key>`."
+const claimedHint = "To keep working on it, run `rc auth login --oauth` (the owner approves in the browser), or `rc auth login --api-key <key>` with a secret key from them."
 
 func errClaimedNoCredential(projectID string) error {
 	return WithHint(fmt.Errorf("%w: %s now belongs to its owner and this profile's access has ended", ErrProjectClaimed, projectID), claimedHint)
