@@ -89,7 +89,10 @@ func TestChartsExportWait(t *testing.T) {
 	if _, err := status("100ms"); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("wait: %v", err)
 	}
-	if out, err := status("15s"); err != nil || !strings.Contains(out, "succeeded") {
-		t.Fatalf("poll: %s %v", out, err)
+	for _, wait := range []string{"1s", "15s"} {
+		calls.Store(1)
+		if out, err := status(wait); err != nil || !strings.Contains(out, "succeeded") || calls.Load() != 3 {
+			t.Fatalf("poll %s: %s %v", wait, out, err)
+		}
 	}
 }

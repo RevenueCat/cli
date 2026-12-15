@@ -108,6 +108,7 @@ successful job no longer has a file, queue a new export.`,
 				ctx, cancel = context.WithTimeout(ctx, wait)
 				defer cancel()
 			}
+			finalPoll := false
 			for {
 				job, err := charts.SubscriberExport(ctx, project, args[0], id)
 				if err != nil {
@@ -120,11 +121,24 @@ successful job no longer has a file, queue a new export.`,
 					}
 					return rt.Out.Render(job)
 				}
+				if finalPoll {
+					<-ctx.Done()
+					return ctx.Err()
+				}
+				// Charts share a 25 request/minute budget. Leave time for one
+				// last request when less than a full polling interval remains.
+				delay := 5 * time.Second
+				deadline, _ := ctx.Deadline()
+				remaining := time.Until(deadline)
+				reserve := min(remaining/4, 500*time.Millisecond)
+				if remaining-reserve <= delay {
+					delay = remaining - reserve
+					finalPoll = true
+				}
 				select {
 				case <-ctx.Done():
 					return ctx.Err()
-				// Charts share a 25 request/minute budget with other metrics calls.
-				case <-time.After(5 * time.Second):
+				case <-time.After(delay):
 				}
 			}
 		},
