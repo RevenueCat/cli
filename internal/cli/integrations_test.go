@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const integrationFixture = `{"id":"intg","vendor":"adjust","name":"Mobile","status":"active","app_ids":["app1"],"settings":{"has_ios_app_token":true,"url":"https://secret.example","events":{"trial":{"enabled":true,"name":"secret-token"}}}}`
+const integrationFixture = `{"id":"intg","vendor":"adjust","name":"Mobile","status":"active","app_ids":["app1"],"settings":{"has_ios_app_token":true,"url":"https://hooks.example","events":{"trial":{"enabled":true,"name":"trial_started"},"renewal":{"name":"renewal_event"}}}}`
 
 func TestIntegrationVendorSchemaIsExperimental(t *testing.T) {
 	out, _, err := runProjectSetupCommand(t, "", "schema", "integrations", "vendors", "list", "--json", "--format", ".data.experimental")
@@ -36,6 +36,7 @@ func TestIntegrationReadOutput(t *testing.T) {
 	for _, tc := range []struct{ args, want string }{
 		{"list --no-input", "Mobile"}, {"list --json", "has_ios_app_token"}, {"show intg --json", "trial"}, {"show intg --no-input", "active"},
 		{"show intg --no-input", "has_ios_app_token"}, {"show intg --no-input", "events.trial.enabled"},
+		{"show intg --json", "https://hooks.example"}, {"show intg --no-input", "renewal_event"}, {"list --json", "trial_started"},
 		{"vendors list --no-input", "Adjust"}, {"vendors show adjust --json", "settings_schema"},
 	} {
 		out, stderr, err := runProjectSetupCommand(t, srv.URL, append([]string{"integrations"}, strings.Fields(tc.args)...)...)

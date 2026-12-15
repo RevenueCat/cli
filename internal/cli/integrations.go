@@ -36,8 +36,7 @@ func integrationTarget(cmd *cobra.Command) (*Runtime, *api.IntegrationsService, 
 	return rt, c.Integrations, project, nil
 }
 
-// Integration is an open union. Settings can include private URLs and vendor
-// tokens even outside secret fields, so only expose switches and event toggles.
+// The API returns vendor-specific settings with secret fields replaced by presence flags.
 type integrationView struct {
 	ID        string         `json:"id"`
 	ProjectID string         `json:"project_id"`
@@ -57,23 +56,6 @@ func viewIntegration(i api.Integration) (integrationView, error) {
 	}
 	if err := json.Unmarshal(b, &view); err != nil {
 		return view, err
-	}
-	for key, value := range view.Settings {
-		if _, ok := value.(bool); ok {
-			continue
-		}
-		if events, ok := value.(map[string]any); key == "events" && ok {
-			for name, event := range events {
-				fields, _ := event.(map[string]any)
-				if enabled, ok := fields["enabled"].(bool); ok {
-					events[name] = map[string]bool{"enabled": enabled}
-				} else {
-					delete(events, name)
-				}
-			}
-			continue
-		}
-		delete(view.Settings, key)
 	}
 	return view, nil
 }
@@ -111,17 +93,16 @@ func newIntegrationsListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			safe := api.Page[integrationView]{Items: make([]integrationView, len(page.Items)), Object: page.Object, URL: page.URL, NextPage: page.NextPage}
 			rows := make([][]string, 0, len(page.Items))
-			for index, item := range page.Items {
+			for _, item := range page.Items {
 				v, err := viewIntegration(item)
 				if err != nil {
 					return err
 				}
-				safe.Items[index] = v
+
 				rows = append(rows, []string{v.ID, v.Vendor, v.Name, v.Status})
 			}
-			return renderList(rt, &safe, output.Table{Columns: []string{"ID", "VENDOR", "NAME", "STATUS"}, Rows: rows})
+			return renderList(rt, page, output.Table{Columns: []string{"ID", "VENDOR", "NAME", "STATUS"}, Rows: rows})
 		},
 	}
 	cmd.Flags().StringVar(&vendor, "vendor", "", "filter by vendor ID from rc integrations vendors list")
@@ -131,8 +112,8 @@ func newIntegrationsListCmd() *cobra.Command {
 
 func newIntegrationsShowCmd() *cobra.Command {
 	return &cobra.Command{
-		Use: "show [id]", Short: "Show an integration's status, app scope and settings flags", Args: cobra.MaximumNArgs(1),
-		Long:    "Shows settings switches and event toggles only. URLs, tokens and other setting values are omitted.",
+		Use: "show [id]", Short: "Show an integration's status, app scope and settings", Args: cobra.MaximumNArgs(1),
+		Long:    "Shows vendor settings and events. The API reports whether secrets are set without returning their values.",
 		Example: "  rc integrations show intg_x --json",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt, s, project, err := integrationTarget(cmd)
@@ -168,14 +149,18 @@ func renderIntegration(rt *Runtime, i *api.Integration) error {
 		fields["app_ids"] = strings.Join(*v.AppIDs, ", ")
 	}
 	for key, value := range v.Settings {
-		if events, ok := value.(map[string]any); ok {
+		if events, ok := value.(map[string]any); key == "events" && ok {
 			for name, event := range events {
-				if flags, ok := event.(map[string]bool); ok {
-					fields["events."+name+".enabled"] = flags["enabled"]
+				if attrs, ok := event.(map[string]any); ok && len(attrs) > 0 {
+					for attr, v := range attrs {
+						fields["events."+name+"."+attr] = v
+					}
+				} else {
+					fields["events."+name] = event
 				}
 			}
-		} else if enabled, ok := value.(bool); ok {
-			fields["settings."+key] = enabled
+		} else {
+			fields["settings."+key] = value
 		}
 	}
 	return rt.Out.Render(fields)

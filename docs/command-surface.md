@@ -288,7 +288,7 @@ rc media-assets upload <file>                            # upload an image (jpg/
 
 # Integrations (experimental)
 rc integrations list [--vendor <vendor>]
-rc integrations show <id>                               # app scope, status, settings flags and event toggles only
+rc integrations show <id>                               # app scope, status, settings and events returned by the API
 rc integrations vendors list
 rc integrations vendors show <vendor>                   # settings schema for this project
 
