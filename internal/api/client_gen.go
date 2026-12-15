@@ -64,6 +64,378 @@ func (c *Client) CreateProject(ctx context.Context, body CreateProjectJSONReques
 	return &out, nil
 }
 
+// listAdUnitsPath builds the GET /projects/{project_id}/ads/ad_units path.
+func listAdUnitsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ads/ad_units", pathParam{"project_id", projectID, "string", ""})
+}
+
+// List ad units
+//
+// GET /projects/{project_id}/ads/ad_units
+func (c *Client) ListAdUnits(ctx context.Context, projectID string, params *ListAdUnitsParams) (*ListAdUnits, error) {
+	path, err := listAdUnitsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "display_name", params.DisplayName, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "mediator", params.Mediator, "array", "")
+		q.add("form", true, "ad_format", params.AdFormat, "array", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListAdUnits
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListAdUnitsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// refreshAdUnitsPath builds the POST /projects/{project_id}/ads/ad_units/actions/refresh path.
+func refreshAdUnitsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ads/ad_units/actions/refresh", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Refresh ad units
+//
+// POST /projects/{project_id}/ads/ad_units/actions/refresh
+func (c *Client) RefreshAdUnits(ctx context.Context, projectID string) (*ListAdUnits, error) {
+	path, err := refreshAdUnitsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out ListAdUnits
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getAdmobConnectionPath builds the GET /projects/{project_id}/ads/admob_connection path.
+func getAdmobConnectionPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ads/admob_connection", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get the AdMob connection
+//
+// GET /projects/{project_id}/ads/admob_connection
+func (c *Client) GetAdmobConnection(ctx context.Context, projectID string) (*AdMobConnection, error) {
+	path, err := getAdmobConnectionPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out AdMobConnection
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listEntitlementAdRewardsPath builds the GET /projects/{project_id}/ads/entitlement_rewards path.
+func listEntitlementAdRewardsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ads/entitlement_rewards", pathParam{"project_id", projectID, "string", ""})
+}
+
+// List entitlement ad rewards
+//
+// GET /projects/{project_id}/ads/entitlement_rewards
+func (c *Client) ListEntitlementAdRewards(ctx context.Context, projectID string, params *ListEntitlementAdRewardsParams) (*ListEntitlementAdRewards, error) {
+	path, err := listEntitlementAdRewardsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListEntitlementAdRewards
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListEntitlementAdRewardsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// createEntitlementAdRewardPath builds the POST /projects/{project_id}/ads/entitlement_rewards path.
+func createEntitlementAdRewardPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ads/entitlement_rewards", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Create an entitlement ad reward
+//
+// POST /projects/{project_id}/ads/entitlement_rewards
+func (c *Client) CreateEntitlementAdReward(ctx context.Context, projectID string, body CreateEntitlementAdRewardJSONRequestBody) (*EntitlementAdReward, error) {
+	path, err := createEntitlementAdRewardPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out EntitlementAdReward
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// deleteEntitlementAdRewardPath builds the DELETE /projects/{project_id}/ads/entitlement_rewards/{ad_reward_id} path.
+func deleteEntitlementAdRewardPath(projectID string, adRewardID string) (string, error) {
+	return buildPath("/projects/%s/ads/entitlement_rewards/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"ad_reward_id", adRewardID, "string", ""})
+}
+
+// Delete an entitlement ad reward
+//
+// DELETE /projects/{project_id}/ads/entitlement_rewards/{ad_reward_id}
+func (c *Client) DeleteEntitlementAdReward(ctx context.Context, projectID string, adRewardID string) (*DeletedObject, error) {
+	path, err := deleteEntitlementAdRewardPath(projectID, adRewardID)
+	if err != nil {
+		return nil, err
+	}
+	var out DeletedObject
+	if err := c.do(ctx, http.MethodDelete, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getEntitlementAdRewardPath builds the GET /projects/{project_id}/ads/entitlement_rewards/{ad_reward_id} path.
+func getEntitlementAdRewardPath(projectID string, adRewardID string) (string, error) {
+	return buildPath("/projects/%s/ads/entitlement_rewards/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"ad_reward_id", adRewardID, "string", ""})
+}
+
+// Get an entitlement ad reward
+//
+// GET /projects/{project_id}/ads/entitlement_rewards/{ad_reward_id}
+func (c *Client) GetEntitlementAdReward(ctx context.Context, projectID string, adRewardID string) (*EntitlementAdReward, error) {
+	path, err := getEntitlementAdRewardPath(projectID, adRewardID)
+	if err != nil {
+		return nil, err
+	}
+	var out EntitlementAdReward
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateEntitlementAdRewardPath builds the POST /projects/{project_id}/ads/entitlement_rewards/{ad_reward_id} path.
+func updateEntitlementAdRewardPath(projectID string, adRewardID string) (string, error) {
+	return buildPath("/projects/%s/ads/entitlement_rewards/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"ad_reward_id", adRewardID, "string", ""})
+}
+
+// Update an entitlement ad reward
+//
+// POST /projects/{project_id}/ads/entitlement_rewards/{ad_reward_id}
+func (c *Client) UpdateEntitlementAdReward(ctx context.Context, projectID string, adRewardID string, body UpdateEntitlementAdRewardJSONRequestBody) (*EntitlementAdReward, error) {
+	path, err := updateEntitlementAdRewardPath(projectID, adRewardID)
+	if err != nil {
+		return nil, err
+	}
+	var out EntitlementAdReward
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listAdIntegrationWarningsPath builds the GET /projects/{project_id}/ads/integration_warnings path.
+func listAdIntegrationWarningsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ads/integration_warnings", pathParam{"project_id", projectID, "string", ""})
+}
+
+// List Ads integration warnings
+//
+// GET /projects/{project_id}/ads/integration_warnings
+func (c *Client) ListAdIntegrationWarnings(ctx context.Context, projectID string) (*ListAdIntegrationWarnings, error) {
+	path, err := listAdIntegrationWarningsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out ListAdIntegrationWarnings
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listAdsOnboardingPath builds the GET /projects/{project_id}/ads/onboarding path.
+func listAdsOnboardingPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ads/onboarding", pathParam{"project_id", projectID, "string", ""})
+}
+
+// List the Ads onboarding status of apps
+//
+// GET /projects/{project_id}/ads/onboarding
+func (c *Client) ListAdsOnboarding(ctx context.Context, projectID string) (*ListAdsOnboarding, error) {
+	path, err := listAdsOnboardingPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out ListAdsOnboarding
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listAdSandboxEventsPath builds the GET /projects/{project_id}/ads/sandbox_events path.
+func listAdSandboxEventsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ads/sandbox_events", pathParam{"project_id", projectID, "string", ""})
+}
+
+// List recent Ads sandbox events
+//
+// GET /projects/{project_id}/ads/sandbox_events
+func (c *Client) ListAdSandboxEvents(ctx context.Context, projectID string, params *ListAdSandboxEventsParams) (*ListAdSandboxEvents, error) {
+	path, err := listAdSandboxEventsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListAdSandboxEvents
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listVirtualCurrencyAdRewardsPath builds the GET /projects/{project_id}/ads/virtual_currency_rewards path.
+func listVirtualCurrencyAdRewardsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ads/virtual_currency_rewards", pathParam{"project_id", projectID, "string", ""})
+}
+
+// List virtual currency ad rewards
+//
+// GET /projects/{project_id}/ads/virtual_currency_rewards
+func (c *Client) ListVirtualCurrencyAdRewards(ctx context.Context, projectID string, params *ListVirtualCurrencyAdRewardsParams) (*ListVirtualCurrencyAdRewards, error) {
+	path, err := listVirtualCurrencyAdRewardsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListVirtualCurrencyAdRewards
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListVirtualCurrencyAdRewardsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// createVirtualCurrencyAdRewardPath builds the POST /projects/{project_id}/ads/virtual_currency_rewards path.
+func createVirtualCurrencyAdRewardPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ads/virtual_currency_rewards", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Create a virtual currency ad reward
+//
+// POST /projects/{project_id}/ads/virtual_currency_rewards
+func (c *Client) CreateVirtualCurrencyAdReward(ctx context.Context, projectID string, body CreateVirtualCurrencyAdRewardJSONRequestBody) (*VirtualCurrencyAdReward, error) {
+	path, err := createVirtualCurrencyAdRewardPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out VirtualCurrencyAdReward
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// deleteVirtualCurrencyAdRewardPath builds the DELETE /projects/{project_id}/ads/virtual_currency_rewards/{ad_reward_id} path.
+func deleteVirtualCurrencyAdRewardPath(projectID string, adRewardID string) (string, error) {
+	return buildPath("/projects/%s/ads/virtual_currency_rewards/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"ad_reward_id", adRewardID, "string", ""})
+}
+
+// Delete a virtual currency ad reward
+//
+// DELETE /projects/{project_id}/ads/virtual_currency_rewards/{ad_reward_id}
+func (c *Client) DeleteVirtualCurrencyAdReward(ctx context.Context, projectID string, adRewardID string) (*DeletedObject, error) {
+	path, err := deleteVirtualCurrencyAdRewardPath(projectID, adRewardID)
+	if err != nil {
+		return nil, err
+	}
+	var out DeletedObject
+	if err := c.do(ctx, http.MethodDelete, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getVirtualCurrencyAdRewardPath builds the GET /projects/{project_id}/ads/virtual_currency_rewards/{ad_reward_id} path.
+func getVirtualCurrencyAdRewardPath(projectID string, adRewardID string) (string, error) {
+	return buildPath("/projects/%s/ads/virtual_currency_rewards/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"ad_reward_id", adRewardID, "string", ""})
+}
+
+// Get a virtual currency ad reward
+//
+// GET /projects/{project_id}/ads/virtual_currency_rewards/{ad_reward_id}
+func (c *Client) GetVirtualCurrencyAdReward(ctx context.Context, projectID string, adRewardID string) (*VirtualCurrencyAdReward, error) {
+	path, err := getVirtualCurrencyAdRewardPath(projectID, adRewardID)
+	if err != nil {
+		return nil, err
+	}
+	var out VirtualCurrencyAdReward
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateVirtualCurrencyAdRewardPath builds the POST /projects/{project_id}/ads/virtual_currency_rewards/{ad_reward_id} path.
+func updateVirtualCurrencyAdRewardPath(projectID string, adRewardID string) (string, error) {
+	return buildPath("/projects/%s/ads/virtual_currency_rewards/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"ad_reward_id", adRewardID, "string", ""})
+}
+
+// Update a virtual currency ad reward
+//
+// POST /projects/{project_id}/ads/virtual_currency_rewards/{ad_reward_id}
+func (c *Client) UpdateVirtualCurrencyAdReward(ctx context.Context, projectID string, adRewardID string, body UpdateVirtualCurrencyAdRewardJSONRequestBody) (*VirtualCurrencyAdReward, error) {
+	path, err := updateVirtualCurrencyAdRewardPath(projectID, adRewardID)
+	if err != nil {
+		return nil, err
+	}
+	var out VirtualCurrencyAdReward
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listAppsPath builds the GET /projects/{project_id}/apps path.
 func listAppsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/apps", pathParam{"project_id", projectID, "string", ""})
@@ -738,6 +1110,60 @@ func (p *ListCustomerActiveEntitlementsParams) setPage(limit *int, startingAfter
 	p.StartingAfter = startingAfter
 }
 
+// listCustomerAdRewardGrantsPath builds the GET /projects/{project_id}/customers/{customer_id}/ads/reward_grants path.
+func listCustomerAdRewardGrantsPath(projectID string, customerID string) (string, error) {
+	return buildPath("/projects/%s/customers/%s/ads/reward_grants", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
+}
+
+// Get a list of the customer's ad reward grants
+//
+// GET /projects/{project_id}/customers/{customer_id}/ads/reward_grants
+func (c *Client) ListCustomerAdRewardGrants(ctx context.Context, projectID string, customerID string, params *ListCustomerAdRewardGrantsParams) (*ListCustomerAdRewardGrants, error) {
+	path, err := listCustomerAdRewardGrantsPath(projectID, customerID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListCustomerAdRewardGrants
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getCustomerAdStatsPath builds the GET /projects/{project_id}/customers/{customer_id}/ads/stats path.
+func getCustomerAdStatsPath(projectID string, customerID string) (string, error) {
+	return buildPath("/projects/%s/customers/%s/ads/stats", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
+}
+
+// Get the customer's ad stats
+//
+// GET /projects/{project_id}/customers/{customer_id}/ads/stats
+func (c *Client) GetCustomerAdStats(ctx context.Context, projectID string, customerID string, params *GetCustomerAdStatsParams) (*CustomerAdStats, error) {
+	path, err := getCustomerAdStatsPath(projectID, customerID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "environment", params.Environment, "string", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out CustomerAdStats
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listCustomerAliasesPath builds the GET /projects/{project_id}/customers/{customer_id}/aliases path.
 func listCustomerAliasesPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/aliases", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -824,6 +1250,41 @@ func (c *Client) SetCustomerAttributes(ctx context.Context, projectID string, cu
 		return nil, err
 	}
 	return &out, nil
+}
+
+// listCustomerEventsPath builds the GET /projects/{project_id}/customers/{customer_id}/events path.
+func listCustomerEventsPath(projectID string, customerID string) (string, error) {
+	return buildPath("/projects/%s/customers/%s/events", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
+}
+
+// Get a list of the customer's events
+//
+// GET /projects/{project_id}/customers/{customer_id}/events
+func (c *Client) ListCustomerEvents(ctx context.Context, projectID string, customerID string, params *ListCustomerEventsParams) (*ListCustomerEvents, error) {
+	path, err := listCustomerEventsPath(projectID, customerID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "environment", params.Environment, "string", "")
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListCustomerEvents
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListCustomerEventsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
 }
 
 // listCustomerInvoicesPath builds the GET /projects/{project_id}/customers/{customer_id}/invoices path.

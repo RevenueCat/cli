@@ -46,6 +46,8 @@ tags:
   description: Operations about targeting rules.
 - name: Flow
   description: Operations about flows.
+- name: Ads
+  description: Operations about RevenueCat Ads.
 paths:
   /projects:
     get:
@@ -118,6 +120,732 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>project_configuration:projects:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/ads/ad_units:
+    get:
+      summary: List ad units
+      description: 'Returns the ad units synced to the project from its ad mediation
+        platforms. This endpoint requires the following permission(s): <code>project_configuration:apps:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: list-ad-units
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: display_name
+        description: Only return ad units whose name contains this text, ignoring
+          case.
+        required: false
+        in: query
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: rewarded
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of items to return per page. Values below 1 or
+          above 100 are clamped to that range rather than rejected.
+        schema:
+          type: integer
+          example: 10
+          default: 20
+      - name: starting_after
+        in: query
+        required: false
+        description: Pagination cursor. Pass the id of the last item from the previous
+          page to fetch the next page; omit for the first page.
+        schema:
+          type: string
+          example: ent12354
+      - name: mediator
+        in: query
+        description: Only return ad units of these ad mediation platforms.
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - admob
+        example: admob
+      - name: ad_format
+        in: query
+        description: Only return ad units of these formats.
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - app_open
+            - banner
+            - interstitial
+            - native
+            - rewarded
+            - rewarded_interstitial
+            - other
+        example: rewarded
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListAdUnits'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/ads/ad_units/actions/refresh:
+    post:
+      summary: Refresh ad units
+      description: 'Syncs the project''s ad units from its connected ad mediation
+        platforms and returns the first page of the refreshed ad units. Use it when
+        an ad unit created recently in a mediation platform such as AdMob is missing.
+        This endpoint requires the following permission(s): <code>project_configuration:apps:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: refresh-ad-units
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read_write
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListAdUnits'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/ads/admob_connection:
+    get:
+      summary: Get the AdMob connection
+      description: 'Returns whether the project''s AdMob account is connected and
+        working, and the server-side verification (SSV) callback URL to set on rewarded
+        ad units in AdMob. RevenueCat uses the connection to sync ad units and AdMob
+        mediation reports. AdMob is connected through an OAuth flow in the RevenueCat
+        dashboard. This endpoint requires the following permission(s): <code>project_configuration:integrations:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: get-admob-connection
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:integrations:read
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      responses:
+        '200':
+          description: AdMob connection retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdMobConnection'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/ads/entitlement_rewards:
+    get:
+      summary: List entitlement ad rewards
+      description: 'Returns the temporary entitlement access customers get for watching
+        a rewarded ad unit. This endpoint requires the following permission(s): <code>project_configuration:apps:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: list-entitlement-ad-rewards
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: starting_after
+        in: query
+        required: false
+        description: Pagination cursor. Pass the id of the last item from the previous
+          page to fetch the next page; omit for the first page.
+        schema:
+          type: string
+          example: ent12354
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of items to return per page. Values below 1 or
+          above 100 are clamped to that range rather than rejected.
+        schema:
+          type: integer
+          example: 10
+          default: 20
+      responses:
+        '200':
+          description: Ad rewards retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListEntitlementAdRewards'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+    post:
+      summary: Create an entitlement ad reward
+      description: 'Creates the temporary entitlement access customers get for watching
+        a rewarded ad unit. The reward applies to customers immediately. This endpoint
+        requires the following permission(s): <code>project_configuration:apps:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: create-entitlement-ad-reward
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read_write
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEntitlementAdRewardRequest'
+      responses:
+        '201':
+          description: Ad reward created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntitlementAdReward'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/ads/entitlement_rewards/{ad_reward_id}:
+    delete:
+      summary: Delete an entitlement ad reward
+      description: 'Customers stop getting the reward for watching the ad unit immediately.
+        This endpoint requires the following permission(s): <code>project_configuration:apps:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: delete-entitlement-ad-reward
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read_write
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: ad_reward_id
+        description: ID of the ad reward
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: adrwvc3f9a1c2e7b4d8f60
+      responses:
+        '200':
+          description: Ad reward deleted successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletedObject'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+    get:
+      summary: Get an entitlement ad reward
+      operationId: get-entitlement-ad-reward
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: ad_reward_id
+        description: ID of the ad reward
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: adrwvc3f9a1c2e7b4d8f60
+      responses:
+        '200':
+          description: Ad reward retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntitlementAdReward'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:apps:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+    post:
+      summary: Update an entitlement ad reward
+      description: 'Replaces the entitlement and the access duration customers get
+        for watching the ad unit. The ad unit cannot change. This endpoint requires
+        the following permission(s): <code>project_configuration:apps:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: update-entitlement-ad-reward
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read_write
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: ad_reward_id
+        description: ID of the ad reward
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: adrwvc3f9a1c2e7b4d8f60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEntitlementAdRewardRequest'
+      responses:
+        '200':
+          description: Ad reward updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntitlementAdReward'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/ads/integration_warnings:
+    get:
+      summary: List Ads integration warnings
+      description: "Returns likely problems in the project's ad monetization integration,
+        based on the\nlast 7 days of production ad data. An empty list means no problem
+        was detected.\n This endpoint requires the following permission(s): <code>charts_metrics:charts:read</code>.
+        This endpoint belongs to the <strong>Charts & Metrics</strong> domain, which
+        has a default rate limit of <strong>25 requests per minute</strong>."
+      operationId: list-ad-integration-warnings
+      x-revenuecat-rate-limiting-domain: charts_metrics
+      x-scopes:
+      - charts_metrics:charts:read
+      tags:
+      - Charts & Metrics
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      responses:
+        '200':
+          description: Ads integration warnings retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListAdIntegrationWarnings'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/ads/onboarding:
+    get:
+      summary: List the Ads onboarding status of apps
+      description: 'Returns where each of the project''s mobile apps is in the dashboard''s
+        Ads setup flow. Every app is returned in a single page. This endpoint requires
+        the following permission(s): <code>project_configuration:apps:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: list-ads-onboarding
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      responses:
+        '200':
+          description: Ads onboarding retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListAdsOnboarding'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/ads/sandbox_events:
+    get:
+      summary: List recent Ads sandbox events
+      description: "Returns the project's most recent sandbox ad events from the last
+        28 days, newest\nfirst, up to `limit`. These are the ad, rewarded ad prompt
+        and reward events sent\nwhile testing the integration. Production events are
+        not included.\n This endpoint requires the following permission(s): <code>charts_metrics:charts:read</code>.
+        This endpoint belongs to the <strong>Charts & Metrics</strong> domain, which
+        has a default rate limit of <strong>25 requests per minute</strong>."
+      operationId: list-ad-sandbox-events
+      x-revenuecat-rate-limiting-domain: charts_metrics
+      x-scopes:
+      - charts_metrics:charts:read
+      tags:
+      - Charts & Metrics
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of items to return per page. Values below 1 or
+          above 100 are clamped to that range rather than rejected.
+        schema:
+          type: integer
+          example: 10
+          default: 20
+      responses:
+        '200':
+          description: Ads sandbox events retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListAdSandboxEvents'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/ads/virtual_currency_rewards:
+    get:
+      summary: List virtual currency ad rewards
+      description: 'Returns the in-app currency (virtual currency) customers get for
+        watching a rewarded ad unit. This endpoint requires the following permission(s):
+        <code>project_configuration:apps:read</code>. This endpoint belongs to the
+        <strong>Project Configuration</strong> domain, which has a default rate limit
+        of <strong>60 requests per minute</strong>.'
+      operationId: list-virtual-currency-ad-rewards
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: starting_after
+        in: query
+        required: false
+        description: Pagination cursor. Pass the id of the last item from the previous
+          page to fetch the next page; omit for the first page.
+        schema:
+          type: string
+          example: ent12354
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of items to return per page. Values below 1 or
+          above 100 are clamped to that range rather than rejected.
+        schema:
+          type: integer
+          example: 10
+          default: 20
+      responses:
+        '200':
+          description: Ad rewards retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListVirtualCurrencyAdRewards'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+    post:
+      summary: Create a virtual currency ad reward
+      description: 'Creates the in-app currency (virtual currency) customers get for
+        watching a rewarded ad unit. The reward applies to customers immediately.
+        This endpoint requires the following permission(s): <code>project_configuration:apps:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: create-virtual-currency-ad-reward
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read_write
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVirtualCurrencyAdRewardRequest'
+      responses:
+        '201':
+          description: Ad reward created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VirtualCurrencyAdReward'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/ads/virtual_currency_rewards/{ad_reward_id}:
+    delete:
+      summary: Delete a virtual currency ad reward
+      description: 'Customers stop getting the reward for watching the ad unit immediately.
+        This endpoint requires the following permission(s): <code>project_configuration:apps:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: delete-virtual-currency-ad-reward
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read_write
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: ad_reward_id
+        description: ID of the ad reward
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: adrwvc3f9a1c2e7b4d8f60
+      responses:
+        '200':
+          description: Ad reward deleted successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletedObject'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+    get:
+      summary: Get a virtual currency ad reward
+      operationId: get-virtual-currency-ad-reward
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: ad_reward_id
+        description: ID of the ad reward
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: adrwvc3f9a1c2e7b4d8f60
+      responses:
+        '200':
+          description: Ad reward retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VirtualCurrencyAdReward'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:apps:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+    post:
+      summary: Update a virtual currency ad reward
+      description: 'Replaces the in-app currency (virtual currency) and the amount
+        customers get for watching the ad unit. The ad unit cannot change. This endpoint
+        requires the following permission(s): <code>project_configuration:apps:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: update-virtual-currency-ad-reward
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read_write
+      tags:
+      - Ads
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: ad_reward_id
+        description: ID of the ad reward
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: adrwvc3f9a1c2e7b4d8f60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVirtualCurrencyAdRewardRequest'
+      responses:
+        '200':
+          description: Ad reward updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VirtualCurrencyAdReward'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/apps:
     get:
       summary: Get a list of apps
@@ -2222,6 +2950,113 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>customer_information:customers:read</code>.
         This endpoint belongs to the <strong>Customer Information</strong> domain,
         which has a default rate limit of <strong>480 requests per minute</strong>.'
+  /projects/{project_id}/customers/{customer_id}/ads/reward_grants:
+    get:
+      summary: Get a list of the customer's ad reward grants
+      description: "Lists the entitlements the customer was granted for watching rewarded
+        ads,\nnewest first, up to `limit`. Expired grants are included.\n This endpoint
+        requires the following permission(s): <code>customer_information:customers:read</code>.
+        This endpoint belongs to the <strong>Customer Information</strong> domain,
+        which has a default rate limit of <strong>480 requests per minute</strong>."
+      operationId: list-customer-ad-reward-grants
+      x-revenuecat-rate-limiting-domain: customer_information
+      x-scopes:
+      - customer_information:customers:read
+      tags:
+      - Customer
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: customer_id
+        in: path
+        description: ID of the customer
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 1500
+          example: 19b8de26-77c1-49f1-aa18-019a391603e2
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of items to return per page. Values below 1 or
+          above 100 are clamped to that range rather than rejected.
+        schema:
+          type: integer
+          example: 10
+          default: 20
+      responses:
+        '200':
+          description: Customer ad reward grants retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListCustomerAdRewardGrants'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/customers/{customer_id}/ads/stats:
+    get:
+      summary: Get the customer's ad stats
+      description: "Returns the customer's lifetime ad totals in the chosen environment,\nproduction
+        by default: impressions, clicks, revenue in USD, first and last\nimpression,
+        fill rate, click-through rate and RPM.\n This endpoint requires the following
+        permission(s): <code>customer_information:customers:read</code>. This endpoint
+        belongs to the <strong>Customer Information</strong> domain, which has a default
+        rate limit of <strong>480 requests per minute</strong>."
+      operationId: get-customer-ad-stats
+      x-revenuecat-rate-limiting-domain: customer_information
+      x-scopes:
+      - customer_information:customers:read
+      tags:
+      - Customer
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: customer_id
+        in: path
+        description: ID of the customer
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 1500
+          example: 19b8de26-77c1-49f1-aa18-019a391603e2
+      - name: environment
+        in: query
+        description: Filter by environment, omit to include both.
+        schema:
+          type: string
+          enum:
+          - sandbox
+          - production
+        example: production
+      responses:
+        '200':
+          description: Customer ad stats retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerAdStats'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/customers/{customer_id}/aliases:
     get:
       summary: Get a list of the customer's aliases
@@ -2385,6 +3220,74 @@ paths:
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
       description: 'This endpoint requires the following permission(s): <code>customer_information:customers:read_write</code>.
+        This endpoint belongs to the <strong>Customer Information</strong> domain,
+        which has a default rate limit of <strong>480 requests per minute</strong>.'
+  /projects/{project_id}/customers/{customer_id}/events:
+    get:
+      summary: Get a list of the customer's events
+      operationId: list-customer-events
+      x-revenuecat-rate-limiting-domain: customer_information
+      x-scopes:
+      - customer_information:customers:read
+      tags:
+      - Customer
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: customer_id
+        in: path
+        description: ID of the customer
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 1500
+          example: 19b8de26-77c1-49f1-aa18-019a391603e2
+      - name: environment
+        in: query
+        description: Filter by environment, omit to include both.
+        schema:
+          type: string
+          enum:
+          - sandbox
+          - production
+        example: production
+      - name: starting_after
+        in: query
+        required: false
+        description: Pagination cursor. Pass the id of the last item from the previous
+          page to fetch the next page; omit for the first page.
+        schema:
+          type: string
+          example: ent12354
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of items to return per page. Values below 1 or
+          above 100 are clamped to that range rather than rejected.
+        schema:
+          type: integer
+          example: 10
+          default: 20
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListCustomerEvents'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>customer_information:customers:read</code>.
         This endpoint belongs to the <strong>Customer Information</strong> domain,
         which has a default rate limit of <strong>480 requests per minute</strong>.'
   /projects/{project_id}/customers/{customer_id}/invoices:
@@ -9186,6 +10089,14 @@ paths:
         which has a default rate limit of <strong>60 requests per minute</strong>.'
     post:
       summary: Update a Targeting rule
+      description: 'A Checkpoint Targeting rule can have a Dashboard draft: changes
+        made in the Dashboard that are not published yet. A field the draft does not
+        change takes the new value in the draft too. Setting a field the draft changes
+        to another value returns a 409: the user can publish or discard the draft
+        in the Dashboard, or retry with `discard_draft` set to true to discard it.
+        This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
       operationId: update-targeting-rule
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -9228,9 +10139,6 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/virtual_currencies:
     get:
       summary: Get a list of in-app currencies (virtual currencies)
@@ -9544,6 +10452,267 @@ components:
       scheme: bearer
       type: http
   schemas:
+    AdIntegrationWarning:
+      type: object
+      description: A likely problem in the project's ad monetization integration.
+      required:
+      - object
+      - key
+      - severity
+      - title
+      - message
+      - docs_url
+      - evidence
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - ad_integration_warning
+          example: ad_integration_warning
+        key:
+          description: Identifier of the check that raised the warning.
+          type: string
+          example: click_rate_too_high
+        severity:
+          description: How serious the warning is.
+          type: string
+          enum:
+          - info
+          - warning
+          example: info
+        title:
+          description: Short summary of the problem.
+          type: string
+          example: Click-through rate is implausibly high
+        message:
+          description: Explanation of the problem and how to fix it.
+          type: string
+          example: Your app reported 450 clicks on 1000 impressions in the last 7
+            days. Check the click tracking call.
+        docs_url:
+          description: Documentation about the problem.
+          type: string
+          example: https://www.revenuecat.com/docs/ad-monetization
+        evidence:
+          description: The values the check was based on. The keys depend on the check.
+          type: object
+          additionalProperties:
+            anyOf:
+            - type: string
+            - type: number
+            - type: array
+              items:
+                type: string
+          example:
+            impressions: 1000
+            clicks: 450
+            period_days: 7
+      additionalProperties: true
+    AdMobConnection:
+      type: object
+      description: The project's AdMob connection, which RevenueCat uses to sync ad
+        units and AdMob mediation reports, and the server-side verification (SSV)
+        callback URL for rewarded ad units.
+      required:
+      - object
+      - status
+      - publisher_id
+      - ssv_callback_url
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - admob_connection
+          example: admob_connection
+        status:
+          description: 'The state of the AdMob connection. `not_connected`: AdMob
+            has not been connected. `active`: the connection works. `revoked`: the
+            Google account revoked RevenueCat''s access. `scope_insufficient`: the
+            connection is missing required permissions. `broken`: the connection can''t
+            be used, for example because the OAuth flow was never completed. Every
+            status but `active` is fixed by connecting AdMob again in the RevenueCat
+            dashboard.'
+          type: string
+          enum:
+          - not_connected
+          - active
+          - revoked
+          - scope_insufficient
+          - broken
+          example: active
+        publisher_id:
+          description: The AdMob publisher ID of the connected account. Null if unknown.
+          type:
+          - string
+          - 'null'
+          example: pub-1234567890123456
+        ssv_callback_url:
+          description: The server-side verification (SSV) callback URL to set on rewarded
+            ad units in AdMob, so RevenueCat can verify rewarded ad views and grant
+            their rewards.
+          type: string
+          example: https://api.revenuecat.com/v1/incoming-webhooks/admob-ssv-rewarded
+      additionalProperties: true
+    AdSandboxEvent:
+      type: object
+      description: An ad event sent from a sandbox or debug build. Values the SDK
+        didn't report come through as placeholder text (for example `Unknown placement`,
+        `Unknown network` or `other`), not null.
+      required:
+      - object
+      - id
+      - type
+      - occurred_at
+      - placement
+      - ad_format
+      - network_name
+      - mediator_name
+      - platform
+      - sdk_version
+      - app_version
+      - impression_id
+      - revenue_in_usd
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - ad_sandbox_event
+          example: ad_sandbox_event
+        id:
+          description: The ID of the event.
+          type: string
+          example: 8f0c2d6e-7b1a-4c3e-9f4d-2a1b3c4d5e6f
+        type:
+          description: The type of the event.
+          type: string
+          enum:
+          - ad_loaded
+          - ad_failed_to_load
+          - ad_displayed
+          - ad_opened
+          - ad_revenue
+          - rewarded_ad_prompt_shown
+          - rewarded_ad_prompt_accepted
+          - ad_reward_sdk_earned
+          - ad_reward_sdk_verified
+          - ad_reward_sdk_failed_to_verify
+          - ad_reward_sdk_granted
+          - ad_reward_backend_verified
+          - ad_reward_backend_granted
+          example: ad_reward_sdk_granted
+        occurred_at:
+          description: The date when the event occurred in ms since epoch.
+          type: integer
+          format: int64
+          example: 1795248000000
+        placement:
+          description: The placement the ad was shown in, or `Unknown placement`.
+          type:
+          - string
+          - 'null'
+          example: daily_reward
+        ad_format:
+          description: The format of the ad, or `other`.
+          type:
+          - string
+          - 'null'
+          example: rewarded
+        network_name:
+          description: The ad network that served the ad, or `Unknown network`.
+          type:
+          - string
+          - 'null'
+          example: AdMob
+        mediator_name:
+          description: The mediator that served the ad, or `Unknown mediator`.
+          type:
+          - string
+          - 'null'
+          example: AdMob
+        platform:
+          description: The platform the event was sent from.
+          type:
+          - string
+          - 'null'
+          example: ios
+        sdk_version:
+          description: The version of the RevenueCat SDK that sent the event, or `Unknown`.
+          type:
+          - string
+          - 'null'
+          example: 5.40.0
+        app_version:
+          description: The version of the app that sent the event, or `Unknown`.
+          type:
+          - string
+          - 'null'
+          example: 1.2.0
+        impression_id:
+          description: The ID of the ad impression the event belongs to.
+          type:
+          - string
+          - 'null'
+          example: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+        revenue_in_usd:
+          description: The revenue of the impression in USD. Only set on `ad_revenue`
+            events.
+          type:
+          - number
+          - 'null'
+          format: double
+          example: null
+      additionalProperties: true
+    AdUnit:
+      type: object
+      description: An ad unit synced to the project from an ad mediation platform.
+      required:
+      - object
+      - id
+      - mediator
+      - display_name
+      - ad_format
+      title: AdUnit
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - ad_unit
+          type: string
+        id:
+          description: The ID of the ad unit in the mediation platform. For AdMob,
+            this is the full ad unit ID.
+          type: string
+          example: ca-app-pub-8649245336116767/5339382773
+        mediator:
+          description: The ad mediation platform of the ad unit.
+          enum:
+          - admob
+          type: string
+          example: admob
+        display_name:
+          description: The name of the ad unit in the mediation platform.
+          type: string
+          example: Rewarded Home
+        ad_format:
+          description: The format of the ad unit. `other` means a format with no RevenueCat
+            equivalent, such as AdMob's legacy banner interstitial format.
+          enum:
+          - app_open
+          - banner
+          - interstitial
+          - native
+          - rewarded
+          - rewarded_interstitial
+          - other
+          type: string
+          example: rewarded
     AdjustIntegration:
       type: object
       description: An integration of a project with Adjust. A project can have several,
@@ -9817,6 +10986,207 @@ components:
           description: The web stores whose events are sent to the web app in Adjust,
             with its app token and its event tokens. None is sent while the list is
             empty or `web_app_token` is not set. `[]` on create unless sent.
+    AdmobIntegration:
+      type: object
+      description: An integration of a project with Google AdMob.
+      required:
+      - object
+      - id
+      - project_id
+      - status
+      - created_at
+      - vendor
+      - settings
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - integration
+          type: string
+        id:
+          description: The ID of the integration
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: intgr1a2b3c4d5e
+        project_id:
+          description: ID of the project to which the integration belongs
+          type: string
+          example: proj1ab2c3d4
+        status:
+          $ref: '#/components/schemas/ConnectedIntegrationStatus'
+        created_at:
+          description: The date when the integration was created in ms since epoch
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1658399423658
+        vendor:
+          description: The vendor the integration sends events to.
+          type: string
+          enum:
+          - admob
+          example: admob
+        settings:
+          $ref: '#/components/schemas/AdmobIntegrationSettings'
+      additionalProperties: false
+    AdmobIntegrationSettings:
+      description: 'The settings of an integration with Google AdMob. RevenueCat sends
+        it no events: it reads the ad units and the ad revenue of the AdMob account.
+        It does nothing until a person connects the account from the dashboard: until
+        then it reads `not_connected`. Deleting it also deletes the ad units read
+        from the account. Its status cannot be set to `disabled`. It has no settings.'
+      type: object
+      additionalProperties: true
+      required: []
+      properties: {}
+    AdmobIntegrationSettingsInput:
+      description: 'The settings of an integration with Google AdMob that can be written.
+        RevenueCat sends it no events: it reads the ad units and the ad revenue of
+        the AdMob account. It does nothing until a person connects the account from
+        the dashboard: until then it reads `not_connected`. Deleting it also deletes
+        the ad units read from the account. Its status cannot be set to `disabled`.
+        It has no settings.'
+      type: object
+      additionalProperties: false
+      properties: {}
+    AdsOnboardingApp:
+      type: object
+      description: Where a mobile app is in the RevenueCat dashboard's Ads setup flow.
+      required:
+      - object
+      - app_id
+      - onboarding_status
+      - framework
+      - mediator
+      - ilrd_confirmed
+      - verified_at
+      - completed_at
+      - detected_sdk
+      - has_recent_sandbox_events
+      - has_recent_production_events
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - ads_onboarding_app
+          example: ads_onboarding_app
+        app_id:
+          description: The ID of the app.
+          type: string
+          example: app1a2b3c4d
+        onboarding_status:
+          description: '`not_started`: no framework and mediator chosen. `tracking_pending`:
+            chosen, ad tracking not verified with sandbox events. `sandbox_verified`:
+            verified, setup not finished. `completed`: finished, no production ad
+            events yet. `live`: production ad events in the last 28 days. `not_applicable`:
+            marked as not showing ads.'
+          type: string
+          enum:
+          - not_started
+          - tracking_pending
+          - sandbox_verified
+          - completed
+          - live
+          - not_applicable
+          example: tracking_pending
+        framework:
+          description: The framework chosen in the Ads setup flow. Null if not chosen
+            yet.
+          type:
+          - string
+          - 'null'
+          enum:
+          - native
+          - flutter
+          - react-native
+          - unity
+          - kmp
+          - null
+          example: flutter
+        mediator:
+          description: The ad mediator chosen in the Ads setup flow. Null if not chosen
+            yet.
+          type:
+          - string
+          - 'null'
+          enum:
+          - admob
+          - applovin_max
+          - ironsource
+          - unity_ads
+          - other
+          - null
+          example: admob
+        ilrd_confirmed:
+          description: Whether impression-level ad revenue data (ILRD) was confirmed
+            as enabled in the mediator.
+          type: boolean
+          example: false
+        verified_at:
+          description: When ad tracking was verified, in ms since epoch. Null if not
+            verified.
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1763856000000
+        completed_at:
+          description: When the Ads setup was finished, in ms since epoch. Null if
+            not finished.
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1763942400000
+        detected_sdk:
+          description: The RevenueCat SDK detected from the app's traffic. Null if
+            none was detected.
+          anyOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/AdsOnboardingDetectedSdk'
+        has_recent_sandbox_events:
+          description: Whether sandbox ad events arrived for the app in the last 28
+            days.
+          type: boolean
+          example: true
+        has_recent_production_events:
+          description: Whether production ad events arrived for the app in the last
+            28 days.
+          type: boolean
+          example: false
+      additionalProperties: true
+    AdsOnboardingDetectedSdk:
+      type: object
+      description: The RevenueCat SDK detected from an app's traffic.
+      required:
+      - framework
+      - sdk_version
+      properties:
+        framework:
+          description: The framework of the detected SDK. Null if it couldn't be determined.
+          type:
+          - string
+          - 'null'
+          enum:
+          - native
+          - flutter
+          - react-native
+          - unity
+          - kmp
+          - null
+          example: flutter
+        sdk_version:
+          description: The version of the detected SDK. Null if unknown.
+          type:
+          - string
+          - 'null'
+          example: 8.1.0
+      additionalProperties: true
     AirbridgeIntegration:
       type: object
       description: An integration of a project with Airbridge.
@@ -10092,6 +11462,13 @@ components:
             they are not sent. A token and an app key for at least one environment
             are required.
           format: password
+    AlwaysActiveIntegrationStatusInput:
+      type: string
+      description: 'The status of an integration that cannot be disabled: `active`
+        is the only one that can be written. Delete the integration to stop it.'
+      enum:
+      - active
+      example: active
     AmazonApp:
       type: object
       required:
@@ -10524,6 +11901,130 @@ components:
         app_store:
           $ref: '#/components/schemas/AppStoreAppCreateAppStore'
       additionalProperties: false
+    AppleSearchAdsIntegration:
+      type: object
+      description: An integration of a project with Apple Search Ads.
+      required:
+      - object
+      - id
+      - project_id
+      - status
+      - created_at
+      - vendor
+      - settings
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - integration
+          type: string
+        id:
+          description: The ID of the integration
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: intgr1a2b3c4d5e
+        project_id:
+          description: ID of the project to which the integration belongs
+          type: string
+          example: proj1ab2c3d4
+        status:
+          $ref: '#/components/schemas/ConnectedIntegrationStatus'
+        created_at:
+          description: The date when the integration was created in ms since epoch
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1658399423658
+        vendor:
+          description: The vendor the integration sends events to.
+          type: string
+          enum:
+          - apple_search_ads
+          example: apple_search_ads
+        settings:
+          $ref: '#/components/schemas/AppleSearchAdsIntegrationSettings'
+      additionalProperties: false
+    AppleSearchAdsIntegrationSettings:
+      description: 'The settings of an integration with Apple Search Ads. RevenueCat
+        sends it no events: it reads from Apple which campaign an install came from.
+        With no settings and no connection it records the IDs of the campaign, the
+        ad group and the keyword. To also record their names, a person connects it
+        from the dashboard, or a person creates an Apple Search Ads API user, uploads
+        `public_key` to Apple for it and the three IDs Apple gives the user are set.
+        A connected integration does not use the three IDs. Its status cannot be set
+        to `disabled`. It has no setting per event.'
+      type: object
+      additionalProperties: true
+      required:
+      - client_id
+      - key_id
+      - team_id
+      - public_key
+      properties:
+        client_id:
+          type:
+          - string
+          - 'null'
+          description: The client ID Apple gives the Apple Search Ads API user. The
+            names of campaigns are read with it only when `team_id` and `key_id` are
+            set too.
+        key_id:
+          type:
+          - string
+          - 'null'
+          description: The key ID Apple gives the Apple Search Ads API user.
+        team_id:
+          type:
+          - string
+          - 'null'
+          description: The team ID Apple gives the Apple Search Ads API user.
+        public_key:
+          type:
+          - string
+          - 'null'
+          description: The public key to upload to Apple for the Apple Search Ads
+            API user, in PEM format. Apple then gives the user the client ID, the
+            team ID and the key ID to set here. RevenueCat keeps the private key and
+            signs its requests to Apple with it. It is the same for every project
+            of the owner of this one.
+          example: '-----BEGIN PUBLIC KEY-----\nMFkwEwYH…\n-----END PUBLIC KEY-----'
+    AppleSearchAdsIntegrationSettingsInput:
+      description: 'The settings of an integration with Apple Search Ads that can
+        be written. RevenueCat sends it no events: it reads from Apple which campaign
+        an install came from. With no settings and no connection it records the IDs
+        of the campaign, the ad group and the keyword. To also record their names,
+        a person connects it from the dashboard, or a person creates an Apple Search
+        Ads API user, uploads `public_key` to Apple for it and the three IDs Apple
+        gives the user are set. A connected integration does not use the three IDs.
+        Its status cannot be set to `disabled`. On update, a setting that is not sent
+        keeps its value, and a secret sent as `null` is cleared. It has no setting
+        per event.'
+      type: object
+      additionalProperties: false
+      properties:
+        client_id:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The client ID Apple gives the Apple Search Ads API user. The
+            names of campaigns are read with it only when `team_id` and `key_id` are
+            set too.
+        key_id:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The key ID Apple gives the Apple Search Ads API user.
+        team_id:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The team ID Apple gives the Apple Search Ads API user.
     ApplyProductStoreStatePlanRequest:
       type: object
       additionalProperties: false
@@ -11531,6 +13032,7 @@ components:
       - object
       - targeting_rules
       - experiments
+      - messages
       properties:
         object:
           type: string
@@ -11547,6 +13049,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AudienceExperimentReference'
+        messages:
+          description: Messages whose triggers target this Audience
+          type: array
+          items:
+            $ref: '#/components/schemas/AudienceUsedByMessagesItem'
     AuditLog:
       type: object
       required:
@@ -11862,7 +13369,9 @@ components:
           type: boolean
           description: Whether `sandbox_api_key` is set.
         instance:
-          type: string
+          type:
+          - string
+          - 'null'
           enum:
           - AU-01
           - EU-01
@@ -11878,8 +13387,9 @@ components:
           - US-07
           - US-08
           - US-10
+          - null
           description: The Braze instance of the workspace, which decides the REST
-            endpoint events are sent to.
+            endpoint events are sent to. An active integration needs it.
         revenue_reporting_mode:
           type:
           - string
@@ -11932,7 +13442,9 @@ components:
         events:
           $ref: '#/components/schemas/BrazeIntegrationSettingsInputEvents'
         instance:
-          type: string
+          type:
+          - string
+          - 'null'
           enum:
           - AU-01
           - EU-01
@@ -11948,8 +13460,9 @@ components:
           - US-07
           - US-08
           - US-10
+          - null
           description: The Braze instance of the workspace, which decides the REST
-            endpoint events are sent to. `"US-01"` on create unless sent.
+            endpoint events are sent to. An active integration needs it.
         revenue_reporting_mode:
           type:
           - string
@@ -12807,6 +14320,21 @@ components:
           description: The passcode sandbox events are sent with. Without it they
             are not sent.
           format: password
+    ConnectedIntegrationStatus:
+      type: string
+      description: 'The status of an integration that a person connects to the vendor
+        from the RevenueCat dashboard, by authorizing RevenueCat in the account of
+        the vendor. That cannot be done through the API. `active` and `disabled` are
+        as for any integration. The others are only read: an integration that is not
+        disabled reads `not_connected` while nobody has connected it and the vendor
+        needs it, and `connection_revoked` when the authorization was withdrawn or
+        stopped working: a person has to connect it again.'
+      enum:
+      - active
+      - disabled
+      - not_connected
+      - connection_revoked
+      example: active
     Country:
       type:
       - string
@@ -13098,6 +14626,23 @@ components:
           uniqueItems: true
         settings:
           $ref: '#/components/schemas/AdjustIntegrationSettingsInput'
+    CreateAdmobIntegrationRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - vendor
+      - settings
+      properties:
+        vendor:
+          description: The vendor of the integration. It cannot be changed afterwards.
+          type: string
+          enum:
+          - admob
+          example: admob
+        status:
+          $ref: '#/components/schemas/AlwaysActiveIntegrationStatusInput'
+        settings:
+          $ref: '#/components/schemas/AdmobIntegrationSettingsInput'
     CreateAirbridgeIntegrationRequest:
       type: object
       additionalProperties: false
@@ -13200,6 +14745,23 @@ components:
           maxLength: 255
           description: The ID of the subscription group (optional)
       additionalProperties: false
+    CreateAppleSearchAdsIntegrationRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - vendor
+      - settings
+      properties:
+        vendor:
+          description: The vendor of the integration. It cannot be changed afterwards.
+          type: string
+          enum:
+          - apple_search_ads
+          example: apple_search_ads
+        status:
+          $ref: '#/components/schemas/AlwaysActiveIntegrationStatusInput'
+        settings:
+          $ref: '#/components/schemas/AppleSearchAdsIntegrationSettingsInput'
     CreateAppsflyerIntegrationRequest:
       type: object
       additionalProperties: false
@@ -13559,6 +15121,41 @@ components:
           - com.acme.product1
           - com.acme.product2
       additionalProperties: false
+    CreateEntitlementAdRewardRequest:
+      type: object
+      required:
+      - mediator
+      - ad_unit_id
+      - entitlement_id
+      - duration_seconds
+      properties:
+        mediator:
+          description: The ad mediation platform of the ad unit.
+          type: string
+          enum:
+          - admob
+          example: admob
+        ad_unit_id:
+          description: The ID of a rewarded or rewarded interstitial ad unit synced
+            to the project. Use the `id` of an ad unit from the list ad units endpoint.
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: ca-app-pub-8649245336116767/5339382773
+        entitlement_id:
+          description: The ID or lookup key of an entitlement of the project.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: entla1b2c3d4
+        duration_seconds:
+          description: How long the customer has access to the entitlement, in seconds.
+            At least 30 minutes.
+          type: integer
+          minimum: 1800
+          maximum: 2147483647
+          example: 3600
+      additionalProperties: false
     CreateEntitlementRequest:
       type: object
       required:
@@ -13872,12 +15469,31 @@ components:
           minLength: 1
           maxLength: 6990508
           example: AAEAAAALAIAAAwAwT1MvMg8SBfAAAAC8AAAAYGNtYXAaVsyKAAABHA
+    CreateGoogleTagManagerIntegrationRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - vendor
+      - settings
+      properties:
+        vendor:
+          description: The vendor of the integration. It cannot be changed afterwards.
+          type: string
+          enum:
+          - google_tag_manager
+          example: google_tag_manager
+        status:
+          $ref: '#/components/schemas/IntegrationStatusInput'
+        settings:
+          $ref: '#/components/schemas/GoogleTagManagerIntegrationSettingsInput'
     CreateIntegrationRequest:
       oneOf:
       - $ref: '#/components/schemas/CreateAdjustIntegrationRequest'
+      - $ref: '#/components/schemas/CreateAdmobIntegrationRequest'
       - $ref: '#/components/schemas/CreateAirbridgeIntegrationRequest'
       - $ref: '#/components/schemas/CreateAirshipIntegrationRequest'
       - $ref: '#/components/schemas/CreateAmplitudeIntegrationRequest'
+      - $ref: '#/components/schemas/CreateAppleSearchAdsIntegrationRequest'
       - $ref: '#/components/schemas/CreateAppsflyerIntegrationRequest'
       - $ref: '#/components/schemas/CreateAppstackIntegrationRequest'
       - $ref: '#/components/schemas/CreateAsaptyIntegrationRequest'
@@ -13887,6 +15503,8 @@ components:
       - $ref: '#/components/schemas/CreateCustomerioIntegrationRequest'
       - $ref: '#/components/schemas/CreateDiscordIntegrationRequest'
       - $ref: '#/components/schemas/CreateFirebaseIntegrationRequest'
+      - $ref: '#/components/schemas/CreateGoogleTagManagerIntegrationRequest'
+      - $ref: '#/components/schemas/CreateIntercomIntegrationRequest'
       - $ref: '#/components/schemas/CreateIterableIntegrationRequest'
       - $ref: '#/components/schemas/CreateKochavaIntegrationRequest'
       - $ref: '#/components/schemas/CreateMetaIntegrationRequest'
@@ -13907,9 +15525,11 @@ components:
         propertyName: vendor
         mapping:
           adjust: '#/components/schemas/CreateAdjustIntegrationRequest'
+          admob: '#/components/schemas/CreateAdmobIntegrationRequest'
           airbridge: '#/components/schemas/CreateAirbridgeIntegrationRequest'
           airship: '#/components/schemas/CreateAirshipIntegrationRequest'
           amplitude: '#/components/schemas/CreateAmplitudeIntegrationRequest'
+          apple_search_ads: '#/components/schemas/CreateAppleSearchAdsIntegrationRequest'
           appsflyer: '#/components/schemas/CreateAppsflyerIntegrationRequest'
           appstack: '#/components/schemas/CreateAppstackIntegrationRequest'
           asapty: '#/components/schemas/CreateAsaptyIntegrationRequest'
@@ -13919,6 +15539,8 @@ components:
           customerio: '#/components/schemas/CreateCustomerioIntegrationRequest'
           discord: '#/components/schemas/CreateDiscordIntegrationRequest'
           firebase: '#/components/schemas/CreateFirebaseIntegrationRequest'
+          google_tag_manager: '#/components/schemas/CreateGoogleTagManagerIntegrationRequest'
+          intercom: '#/components/schemas/CreateIntercomIntegrationRequest'
           iterable: '#/components/schemas/CreateIterableIntegrationRequest'
           kochava: '#/components/schemas/CreateKochavaIntegrationRequest'
           meta: '#/components/schemas/CreateMetaIntegrationRequest'
@@ -13935,6 +15557,23 @@ components:
           telemetrydeck: '#/components/schemas/CreateTelemetrydeckIntegrationRequest'
           tenjin: '#/components/schemas/CreateTenjinIntegrationRequest'
           webhooks: '#/components/schemas/CreateWebhooksIntegrationRequest'
+    CreateIntercomIntegrationRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - vendor
+      - settings
+      properties:
+        vendor:
+          description: The vendor of the integration. It cannot be changed afterwards.
+          type: string
+          enum:
+          - intercom
+          example: intercom
+        status:
+          $ref: '#/components/schemas/IntegrationStatusInput'
+        settings:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInput'
     CreateIterableIntegrationRequest:
       type: object
       additionalProperties: false
@@ -14013,7 +15652,9 @@ components:
           maxLength: 1500
           example: Rule 1
         offering_id:
-          description: The ID of the offering served when the Targeting rule matches
+          description: The ID of the offering served when the Targeting rule matches.
+            An active rule can't start using an offering, here or in `placements`,
+            that has no product in any of its packages.
           type: string
           minLength: 1
           maxLength: 255
@@ -14495,6 +16136,41 @@ components:
           - string
           - 'null'
       additionalProperties: false
+    CreateVirtualCurrencyAdRewardRequest:
+      type: object
+      required:
+      - mediator
+      - ad_unit_id
+      - virtual_currency_code
+      - amount
+      properties:
+        mediator:
+          description: The ad mediation platform of the ad unit.
+          type: string
+          enum:
+          - admob
+          example: admob
+        ad_unit_id:
+          description: The ID of a rewarded or rewarded interstitial ad unit synced
+            to the project. Use the `id` of an ad unit from the list ad units endpoint.
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: ca-app-pub-8649245336116767/5339382773
+        virtual_currency_code:
+          description: The code of an in-app currency (virtual currency) of the project.
+          type: string
+          minLength: 1
+          maxLength: 10
+          example: GEMS
+        amount:
+          description: The amount of the in-app currency (virtual currency) granted
+            per ad view.
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          example: 10
+      additionalProperties: false
     CreateVirtualCurrencyRequest:
       type: object
       required:
@@ -14933,6 +16609,155 @@ components:
           allOf:
           - $ref: '#/components/schemas/ListCustomerAttributes'
       additionalProperties: false
+    CustomerAdRewardGrant:
+      type: object
+      description: An entitlement the customer was granted for watching a rewarded
+        ad.
+      required:
+      - object
+      - id
+      - entitlement_id
+      - entitlement_lookup_key
+      - granted_at
+      - expires_at
+      - mediator
+      - ad_unit_id
+      - ad_unit_display_name
+      - client_transaction_id
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - customer.ad_reward_grant
+          example: customer.ad_reward_grant
+        id:
+          description: The ID of the ad reward grant.
+          type: string
+          example: 0f8e6c1a-2b3d-4e5f-8a9b-0c1d2e3f4a5b
+        entitlement_id:
+          description: The ID of the entitlement the customer was granted. Null if
+            the entitlement was deleted.
+          type:
+          - string
+          - 'null'
+          example: entla1b2c3d4
+        entitlement_lookup_key:
+          description: The lookup key of the entitlement the customer was granted.
+          type: string
+          example: pro
+        granted_at:
+          description: The date when the entitlement was granted in ms since epoch.
+          type: integer
+          format: int64
+          example: 1795248000000
+        expires_at:
+          description: The date when the granted entitlement expires in ms since epoch.
+          type: integer
+          format: int64
+          example: 1795251600000
+        mediator:
+          description: The ad mediation platform that served the rewarded ad.
+          type: string
+          enum:
+          - admob
+          example: admob
+        ad_unit_id:
+          description: The ID of the ad unit in the mediation platform. For AdMob,
+            this is the full ad unit ID.
+          type: string
+          example: ca-app-pub-8649245336116767/5339382773
+        ad_unit_display_name:
+          description: The name of the ad unit in the mediation platform, if known.
+          type:
+          - string
+          - 'null'
+          example: Rewarded Home
+        client_transaction_id:
+          description: The ID of the rewarded ad transaction, sent by the RevenueCat
+            SDK.
+          type: string
+          example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+      additionalProperties: true
+    CustomerAdStats:
+      type: object
+      description: The customer's lifetime ad totals from production ads. Sandbox
+        activity is not included.
+      required:
+      - object
+      - impressions_count
+      - clicks_count
+      - revenue_in_usd
+      - first_impression_at
+      - last_impression_at
+      - fill_rate
+      - ctr
+      - rpm_in_usd
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - customer.ad_stats
+          example: customer.ad_stats
+        impressions_count:
+          description: The number of ads shown to the customer.
+          type: integer
+          format: int64
+          example: 120
+        clicks_count:
+          description: The number of ads the customer clicked.
+          type: integer
+          format: int64
+          example: 4
+        revenue_in_usd:
+          description: The ad revenue earned from the customer in USD.
+          type: number
+          format: double
+          example: 1.234567
+        first_impression_at:
+          description: The date of the customer's first ad impression in ms since
+            epoch. Null if the customer has never been shown an ad.
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1793000000000
+        last_impression_at:
+          description: The date of the customer's last ad impression in ms since epoch.
+            Null if the customer has never been shown an ad.
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1795248000000
+        fill_rate:
+          description: The percentage of ad requests that loaded an ad, from 0 to
+            100. Null if the customer has no ad activity.
+          type:
+          - number
+          - 'null'
+          format: double
+          example: 92.5
+        ctr:
+          description: The click-through rate, the percentage of impressions that
+            were clicked, from 0 to 100. Null if the customer has no ad activity.
+          type:
+          - number
+          - 'null'
+          format: double
+          example: 3.33
+        rpm_in_usd:
+          description: The ad revenue per 1000 impressions in USD. Null if the customer
+            has no ad activity.
+          type:
+          - number
+          - 'null'
+          format: double
+          example: 10.29
+      additionalProperties: true
     CustomerAlias:
       type: object
       required:
@@ -16012,6 +17837,61 @@ components:
           format: int64
           example: 1658399423658
       additionalProperties: false
+    CustomerEvent:
+      type: object
+      required:
+      - object
+      - id
+      - type
+      - body
+      - created_at
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - customer.event
+          type: string
+        id:
+          description: The identifier of the event.
+          type: string
+          maxLength: 1500
+          example: 2e4ff4cd-27e5-4632-a236-5963c22f36b9
+        app_id:
+          description: The ID of the app associated with the event.
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+          example: app1a2b3c4
+        type:
+          description: The type of event.
+          type: string
+          example: PURCHASES_INITIAL_PURCHASE
+        body:
+          description: Event payload. Fields vary by event type.
+          type: object
+          additionalProperties: true
+          example:
+            app_user_id: customer_123
+            environment: PRODUCTION
+            event_timestamp_ms: 1658399423658
+            product_id: premium_monthly
+            store: APP_STORE
+        created_at:
+          description: The creation date of the event in RevenueCat.
+          type: integer
+          format: int64
+          example: 1658399423658
+        occurred_at:
+          description: The date when the event occurred, sourced from event_timestamp_ms
+            when available.
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1658399423658
+      additionalProperties: false
     CustomerioIntegration:
       type: object
       description: An integration of a project with Customer.io.
@@ -16728,6 +18608,66 @@ components:
         products:
           $ref: '#/components/schemas/EntitlementProducts'
       additionalProperties: false
+    EntitlementAdReward:
+      type: object
+      required:
+      - object
+      - id
+      - mediator
+      - ad_unit_id
+      - entitlement_id
+      - duration_seconds
+      - created_at
+      - updated_at
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - entitlement_ad_reward
+          example: entitlement_ad_reward
+        id:
+          description: The ID of the ad reward.
+          type: string
+          example: adrwent3f9a1c2e7b4d8f60
+        mediator:
+          description: The ad mediation platform of the ad unit.
+          type: string
+          enum:
+          - admob
+          example: admob
+        ad_unit_id:
+          description: The ID of the ad unit in the mediation platform. For AdMob,
+            this is the full ad unit ID.
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: ca-app-pub-8649245336116767/5339382773
+        entitlement_id:
+          description: The ID of the entitlement a customer gets temporary access
+            to for watching the ad.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: entla1b2c3d4
+        duration_seconds:
+          description: How long the customer has access to the entitlement, in seconds.
+          type: integer
+          minimum: 1800
+          maximum: 2147483647
+          example: 3600
+        created_at:
+          description: The date the ad reward was created at in ms since epoch.
+          type: integer
+          format: int64
+          example: 1763300000000
+        updated_at:
+          description: The date the ad reward was last updated at in ms since epoch.
+          type: integer
+          format: int64
+          example: 1763300000000
+      additionalProperties: true
     Environment:
       type: string
       description: The store environment
@@ -18982,6 +20922,101 @@ components:
           type: string
           example: rc-1a2b3c4
       additionalProperties: true
+    GoogleTagManagerIntegration:
+      type: object
+      description: An integration of a project with Google Tag Manager.
+      required:
+      - object
+      - id
+      - project_id
+      - status
+      - created_at
+      - vendor
+      - settings
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - integration
+          type: string
+        id:
+          description: The ID of the integration
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: intgr1a2b3c4d5e
+        project_id:
+          description: ID of the project to which the integration belongs
+          type: string
+          example: proj1ab2c3d4
+        status:
+          $ref: '#/components/schemas/IntegrationStatus'
+        created_at:
+          description: The date when the integration was created in ms since epoch
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1658399423658
+        vendor:
+          description: The vendor the integration sends events to.
+          type: string
+          enum:
+          - google_tag_manager
+          example: google_tag_manager
+        settings:
+          $ref: '#/components/schemas/GoogleTagManagerIntegrationSettings'
+      additionalProperties: false
+    GoogleTagManagerIntegrationSettings:
+      description: The settings of an integration with Google Tag Manager. RevenueCat
+        sends it no events. Web funnels load the container of their environment in
+        the browser of the visitor, and push the funnel events to its data layer.
+        An active integration needs the container ID of at least one environment.
+        A disabled one loads no container. It has no setting per event.
+      type: object
+      additionalProperties: true
+      required:
+      - container_id
+      - sandbox_container_id
+      properties:
+        container_id:
+          type:
+          - string
+          - 'null'
+          description: The ID of the Google Tag Manager container that web funnels
+            load for production visitors, such as `GTM-ABC1234`.
+        sandbox_container_id:
+          type:
+          - string
+          - 'null'
+          description: The ID of the Google Tag Manager container that web funnels
+            load for sandbox visitors, such as `GTM-ABC1234`.
+    GoogleTagManagerIntegrationSettingsInput:
+      description: The settings of an integration with Google Tag Manager that can
+        be written. RevenueCat sends it no events. Web funnels load the container
+        of their environment in the browser of the visitor, and push the funnel events
+        to its data layer. An active integration needs the container ID of at least
+        one environment. A disabled one loads no container. On update, a setting that
+        is not sent keeps its value, and a secret sent as `null` is cleared. It has
+        no setting per event.
+      type: object
+      additionalProperties: false
+      properties:
+        container_id:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The ID of the Google Tag Manager container that web funnels
+            load for production visitors, such as `GTM-ABC1234`.
+        sandbox_container_id:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The ID of the Google Tag Manager container that web funnels
+            load for sandbox visitors, such as `GTM-ABC1234`.
     GrantCustomerEntitlementRequest:
       type: object
       additionalProperties: false
@@ -19032,9 +21067,11 @@ components:
     Integration:
       oneOf:
       - $ref: '#/components/schemas/AdjustIntegration'
+      - $ref: '#/components/schemas/AdmobIntegration'
       - $ref: '#/components/schemas/AirbridgeIntegration'
       - $ref: '#/components/schemas/AirshipIntegration'
       - $ref: '#/components/schemas/AmplitudeIntegration'
+      - $ref: '#/components/schemas/AppleSearchAdsIntegration'
       - $ref: '#/components/schemas/AppsflyerIntegration'
       - $ref: '#/components/schemas/AppstackIntegration'
       - $ref: '#/components/schemas/AsaptyIntegration'
@@ -19044,6 +21081,8 @@ components:
       - $ref: '#/components/schemas/CustomerioIntegration'
       - $ref: '#/components/schemas/DiscordIntegration'
       - $ref: '#/components/schemas/FirebaseIntegration'
+      - $ref: '#/components/schemas/GoogleTagManagerIntegration'
+      - $ref: '#/components/schemas/IntercomIntegration'
       - $ref: '#/components/schemas/IterableIntegration'
       - $ref: '#/components/schemas/KochavaIntegration'
       - $ref: '#/components/schemas/MetaIntegration'
@@ -19064,9 +21103,11 @@ components:
         propertyName: vendor
         mapping:
           adjust: '#/components/schemas/AdjustIntegration'
+          admob: '#/components/schemas/AdmobIntegration'
           airbridge: '#/components/schemas/AirbridgeIntegration'
           airship: '#/components/schemas/AirshipIntegration'
           amplitude: '#/components/schemas/AmplitudeIntegration'
+          apple_search_ads: '#/components/schemas/AppleSearchAdsIntegration'
           appsflyer: '#/components/schemas/AppsflyerIntegration'
           appstack: '#/components/schemas/AppstackIntegration'
           asapty: '#/components/schemas/AsaptyIntegration'
@@ -19076,6 +21117,8 @@ components:
           customerio: '#/components/schemas/CustomerioIntegration'
           discord: '#/components/schemas/DiscordIntegration'
           firebase: '#/components/schemas/FirebaseIntegration'
+          google_tag_manager: '#/components/schemas/GoogleTagManagerIntegration'
+          intercom: '#/components/schemas/IntercomIntegration'
           iterable: '#/components/schemas/IterableIntegration'
           kochava: '#/components/schemas/KochavaIntegration'
           meta: '#/components/schemas/MetaIntegration'
@@ -19348,9 +21391,11 @@ components:
       description: The identifier of an integration vendor.
       enum:
       - adjust
+      - admob
       - airbridge
       - airship
       - amplitude
+      - apple_search_ads
       - appsflyer
       - appstack
       - asapty
@@ -19360,6 +21405,8 @@ components:
       - customerio
       - discord
       - firebase
+      - google_tag_manager
+      - intercom
       - iterable
       - kochava
       - meta
@@ -19377,6 +21424,88 @@ components:
       - tenjin
       - webhooks
       example: adjust
+    IntercomIntegration:
+      type: object
+      description: An integration of a project with Intercom.
+      required:
+      - object
+      - id
+      - project_id
+      - status
+      - created_at
+      - vendor
+      - settings
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - integration
+          type: string
+        id:
+          description: The ID of the integration
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: intgr1a2b3c4d5e
+        project_id:
+          description: ID of the project to which the integration belongs
+          type: string
+          example: proj1ab2c3d4
+        status:
+          $ref: '#/components/schemas/ConnectedIntegrationStatus'
+        created_at:
+          description: The date when the integration was created in ms since epoch
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1658399423658
+        vendor:
+          description: The vendor the integration sends events to.
+          type: string
+          enum:
+          - intercom
+          example: intercom
+        settings:
+          $ref: '#/components/schemas/IntercomIntegrationSettings'
+      additionalProperties: false
+    IntercomIntegrationSettings:
+      description: 'The settings of an integration with Intercom. Only events that
+        have a price are sent, and only once a person has connected the integration
+        from the dashboard: until then nothing is sent, and an integration that is
+        not disabled reads `not_connected`. A sandbox event is sent only with `sandbox_enabled`.
+        Every event the vendor can send is under `events`, whether it is on or off.'
+      type: object
+      additionalProperties: true
+      required:
+      - events
+      - sandbox_enabled
+      properties:
+        events:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEvents'
+        sandbox_enabled:
+          type: boolean
+          description: Whether sandbox events are sent too.
+    IntercomIntegrationSettingsInput:
+      description: 'The settings of an integration with Intercom that can be written.
+        Only events that have a price are sent, and only once a person has connected
+        the integration from the dashboard: until then nothing is sent, and an integration
+        that is not disabled reads `not_connected`. A sandbox event is sent only with
+        `sandbox_enabled`. On update, a setting that is not sent keeps its value,
+        and a secret sent as `null` is cleared. Under `events`, an enabled event needs
+        a name. On create an event that is not sent is off, and one that is sent is
+        enabled unless it says otherwise. On update an event that is not sent keeps
+        its value, and so does each attribute that is not sent.'
+      type: object
+      additionalProperties: false
+      properties:
+        events:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEvents'
+        sandbox_enabled:
+          type: boolean
+          description: Whether sandbox events are sent too. `false` on create unless
+            sent.
     Invoice:
       type: object
       required:
@@ -19829,6 +21958,140 @@ components:
             commission, or net of the commission and taxes. When not set: gross, or
             net of the store commission if the integration has the older report-proceeds
             option on.'
+    ListAdIntegrationWarnings:
+      type: object
+      required:
+      - items
+      - next_page
+      - object
+      - url
+      title: AdIntegrationWarningList
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+          example: list
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/AdIntegrationWarning'
+          type: array
+        next_page:
+          description: URL to access the next page of the project's Ads integration
+            warnings. If not present / null, there is no next page
+          type:
+          - string
+          - 'null'
+          example: null
+        url:
+          description: The URL where this list can be accessed.
+          maxLength: 5000
+          type: string
+          example: /v2/projects/proj1ab2c3d4/ads/integration_warnings
+      additionalProperties: true
+    ListAdSandboxEvents:
+      type: object
+      required:
+      - items
+      - next_page
+      - object
+      - url
+      title: AdSandboxEventList
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+          example: list
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/AdSandboxEvent'
+          type: array
+        next_page:
+          description: URL to access the next page of the project's Ads sandbox events.
+            Always null, since only the most recent events are returned.
+          type:
+          - string
+          - 'null'
+          example: null
+        url:
+          description: The URL where this list can be accessed.
+          maxLength: 5000
+          type: string
+          example: /v2/projects/proj1ab2c3d4/ads/sandbox_events
+      additionalProperties: true
+    ListAdUnits:
+      type: object
+      required:
+      - object
+      - items
+      - url
+      - next_page
+      title: ListAdUnits
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/AdUnit'
+          type: array
+        url:
+          description: The URL where this list can be accessed.
+          type: string
+          maxLength: 5000
+          example: /v2/projects/proj1ab2c3d4/ads/ad_units
+        next_page:
+          description: URL to access the next page of the project's ad units. If null,
+            there is no next page.
+          type:
+          - string
+          - 'null'
+          example: /v2/projects/proj1ab2c3d4/ads/ad_units?starting_after=ca-app-pub-8649245336116767%2F5339382773&limit=20
+    ListAdsOnboarding:
+      type: object
+      required:
+      - items
+      - next_page
+      - object
+      - url
+      title: AdsOnboardingAppList
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+          example: list
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/AdsOnboardingApp'
+          type: array
+        next_page:
+          description: URL to access the next page of the project's apps. Always null,
+            since every app is returned.
+          type:
+          - string
+          - 'null'
+          example: null
+        url:
+          description: The URL where this list can be accessed.
+          maxLength: 5000
+          type: string
+          example: /v2/projects/proj1ab2c3d4/ads/onboarding
+      additionalProperties: true
     ListApps:
       type: object
       required:
@@ -20019,6 +22282,40 @@ components:
           type: string
           example: /v2/projects/proj1ab2c3d4/customers/19b8de26-77c1-49f1-aa18-019a391603e2/active_entitlements
       additionalProperties: false
+    ListCustomerAdRewardGrants:
+      type: object
+      required:
+      - items
+      - next_page
+      - object
+      - url
+      title: CustomerAdRewardGrantList
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+          example: list
+        items:
+          description: Details about each ad reward grant.
+          items:
+            $ref: '#/components/schemas/CustomerAdRewardGrant'
+          type: array
+        next_page:
+          description: URL to access the next page of the customer's ad reward grants.
+            Always null, since only the most recent grants are returned.
+          type:
+          - string
+          - 'null'
+          example: null
+        url:
+          description: The URL where this list can be accessed.
+          maxLength: 5000
+          type: string
+          example: /v2/projects/proj1ab2c3d4/customers/19b8de26-77c1-49f1-aa18-019a391603e2/ads/reward_grants
+      additionalProperties: true
     ListCustomerAliases:
       type: object
       required:
@@ -20084,6 +22381,39 @@ components:
           maxLength: 5000
           type: string
           example: /v2/projects/proj1ab2c3d4/customers/19b8de26-77c1-49f1-aa18-019a391603e2/attributes
+      additionalProperties: false
+    ListCustomerEvents:
+      type: object
+      required:
+      - items
+      - next_page
+      - object
+      - url
+      title: CustomerEventsList
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+        items:
+          description: Details about each event.
+          items:
+            $ref: '#/components/schemas/CustomerEvent'
+          type: array
+        next_page:
+          description: URL to access the next page of customer events. If not present
+            / null, there is no next page.
+          type:
+          - string
+          - 'null'
+          example: /v2/projects/proj1ab2c3d4/customers/19b8de26-77c1-49f1-aa18-019a391603e2/events?starting_after=2e4ff4cd-27e5-4632-a236-5963c22f36b9&limit=20
+        url:
+          description: The URL where this list can be accessed.
+          maxLength: 5000
+          type: string
+          example: /v2/projects/proj1ab2c3d4/customers/19b8de26-77c1-49f1-aa18-019a391603e2/events
       additionalProperties: false
     ListCustomerInvoices:
       type: object
@@ -20219,6 +22549,40 @@ components:
           type: string
           example: /v2/projects/proj1ab2c3d4/discounts
       additionalProperties: false
+    ListEntitlementAdRewards:
+      type: object
+      required:
+      - items
+      - next_page
+      - object
+      - url
+      title: EntitlementAdRewardList
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+          example: list
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/EntitlementAdReward'
+          type: array
+        next_page:
+          description: URL to access the next page of the project's entitlement ad
+            rewards. If not present / null, there is no next page
+          type:
+          - string
+          - 'null'
+          example: /v2/projects/proj1ab2c3d4/ads/entitlement_rewards?starting_after=adrwent3f9a1c2e7b4d8f60&limit=20
+        url:
+          description: The URL where this list can be accessed.
+          maxLength: 5000
+          type: string
+          example: /v2/projects/proj1ab2c3d4/ads/entitlement_rewards
+      additionalProperties: true
     ListEntitlements:
       type: object
       required:
@@ -20949,6 +23313,40 @@ components:
           type: string
           example: /v2/projects/proj1ab2c3d4/customers/19b8de26-77c1-49f1-aa18-019a391603e2/virtual_currencies
       additionalProperties: false
+    ListVirtualCurrencyAdRewards:
+      type: object
+      required:
+      - items
+      - next_page
+      - object
+      - url
+      title: VirtualCurrencyAdRewardList
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+          example: list
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/VirtualCurrencyAdReward'
+          type: array
+        next_page:
+          description: URL to access the next page of the project's virtual currency
+            ad rewards. If not present / null, there is no next page
+          type:
+          - string
+          - 'null'
+          example: /v2/projects/proj1ab2c3d4/ads/virtual_currency_rewards?starting_after=adrwvc3f9a1c2e7b4d8f60&limit=20
+        url:
+          description: The URL where this list can be accessed.
+          maxLength: 5000
+          type: string
+          example: /v2/projects/proj1ab2c3d4/ads/virtual_currency_rewards
+      additionalProperties: true
     ListWebhookIntegrations:
       required:
       - items
@@ -29292,6 +31690,23 @@ components:
           uniqueItems: true
         settings:
           $ref: '#/components/schemas/AdjustIntegrationSettingsInput'
+    UpdateAdmobIntegrationRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - vendor
+      properties:
+        vendor:
+          description: The vendor of the integration, which says how to read `settings`.
+            It has to be the one the integration was created with.
+          type: string
+          enum:
+          - admob
+          example: admob
+        status:
+          $ref: '#/components/schemas/AlwaysActiveIntegrationStatusInput'
+        settings:
+          $ref: '#/components/schemas/AdmobIntegrationSettingsInput'
     UpdateAirbridgeIntegrationRequest:
       type: object
       additionalProperties: false
@@ -29385,6 +31800,23 @@ components:
         paddle:
           $ref: '#/components/schemas/UpdateAppRequestPaddle'
       additionalProperties: false
+    UpdateAppleSearchAdsIntegrationRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - vendor
+      properties:
+        vendor:
+          description: The vendor of the integration, which says how to read `settings`.
+            It has to be the one the integration was created with.
+          type: string
+          enum:
+          - apple_search_ads
+          example: apple_search_ads
+        status:
+          $ref: '#/components/schemas/AlwaysActiveIntegrationStatusInput'
+        settings:
+          $ref: '#/components/schemas/AppleSearchAdsIntegrationSettingsInput'
     UpdateAppsflyerIntegrationRequest:
       type: object
       additionalProperties: false
@@ -29580,6 +32012,26 @@ components:
           example:
           - com.acme.product1
           - com.acme.product2
+      additionalProperties: false
+    UpdateEntitlementAdRewardRequest:
+      type: object
+      required:
+      - entitlement_id
+      - duration_seconds
+      properties:
+        entitlement_id:
+          description: The ID or lookup key of an entitlement of the project.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: entla1b2c3d4
+        duration_seconds:
+          description: How long the customer has access to the entitlement, in seconds.
+            At least 30 minutes.
+          type: integer
+          minimum: 1800
+          maximum: 2147483647
+          example: 3600
       additionalProperties: false
     UpdateEntitlementRequest:
       type: object
@@ -29878,12 +32330,31 @@ components:
           maxItems: 1000
           uniqueItems: true
           example: []
+    UpdateGoogleTagManagerIntegrationRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - vendor
+      properties:
+        vendor:
+          description: The vendor of the integration, which says how to read `settings`.
+            It has to be the one the integration was created with.
+          type: string
+          enum:
+          - google_tag_manager
+          example: google_tag_manager
+        status:
+          $ref: '#/components/schemas/IntegrationStatusInput'
+        settings:
+          $ref: '#/components/schemas/GoogleTagManagerIntegrationSettingsInput'
     UpdateIntegrationRequest:
       oneOf:
       - $ref: '#/components/schemas/UpdateAdjustIntegrationRequest'
+      - $ref: '#/components/schemas/UpdateAdmobIntegrationRequest'
       - $ref: '#/components/schemas/UpdateAirbridgeIntegrationRequest'
       - $ref: '#/components/schemas/UpdateAirshipIntegrationRequest'
       - $ref: '#/components/schemas/UpdateAmplitudeIntegrationRequest'
+      - $ref: '#/components/schemas/UpdateAppleSearchAdsIntegrationRequest'
       - $ref: '#/components/schemas/UpdateAppsflyerIntegrationRequest'
       - $ref: '#/components/schemas/UpdateAppstackIntegrationRequest'
       - $ref: '#/components/schemas/UpdateAsaptyIntegrationRequest'
@@ -29893,6 +32364,8 @@ components:
       - $ref: '#/components/schemas/UpdateCustomerioIntegrationRequest'
       - $ref: '#/components/schemas/UpdateDiscordIntegrationRequest'
       - $ref: '#/components/schemas/UpdateFirebaseIntegrationRequest'
+      - $ref: '#/components/schemas/UpdateGoogleTagManagerIntegrationRequest'
+      - $ref: '#/components/schemas/UpdateIntercomIntegrationRequest'
       - $ref: '#/components/schemas/UpdateIterableIntegrationRequest'
       - $ref: '#/components/schemas/UpdateKochavaIntegrationRequest'
       - $ref: '#/components/schemas/UpdateMetaIntegrationRequest'
@@ -29913,9 +32386,11 @@ components:
         propertyName: vendor
         mapping:
           adjust: '#/components/schemas/UpdateAdjustIntegrationRequest'
+          admob: '#/components/schemas/UpdateAdmobIntegrationRequest'
           airbridge: '#/components/schemas/UpdateAirbridgeIntegrationRequest'
           airship: '#/components/schemas/UpdateAirshipIntegrationRequest'
           amplitude: '#/components/schemas/UpdateAmplitudeIntegrationRequest'
+          apple_search_ads: '#/components/schemas/UpdateAppleSearchAdsIntegrationRequest'
           appsflyer: '#/components/schemas/UpdateAppsflyerIntegrationRequest'
           appstack: '#/components/schemas/UpdateAppstackIntegrationRequest'
           asapty: '#/components/schemas/UpdateAsaptyIntegrationRequest'
@@ -29925,6 +32400,8 @@ components:
           customerio: '#/components/schemas/UpdateCustomerioIntegrationRequest'
           discord: '#/components/schemas/UpdateDiscordIntegrationRequest'
           firebase: '#/components/schemas/UpdateFirebaseIntegrationRequest'
+          google_tag_manager: '#/components/schemas/UpdateGoogleTagManagerIntegrationRequest'
+          intercom: '#/components/schemas/UpdateIntercomIntegrationRequest'
           iterable: '#/components/schemas/UpdateIterableIntegrationRequest'
           kochava: '#/components/schemas/UpdateKochavaIntegrationRequest'
           meta: '#/components/schemas/UpdateMetaIntegrationRequest'
@@ -29941,6 +32418,23 @@ components:
           telemetrydeck: '#/components/schemas/UpdateTelemetrydeckIntegrationRequest'
           tenjin: '#/components/schemas/UpdateTenjinIntegrationRequest'
           webhooks: '#/components/schemas/UpdateWebhooksIntegrationRequest'
+    UpdateIntercomIntegrationRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - vendor
+      properties:
+        vendor:
+          description: The vendor of the integration, which says how to read `settings`.
+            It has to be the one the integration was created with.
+          type: string
+          enum:
+          - intercom
+          example: intercom
+        status:
+          $ref: '#/components/schemas/IntegrationStatusInput'
+        settings:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInput'
     UpdateIterableIntegrationRequest:
       type: object
       additionalProperties: false
@@ -30279,7 +32773,9 @@ components:
           maxLength: 1500
           example: Rule 1
         offering_id:
-          description: The ID of the offering served when the Targeting rule matches
+          description: The ID of the offering served when the Targeting rule matches.
+            An active rule can't start using an offering, here or in `placements`,
+            that has no product in any of its packages.
           type: string
           minLength: 1
           maxLength: 255
@@ -30323,7 +32819,7 @@ components:
             show its Flow up to three times in any 24-hour period. Send one limit
             to replace the current one, omit this field to keep it, or send null to
             remove it. If a Dashboard draft changes the limit, publish or discard
-            it before updating this field.'
+            it before updating this field, or set `discard_draft`.'
           type:
           - array
           - 'null'
@@ -30351,6 +32847,16 @@ components:
           maxItems: 50
           items:
             $ref: '#/components/schemas/UpdateTargetingRuleCheckpointsItem'
+        discard_draft:
+          description: 'Only applies to Checkpoint rules. Unpublished changes saved
+            in the Dashboard (drafts aren''t available in this API) can conflict with
+            this update: a draft that changes the audience, Flow, Checkpoints or frequency
+            limit you''re setting to another value. The update then fails with a 409,
+            unless this is true: the Dashboard draft is discarded and the update is
+            applied. A draft that doesn''t conflict is kept.'
+          type: boolean
+          default: false
+          example: true
       additionalProperties: false
     UpdateTelemetrydeckIntegrationRequest:
       type: object
@@ -30401,6 +32907,26 @@ components:
           type:
           - string
           - 'null'
+      additionalProperties: false
+    UpdateVirtualCurrencyAdRewardRequest:
+      type: object
+      required:
+      - virtual_currency_code
+      - amount
+      properties:
+        virtual_currency_code:
+          description: The code of an in-app currency (virtual currency) of the project.
+          type: string
+          minLength: 1
+          maxLength: 10
+          example: GEMS
+        amount:
+          description: The amount of the in-app currency (virtual currency) granted
+            per ad view.
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          example: 10
       additionalProperties: false
     UpdateVirtualCurrencyRequest:
       type: object
@@ -30615,6 +33141,67 @@ components:
           items:
             $ref: '#/components/schemas/VirtualCurrencyProductGrant'
       additionalProperties: false
+    VirtualCurrencyAdReward:
+      type: object
+      required:
+      - object
+      - id
+      - mediator
+      - ad_unit_id
+      - virtual_currency_code
+      - amount
+      - created_at
+      - updated_at
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - virtual_currency_ad_reward
+          example: virtual_currency_ad_reward
+        id:
+          description: The ID of the ad reward.
+          type: string
+          example: adrwvc3f9a1c2e7b4d8f60
+        mediator:
+          description: The ad mediation platform of the ad unit.
+          type: string
+          enum:
+          - admob
+          example: admob
+        ad_unit_id:
+          description: The ID of the ad unit in the mediation platform. For AdMob,
+            this is the full ad unit ID.
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: ca-app-pub-8649245336116767/5339382773
+        virtual_currency_code:
+          description: The code of the in-app currency (virtual currency) a customer
+            gets for watching the ad.
+          type: string
+          minLength: 1
+          maxLength: 10
+          example: GEMS
+        amount:
+          description: The amount of the in-app currency (virtual currency) granted
+            per ad view.
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          example: 10
+        created_at:
+          description: The date the ad reward was created at in ms since epoch.
+          type: integer
+          format: int64
+          example: 1763300000000
+        updated_at:
+          description: The date the ad reward was last updated at in ms since epoch.
+          type: integer
+          format: int64
+          example: 1763300000000
+      additionalProperties: true
     VirtualCurrencyBalance:
       type: object
       title: VirtualCurrencyBalance
@@ -39276,6 +41863,437 @@ components:
         enabled:
           type: boolean
           description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEvents:
+      description: The events this integration can send, each with its own settings.
+      type: object
+      additionalProperties: false
+      properties:
+        initial_purchase_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsInitialPurchaseEvent'
+        trial_started_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsTrialStartedEvent'
+        trial_converted_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsTrialConvertedEvent'
+        trial_cancelled_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsTrialCancelledEvent'
+        renewal_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsRenewalEvent'
+        cancellation_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsCancellationEvent'
+        expiration_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsExpirationEvent'
+        non_renewing_purchase_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsNonRenewingPurchaseEvent'
+        billing_issue_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsBillingIssueEvent'
+        product_change_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsProductChangeEvent'
+        subscription_paused_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsSubscriptionPausedEvent'
+        uncancellation_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsInputEventsUncancellationEvent'
+    IntercomIntegrationSettingsInputEventsInitialPurchaseEvent:
+      description: A first purchase of a subscription that does not start a trial.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEventsTrialStartedEvent:
+      description: A first purchase of a subscription that starts a free trial.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEventsTrialConvertedEvent:
+      description: The renewal that turns a free trial into a paid subscription.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEventsTrialCancelledEvent:
+      description: A cancellation during a free trial.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEventsRenewalEvent:
+      description: A renewal of a paid subscription.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEventsCancellationEvent:
+      description: A cancellation of a paid subscription.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEventsExpirationEvent:
+      description: A subscription that expired.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEventsNonRenewingPurchaseEvent:
+      description: A purchase that does not renew.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEventsBillingIssueEvent:
+      description: A failed attempt to charge the customer.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEventsProductChangeEvent:
+      description: A change of the product of a subscription.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEventsSubscriptionPausedEvent:
+      description: A subscription paused by the customer.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsInputEventsUncancellationEvent:
+      description: A cancelled subscription set to renew again.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          pattern: \S
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEvents:
+      description: The events this integration can send, each with its own settings.
+      type: object
+      additionalProperties: true
+      required:
+      - initial_purchase_event
+      - trial_started_event
+      - trial_converted_event
+      - trial_cancelled_event
+      - renewal_event
+      - cancellation_event
+      - expiration_event
+      - non_renewing_purchase_event
+      - billing_issue_event
+      - product_change_event
+      - subscription_paused_event
+      - uncancellation_event
+      properties:
+        initial_purchase_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsInitialPurchaseEvent'
+        trial_started_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsTrialStartedEvent'
+        trial_converted_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsTrialConvertedEvent'
+        trial_cancelled_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsTrialCancelledEvent'
+        renewal_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsRenewalEvent'
+        cancellation_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsCancellationEvent'
+        expiration_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsExpirationEvent'
+        non_renewing_purchase_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsNonRenewingPurchaseEvent'
+        billing_issue_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsBillingIssueEvent'
+        product_change_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsProductChangeEvent'
+        subscription_paused_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsSubscriptionPausedEvent'
+        uncancellation_event:
+          $ref: '#/components/schemas/IntercomIntegrationSettingsEventsUncancellationEvent'
+    IntercomIntegrationSettingsEventsInitialPurchaseEvent:
+      description: A first purchase of a subscription that does not start a trial.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEventsTrialStartedEvent:
+      description: A first purchase of a subscription that starts a free trial.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEventsTrialConvertedEvent:
+      description: The renewal that turns a free trial into a paid subscription.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEventsTrialCancelledEvent:
+      description: A cancellation during a free trial.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEventsRenewalEvent:
+      description: A renewal of a paid subscription.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEventsCancellationEvent:
+      description: A cancellation of a paid subscription.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEventsExpirationEvent:
+      description: A subscription that expired.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEventsNonRenewingPurchaseEvent:
+      description: A purchase that does not renew.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEventsBillingIssueEvent:
+      description: A failed attempt to charge the customer.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEventsProductChangeEvent:
+      description: A change of the product of a subscription.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEventsSubscriptionPausedEvent:
+      description: A subscription paused by the customer.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
+    IntercomIntegrationSettingsEventsUncancellationEvent:
+      description: A cancelled subscription set to renew again.
+      type: object
+      additionalProperties: true
+      required:
+      - name
+      - enabled
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: The name the event is sent under.
+        enabled:
+          type: boolean
+          description: Whether the event is sent.
     FlowTriggerActionConditionsConditions:
       type: object
       required:
@@ -41418,6 +44436,35 @@ components:
         enabled:
           type: boolean
           description: Whether the event is sent.
+    AudienceUsedByMessagesItem:
+      type: object
+      additionalProperties: false
+      required:
+      - object
+      - id
+      - display_name
+      - state
+      properties:
+        object:
+          type: string
+          enum:
+          - message_reference
+          example: message_reference
+        id:
+          description: The id of the message
+          type: string
+          example: msg1a2b3c4d5e6f7a8b
+        display_name:
+          description: The name of the message
+          type: string
+          example: Win-back email
+        state:
+          description: '`active` when the message is published; `inactive` otherwise'
+          type: string
+          enum:
+          - active
+          - inactive
+          example: active
     AudienceRulesGroupsItem:
       type: object
       additionalProperties: false
@@ -44828,4 +47875,5 @@ x-tagGroups:
   - Project
   - Targeting Rule
   - Flow
+  - Ads
 openapi: 3.1.0
