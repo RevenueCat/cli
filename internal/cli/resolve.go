@@ -80,11 +80,15 @@ func pickID(rt *Runtime, noun string, fetch func() ([]PickerItem, error), standa
 }
 
 func promptIDTitle(noun string) string {
-	article := "a"
-	if strings.ContainsRune("aeiou", rune(noun[0])) {
-		article = "an"
+	return fmt.Sprintf("%s+ %ss — enter %s ID", api.Thousands(api.MaxListLimit), noun, withArticle(noun))
+}
+
+// withArticle prefixes noun with "a" or "an", for example "an offering".
+func withArticle(noun string) string {
+	if noun != "" && strings.ContainsRune("aeiou", rune(noun[0])) {
+		return "an " + noun
 	}
-	return fmt.Sprintf("%s+ %ss — enter %s %s ID", api.Thousands(api.MaxListLimit), noun, article, noun)
+	return "a " + noun
 }
 
 // promptID asks for an ID by typing it; the value is not validated here. With
@@ -121,13 +125,7 @@ func selectID(rt *Runtime, noun string, items []PickerItem, defaultID string) (s
 		opts[i] = huh.NewOption(output.SanitizeLine(item.Label), item.ID)
 	}
 	chosen := defaultID
-	sel := huh.NewSelect[string]().
-		Title("Select a " + noun).
-		Description("Type to filter  ·  Enter to confirm").
-		Options(opts...).
-		Filtering(true).
-		Value(&chosen)
-	if err := tui.Form(false).Field(sel).Run(); err != nil {
+	if err := tui.Form(false).Field(idSelect(noun, opts, &chosen)).Run(); err != nil {
 		return "", err
 	}
 	for _, item := range items {
@@ -141,6 +139,19 @@ func selectID(rt *Runtime, noun string, items []PickerItem, defaultID string) (s
 		}
 	}
 	return chosen, nil
+}
+
+// idSelect builds the filterable select for selectID. While the user filters,
+// huh draws the filter input in place of the title, so the description also
+// names the noun.
+func idSelect(noun string, opts []huh.Option[string], value *string) *huh.Select[string] {
+	prompt := "Select " + withArticle(noun)
+	return huh.NewSelect[string]().
+		Title(prompt).
+		Description(prompt + "  ·  Type to filter  ·  Enter to confirm").
+		Options(opts...).
+		Filtering(true).
+		Value(value)
 }
 
 // argAt returns args[i] if i is a valid index, otherwise "".
