@@ -177,7 +177,7 @@ product grants and resets custom schedules. Use [] or null to remove all grants.
 				return err
 			}
 			rt.Out.Success("Updated In-App Currency")
-			return rt.Out.Render(v)
+			return renderCurrency(rt, v)
 		},
 	}
 	cmd.Flags().StringVar(&config, "config", "", "currency changes as a JSON file, or - for stdin")
