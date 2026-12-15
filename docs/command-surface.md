@@ -68,17 +68,11 @@ App · Audit Log · Charts & Metrics · Collaborator · Customer · Entitlement 
 Offering · Package · Product · Virtual Currency (product name: In-App Currency) · Purchase · Subscription ·
 Invoice · Paywall · Integration · Project
 
-## Charts: fixed 22-name enum
+## Charts: fixed enum from the spec
 
-Valid `chart_name` values:
-
-```
-actives, actives_movement, actives_new, arr, churn, cohort_explorer,
-conversion_to_paying, customers_active, customers_new, ltv_per_customer,
-ltv_per_paying_customer, mrr, mrr_movement, prediction_explorer,
-refund_rate, revenue, subscription_retention, subscription_status,
-trial_conversion_rate, trials, trials_movement, trials_new
-```
+Valid `chart_name` values are the `chart_name` enum of `get-chart-data` in
+`docs/specs/openapi-cli.yaml`, mirrored in `api.ValidChartNames` (a test keeps
+them equal). That includes the ad charts (`ad_revenue`, `ad_impressions`, …).
 
 CLI surface: `rc charts <name>` should validate against this enum and offer
 shell completion. `rc charts list` is a static command that prints these
@@ -328,7 +322,7 @@ rc webhooks delete <id>
 
 # Charts & metrics
 rc metrics                                               # overview (project-wide KPIs)
-rc charts list                                           # static enum, prints the 22 names
+rc charts list                                           # static enum, prints the chart names
 rc charts show <name> [--filter k=v --segment ...]      # interactive TUI in TTY; --json for raw data
 rc charts options <name>                                # GET /charts/{name}/options
 
