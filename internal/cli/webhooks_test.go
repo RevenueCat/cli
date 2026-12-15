@@ -24,8 +24,9 @@ func TestWebhookSettings(t *testing.T) {
 		{"create filtered", []string{"create", "--name", "Backend", "--url", "https://example.com", "--app-id", "app1", "--environment", "sandbox", "--event-type", "initial_purchase", "--event-type", "renewal", "--status", "disabled"}, `{"name":"Backend","url":"https://example.com","app_id":"app1","environment":"sandbox","event_types":["initial_purchase","renewal"],"status":"disabled"}`},
 		{"edit", []string{"update", "wh_1", "--app-id", "app1", "--environment", "production", "--event-type", "renewal,expiration"}, `{"app_id":"app1","environment":"production","event_types":["renewal","expiration"]}`},
 		{"omit filters", []string{"update", "wh_1", "--name", "Renamed"}, `{"name":"Renamed"}`},
-		{"clear one", []string{"update", "wh_1", "--event-type", "all"}, `{"event_types":null}`},
-		{"clear all", []string{"update", "wh_1", "--app-id", "all", "--environment", "all", "--event-type", "all"}, `{"app_id":null,"environment":null,"event_types":null}`},
+		{"experiment opt-in", []string{"update", "wh_1", "--event-type", "experiment_exposure"}, `{"event_types":["experiment_exposure"]}`},
+		{"recommended events", []string{"update", "wh_1", "--event-type", "recommended"}, `{"event_types":null}`},
+		{"clear all", []string{"update", "wh_1", "--app-id", "all", "--environment", "all", "--event-type", "recommended"}, `{"app_id":null,"environment":null,"event_types":null}`},
 		{"pause", []string{"update", "wh_1", "--status", "disabled", "--yes"}, `{"status":"disabled"}`},
 		{"resume", []string{"update", "wh_1", "--status", "active", "--yes"}, `{"status":"active"}`},
 	} {
@@ -63,7 +64,7 @@ func TestWebhookSettings(t *testing.T) {
 func TestWebhookInvalidSettings(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { t.Errorf("unexpected request %s", r.URL.Path) }))
 	defer srv.Close()
-	for _, args := range [][]string{{"--status", "paused"}, {"--app-id", " "}, {"--environment", "<nil>"}, {"--environment", "test"}, {"--event-type", "not_an_event"}, {"--event-type", "all,renewal"}, {"--event-type", ""}} {
+	for _, args := range [][]string{{"--status", "paused"}, {"--app-id", " "}, {"--environment", "<nil>"}, {"--environment", "test"}, {"--event-type", "not_an_event"}, {"--event-type", "all"}, {"--event-type", "recommended,renewal"}, {"--event-type", ""}} {
 		_, _, err := runProjectSetupCommand(t, srv.URL, append([]string{"webhooks", "update", "wh_1", "--no-input"}, args...)...)
 		if err == nil || cli.ExitCodeFor(err) != 2 || !strings.Contains(err.Error(), args[0]) {
 			t.Errorf("%v: expected usage error, got %v", args, err)

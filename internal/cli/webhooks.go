@@ -95,7 +95,7 @@ func webhookScope[T ~string](value *T) string {
 
 func webhookToItem(projectID string, w api.WebhookIntegration) tui.BrowserItem {
 	env := webhookScope(w.Environment)
-	events := "all"
+	events := "recommended"
 	if w.EventTypes != nil && len(*w.EventTypes) > 0 {
 		events = strings.Join(*w.EventTypes, ", ")
 	}
@@ -162,12 +162,11 @@ type webhookFlags struct {
 func (f *webhookFlags) bind(cmd *cobra.Command) {
 	cmd.Flags().StringVar(&f.appID, "app-id", "", "app ID or all for all apps")
 	cmd.Flags().StringVar(&f.environment, "environment", "", "production, sandbox or all for both")
-	cmd.Flags().StringSliceVar(&f.eventTypes, "event-type", nil, "replace event types (repeatable, e.g. initial_purchase,renewal) or all for all events")
+	cmd.Flags().StringSliceVar(&f.eventTypes, "event-type", nil, "replace event types (repeatable, e.g. initial_purchase,renewal) or recommended for defaults (excludes experiment events)")
 	cmd.Flags().StringVar(&f.status, "status", "", "active or disabled (events skipped while disabled are never replayed)")
 }
 
-// Create defaults to every app, environment and event. On update, only an
-// explicit "all" clears a filter, so retain the flag presence separately.
+// On update, use flag presence to distinguish an explicit reset from an omitted filter.
 func (f *webhookFlags) input(cmd *cobra.Command) (api.CreateWebhookIntegrationInput, error) {
 	var body api.CreateWebhookIntegrationInput
 	if cmd.Flags().Changed("app-id") && f.appID != "all" {
@@ -192,16 +191,16 @@ func (f *webhookFlags) input(cmd *cobra.Command) (api.CreateWebhookIntegrationIn
 	}
 	if cmd.Flags().Changed("event-type") {
 		if len(f.eventTypes) == 0 {
-			return body, usageError{fmt.Errorf("--event-type requires an event type or all")}
+			return body, usageError{fmt.Errorf("--event-type requires an event type or recommended")}
 		}
-		if len(f.eventTypes) == 1 && f.eventTypes[0] == "all" {
+		if len(f.eventTypes) == 1 && f.eventTypes[0] == "recommended" {
 			return body, nil
 		}
 		events := make([]api.WebhookEventType, len(f.eventTypes))
 		for i, t := range f.eventTypes {
 			events[i] = api.WebhookEventType(strings.TrimSpace(t))
 			if !events[i].Valid() {
-				return body, usageError{fmt.Errorf("invalid --event-type %q (use all by itself to select all events)", t)}
+				return body, usageError{fmt.Errorf("invalid --event-type %q (use recommended by itself to restore defaults)", t)}
 			}
 		}
 		body.EventTypes = &events
@@ -260,12 +259,13 @@ func newWebhooksUpdateCmd() *cobra.Command {
 		Use:         "update [id]",
 		Annotations: requiresConfirmationWhen("When changing delivery status with --status."),
 		Short:       "Update a webhook",
-		Long: `Update only the fields you specify. Use all to clear an app, environment or event filter.
+		Long: `Update only the fields you specify. Use all to clear the app or environment filter.
+Use --event-type recommended to restore defaults, which exclude experiment events.
 Disabling delivery skips events permanently. Changing status requires confirmation.
 Omit the ID in a terminal to pick from a list.`,
 		Example: `  rc webhooks update wh_abc --url https://api.example.com/rc/v2
   rc webhooks update wh_abc --environment production --event-type renewal
-  rc webhooks update wh_abc --app-id all --environment all --event-type all
+  rc webhooks update wh_abc --app-id all --environment all --event-type recommended
   rc webhooks update wh_abc --status disabled --yes
   rc webhooks update wh_abc --status active --yes`,
 		Args: cobra.MaximumNArgs(1),
