@@ -3,8 +3,32 @@ package api
 import "context"
 
 // AdsService wraps /ads: ad setup per app, the AdMob connection, integration
-// warnings and sandbox events.
+// warnings, sandbox events and ad units.
 type AdsService struct{ c *Client }
+
+type AdUnitListOptions struct {
+	ListOptions
+	Name     string
+	Format   []string
+	Mediator []string
+}
+
+func (s *AdsService) Units(ctx context.Context, projectID string, opts AdUnitListOptions) (*Page[AdUnit], error) {
+	params := &ListAdUnitsParams{
+		DisplayName: optional(opts.Name),
+		AdFormat:    enumSlice[ListAdUnitsParamsAdFormat](opts.Format),
+		Mediator:    enumSlice[ListAdUnitsParamsMediator](opts.Mediator),
+	}
+	return listPages(ctx, opts.ListOptions, params, func(ctx context.Context, p *ListAdUnitsParams) (*Page[AdUnit], error) {
+		return s.c.ListAdUnits(ctx, projectID, p)
+	})
+}
+
+// RefreshUnits syncs ad units from the mediation platform.
+func (s *AdsService) RefreshUnits(ctx context.Context, projectID string) error {
+	_, err := s.c.RefreshAdUnits(ctx, projectID)
+	return err
+}
 
 func (s *AdsService) Onboarding(ctx context.Context, projectID string) (*Page[AdsOnboardingApp], error) {
 	return s.c.ListAdsOnboarding(ctx, projectID)

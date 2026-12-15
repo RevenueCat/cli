@@ -328,6 +328,8 @@ rc charts options <name>                                # GET /charts/{name}/opt
 
 # Ads (RevenueCat Ads: ad tracking and rewarded ads)
 rc ads status                                            # composite: ad setup per app, AdMob connection + SSV callback URL, integration warnings, latest 10 sandbox events; a section that fails says why (<section>_error in --json); rc open ads opens the dashboard page
+rc ads units list [--name <text>] [--ad-format <f>]... [--mediator admob]   # ad units from the connected mediation platform; --name matches part of the name, ignoring case
+rc ads units refresh                                     # sync ad units from AdMob now; the API says when AdMob isn't connected
 
 # Cross-resource
 rc audit                                                 # /audit_logs with --limit, --since
