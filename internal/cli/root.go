@@ -166,6 +166,7 @@ Agent-friendly entrypoints:
 		{newSubscriptionsCmd(), "revenue"},
 		{newPurchasesCmd(), "revenue"},
 		{newInvoicesCmd(), "revenue"},
+		{newIntegrationsCmd(), "integrations"},
 		{newWebhooksCmd(), "integrations"},
 		{newPaywallsCmd(), "design"},
 		{newFlowsCmd(), "design"},

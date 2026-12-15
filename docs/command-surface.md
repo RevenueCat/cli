@@ -299,6 +299,12 @@ rc customer-center update --config <path|->             # send changed sections;
 rc media-assets list                                    # list images in the project Media Gallery
 rc media-assets upload <file>                            # upload an image (jpg/png/webp/avif/heic/heif, ≤2 MiB) to the project Media Gallery
 
+# Integrations (experimental)
+rc integrations list [--vendor <vendor>]
+rc integrations show <id>                               # app scope, status, settings and events returned by the API
+rc integrations vendors list
+rc integrations vendors show <vendor>                   # settings schema for this project
+
 # Fonts
 rc fonts list                                            # list fonts uploaded to the project
 rc fonts upload <file>                                   # upload a font (ttf/otf, ≤5 MiB) to the project for use in paywalls

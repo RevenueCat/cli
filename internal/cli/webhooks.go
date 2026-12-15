@@ -12,10 +12,6 @@ import (
 	"github.com/revenuecat/cli/internal/tui"
 )
 
-// Webhooks is `rc webhooks` in CLI surface but hits /integrations/webhooks
-// on the wire (the bare /integrations URL 404s; sub-type is part of the path).
-// User-facing name follows what users say, not the API URL structure.
-
 func newWebhooksCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "webhooks",
