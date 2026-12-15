@@ -44,10 +44,12 @@ func newCustomersBlockedCmd() *cobra.Command {
 func newCustomerBlockCmd(block bool) *cobra.Command {
 	verb, short := "unblock", "Allow an App User ID to be used again"
 	detail := "Unblocking creates a customer if the ID is missing. Deleted data cannot be restored."
+	success := "Unblocked "
 	action := (*api.CustomersService).Unblock
 	if block {
 		verb, short = "block", "Block an App User ID and permanently delete the customer"
 		detail = "Blocking queues permanent deletion of any existing customer. SDK requests for this ID are rejected and the customer cannot be recreated while blocked."
+		success = "Blocked "
 		action = (*api.CustomersService).Block
 	}
 	return &cobra.Command{
@@ -77,6 +79,7 @@ func newCustomerBlockCmd(block bool) *cobra.Command {
 			if err := action(client.Customers, cmd.Context(), projectID, id); err != nil {
 				return err
 			}
+			rt.Out.Success(success + id)
 			return rt.Out.Render(map[string]any{"ok": true})
 		},
 	}

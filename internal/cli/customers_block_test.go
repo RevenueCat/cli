@@ -45,6 +45,10 @@ func TestCustomerBlockActions(t *testing.T) {
 			if err != nil || calls != 1 || strings.TrimSpace(out) != "true" {
 				t.Fatalf("%d calls, got %q, %v", calls, out, err)
 			}
+			_, stderr, err := runProjectSetupCommand(t, srv.URL, "customers", verb, "test id", "--yes")
+			if err != nil || !strings.Contains(stderr, map[string]string{"block": "Blocked", "unblock": "Unblocked"}[verb]+" test id") {
+				t.Fatalf("confirmation: %q, %v", stderr, err)
+			}
 		})
 	}
 }
