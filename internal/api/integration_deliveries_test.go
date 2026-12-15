@@ -28,7 +28,7 @@ func TestIntegrationDeliveries(t *testing.T) {
 		case path + "/" + event.String():
 			io.WriteString(w, `{"items":[{"template":"track","attempts":[
  {"attempt_number":1,"request_body":"secret","response_code":502},
- {"attempt_number":2,"request_body":["secret"],"response_body":"secret","response_headers":{"token":"secret"}},
+ {"attempt_number":2,"request_body":["secret"],"response_body":"missing event","response_headers":{"token":"secret"}},
  {"attempt_number":3,"request_body":{"secret":"value"},"response_code":200}
  ]}]}`)
 		default:
@@ -46,7 +46,7 @@ func TestIntegrationDeliveries(t *testing.T) {
 		t.Fatalf("details %v, %v", page, err)
 	}
 	data, err := json.Marshal(page)
-	if err != nil || strings.Contains(string(data), "secret") || !strings.Contains(string(data), `"response_code":200`) {
+	if err != nil || strings.Contains(string(data), "secret") || !strings.Contains(string(data), `"response_code":200`) || !strings.Contains(string(data), `"response_body":"missing event"`) {
 		t.Errorf("unexpected response %s, %v", data, err)
 	}
 }

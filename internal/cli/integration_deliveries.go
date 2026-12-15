@@ -39,9 +39,6 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 				filters.Template = &template
 			}
 			if eventID != "" {
-				if start != "" || end != "" || opts.StartingAfter != "" {
-					return usageError{fmt.Errorf("--event-id cannot be combined with --start-date, --end-date or --cursor")}
-				}
 				v, err := uuid.Parse(eventID)
 				if err != nil {
 					return usageError{fmt.Errorf("--event-id must be a UUID")}
@@ -70,8 +67,7 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 				return err
 			}
 			rows := make([][]string, 0, len(page.Items))
-			for n, d := range page.Items {
-				page.Items[n].Attempts = nil
+			for _, d := range page.Items {
 				rows = append(rows, []string{d.EventID.String(), d.Template, string(d.Status), strconv.Itoa(d.AttemptCount), formatMillis(d.LastAttemptAt)})
 			}
 			return renderList(rt, page, output.Table{Columns: []string{"EVENT", "TEMPLATE", "STATUS", "ATTEMPTS", "LAST ATTEMPT"}, Rows: rows})
@@ -87,9 +83,10 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 }
 
 func newIntegrationDeliveriesShowCmd() *cobra.Command {
-	return &cobra.Command{
+	var includeResponseBody bool
+	cmd := &cobra.Command{
 		Use: "show <integration-id> <event-id>", Short: "Inspect delivery attempts for one event", Args: cobra.ExactArgs(2),
-		Long:    "Shows each delivery attempt across templates. Requires customer read permission. Request bodies, response bodies and headers are omitted.",
+		Long:    "Shows each delivery attempt across templates. Requires customer read permission. Request bodies and headers are omitted. Use --include-response-body to inspect vendor replies, which may contain sensitive data.",
 		Example: "  rc integrations deliveries show intg_x 3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			event, err := uuid.Parse(args[1])
@@ -104,9 +101,18 @@ func newIntegrationDeliveriesShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if !includeResponseBody {
+				for _, delivery := range page.Items {
+					for i := range delivery.Attempts {
+						delivery.Attempts[i].ResponseBody = nil
+					}
+				}
+			}
 			return rt.Out.RenderJSON(page)
 		},
 	}
+	cmd.Flags().BoolVar(&includeResponseBody, "include-response-body", false, "include potentially sensitive vendor response text")
+	return cmd
 }
 
 func deliveryDate(flag, value string) (*types.Date, error) {

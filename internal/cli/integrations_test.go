@@ -142,9 +142,14 @@ func TestIntegrationDashboardLinks(t *testing.T) {
 		})
 	}
 }
+
 func TestIntegrationDeliveryCommands(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		io.WriteString(w, `{"items":[{"template":"track","status":"failed","attempts":[{"response_code":502,"response_body":"secret"}]},{"template":"identify","status":"skipped","attempts":[{"skip_reasons":["missing_id"]}]}]}`)
+		if strings.HasSuffix(r.URL.Path, "/event_deliveries") {
+			io.WriteString(w, `{"items":[{"template":"track","status":"failed"}]}`)
+			return
+		}
+		io.WriteString(w, `{"items":[{"template":"track","status":"failed","attempts":[{"response_code":502,"response_body":"missing event","request_body":"secret","response_headers":{"token":"secret"}}]},{"template":"identify","status":"skipped","attempts":[{"skip_reasons":["missing_id"]}]}]}`)
 	}))
 	defer srv.Close()
 	for _, tc := range []struct {
@@ -153,12 +158,13 @@ func TestIntegrationDeliveryCommands(t *testing.T) {
 	}{
 		{"list intg --no-input", "failed", 0}, {"list intg --json", "track", 0},
 		{"show intg " + uuidItemID(1) + " --json", "missing_id", 0},
+		{"show intg " + uuidItemID(1) + " --include-response-body --json", "missing event", 0},
 		{"show intg invalid", "", 2}, {"list intg --event-id invalid", "", 2},
 		{"list intg --status invalid", "", 2}, {"list intg --end-date yesterday", "", 2},
 	} {
 		args := append([]string{"integrations", "deliveries"}, strings.Fields(tc.args)...)
 		out, stderr, err := runProjectSetupCommand(t, srv.URL, args...)
-		if cli.ExitCodeFor(err) != tc.exit || !strings.Contains(out, tc.want) || strings.Contains(out+stderr, "secret") {
+		if cli.ExitCodeFor(err) != tc.exit || !strings.Contains(out, tc.want) || strings.Contains(out+stderr, "secret") || (!strings.Contains(tc.args, "--include-response-body") && strings.Contains(out, "response_body")) {
 			t.Errorf("%s: %s %s %v", tc.args, out, stderr, err)
 		}
 	}
@@ -168,7 +174,12 @@ func TestIntegrationDeliveryEventFilter(t *testing.T) {
 	eventID := uuidItemID(1)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
-		if q.Get("event_id") != eventID || q.Has("starting_after") || q.Has("start_date") || q.Has("end_date") {
+		if q.Has("starting_after") || q.Has("start_date") || q.Has("end_date") {
+			w.WriteHeader(400)
+			io.WriteString(w, `{"type":"parameter_error","message":"event_id conflicts with date or cursor"}`)
+			return
+		}
+		if q.Get("event_id") != eventID {
 			t.Errorf("unexpected filters: %s", r.URL)
 		}
 		io.WriteString(w, `{"items":[]}`)
@@ -180,7 +191,7 @@ func TestIntegrationDeliveryEventFilter(t *testing.T) {
 	}
 	for _, flag := range []string{"--start-date", "--end-date", "--cursor"} {
 		_, _, err := runProjectSetupCommand(t, srv.URL, append(args, flag, "2026-09-01")...)
-		if cli.ExitCodeFor(err) != 2 || !strings.Contains(err.Error(), "--event-id") {
+		if cli.ExitCodeFor(err) != 1 || !strings.Contains(err.Error(), "event_id conflicts") {
 			t.Errorf("%s: got %v", flag, err)
 		}
 	}

@@ -14,10 +14,11 @@ func (s *IntegrationsService) ListDeliveries(ctx context.Context, projectID, id 
 }
 
 // The generated request_body union cannot decode a text or array payload.
-// Decode only the metadata so bodies and headers never enter CLI output.
+// Decode response text and metadata without request bodies or headers.
 type DeliveryDetail struct {
 	IntegrationEventDelivery
 	Attempts []struct {
+		ResponseBody  *string                               `json:"response_body,omitempty"`
 		AttemptNumber int                                   `json:"attempt_number"`
 		AttemptedAt   int64                                 `json:"attempted_at"`
 		LatencyMs     *int                                  `json:"latency_ms"`
