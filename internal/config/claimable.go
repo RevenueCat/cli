@@ -17,6 +17,9 @@ type ClaimableIdentity struct {
 	Status             string    `json:"status"`
 	ExpiresAt          time.Time `json:"expires_at,omitzero"`
 	TestStorePublicKey string    `json:"test_store_public_key,omitempty"`
+	// RequiresClaimFor is the server's list of what needs a claim first,
+	// kept for display only.
+	RequiresClaimFor []string `json:"requires_claim_for,omitempty"`
 
 	IdentityAssertion    string    `json:"identity_assertion,omitempty"`
 	ClaimToken           string    `json:"claim_token,omitempty"`

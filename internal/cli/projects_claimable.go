@@ -2,15 +2,35 @@ package cli
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/config"
 )
 
-// claimRequiredFor lists what a claimable project refuses (403 requires_claim)
-// until a human claims it, so an agent can plan around it up front.
-var claimRequiredFor = []string{"app_store_apps", "play_store_apps", "store_credentials", "webhooks", "integrations"}
+// claimRequirementLabels gives readable text for the server's
+// requires_claim_for values; claimRequirementsText falls back to the raw
+// value so a new one still shows without a CLI release.
+var claimRequirementLabels = map[string]string{
+	"app_store_apps":    "App Store apps",
+	"play_store_apps":   "Play Store apps",
+	"store_credentials": "store credentials",
+	"webhooks":          "webhooks",
+	"integrations":      "integrations",
+}
+
+func claimRequirementsText(values []string) string {
+	labels := make([]string, 0, len(values))
+	for _, v := range values {
+		label, ok := claimRequirementLabels[v]
+		if !ok {
+			label = strings.ReplaceAll(v, "_", " ")
+		}
+		labels = append(labels, label)
+	}
+	return strings.Join(labels, ", ")
+}
 
 const claimableNoLoginHint = "Run `rc projects create --claimable --name <name>` to start a test project without an account, or `rc auth login`."
 
@@ -38,6 +58,7 @@ func createClaimableProject(rt *Runtime, name string) error {
 		TestStorePublicKey: identity.TestStorePublicKey,
 		IdentityAssertion:  identity.IdentityAssertion,
 		ClaimToken:         identity.ClaimToken,
+		RequiresClaimFor:   identity.RequiresClaimFor,
 	}
 	rt.Config.UseProjectID(identity.ProjectID)
 	// Save before the first exchange so the identity survives a failure.
@@ -50,15 +71,18 @@ func createClaimableProject(rt *Runtime, name string) error {
 
 	profileName := config.ProfileName(rt.Globals.Profile)
 	if rt.Out.IsJSON() {
-		return rt.Out.Render(map[string]any{
+		out := map[string]any{
 			"project_id":            identity.ProjectID,
 			"project_name":          name,
 			"status":                config.ClaimStatusUnclaimed,
 			"expires_at":            identity.ExpiresAt,
 			"test_store_public_key": identity.TestStorePublicKey,
 			"profile":               profileName,
-			"requires_claim_for":    claimRequiredFor,
-		})
+		}
+		if len(identity.RequiresClaimFor) > 0 {
+			out["requires_claim_for"] = identity.RequiresClaimFor
+		}
+		return rt.Out.Render(out)
 	}
 
 	deletion := identity.ExpiresAt
@@ -70,12 +94,15 @@ func createClaimableProject(rt *Runtime, name string) error {
 	rt.Out.Field("Deleted", deletion, "unless claimed")
 	rt.Out.Field("Test Store public key", identity.TestStorePublicKey, "for the SDK")
 	rt.Out.Field("Profile", profileName)
-	rt.Out.Notice(
+	notice := []string{
 		"This is a test project with no account behind it.",
 		"It is deleted when it expires unless your human claims it.",
 		"Nothing reaches a real store before the claim.",
-		"Needs a claim first:  App Store and Play Store apps, store credentials, webhooks, integrations",
-	)
+	}
+	if len(identity.RequiresClaimFor) > 0 {
+		notice = append(notice, "Needs a claim first:  "+claimRequirementsText(identity.RequiresClaimFor))
+	}
+	rt.Out.Notice(notice...)
 	rt.Out.Hint("Build with the usual commands:  rc products create, rc entitlements create, rc offerings create")
 	rt.Out.Hint("When your human is ready:  rc auth claim")
 	if identity.TermsURL != "" {

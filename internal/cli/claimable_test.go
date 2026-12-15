@@ -37,8 +37,11 @@ type claimServer struct {
 	pollReplies []func(w http.ResponseWriter)
 	apps        func(w http.ResponseWriter, r *http.Request)
 	identityReq map[string]any
-	claimReq    map[string]any
-	headers     http.Header
+	// requiresClaimFor is the raw JSON list the identity endpoint returns;
+	// empty leaves the field out, like servers that don't send it yet.
+	requiresClaimFor string
+	claimReq         map[string]any
+	headers          http.Header
 }
 
 func newClaimServer(t *testing.T) *claimServer {
@@ -77,7 +80,7 @@ func (cs *claimServer) serve(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusCreated, `{"identity_assertion":"`+testAssertion+`","claim_token":"`+testClaimToken+`",
 			"pre_claim_scopes":["a","b","c","d","e","f"],"post_claim_scopes":[],"project_id":"projclaim1",
 			"test_store_public_key":"test_pubkey","expires_at":"`+time.Now().Add(72*time.Hour).UTC().Format(time.RFC3339)+`",
-			"terms_url":"https://example.com/terms","next_step":"build"}`)
+			"terms_url":"https://example.com/terms","next_step":"build"`+cs.requiresClaimForField()+`}`)
 	case "/oauth2/token":
 		if err := r.ParseForm(); err != nil {
 			cs.t.Errorf("parse form: %v", err)
@@ -119,6 +122,13 @@ func (cs *claimServer) serve(w http.ResponseWriter, r *http.Request) {
 	default:
 		http.Error(w, "unexpected "+r.URL.Path, http.StatusNotFound)
 	}
+}
+
+func (cs *claimServer) requiresClaimForField() string {
+	if cs.requiresClaimFor == "" {
+		return ""
+	}
+	return `,"requires_claim_for":` + cs.requiresClaimFor
 }
 
 func replyPending(w http.ResponseWriter) {
@@ -185,6 +195,7 @@ func assertNoSecrets(t *testing.T, output string) {
 
 func TestProjectsCreateClaimable_StoresIdentityOwnerOnlyAndNeverPrintsSecrets(t *testing.T) {
 	cs := newClaimServer(t)
+	cs.requiresClaimFor = `["app_store_apps","play_store_apps","store_credentials","webhooks","integrations","custom_domains"]`
 
 	stdout, stderr, _, err := runRC(t, "projects", "create", "--claimable", "--name", "Habit Tracker", "--no-input")
 	if err != nil {
@@ -194,7 +205,7 @@ func TestProjectsCreateClaimable_StoresIdentityOwnerOnlyAndNeverPrintsSecrets(t 
 	for _, want := range []string{
 		"Created test project Habit Tracker (projclaim1)",
 		"Nothing reaches a real store before the claim",
-		"Needs a claim first:  App Store and Play Store apps, store credentials, webhooks, integrations",
+		"Needs a claim first:  App Store apps, Play Store apps, store credentials, webhooks, integrations, custom domains",
 		"When your human is ready:  rc auth claim",
 	} {
 		if !strings.Contains(stderr, want) {
@@ -220,13 +231,17 @@ func TestProjectsCreateClaimable_StoresIdentityOwnerOnlyAndNeverPrintsSecrets(t 
 	if ci == nil || ci.IdentityAssertion != testAssertion || ci.ClaimToken != testClaimToken || ci.Status != "unclaimed" || ci.AccessToken != "at-1" {
 		t.Fatalf("claimable identity not stored: %+v", ci)
 	}
+	if len(ci.RequiresClaimFor) != 6 || ci.RequiresClaimFor[5] != "custom_domains" {
+		t.Errorf("requires_claim_for not stored with the identity: %v", ci.RequiresClaimFor)
+	}
 	if cfg.ProjectID != "projclaim1" {
 		t.Errorf("active project = %q, want projclaim1", cfg.ProjectID)
 	}
 }
 
 func TestProjectsCreateClaimable_JSON(t *testing.T) {
-	newClaimServer(t)
+	cs := newClaimServer(t)
+	cs.requiresClaimFor = `["app_store_apps","play_store_apps","store_credentials","webhooks","integrations"]`
 	stdout, stderr, _, err := runRC(t, "projects", "create", "--claimable", "--name", "Habit Tracker", "--json", "--no-input")
 	if err != nil {
 		t.Fatalf("projects create --claimable: %v\n%s", err, stderr)
@@ -633,5 +648,35 @@ func TestAuthClaim_VisibleInCuratedHelp(t *testing.T) {
 	}
 	if claim.Hidden || isExperimental(claim) {
 		t.Error("auth claim should be listed in `rc auth --help`")
+	}
+}
+
+func TestProjectsCreateClaimable_WithoutRequiresClaimForOmitsTheList(t *testing.T) {
+	newClaimServer(t)
+	_, stderr, _, err := runRC(t, "projects", "create", "--claimable", "--name", "Habit Tracker", "--no-input")
+	if err != nil {
+		t.Fatalf("projects create --claimable: %v\n%s", err, stderr)
+	}
+	if strings.Contains(stderr, "Needs a claim first") {
+		t.Errorf("no server list, so no line:\n%s", stderr)
+	}
+	if !strings.Contains(stderr, "Nothing reaches a real store before the claim.") {
+		t.Errorf("rest of the notice missing:\n%s", stderr)
+	}
+
+	t.Setenv("RC_CONFIG_DIR", t.TempDir())
+	stdout, stderr, _, err := runRC(t, "projects", "create", "--claimable", "--name", "Habit Tracker", "--json", "--no-input")
+	if err != nil {
+		t.Fatalf("projects create --claimable --json: %v\n%s", err, stderr)
+	}
+	if strings.Contains(stdout, "requires_claim_for") {
+		t.Errorf("JSON should omit requires_claim_for when the server sends none:\n%s", stdout)
+	}
+}
+
+func TestClaimRequirementsText(t *testing.T) {
+	got := claimRequirementsText([]string{"app_store_apps", "store_credentials", "custom_domains"})
+	if got != "App Store apps, store credentials, custom domains" {
+		t.Errorf("claimRequirementsText = %q", got)
 	}
 }

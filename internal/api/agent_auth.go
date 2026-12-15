@@ -65,6 +65,9 @@ type AgentIdentity struct {
 	ExpiresAt          string   `json:"expires_at"`
 	TermsURL           string   `json:"terms_url"`
 	NextStep           string   `json:"next_step"`
+	// RequiresClaimFor names what the project refuses until it is claimed
+	// (e.g. "app_store_apps"). Display only; the server enforces it.
+	RequiresClaimFor []string `json:"requires_claim_for"`
 }
 
 type AgentToken struct {
