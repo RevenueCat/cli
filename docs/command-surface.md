@@ -60,7 +60,7 @@ Every command that renders an API page (`list` commands and sub-lists such as `c
 - `--limit N`: total items to return, 1–1000, default 100. The CLI fetches 100 per request until it has N. Outside 1–1000 is a usage error (exit 2), never clamped.
 - `--cursor ID`: resume after this item ID. Pass the previous call's `next_cursor`.
 
-`--json` output carries a top-level `pagination` object next to `data`, always present: `{"has_more": true, "next_cursor": "it_100"}`, or `{"has_more": false, "next_cursor": null}` when exhausted. `data` is the API page verbatim. Human output prints `More results — add --cursor <id> to continue` on stderr (the cursor is shell-quoted when needed). `rc audiences list` is the one list without flags (the endpoint returns everything) but still emits `pagination`. `rc apps list --all-projects` sweeps every project and takes neither flag.
+`--json` output carries a top-level `pagination` object next to `data`, always present: `{"has_more": true, "next_cursor": "it_100"}`, or `{"has_more": false, "next_cursor": null}` when exhausted. `data` is the API page verbatim. Human output prints `More results — add --cursor <id> to continue` on stderr (the cursor is shell-quoted when needed). `rc audiences list` (the endpoint returns everything) and `rc ads rewards list` (at most 100 per project) are the lists without flags, but they still emit `pagination`. `rc apps list --all-projects` sweeps every project and takes neither flag.
 
 ## The 16 documented resources (sidebar order)
 
@@ -330,6 +330,8 @@ rc charts options <name>                                # GET /charts/{name}/opt
 rc ads status                                            # composite: ad setup per app, AdMob connection + SSV callback URL, integration warnings, latest 10 sandbox events; a section that fails says why (<section>_error in --json); rc open ads opens the dashboard page
 rc ads units list [--name <text>] [--ad-format <f>]... [--mediator admob]   # ad units from the connected mediation platform; --name matches part of the name, ignoring case
 rc ads units refresh                                     # sync ad units from AdMob now; the API says when AdMob isn't connected
+rc ads rewards list                                      # entitlement and in-app currency ad rewards in one table; a project has at most 100, so no pagination
+rc ads rewards show [id]                                 # one ad reward; the ID prefix (adrwent / adrwvc) picks the kind
 
 # Cross-resource
 rc audit                                                 # /audit_logs with --limit, --since
