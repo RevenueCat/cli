@@ -95,7 +95,7 @@ func newCurrencyShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return rt.Out.Render(v)
+			return renderCurrency(rt, v)
 		},
 	}
 }
@@ -125,7 +125,7 @@ trial_amount and expire_at_cycle_end.`,
 				return err
 			}
 			rt.Out.Success("Created In-App Currency")
-			return rt.Out.Render(v)
+			return renderCurrency(rt, v)
 		},
 	}
 	cmd.Flags().StringVar(&config, "config", "", "currency JSON file, or - for stdin")
@@ -161,7 +161,26 @@ func newCurrencyActionCmd(verb, short string) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if v, ok := result.(*api.VirtualCurrency); ok {
+				return renderCurrency(rt, v)
+			}
 			return rt.Out.Render(result)
 		},
 	}
+}
+
+func renderCurrency(rt *Runtime, v *api.VirtualCurrency) error {
+	if rt.Out.IsJSON() || v.ProductGrants == nil || len(*v.ProductGrants) == 0 {
+		return rt.Out.Render(v)
+	}
+	summary := *v
+	summary.ProductGrants = nil
+	if err := rt.Out.Render(summary); err != nil {
+		return err
+	}
+	table := output.Table{Columns: []string{"PRODUCTS", "AMOUNT", "TRIAL AMOUNT", "EXPIRE AT CYCLE END"}}
+	for _, grant := range *v.ProductGrants {
+		table.Rows = append(table.Rows, []string{strings.Join(grant.ProductIds, ", "), fmt.Sprint(grant.Amount), fmt.Sprint(grant.TrialAmount), fmt.Sprint(grant.ExpireAtCycleEnd)})
+	}
+	return rt.Out.RenderTable(table)
 }

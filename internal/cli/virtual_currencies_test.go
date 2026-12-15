@@ -48,10 +48,10 @@ func TestVirtualCurrencyCommands(t *testing.T) {
 					_, _ = io.WriteString(w, `{"id":"GLD","object":"virtual_currency","deleted_at":1234}`)
 					return
 				}
-				_, _ = io.WriteString(w, `{"code":"GLD","name":"Gold","state":"active"}`)
+				_, _ = io.WriteString(w, `{"code":"GLD","name":"Gold","state":"active","product_grants":`+grants+`}`)
 			}))
 			defer srv.Close()
-			args := append([]string{"virtual-currencies", "--no-input", "--json", "--yes"}, strings.Fields(tc.args)...)
+			args := append([]string{"virtual-currencies", "--no-input", "--yes"}, strings.Fields(tc.args)...)
 			if tc.config != "" {
 				path := filepath.Join(t.TempDir(), "currency.json")
 				if err := os.WriteFile(path, []byte(tc.config), 0600); err != nil {
@@ -59,9 +59,18 @@ func TestVirtualCurrencyCommands(t *testing.T) {
 				}
 				args = append(args, "--config", path)
 			}
-			out, stderr, err := runProjectSetupCommand(t, srv.URL, args...)
+			out, stderr, err := runProjectSetupCommand(t, srv.URL, append(args, "--json")...)
 			if err != nil || stderr != "" || !json.Valid([]byte(out)) || !strings.Contains(out, "GLD") {
 				t.Fatalf("out=%s stderr=%s err=%v", out, stderr, err)
+			}
+			if tc.method != "DELETE" {
+				if !strings.Contains(out, `"product_grants"`) {
+					t.Fatalf("missing grants: %s", out)
+				}
+				human, _, err := runProjectSetupCommand(t, srv.URL, args...)
+				if err != nil || !strings.Contains(human, "prod_a") || !strings.Contains(human, "prod_b") || !strings.Contains(human, "25") || !strings.Contains(human, "false") {
+					t.Fatalf("grant details: %s, %v", human, err)
+				}
 			}
 		})
 	}
