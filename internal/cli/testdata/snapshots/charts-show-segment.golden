@@ -1,0 +1,5 @@
+$ rc charts show ad_revenue --segment ad_placement --no-input --project-id proj_snap --api-key sk_snap
+SEGMENT      Impressions  Revenue
+Total        21720        35.84  
+level_end    2520         20.16  
+home_banner  19200        15.68  

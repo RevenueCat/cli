@@ -58,10 +58,13 @@ type ChartData struct {
 }
 
 // ChartValue is one data point in the values array. Cohort is unix seconds.
+// Measure and Segment index into Measures and Segments; Segment is only set
+// on segmented charts.
 type ChartValue struct {
 	Cohort     int64   `json:"cohort"`
 	Value      float64 `json:"value"`
 	Measure    float64 `json:"measure"`
+	Segment    *int    `json:"segment,omitempty"`
 	Incomplete bool    `json:"incomplete"`
 }
 
@@ -74,6 +77,8 @@ type ChartShowOptions struct {
 	EndDate   int64
 	// Filters are chart-specific key=value params (from --filter flags).
 	Filters map[string]string
+	// Segment splits the chart by a segment ID from the chart's options.
+	Segment string
 }
 
 func (s *ChartsService) Show(ctx context.Context, projectID, name string, opts ChartShowOptions) (*ChartData, error) {
@@ -93,6 +98,9 @@ func (s *ChartsService) Show(ctx context.Context, projectID, name string, opts C
 	}
 	for k, v := range opts.Filters {
 		q.Set(k, v)
+	}
+	if opts.Segment != "" {
+		q.Set("segment", opts.Segment)
 	}
 	if len(q) > 0 {
 		path += "?" + q.Encode()
