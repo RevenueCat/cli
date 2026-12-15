@@ -122,7 +122,7 @@ func (m *chartApp) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.err == nil && msg.data != nil {
 			m.bars, m.maxVal, m.unit = processBars(msg.data, m.completeStyle, m.incompleteStyle)
 			if m.title == "" {
-				m.title = output.SanitizeLine(msg.data.DisplayName)
+				m.title = chartTitle(msg.data)
 			}
 		}
 		// Reset scroll to end (overshoots intentionally; clampBarOffset pins to max).
@@ -458,9 +458,14 @@ func (m *chartApp) View() string {
 // future dates. It also returns the maxVal and unit.
 func processBars(data *api.ChartData, completeStyle, incompleteStyle lipgloss.Style) ([]processedBar, float64, string) {
 	now := time.Now().UTC()
+	measure := firstFlagged(data.Measures, "chartable")
+	segment := firstFlagged(data.Segments, "is_total")
 	var maxVal float64
 	var bars []processedBar
 	for _, v := range data.Values {
+		if int(v.Measure) != measure || (v.Segment != nil && *v.Segment != segment) {
+			continue
+		}
 		t := time.Unix(v.Cohort, 0).UTC()
 		if t.After(now) {
 			continue
@@ -479,6 +484,35 @@ func processBars(data *api.ChartData, completeStyle, incompleteStyle lipgloss.St
 	}
 	unit := output.SanitizeLine(data.YAxis)
 	return bars, maxVal, unit
+}
+
+// firstFlagged returns the index of the first measure or segment whose flag
+// is true, or 0. The chart plots one series, the first chartable measure of
+// the total segment: ad_revenue, for one, also returns impressions and clicks.
+func firstFlagged(items any, flag string) int {
+	list, _ := items.([]any)
+	for i, item := range list {
+		if item, ok := item.(map[string]any); ok && item[flag] == true {
+			return i
+		}
+	}
+	return 0
+}
+
+// chartTitle is the chart's name, plus the plotted measure's name when the
+// chart has several chartable measures (e.g. "MRR Movement · New MRR").
+func chartTitle(data *api.ChartData) string {
+	var chartable []string
+	for _, m := range data.Measures {
+		if m, ok := m.(map[string]any); ok && m["chartable"] == true {
+			chartable = append(chartable, fmt.Sprint(m["display_name"]))
+		}
+	}
+	title := data.DisplayName
+	if len(chartable) > 1 {
+		title += " · " + chartable[0]
+	}
+	return output.SanitizeLine(title)
 }
 
 // resolutionIDFromString maps the server resolution string to our toolbar index.
@@ -535,7 +569,7 @@ func newChartApp(
 		bars:            bars,
 		maxVal:          maxVal,
 		unit:            unit,
-		title:           output.SanitizeLine(data.DisplayName),
+		title:           chartTitle(data),
 		fetchFn:         fetchFn,
 		noColor:         noColor,
 		completeStyle:   completeStyle,
