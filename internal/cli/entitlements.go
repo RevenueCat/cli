@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/charmbracelet/huh"
 	"github.com/spf13/cobra"
@@ -403,6 +404,9 @@ Reversibility: irreversible. If you only need to hide it from current
 Offerings, prefer ` + "`rc entitlements archive`" + ` which can be undone with
 ` + "`rc entitlements restore`" + `.
 
+Deleting an Entitlement also deletes its ad rewards; the confirmation names
+them.
+
 Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
 		Example: `  rc entitlements delete entl_pro --yes`,
 		Args:    cobra.MaximumNArgs(1),
@@ -422,7 +426,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			if err != nil {
 				return err
 			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Delete entitlement %q?", entID)); err != nil {
+			if err := confirmOrAbort(rt, deleteEntitlementQuestion(cmd.Context(), rt, client, projectID, entID)); err != nil {
 				return err
 			}
 			if err := client.Entitlements.Delete(cmd.Context(), projectID, entID); err != nil {
@@ -432,6 +436,27 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			return rt.Out.Render(map[string]any{"ok": true, "id": entID})
 		},
 	}
+}
+
+// deleteEntitlementQuestion names the ad rewards that the API deletes together
+// with the entitlement. A failed check warns but doesn't block the delete.
+func deleteEntitlementQuestion(ctx context.Context, rt *Runtime, client *api.Client, projectID, entitlementID string) string {
+	question := fmt.Sprintf("Delete entitlement %q?", entitlementID)
+	rewards, err := client.Ads.EntitlementRewards(ctx, projectID, api.ListOptions{All: true})
+	if err != nil {
+		rt.Out.Warn("Couldn't check the entitlement's ad rewards: " + err.Error())
+		return question
+	}
+	var ids []string
+	for _, r := range rewards.Items {
+		if r.EntitlementID == entitlementID {
+			ids = append(ids, r.ID)
+		}
+	}
+	if len(ids) == 0 {
+		return question
+	}
+	return fmt.Sprintf("Delete entitlement %q and its %s (%s)?", entitlementID, pluralize(len(ids), "ad reward"), strings.Join(ids, ", "))
 }
 
 // ── picker helpers ───────────────────────────────────────────────────────────
