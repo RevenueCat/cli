@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/revenuecat/cli/internal/cli"
 )
@@ -73,26 +74,42 @@ func TestChartsExportStatus(t *testing.T) {
 }
 
 func TestChartsExportWait(t *testing.T) {
-	var calls atomic.Int32
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if calls.Add(1) < 3 {
-			fmt.Fprint(w, `{"status":"running"}`)
-			return
-		}
-		fmt.Fprint(w, `{"status":"succeeded"}`)
-	}))
-	defer srv.Close()
-	status := func(wait string) (string, error) {
-		out, _, err := runProjectSetupCommand(t, srv.URL, "charts", "export-status", "revenue", chartExportID, "--wait", wait)
-		return out, err
-	}
-	if _, err := status("100ms"); !errors.Is(err, context.DeadlineExceeded) {
-		t.Fatalf("wait: %v", err)
-	}
-	for _, wait := range []string{"1s", "15s"} {
-		calls.Store(1)
-		if out, err := status(wait); err != nil || !strings.Contains(out, "succeeded") || calls.Load() != 3 {
-			t.Fatalf("poll %s: %s %v", wait, out, err)
-		}
+	for _, tc := range []struct {
+		wait        string
+		latency     time.Duration
+		status      string
+		wantTimeout bool
+	}{
+		{"100ms", 0, "running", true},
+		{"200ms", 400 * time.Millisecond, "succeeded", true},
+		{"1s", 350 * time.Millisecond, "succeeded", false},
+		{"15s", 0, "succeeded", false},
+	} {
+		t.Run(tc.wait, func(t *testing.T) {
+			var calls atomic.Int32
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if calls.Add(1) == 1 {
+					fmt.Fprint(w, `{"status":"running"}`)
+					return
+				}
+				select {
+				case <-r.Context().Done():
+					return
+				case <-time.After(tc.latency):
+					fmt.Fprintf(w, `{"status":%q}`, tc.status)
+				}
+			}))
+			defer srv.Close()
+			out, _, err := runProjectSetupCommand(t, srv.URL, "charts", "export-status", "revenue", chartExportID, "--wait", tc.wait)
+			if tc.wantTimeout {
+				if !errors.Is(err, context.DeadlineExceeded) {
+					t.Fatalf("wait: %v", err)
+				}
+				return
+			}
+			if err != nil || !strings.Contains(out, "succeeded") || calls.Load() != 2 {
+				t.Fatalf("poll: %s %v (%d calls)", out, err, calls.Load())
+			}
+		})
 	}
 }

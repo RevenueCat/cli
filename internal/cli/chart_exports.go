@@ -125,16 +125,14 @@ successful job no longer has a file, queue a new export.`,
 					<-ctx.Done()
 					return ctx.Err()
 				}
-				// Charts share a 25 request/minute budget. Leave time for one
-				// last request when less than a full polling interval remains.
-				delay := 5 * time.Second
+				// Charts share a 25 request/minute budget. Near the deadline,
+				// split the remaining time between waiting and the request.
+				// Allow only one retry inside the last interval.
+				const interval = 5 * time.Second
 				deadline, _ := ctx.Deadline()
 				remaining := time.Until(deadline)
-				reserve := min(remaining/4, 500*time.Millisecond)
-				if remaining-reserve <= delay {
-					delay = remaining - reserve
-					finalPoll = true
-				}
+				delay := min(interval, remaining/2)
+				finalPoll = remaining <= interval
 				select {
 				case <-ctx.Done():
 					return ctx.Err()
