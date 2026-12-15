@@ -167,23 +167,29 @@ func (f *webhookFlags) bind(cmd *cobra.Command) {
 }
 
 // On update, use flag presence to distinguish an explicit reset from an omitted filter.
-func (f *webhookFlags) input(cmd *cobra.Command) (api.CreateWebhookIntegrationInput, error) {
-	var body api.CreateWebhookIntegrationInput
-	if cmd.Flags().Changed("app-id") && f.appID != "all" {
-		if strings.TrimSpace(f.appID) == "" {
-			return body, usageError{fmt.Errorf("--app-id requires an app ID or all")}
+func (f *webhookFlags) input(cmd *cobra.Command) (api.WebhookUpdate, error) {
+	var body api.WebhookUpdate
+	if cmd.Flags().Changed("app-id") {
+		body.AppID = new(*string)
+		if f.appID != "all" {
+			if strings.TrimSpace(f.appID) == "" {
+				return body, usageError{fmt.Errorf("--app-id requires an app ID or all")}
+			}
+			*body.AppID = &f.appID
 		}
-		body.AppID = &f.appID
 	}
-	if cmd.Flags().Changed("environment") && f.environment != "all" {
-		env := api.CreateWebhookIntegrationInputEnvironment(f.environment)
-		if env != api.CreateWebhookIntegrationInputEnvironmentSandbox && env != api.CreateWebhookIntegrationInputEnvironmentProduction {
-			return body, usageError{fmt.Errorf("--environment must be production, sandbox or all")}
+	if cmd.Flags().Changed("environment") {
+		body.Environment = new(*api.UpdateWebhookIntegrationInputEnvironment)
+		if f.environment != "all" {
+			env := api.UpdateWebhookIntegrationInputEnvironment(f.environment)
+			if env != api.UpdateWebhookIntegrationInputEnvironmentSandbox && env != api.UpdateWebhookIntegrationInputEnvironmentProduction {
+				return body, usageError{fmt.Errorf("--environment must be production, sandbox or all")}
+			}
+			*body.Environment = &env
 		}
-		body.Environment = &env
 	}
 	if cmd.Flags().Changed("status") {
-		status := api.CreateWebhookIntegrationInputStatus(f.status)
+		status := api.UpdateWebhookIntegrationInputStatus(f.status)
 		if !status.Valid() {
 			return body, usageError{fmt.Errorf("--status must be active or disabled")}
 		}
@@ -194,16 +200,17 @@ func (f *webhookFlags) input(cmd *cobra.Command) (api.CreateWebhookIntegrationIn
 			return body, usageError{fmt.Errorf("--event-type requires an event type or recommended")}
 		}
 		if len(f.eventTypes) == 1 && f.eventTypes[0] == "recommended" {
-			return body, nil
-		}
-		events := make([]api.WebhookEventType, len(f.eventTypes))
-		for i, t := range f.eventTypes {
-			events[i] = api.WebhookEventType(strings.TrimSpace(t))
-			if !events[i].Valid() {
-				return body, usageError{fmt.Errorf("invalid --event-type %q (use recommended by itself to restore defaults)", t)}
+			body.EventTypes = new([]api.WebhookEventType)
+		} else {
+			events := make([]api.WebhookEventType, len(f.eventTypes))
+			for i, t := range f.eventTypes {
+				events[i] = api.WebhookEventType(strings.TrimSpace(t))
+				if !events[i].Valid() {
+					return body, usageError{fmt.Errorf("invalid --event-type %q (use recommended by itself to restore defaults)", t)}
+				}
 			}
+			body.EventTypes = &events
 		}
-		body.EventTypes = &events
 	}
 	return body, nil
 }
@@ -223,7 +230,7 @@ func newWebhooksCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body, err := filters.input(cmd)
+			settings, err := filters.input(cmd)
 			if err != nil {
 				return err
 			}
@@ -237,7 +244,7 @@ func newWebhooksCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body.Name, body.URL = name, urlStr
+			body := settings.CreateInput(name, urlStr)
 			w, err := client.Webhooks.Create(cmd.Context(), projectID, body)
 			if err != nil {
 				return err
@@ -275,7 +282,7 @@ Omit the ID in a terminal to pick from a list.`,
 			if err != nil {
 				return err
 			}
-			settings, err := filters.input(cmd)
+			body, err := filters.input(cmd)
 			if err != nil {
 				return err
 			}
@@ -289,22 +296,7 @@ Omit the ID in a terminal to pick from a list.`,
 			if err != nil {
 				return err
 			}
-			body := api.WebhookUpdate{}
-			if cmd.Flags().Changed("app-id") {
-				body.AppID = &settings.AppID
-			}
-			if cmd.Flags().Changed("environment") {
-				env := (*api.UpdateWebhookIntegrationInputEnvironment)(settings.Environment)
-				body.Environment = &env
-			}
-			if cmd.Flags().Changed("event-type") {
-				body.EventTypes = settings.EventTypes
-				if body.EventTypes == nil {
-					body.EventTypes = new([]api.WebhookEventType)
-				}
-			}
-			if settings.Status != nil {
-				body.Status = (*api.UpdateWebhookIntegrationInputStatus)(settings.Status)
+			if body.Status != nil {
 				prompt := fmt.Sprintf("Resume delivery for webhook %q?", webhookID)
 				if *body.Status == api.UpdateWebhookIntegrationInputStatusDisabled {
 					prompt = fmt.Sprintf("Disable webhook %q? Events skipped while disabled will never be replayed.", webhookID)

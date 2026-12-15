@@ -34,6 +34,21 @@ type WebhookUpdate struct {
 	Status      *UpdateWebhookIntegrationInputStatus       `json:"status,omitempty"`
 }
 
+// CreateInput omits cleared filters so new webhooks use the server defaults.
+func (w WebhookUpdate) CreateInput(name, url string) CreateWebhookIntegrationInput {
+	body := CreateWebhookIntegrationInput{Name: name, URL: url, Status: (*CreateWebhookIntegrationInputStatus)(w.Status)}
+	if w.AppID != nil {
+		body.AppID = *w.AppID
+	}
+	if w.Environment != nil {
+		body.Environment = (*CreateWebhookIntegrationInputEnvironment)(*w.Environment)
+	}
+	if w.EventTypes != nil && *w.EventTypes != nil {
+		body.EventTypes = w.EventTypes
+	}
+	return body
+}
+
 func (s *WebhooksService) Update(ctx context.Context, projectID, id string, body WebhookUpdate) (*WebhookIntegration, error) {
 	path, err := updateWebhookIntegrationPath(projectID, id)
 	if err != nil {

@@ -21,6 +21,7 @@ func TestWebhookSettings(t *testing.T) {
 		want string
 	}{
 		{"create defaults", []string{"create", "--name", "Backend", "--url", "https://example.com"}, `{"name":"Backend","url":"https://example.com"}`},
+		{"create defaults", []string{"create", "--name", "Backend", "--url", "https://example.com", "--app-id", "all", "--environment", "all", "--event-type", "recommended", "--status", "disabled"}, `{"name":"Backend","url":"https://example.com","status":"disabled"}`},
 		{"create filtered", []string{"create", "--name", "Backend", "--url", "https://example.com", "--app-id", "app1", "--environment", "sandbox", "--event-type", "initial_purchase", "--event-type", "renewal", "--status", "disabled"}, `{"name":"Backend","url":"https://example.com","app_id":"app1","environment":"sandbox","event_types":["initial_purchase","renewal"],"status":"disabled"}`},
 		{"edit", []string{"update", "wh_1", "--app-id", "app1", "--environment", "production", "--event-type", "renewal,expiration"}, `{"app_id":"app1","environment":"production","event_types":["renewal","expiration"]}`},
 		{"omit filters", []string{"update", "wh_1", "--name", "Renamed"}, `{"name":"Renamed"}`},
