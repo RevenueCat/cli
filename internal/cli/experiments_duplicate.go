@@ -24,8 +24,8 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 			if cmd.Flags().Changed("primary-metric") && primaryMetric == "" {
 				return fmt.Errorf("--primary-metric cannot be empty")
 			}
-			audienceID := strings.TrimSpace(audienceID)
-			if cmd.Flags().Changed("audience-id") && audienceID == "" {
+			trimmedAudienceID := strings.TrimSpace(audienceID)
+			if cmd.Flags().Changed("audience-id") && trimmedAudienceID == "" {
 				return fmt.Errorf("--audience-id cannot be empty")
 			}
 			rt := RuntimeFrom(cmd.Context())
@@ -47,7 +47,7 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body, err := duplicateExperimentConfig(source, audienceID)
+			body, err := duplicateExperimentConfig(source, trimmedAudienceID)
 			if err != nil {
 				return err
 			}
