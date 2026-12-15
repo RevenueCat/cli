@@ -26,6 +26,7 @@ var consentGuardCases = []struct {
 	{args: []string{"paywalls", "delete", "pw_x"}},
 	{args: []string{"offerings", "delete", "ofrng_x"}},
 	{args: []string{"entitlements", "delete", "entl_x"}},
+	{args: []string{"virtual-currencies", "update", "GLD"}, config: `{"product_grants":[]}`},
 	{args: []string{"virtual-currencies", "archive", "GLD"}},
 	{args: []string{"virtual-currencies", "restore", "GLD"}},
 	{args: []string{"virtual-currencies", "delete", "GLD"}},

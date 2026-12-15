@@ -16,6 +16,7 @@ import (
 var requiredKeyCheckedTypes = map[string]any{
 	"UpdateProjectCustomerCenterRequest": UpdateProjectCustomerCenterRequest{},
 	"CreateVirtualCurrencyRequest":       CreateVirtualCurrencyRequest{},
+	"UpdateVirtualCurrencyRequest":       UpdateVirtualCurrencyRequest{},
 }
 
 func TestRequiredTagsMatchSpec(t *testing.T) {

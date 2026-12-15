@@ -18,6 +18,10 @@ func (s *CurrenciesService) Create(ctx context.Context, projectID string, body C
 	return s.c.CreateVirtualCurrency(ctx, projectID, body)
 }
 
+func (s *CurrenciesService) Update(ctx context.Context, projectID, code string, body UpdateVirtualCurrencyRequest) (*VirtualCurrency, error) {
+	return s.c.UpdateVirtualCurrency(ctx, projectID, code, body)
+}
+
 func (s *CurrenciesService) Archive(ctx context.Context, projectID, code string) (*VirtualCurrency, error) {
 	return s.c.ArchiveVirtualCurrency(ctx, projectID, code)
 }

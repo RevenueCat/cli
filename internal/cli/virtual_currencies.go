@@ -17,7 +17,7 @@ func newVirtualCurrenciesCmd() *cobra.Command {
 		Long:  "Manage In-App Currencies by code. For a customer's balances, use rc customers balances.",
 	}
 	cmd.AddCommand(
-		newCurrenciesListCmd(), newCurrencyShowCmd(), newCurrencyCreateCmd(),
+		newCurrenciesListCmd(), newCurrencyShowCmd(), newCurrencyCreateCmd(), newCurrencyUpdateCmd(),
 		newCurrencyActionCmd("archive", "Archive an In-App Currency"),
 		newCurrencyActionCmd("restore", "Restore an archived In-App Currency"),
 		newCurrencyActionCmd("delete", "Permanently delete an unused In-App Currency"),
@@ -129,6 +129,58 @@ trial_amount and expire_at_cycle_end.`,
 		},
 	}
 	cmd.Flags().StringVar(&config, "config", "", "currency JSON file, or - for stdin")
+	_ = cmd.MarkFlagRequired("config")
+	return cmd
+}
+
+func newCurrencyUpdateCmd() *cobra.Command {
+	var config string
+	cmd := &cobra.Command{
+		Use: "update [code]", Short: "Edit an In-App Currency", Args: cobra.MaximumNArgs(1),
+		Annotations: requiresConfirmation(),
+		Long: `Send only the name, description or product_grants to change. The code is fixed.
+Omit product_grants for a metadata-only edit. Sending an array replaces all
+product grants and resets custom schedules. Use [] or null to remove all grants.`,
+		Example: `  echo '{"name":"Gold coins"}' | rc virtual-currencies update GLD --config - --yes`,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			// Start with a nil slice so decoding can distinguish an omitted key
+			// (preserve grants) from an explicit null (remove grants).
+			body := api.UpdateVirtualCurrencyRequest{ProductGrants: new([]api.VirtualCurrencyProductGrantInput)}
+			if err := readJSONConfigForRequest(config, &body, maxConfigBytes); err != nil {
+				return usageError{err}
+			}
+			if body.ProductGrants == nil {
+				body.ProductGrants = new([]api.VirtualCurrencyProductGrantInput)
+			} else if *body.ProductGrants == nil {
+				body.ProductGrants = nil
+			}
+			if body == (api.UpdateVirtualCurrencyRequest{}) {
+				return usageError{fmt.Errorf("provide name, description or product_grants")}
+			}
+			rt, svc, project, err := currencyTarget(cmd)
+			if err != nil {
+				return err
+			}
+			code, err := currencyCode(cmd, rt, svc, project, args)
+			if err != nil {
+				return err
+			}
+			prompt := fmt.Sprintf("Update currency %q in project %q?", code, project)
+			if body.ProductGrants != nil {
+				prompt = fmt.Sprintf("Update currency %q in project %q, replace all product grants (new count: %d) and reset custom schedules?", code, project, len(*body.ProductGrants))
+			}
+			if err := confirmOrAbort(rt, prompt); err != nil {
+				return err
+			}
+			v, err := svc.Update(cmd.Context(), project, code, body)
+			if err != nil {
+				return err
+			}
+			rt.Out.Success("Updated In-App Currency")
+			return rt.Out.Render(v)
+		},
+	}
+	cmd.Flags().StringVar(&config, "config", "", "currency changes as a JSON file, or - for stdin")
 	_ = cmd.MarkFlagRequired("config")
 	return cmd
 }

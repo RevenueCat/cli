@@ -22,6 +22,10 @@ func TestVirtualCurrencyCommands(t *testing.T) {
 	}{
 		{"show GLD", "GET", "/GLD", ""},
 		{"create", "POST", "", `{"name":"Gold","code":"GLD","product_grants":` + grants + `}`},
+		{"update GLD", "POST", "/GLD", `{"name":"Coins"}`},
+		{"update GLD", "POST", "/GLD", `{"product_grants":` + grants + `}`},
+		{"update GLD", "POST", "/GLD", `{"product_grants":[]}`},
+		{"update GLD", "POST", "/GLD", `{"product_grants":null}`},
 		{"archive GLD", "POST", "/GLD/actions/archive", ""},
 		{"restore GLD", "POST", "/GLD/actions/unarchive", ""},
 		{"delete GLD", "DELETE", "/GLD", ""},
@@ -82,6 +86,9 @@ func TestVirtualCurrencyInvalidConfig(t *testing.T) {
 	for _, tc := range []struct{ args, config, want string }{
 		{"create", `{"name":"Gold"}`, "code"},
 		{"create", `{"code":"GLD","name":"Gold","product_grants":[{"product_ids":["prod_a"]}]}`, "amount"},
+		{"update GLD", `{}`, "provide"},
+		{"update GLD", `{"code":"SIL"}`, "unknown field"},
+		{"update GLD", `{"product_grants":[{"product_ids":["prod_a"]}]}`, "amount"},
 	} {
 		path := filepath.Join(t.TempDir(), "currency.json")
 		if err := os.WriteFile(path, []byte(tc.config), 0600); err != nil {

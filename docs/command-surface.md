@@ -170,6 +170,8 @@ rc entitlements detach <id> <product-id> [...]
 rc virtual-currencies list [--limit N] [--cursor CODE]
 rc virtual-currencies show [code]
 rc virtual-currencies create --config <file|->             # code, name, optional description and product_grants
+rc virtual-currencies update [code] --config <file|-> [--yes]
+# Replacing product_grants resets custom schedules. Use [] or null to remove all grants.
 rc virtual-currencies archive [code] [--yes]
 rc virtual-currencies restore [code] [--yes]
 rc virtual-currencies delete [code] [--yes]                # permanent, only unused currencies can be deleted
