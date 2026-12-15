@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -51,7 +52,8 @@ Changing settings can redirect events. Disabling stops delivery.`
 		if err := decodeConfig(data, &input); err != nil {
 			return usageError{fmt.Errorf("invalid integration config, check rc schema integrations %s", cmd.Name())}
 		}
-		if !input.Vendor.Valid() {
+		// The generated spec predates the three OAuth vendors.
+		if !input.Vendor.Valid() && input.Vendor != "apple_search_ads" && input.Vendor != "admob" && input.Vendor != "intercom" {
 			return usageError{fmt.Errorf("provide a vendor from rc integrations vendors list")}
 		}
 		if input.Status != nil && !input.Status.Valid() {
@@ -94,15 +96,19 @@ Changing settings can redirect events. Disabling stops delivery.`
 			result, err = s.Create(cmd.Context(), project, body)
 		}
 		if err != nil {
-			// A validation error may quote private settings. Preserve the type,
-			// request ID and exit code without echoing the request.
+			// Keep field-level feedback, but mask any submitted string settings echoed by the API.
 			var e *api.APIError
 			if errors.As(err, &e) && (e.Status == 400 || e.Status == 422) {
-				e.Message = fmt.Sprintf("check your configuration against rc integrations vendors show %s", input.Vendor)
+				for _, raw := range input.Settings {
+					var value string
+					if json.Unmarshal(raw, &value) == nil && value != "" {
+						e.Message = strings.ReplaceAll(e.Message, value, "[redacted]")
+					}
+				}
 			}
 			return err
 		}
-		return renderIntegration(rt, result)
+		return renderIntegration(rt, project, result)
 	}
 	return cmd
 }

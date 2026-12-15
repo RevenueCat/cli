@@ -59,7 +59,7 @@ func TestIntegrationConfig(t *testing.T) {
 		}
 		if strings.HasSuffix(r.URL.Path, "/invalid") {
 			w.WriteHeader(422)
-			io.WriteString(w, `{"type":"parameter_error","message":"secret"}`)
+			io.WriteString(w, `{"type":"parameter_error","message":"invalid authorization_header: secret"}`)
 			return
 		}
 		io.WriteString(w, integrationFixture)
@@ -83,8 +83,38 @@ func TestIntegrationConfig(t *testing.T) {
 		if cli.ExitCodeFor(err) != tc.exit || strings.Contains(out+stderr, "secret") || (err != nil && strings.Contains(err.Error(), "secret")) {
 			t.Errorf("%s: %v, %s %s", tc.cmd, err, out, stderr)
 		}
+		if tc.exit == 1 && (err == nil || !strings.Contains(err.Error(), "authorization_header")) {
+			t.Errorf("missing field: %v", err)
+		}
 		if tc.exit == 0 && !strings.Contains(out, "intg") {
 			t.Errorf("missing result: %s", out)
 		}
+	}
+}
+
+func TestIntegrationDashboardLinks(t *testing.T) {
+	for _, tc := range []struct{ vendor, status, settings, path string }{
+		{"apple_search_ads", "not_connected", "{}", "connections"},
+		{"admob", "connection_revoked", "{}", "connections"},
+		{"intercom", "not_connected", "{}", "connections"},
+		{"adjust", "active", `{"has_ios_app_token":false}`, "secrets"},
+		{"adjust", "active", `{"has_ios_app_token":true,"enabled":false}`, ""},
+	} {
+		t.Run(tc.vendor+tc.status, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				io.WriteString(w, `{"id":"intg","vendor":"`+tc.vendor+`","status":"`+tc.status+`","settings":`+tc.settings+`}`)
+			}))
+			defer srv.Close()
+			path := filepath.Join(t.TempDir(), "input.json")
+			if err := os.WriteFile(path, []byte(`{"vendor":"`+tc.vendor+`","settings":{}}`), 0600); err != nil {
+				t.Fatal(err)
+			}
+			for _, args := range [][]string{{"integrations", "create", "--config", path, "--yes", "--json"}, {"integrations", "show", "intg", "--no-input"}} {
+				out, _, err := runProjectSetupCommand(t, srv.URL, args...)
+				if err != nil || (tc.path == "" && strings.Contains(out, "app.revenuecat.com")) || (tc.path != "" && !strings.Contains(out, "/"+tc.path+"/integrations/intg")) {
+					t.Errorf("%v: %s %v", args, out, err)
+				}
+			}
+		})
 	}
 }

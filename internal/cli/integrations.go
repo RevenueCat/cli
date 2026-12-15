@@ -39,14 +39,16 @@ func integrationTarget(cmd *cobra.Command) (*Runtime, *api.IntegrationsService, 
 
 // The API returns vendor-specific settings with secret fields replaced by presence flags.
 type integrationView struct {
-	ID        string         `json:"id"`
-	ProjectID string         `json:"project_id"`
-	Name      string         `json:"name,omitempty"`
-	AppIDs    *[]string      `json:"app_ids,omitempty"`
-	Vendor    string         `json:"vendor"`
-	Status    string         `json:"status"`
-	CreatedAt *int64         `json:"created_at"`
-	Settings  map[string]any `json:"settings"`
+	SecretsURL    string         `json:"secrets_url,omitempty"`
+	ConnectionURL string         `json:"connection_url,omitempty"`
+	ID            string         `json:"id"`
+	ProjectID     string         `json:"project_id"`
+	Name          string         `json:"name,omitempty"`
+	AppIDs        *[]string      `json:"app_ids,omitempty"`
+	Vendor        string         `json:"vendor"`
+	Status        string         `json:"status"`
+	CreatedAt     *int64         `json:"created_at"`
+	Settings      map[string]any `json:"settings"`
 }
 
 func viewIntegration(i api.Integration) (integrationView, error) {
@@ -129,20 +131,35 @@ func newIntegrationsShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return renderIntegration(rt, i)
+			return renderIntegration(rt, project, i)
 		},
 	}
 }
 
-func renderIntegration(rt *Runtime, i *api.Integration) error {
+func renderIntegration(rt *Runtime, project string, i *api.Integration) error {
 	v, err := viewIntegration(*i)
 	if err != nil {
 		return err
+	}
+	for key, value := range v.Settings {
+		if strings.HasPrefix(key, "has_") && value == false {
+			v.SecretsURL = dashboardURL(project, "secrets", "integrations", v.ID)
+			break
+		}
+	}
+	if v.Status == "not_connected" || v.Status == "connection_revoked" {
+		v.ConnectionURL = dashboardURL(project, "connections", "integrations", v.ID)
 	}
 	if rt.Out.IsJSON() {
 		return rt.Out.Render(v)
 	}
 	fields := map[string]any{"id": v.ID, "project_id": v.ProjectID, "vendor": v.Vendor, "status": v.Status, "created_at": v.CreatedAt}
+	if v.SecretsURL != "" {
+		fields["secrets_url"] = v.SecretsURL
+	}
+	if v.ConnectionURL != "" {
+		fields["connection_url"] = v.ConnectionURL
+	}
 	if v.Name != "" {
 		fields["name"] = v.Name
 	}
