@@ -632,7 +632,7 @@ func TestExperimentDuplicateCopiesConfigurationIntoDraft(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodGet {
-			_, _ = io.WriteString(w, `{"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"variants":[{"key":"e","is_control":false,"offering":{"id":"ofrng_e"},"placements":{"fallback_offering":{"id":"ofrng_fe"},"placement_offerings":[{"placement_identifier":"onboarding","offering":{"id":"ofrng_pe"}},{"placement_identifier":"settings","offering":null}]}},{"key":"a","is_control":true,"offering":{"id":"ofrng_a"},"placements":{"fallback_offering":{"id":"ofrng_fa"},"placement_offerings":[{"placement_identifier":"onboarding","offering":{"id":"ofrng_pa"}},{"placement_identifier":"settings","offering":null}]}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"},"placements":{"fallback_offering":null,"placement_offerings":[{"placement_identifier":"onboarding","offering":{"id":"ofrng_pb"}},{"placement_identifier":"settings","offering":null}]}}],"audience_id":"aud1","experiment_duration_settings":{"chance_to_win_percentage":95},"primary_metric":"initial_conversion_rate","enrollment_mode":"only_new"}`)
+			_, _ = io.WriteString(w, `{"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"variants":[{"key":"e","is_control":false,"offering":{"id":"ofrng_e"},"placements":{"fallback_offering":{"id":"ofrng_fe"},"placement_offerings":[{"placement_identifier":"onboarding","offering":{"id":"ofrng_pe"}},{"placement_identifier":"settings","offering":null}]}},{"key":"a","is_control":true,"offering":{"id":"ofrng_a"},"placements":{"fallback_offering":{"id":"ofrng_fa"},"placement_offerings":[{"placement_identifier":"onboarding","offering":{"id":"ofrng_pa"}},{"placement_identifier":"settings","offering":null}]}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"},"placements":{"fallback_offering":null,"placement_offerings":[{"placement_identifier":"onboarding","offering":{"id":"ofrng_pb"}},{"placement_identifier":"settings","offering":null}]}}],"audience_id":"aud1","pinned_audience":{"object":"pinned_audience","name":"US users","pinned_at":1785000000000,"rules":{"groups":[]}},"experiment_duration_settings":{"chance_to_win_percentage":95},"primary_metric":"initial_conversion_rate","enrollment_mode":"only_new"}`)
 			return
 		}
 		if r.URL.Path != "/projects/proj/experiments" {
@@ -985,11 +985,11 @@ func TestExperimentDuplicateRejectsSourceBeforeWriting(t *testing.T) {
 	for name, tc := range map[string]struct{ source, want string }{
 		"legacy conditions": {
 			source: `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"primary_metric":"initial_conversion_rate","variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}],"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]}`,
-			want:   "audience_id",
+			want:   "--audience-id",
 		},
 		"legacy conditions and no primary metric": {
 			source: `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}],"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]}`,
-			want:   "audience_id",
+			want:   "--audience-id",
 		},
 		"no primary metric": {
 			source: `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}]}`,
