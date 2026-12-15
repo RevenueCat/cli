@@ -148,7 +148,6 @@ Agent-friendly entrypoints:
 		{newSetupCmd(), "start"},
 		{newCapitalCmd(), "integrations"},
 		{newOpenCmd(), "start"},
-		{newInitCmd(), "start"},
 		{newAuthCmd(), "start"},
 		{loginAlias, "start"},
 		{whoamiAlias, "start"},

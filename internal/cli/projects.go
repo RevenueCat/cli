@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -143,15 +144,26 @@ func newProjectsShowCmd() *cobra.Command {
 func newProjectsCreateCmd() *cobra.Command {
 	var name string
 	var use bool
+	var claimable bool
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a project",
 		Long: `Creates a new RevenueCat project.
 
 Use --use to save the newly-created project as the active project for the
-current profile.`,
+current profile.
+
+Experimental: --claimable creates a Test Store project with no account and no
+login needed, so an agent can start building right away. Nothing reaches a
+real store before the project is claimed, and it is deleted when it expires
+unless claimed. It always becomes the active project. Its identity is stored
+in the profile (mode 0600) and never printed. When your human is ready, run
+` + "`rc auth claim`" + `; this profile's access ends at the claim.`,
 		Example: `  rc projects create --name "Acme App" --use
-  rc projects create --name "Acme App" --json`,
+  rc projects create --name "Acme App" --json
+
+  # No account yet: start a test project a human claims later
+  rc projects create --claimable --name "Habit Tracker" --json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			if err := tui.Form(rt.Globals.NoInput).
@@ -159,7 +171,13 @@ current profile.`,
 				Run(); err != nil {
 				return err
 			}
+			if claimable {
+				return createClaimableProject(rt, name)
+			}
 			client, err := rt.API()
+			if errors.Is(err, ErrNotAuthenticated) {
+				return WithHint(err, claimableNoLoginHint)
+			}
 			if err != nil {
 				return err
 			}
@@ -194,6 +212,7 @@ current profile.`,
 	}
 	cmd.Flags().StringVar(&name, "name", "", "project name (required)")
 	cmd.Flags().BoolVar(&use, "use", false, "set the new project as active for this profile")
+	cmd.Flags().BoolVar(&claimable, "claimable", false, "experimental: create a Test Store project with no account (no login needed); a human claims it later with `rc auth claim`")
 	return cmd
 }
 

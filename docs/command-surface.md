@@ -98,8 +98,7 @@ rc auth login                                            # browser OAuth or API 
 rc auth signup                                           # browserless signup; create/generate password; optional macOS Keychain save; returns agent next steps
 rc auth logout                                           # clears credentials from profile
 rc auth status                                           # show auth state plus cached account identity; auth whoami and root rc whoami are aliases
-rc init --claimable [--name <name>]                      # experimental: start a Test Store project with no account; stores its identity in the profile (0600), swaps it for 15-minute tokens as needed
-rc auth claim [--email <addr>] [--no-wait | --wait]      # experimental: print a link + code for a human to claim the rc init --claimable project, then wait; the profile's access ends at the claim
+rc auth claim [--email <addr>] [--no-wait | --wait]      # experimental: print a link + code for a human to claim the rc projects create --claimable project, then wait; the profile's access ends at the claim
 rc commands                                              # agent discovery (tree)
 rc schema <cmd>                                          # agent discovery (flags)
 rc skills install                                        # install the core skills globally for RC-supported agents without a picker; --agent overrides
@@ -113,7 +112,7 @@ rc completion <shell>
 rc projects                                              # alias: list
 rc projects list
 rc projects show [id]
-rc projects create                                      # create a project; --use saves it as active
+rc projects create                                      # create a project; --use saves it as active; experimental --claimable starts a Test Store project with no account (no login), stores its identity in the profile (0600), always sets it active, and swaps the identity for 15-minute tokens as needed
 rc projects use <id>                                     # switch profile default (interactive picker if no arg)
 rc browse                                                # interactive project hub TUI (customers, offerings, apps, ...)
 

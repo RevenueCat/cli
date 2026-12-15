@@ -36,7 +36,7 @@ func newAuthClaimCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "claim",
-		Short: "Hand a project started with `rc init --claimable` to a human",
+		Short: "Hand a project started with `rc projects create --claimable` to a human",
 		Long: `Starts a claim for the unclaimed project in this profile and prints a link
 and a code. Your human opens the link, signs in or creates an account, and
 enters the code; the project then moves to their account.
@@ -61,7 +61,7 @@ you a secret API key (` + "`rc auth login --api-key <key>`" + `).`,
 				if ci := rt.Config.Claimable; ci != nil && ci.Status == config.ClaimStatusClaimed {
 					return errClaimedNoCredential(ci.ProjectID)
 				}
-				return WithHint(errors.New("this profile has no unclaimed project"), "Start one:  rc init --claimable")
+				return WithHint(errors.New("this profile has no unclaimed project"), "Start one:  rc projects create --claimable --name <name>")
 			}
 			ci := rt.Config.Claimable
 

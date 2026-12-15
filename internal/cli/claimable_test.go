@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -182,15 +183,15 @@ func assertNoSecrets(t *testing.T, output string) {
 	}
 }
 
-func TestInitClaimable_StoresIdentityOwnerOnlyAndNeverPrintsSecrets(t *testing.T) {
+func TestProjectsCreateClaimable_StoresIdentityOwnerOnlyAndNeverPrintsSecrets(t *testing.T) {
 	cs := newClaimServer(t)
 
-	stdout, stderr, _, err := runRC(t, "init", "--claimable", "--name", "Habit Tracker")
+	stdout, stderr, _, err := runRC(t, "projects", "create", "--claimable", "--name", "Habit Tracker", "--no-input")
 	if err != nil {
-		t.Fatalf("init: %v\n%s", err, stderr)
+		t.Fatalf("projects create --claimable: %v\n%s", err, stderr)
 	}
 	assertNoSecrets(t, stdout+stderr)
-	for _, want := range []string{"Created test project Habit Tracker (projclaim1)", "test project", "Nothing reaches a real store before the claim", "rc auth claim"} {
+	for _, want := range []string{"Created test project Habit Tracker (projclaim1)", "Nothing reaches a real store before the claim", "When your human is ready:  rc auth claim"} {
 		if !strings.Contains(stderr, want) {
 			t.Errorf("human output missing %q:\n%s", want, stderr)
 		}
@@ -219,11 +220,11 @@ func TestInitClaimable_StoresIdentityOwnerOnlyAndNeverPrintsSecrets(t *testing.T
 	}
 }
 
-func TestInitClaimable_JSON(t *testing.T) {
+func TestProjectsCreateClaimable_JSON(t *testing.T) {
 	newClaimServer(t)
-	stdout, stderr, _, err := runRC(t, "init", "--claimable", "--name", "Habit Tracker", "--json")
+	stdout, stderr, _, err := runRC(t, "projects", "create", "--claimable", "--name", "Habit Tracker", "--json", "--no-input")
 	if err != nil {
-		t.Fatalf("init: %v\n%s", err, stderr)
+		t.Fatalf("projects create --claimable: %v\n%s", err, stderr)
 	}
 	assertNoSecrets(t, stdout+stderr)
 	var env struct {
@@ -237,12 +238,12 @@ func TestInitClaimable_JSON(t *testing.T) {
 	}
 }
 
-func TestInitClaimable_RefusesProfileWithCredential(t *testing.T) {
+func TestProjectsCreateClaimable_RefusesProfileWithCredential(t *testing.T) {
 	cs := newClaimServer(t)
 	if err := config.Save("", &config.Config{APIKey: "sk_existing"}); err != nil {
 		t.Fatal(err)
 	}
-	_, _, _, err := runRC(t, "init", "--claimable")
+	_, _, _, err := runRC(t, "projects", "create", "--claimable", "--name", "Habit Tracker", "--no-input")
 	if err == nil || !strings.Contains(err.Error(), "already has a credential") {
 		t.Fatalf("err = %v, want refusal", err)
 	}
@@ -498,5 +499,51 @@ func TestUserCodeAndTimeText(t *testing.T) {
 	}
 	if got := untilText(time.Now().Add(600 * time.Second)); got != "10 minutes" {
 		t.Errorf("untilText(10m) = %q", got)
+	}
+}
+
+func TestProjectsCreateClaimable_RequiresName(t *testing.T) {
+	cs := newClaimServer(t)
+	_, _, _, err := runRC(t, "projects", "create", "--claimable", "--no-input")
+	if err == nil {
+		t.Fatal("want an error without --name")
+	}
+	if len(cs.requests) != 0 {
+		t.Errorf("created a project without a name: %v", cs.requests)
+	}
+}
+
+func TestProjectsCreate_NoLoginHintsAtClaimable(t *testing.T) {
+	cs := newClaimServer(t)
+	_, _, _, err := runRC(t, "projects", "create", "--name", "Acme App", "--no-input")
+	if !errors.Is(err, ErrNotAuthenticated) || ExitCodeFor(err) != 4 {
+		t.Fatalf("err = %v (exit %d), want not authenticated with exit 4", err, ExitCodeFor(err))
+	}
+	hint := hintFor(err)
+	if !strings.Contains(hint, "rc projects create --claimable --name <name>") || !strings.Contains(hint, "rc auth login") {
+		t.Errorf("hint = %q", hint)
+	}
+	var buf bytes.Buffer
+	writeJSONError(&buf, err)
+	if !strings.Contains(buf.String(), "--claimable") {
+		t.Errorf("JSON error lacks the hint:\n%s", buf.String())
+	}
+	if len(cs.requests) != 0 {
+		t.Errorf("unexpected requests: %v", cs.requests)
+	}
+}
+
+func TestProjectsCreate_ClaimableFlagInSchema(t *testing.T) {
+	root := NewRootCmd("test")
+	create, _, err := root.Find([]string{"projects", "create"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := json.Marshal(commandSchema(create))
+	if !strings.Contains(string(b), `"name":"claimable"`) {
+		t.Errorf("--claimable missing from the projects create schema:\n%s", b)
+	}
+	if init, _, _ := root.Find([]string{"init"}); init != root {
+		t.Error("rc init should no longer exist")
 	}
 }

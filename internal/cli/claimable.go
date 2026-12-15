@@ -80,7 +80,7 @@ func userCodeText(code string) string {
 	return code
 }
 
-// claimableStatus reports a project started with `rc init --claimable`. It
+// claimableStatus reports a project started with `rc projects create --claimable`. It
 // exchanges the assertion once so a claim made since the last command shows up
 // as claimed (the server answers project_claimed).
 func claimableStatus(rt *Runtime, profileName string) error {

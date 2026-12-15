@@ -41,8 +41,8 @@ type Config struct {
 	ProjectID string `json:"project_id,omitempty"`
 	BaseURL   string `json:"base_url,omitempty"`
 
-	// Claimable holds a project started without an account (rc init
-	// --claimable). It lives in the 0600 profile file, not the keyring, so the
+	// Claimable holds a project started without an account (rc projects
+	// create --claimable). It lives in the 0600 profile file, not the keyring, so the
 	// whole identity stays together and is dropped in one write on claim.
 	Claimable *ClaimableIdentity `json:"claimable,omitempty"`
 
