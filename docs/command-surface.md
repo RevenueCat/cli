@@ -297,6 +297,9 @@ rc charts list                                           # static enum, prints t
 rc charts show <name> [--filter k=v --segment ...]      # interactive TUI in TTY; --json for raw data
 rc charts options <name>                                # GET /charts/{name}/options
 
+# Ads (RevenueCat Ads: ad tracking and rewarded ads)
+rc ads status                                            # composite: ad setup per app, AdMob connection + SSV callback URL, integration warnings, latest 10 sandbox events; a section that fails says why (<section>_error in --json); rc open ads opens the dashboard page
+
 # Cross-resource
 rc audit                                                 # /audit_logs with --limit, --since
 ```

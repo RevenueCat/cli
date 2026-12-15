@@ -1,0 +1,20 @@
+$ rc ads status --no-input --project-id proj_snap --api-key sk_snap
+▍ Ads status
+
+Apps
+  APP ID     NAME                SETUP  SDK      SANDBOX EVENTS  PRODUCTION EVENTS
+  app_snap1  Moodly (App Store)  live   5.107.0  yes             yes              
+
+AdMob
+  couldn't load: authorization_error (HTTP 403): The API key needs at least the project_configuration:integrations:read permission defined
+
+Warnings
+  warning:  No revenue for app open ads
+            Your app reported 5,600 app open impressions in the last 7 days but no revenue.
+
+Recent sandbox events
+  TIME (UTC)        EVENT              FORMAT    PLACEMENT  PLATFORM  REVENUE (USD)
+  2026-07-16 22:46  ad revenue         rewarded  level_end  iOS       0.0125       
+  2026-07-16 22:45  ad failed to load  banner    —          Android   —            
+
+  Open the Ads dashboard: https://app.revenuecat.com/projects/snap/ads
