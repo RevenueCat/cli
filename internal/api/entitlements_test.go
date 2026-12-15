@@ -68,7 +68,7 @@ func TestClient_BuildURL_QueryNotInPath(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	_, err := c.Customers.List(context.Background(), "proj_x", api.ListOptions{Limit: 5})
+	_, err := c.Customers.List(context.Background(), "proj_x", "", api.ListOptions{Limit: 5})
 	if err != nil {
 		t.Fatal(err)
 	}

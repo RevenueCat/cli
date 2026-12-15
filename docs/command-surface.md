@@ -134,7 +134,7 @@ rc apps apple setup [app-id]                             # hidden alias of rc se
 
 # Customers — busiest noun
 rc customers show [id]                                    # embeds active_entitlements
-rc customers list
+rc customers list [--search <email-or-id>]
 rc customers blocked                                     # all blocked App User IDs in the project
 rc customers block <id>                                  # permanently deletes an existing customer and prevents recreation, requires confirmation
 rc customers unblock <id>                                # creates a customer if missing, cannot recover deleted data, requires confirmation
