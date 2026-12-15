@@ -178,9 +178,9 @@ func renderCurrency(rt *Runtime, v *api.VirtualCurrency) error {
 	if err := rt.Out.Render(summary); err != nil {
 		return err
 	}
-	table := output.Table{Columns: []string{"PRODUCTS", "AMOUNT", "TRIAL AMOUNT", "EXPIRE AT CYCLE END"}}
+	table := output.CardTable{Columns: []string{"PRODUCTS", "AMOUNT", "TRIAL AMOUNT", "EXPIRE AT CYCLE END"}}
 	for _, grant := range *v.ProductGrants {
 		table.Rows = append(table.Rows, []string{strings.Join(grant.ProductIds, ", "), fmt.Sprint(grant.Amount), fmt.Sprint(grant.TrialAmount), fmt.Sprint(grant.ExpireAtCycleEnd)})
 	}
-	return rt.Out.RenderTable(table)
+	return rt.Out.RenderCard(output.Card{Sections: []output.CardSection{{Heading: "Product grants", Table: &table}}})
 }
