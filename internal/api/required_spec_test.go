@@ -15,6 +15,7 @@ import (
 // uses the check, so a generator change can't silently weaken it.
 var requiredKeyCheckedTypes = map[string]any{
 	"UpdateProjectCustomerCenterRequest": UpdateProjectCustomerCenterRequest{},
+	"CreateVirtualCurrencyRequest":       CreateVirtualCurrencyRequest{},
 }
 
 func TestRequiredTagsMatchSpec(t *testing.T) {
