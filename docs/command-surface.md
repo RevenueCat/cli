@@ -330,6 +330,8 @@ rc charts options <name>                                # GET /charts/{name}/opt
 rc ads status                                            # composite: ad setup per app, AdMob connection + SSV callback URL, integration warnings, latest 10 sandbox events; a section that fails says why (<section>_error in --json); rc open ads opens the dashboard page
 rc ads units list [--name <text>] [--ad-format <f>]... [--mediator admob]   # ad units from the connected mediation platform; --name matches part of the name, ignoring case
 rc ads units refresh                                     # sync ad units from AdMob now; the API says when AdMob isn't connected
+rc ads rewards list                                      # entitlement and in-app currency ad rewards in one table; a project has at most 100, so no pagination
+rc ads rewards show [id]                                 # one ad reward; the ID prefix (adrwent / adrwvc) picks the kind
 
 # Cross-resource
 rc audit                                                 # /audit_logs with --limit, --since

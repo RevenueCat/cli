@@ -3,7 +3,7 @@ package api
 import "context"
 
 // AdsService wraps /ads: ad setup per app, the AdMob connection, integration
-// warnings, sandbox events and ad units.
+// warnings, sandbox events, ad units and ad rewards.
 type AdsService struct{ c *Client }
 
 type AdUnitListOptions struct {
@@ -28,6 +28,26 @@ func (s *AdsService) Units(ctx context.Context, projectID string, opts AdUnitLis
 func (s *AdsService) RefreshUnits(ctx context.Context, projectID string) error {
 	_, err := s.c.RefreshAdUnits(ctx, projectID)
 	return err
+}
+
+func (s *AdsService) EntitlementRewards(ctx context.Context, projectID string, opts ListOptions) (*Page[EntitlementAdReward], error) {
+	return listPages(ctx, opts, &ListEntitlementAdRewardsParams{}, func(ctx context.Context, p *ListEntitlementAdRewardsParams) (*Page[EntitlementAdReward], error) {
+		return s.c.ListEntitlementAdRewards(ctx, projectID, p)
+	})
+}
+
+func (s *AdsService) CurrencyRewards(ctx context.Context, projectID string, opts ListOptions) (*Page[VirtualCurrencyAdReward], error) {
+	return listPages(ctx, opts, &ListVirtualCurrencyAdRewardsParams{}, func(ctx context.Context, p *ListVirtualCurrencyAdRewardsParams) (*Page[VirtualCurrencyAdReward], error) {
+		return s.c.ListVirtualCurrencyAdRewards(ctx, projectID, p)
+	})
+}
+
+func (s *AdsService) EntitlementReward(ctx context.Context, projectID, id string) (*EntitlementAdReward, error) {
+	return s.c.GetEntitlementAdReward(ctx, projectID, id)
+}
+
+func (s *AdsService) CurrencyReward(ctx context.Context, projectID, id string) (*VirtualCurrencyAdReward, error) {
+	return s.c.GetVirtualCurrencyAdReward(ctx, projectID, id)
 }
 
 func (s *AdsService) Onboarding(ctx context.Context, projectID string) (*Page[AdsOnboardingApp], error) {

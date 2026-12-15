@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -18,13 +20,14 @@ const adsSandboxEventsShown = 10
 func newAdsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "ads",
-		Short: "Check your ads setup and manage ad units",
+		Short: "Check your ads setup and manage ad units and rewards",
 		Long: `RevenueCat Ads tracks the ads your app shows (impressions, clicks and ad
 revenue) and can grant rewards for rewarded ads.`,
 		Example: `  rc ads status
-  rc ads units list --ad-format rewarded`,
+  rc ads units list --ad-format rewarded
+  rc ads rewards list`,
 	}
-	cmd.AddCommand(newAdsStatusCmd(), newAdsUnitsCmd())
+	cmd.AddCommand(newAdsStatusCmd(), newAdsUnitsCmd(), newAdsRewardsCmd())
 	return cmd
 }
 
@@ -108,6 +111,186 @@ created in AdMob is missing from rc ads units list.`,
 			}
 			rt.Out.Success("Refreshed ad units from AdMob")
 			return rt.Out.Render(map[string]any{"ok": true})
+		},
+	}
+}
+
+func newAdsRewardsCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "rewards",
+		Short: "List and show ad rewards",
+		Long: `An ad reward gives a customer an entitlement for a while, or an amount of
+in-app currency, after they watch a rewarded ad.`,
+	}
+	cmd.AddCommand(newAdsRewardsListCmd(), newAdsRewardsShowCmd())
+	return cmd
+}
+
+// adReward is an entitlement or in-app currency ad reward. The API keeps them
+// apart; the CLI lists them together.
+type adReward struct {
+	ID        string
+	Type      string
+	AdUnitID  string
+	Mediator  string
+	Reward    string
+	CreatedAt int64
+	UpdatedAt int64
+	Raw       any
+}
+
+func entitlementAdReward(r api.EntitlementAdReward) adReward {
+	return adReward{
+		ID:        r.ID,
+		Type:      "entitlement",
+		AdUnitID:  r.AdUnitID,
+		Mediator:  string(r.Mediator),
+		Reward:    r.EntitlementID + " for " + formatExperimentRunTime(r.DurationSeconds),
+		CreatedAt: r.CreatedAt,
+		UpdatedAt: r.UpdatedAt,
+		Raw:       r,
+	}
+}
+
+func currencyAdReward(r api.VirtualCurrencyAdReward) adReward {
+	return adReward{
+		ID:        r.ID,
+		Type:      "currency",
+		AdUnitID:  r.AdUnitID,
+		Mediator:  string(r.Mediator),
+		Reward:    strconv.Itoa(r.Amount) + " " + r.VirtualCurrencyCode,
+		CreatedAt: r.CreatedAt,
+		UpdatedAt: r.UpdatedAt,
+		Raw:       r,
+	}
+}
+
+// listAdRewards fetches every reward of both kinds. A project has at most 100
+// ad rewards, so this is one request per kind.
+func listAdRewards(ctx context.Context, client *api.Client, projectID string) ([]adReward, error) {
+	entitlementRewards, err := client.Ads.EntitlementRewards(ctx, projectID, api.ListOptions{All: true})
+	if err != nil {
+		return nil, err
+	}
+	currencyRewards, err := client.Ads.CurrencyRewards(ctx, projectID, api.ListOptions{All: true})
+	if err != nil {
+		return nil, err
+	}
+	rewards := make([]adReward, 0, len(entitlementRewards.Items)+len(currencyRewards.Items))
+	for _, r := range entitlementRewards.Items {
+		rewards = append(rewards, entitlementAdReward(r))
+	}
+	for _, r := range currencyRewards.Items {
+		rewards = append(rewards, currencyAdReward(r))
+	}
+	return rewards, nil
+}
+
+func getAdReward(ctx context.Context, client *api.Client, projectID, id string) (adReward, error) {
+	switch {
+	case strings.HasPrefix(id, "adrwent"):
+		r, err := client.Ads.EntitlementReward(ctx, projectID, id)
+		if err != nil {
+			return adReward{}, err
+		}
+		return entitlementAdReward(*r), nil
+	case strings.HasPrefix(id, "adrwvc"):
+		r, err := client.Ads.CurrencyReward(ctx, projectID, id)
+		if err != nil {
+			return adReward{}, err
+		}
+		return currencyAdReward(*r), nil
+	}
+	return adReward{}, usageError{fmt.Errorf("%q is not an ad reward ID; ad reward IDs start with adrwent or adrwvc", id)}
+}
+
+func newAdsRewardsListCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "list",
+		Short: "List ad rewards",
+		Long: `Lists the project's entitlement and in-app currency ad rewards in one table.
+A project has at most 100 ad rewards, so the list is never paginated.`,
+		Example: `  rc ads rewards list
+  rc ads rewards list --json | jq -r '.data.items[] | select(.object == "entitlement_ad_reward") | .id'`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			rewards, err := listAdRewards(cmd.Context(), client, projectID)
+			if err != nil {
+				return err
+			}
+			rows := make([][]string, 0, len(rewards))
+			items := make([]any, 0, len(rewards))
+			for _, r := range rewards {
+				rows = append(rows, []string{r.ID, r.Type, r.AdUnitID, r.Reward})
+				items = append(items, r.Raw)
+			}
+			return rt.Out.RenderTable(output.Table{
+				Columns: []string{"ID", "TYPE", "AD UNIT", "REWARD"},
+				Rows:    rows,
+				Raw:     map[string]any{"items": items},
+				Empty:   "no ad rewards",
+			})
+		},
+	}
+}
+
+func newAdsRewardsShowCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "show [id]",
+		Short: "Show an ad reward",
+		Long:  `Shows an ad reward's ad unit and what it gives. Omit the ID in a terminal to pick from a list.`,
+		Example: `  rc ads rewards show adrwent3f9a1c2e7b4d8f60
+  rc ads rewards show                 # pick interactively`,
+		Args: cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			id, err := requireID(rt, argAt(args, 0), "ad reward", func() ([]PickerItem, error) {
+				rewards, err := listAdRewards(cmd.Context(), client, projectID)
+				if err != nil {
+					return nil, err
+				}
+				items := make([]PickerItem, 0, len(rewards))
+				for _, r := range rewards {
+					items = append(items, PickerItem{ID: r.ID, Label: r.Reward + " · " + r.AdUnitID})
+				}
+				return items, nil
+			})
+			if err != nil {
+				return err
+			}
+			r, err := getAdReward(cmd.Context(), client, projectID, id)
+			if err != nil {
+				return err
+			}
+			return rt.Out.RenderCard(output.Card{
+				Title: "Ad reward " + r.ID,
+				Raw:   r.Raw,
+				Sections: []output.CardSection{{Lines: []output.CardLine{
+					{Key: "Type", Value: r.Type},
+					{Key: "Reward", Value: r.Reward},
+					{Key: "Ad unit", Value: r.AdUnitID},
+					{Key: "Mediator", Value: r.Mediator},
+					{Key: "Created", Value: formatMillis(r.CreatedAt)},
+					{Key: "Updated", Value: formatMillis(r.UpdatedAt)},
+				}}},
+			})
 		},
 	}
 }
