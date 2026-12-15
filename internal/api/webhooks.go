@@ -4,8 +4,7 @@ import (
 	"context"
 )
 
-// WebhooksService wraps /integrations/webhooks — the bare /integrations URL
-// 404s, the sub-type is part of the path.
+// WebhooksService wraps the webhook-specific /integrations/webhooks endpoints.
 type WebhooksService struct{ c *Client }
 
 func (s *WebhooksService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[WebhookIntegration], error) {

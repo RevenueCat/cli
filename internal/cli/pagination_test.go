@@ -42,6 +42,8 @@ var listCases = []struct {
 	{"experiments list", []string{"--status", "running"}, url.Values{"status": {"running"}}},
 	{"flows list", []string{"--type", "paywall"}, url.Values{"type": {"paywall"}}},
 	{"fonts list", nil, nil},
+	{"integrations list", []string{"--vendor", "adjust"}, url.Values{"vendor": {"adjust"}}},
+	{"integrations vendors list", nil, nil},
 	{"invoices for", []string{"cus_1"}, nil},
 	{"media-assets list", nil, nil},
 	{"offerings list", nil, nil},

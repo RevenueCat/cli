@@ -66,6 +66,7 @@ type Client struct {
 	Purchases       *PurchasesService
 	Invoices        *InvoicesService
 	Webhooks        *WebhooksService
+	Integrations    *IntegrationsService
 	Paywalls        *PaywallsService
 	MediaAssets     *MediaAssetsService
 	Fonts           *FontsService
@@ -115,6 +116,7 @@ func NewClient(opts Options) *Client {
 	c.Purchases = &PurchasesService{c: c}
 	c.Invoices = &InvoicesService{c: c}
 	c.Webhooks = &WebhooksService{c: c}
+	c.Integrations = &IntegrationsService{c: c}
 	c.Paywalls = &PaywallsService{c: c}
 	c.MediaAssets = &MediaAssetsService{c: c}
 	c.Fonts = &FontsService{c: c}

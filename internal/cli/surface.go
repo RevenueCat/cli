@@ -59,5 +59,10 @@ func curateSurface(root *cobra.Command, all bool) {
 // isExperimental reports the experimental tier: hidden from --help, but still
 // shown in commands/schema (tagged) and left out of inferred capabilities.
 func isExperimental(c *cobra.Command) bool {
-	return c.Annotations[annotationSurface] == surfaceExperimental
+	for ; c != nil; c = c.Parent() {
+		if c.Annotations[annotationSurface] == surfaceExperimental {
+			return true
+		}
+	}
+	return false
 }
