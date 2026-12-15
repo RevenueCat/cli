@@ -12,6 +12,18 @@ func (s *CustomersService) List(ctx context.Context, projectID string, opts List
 	})
 }
 
+func (s *CustomersService) Blocked(ctx context.Context, projectID string) (*ListBlockedCustomers, error) {
+	return s.c.ListBlockedCustomers(ctx, projectID)
+}
+
+func (s *CustomersService) Block(ctx context.Context, projectID, customerID string) error {
+	return s.c.BlockCustomer(ctx, projectID, customerID)
+}
+
+func (s *CustomersService) Unblock(ctx context.Context, projectID, customerID string) error {
+	return s.c.UnblockCustomer(ctx, projectID, customerID)
+}
+
 func (s *CustomersService) Get(ctx context.Context, projectID, customerID string) (*Customer, error) {
 	return s.c.GetCustomer(ctx, projectID, customerID, nil)
 }
