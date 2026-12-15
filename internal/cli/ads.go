@@ -254,14 +254,32 @@ func rewardedAdUnitPickerItems(ctx context.Context, client *api.Client, projectI
 	return items, nil
 }
 
-func currencyPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
+// The reward pickers leave out archived entitlements and currencies, like the
+// dashboard does.
+func activeEntitlementPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
+	page, err := pickerPage(client.Entitlements.List(ctx, projectID, pickerListOptions))
+	if err != nil {
+		return nil, err
+	}
+	var items []PickerItem
+	for _, e := range page.Items {
+		if e.State == api.EntitlementStateActive {
+			items = append(items, entitlementPickerItem(e))
+		}
+	}
+	return items, nil
+}
+
+func activeCurrencyPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
 	page, err := pickerPage(client.Currencies.List(ctx, projectID, pickerListOptions))
 	if err != nil {
 		return nil, err
 	}
-	items := make([]PickerItem, len(page.Items))
-	for i, c := range page.Items {
-		items[i] = PickerItem{ID: c.Code, Label: fmt.Sprintf("%s  (%s)", c.Name, c.Code)}
+	var items []PickerItem
+	for _, c := range page.Items {
+		if c.State == api.VirtualCurrencyStateActive {
+			items = append(items, PickerItem{ID: c.Code, Label: fmt.Sprintf("%s  (%s)", c.Name, c.Code)})
+		}
 	}
 	return items, nil
 }
@@ -400,7 +418,7 @@ In a terminal, a missing ad unit, entitlement or currency opens a picker.`,
 			var reward adReward
 			if isEntitlement {
 				entitlement, err = requireID(rt, entitlement, "entitlement", func() ([]PickerItem, error) {
-					return entitlementPickerItems(ctx, client, projectID)
+					return activeEntitlementPickerItems(ctx, client, projectID)
 				})
 				if err != nil {
 					return err
@@ -417,7 +435,7 @@ In a terminal, a missing ad unit, entitlement or currency opens a picker.`,
 				reward = entitlementAdReward(*r)
 			} else {
 				currency, err = requireID(rt, currency, "in-app currency", func() ([]PickerItem, error) {
-					return currencyPickerItems(ctx, client, projectID)
+					return activeCurrencyPickerItems(ctx, client, projectID)
 				})
 				if err != nil {
 					return err

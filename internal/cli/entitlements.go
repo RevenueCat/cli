@@ -443,13 +443,17 @@ func entitlementPickerItems(ctx context.Context, client *api.Client, projectID s
 	}
 	items := make([]PickerItem, len(page.Items))
 	for i, e := range page.Items {
-		label := e.LookupKey
-		if e.DisplayName != "" {
-			label = fmt.Sprintf("%s  (%s)", e.DisplayName, e.LookupKey)
-		}
-		items[i] = PickerItem{ID: e.ID, Label: label}
+		items[i] = entitlementPickerItem(e)
 	}
 	return items, nil
+}
+
+func entitlementPickerItem(e api.Entitlement) PickerItem {
+	label := e.LookupKey
+	if e.DisplayName != "" {
+		label = fmt.Sprintf("%s  (%s)", e.DisplayName, e.LookupKey)
+	}
+	return PickerItem{ID: e.ID, Label: label}
 }
 
 // ── browser helpers ──────────────────────────────────────────────────────────
