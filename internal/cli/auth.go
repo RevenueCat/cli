@@ -38,6 +38,7 @@ func newAuthCmd() *cobra.Command {
 		newAuthSignupCmd(),
 		newAuthLogoutCmd(),
 		newAuthStatusCmd(),
+		newAuthClaimCmd(),
 	)
 	return cmd
 }
@@ -304,6 +305,10 @@ To remove the profile entirely, use: rc profiles delete <name>`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
 
+			if rt.Config.HasClaimableIdentity() {
+				rt.Out.Warn(fmt.Sprintf("Dropped the identity for unclaimed project %s; it can no longer be claimed from this profile.", rt.Config.Claimable.ProjectID))
+			}
+			rt.Config.Claimable = nil
 			rt.Config.APIKey = ""
 			rt.Config.AccessToken = ""
 			rt.Config.RefreshToken = ""
@@ -346,6 +351,11 @@ Shows which credential is in control — precedence is the --api-key flag, then 
 			rt := RuntimeFrom(cmd.Context())
 
 			profileName := config.ProfileName(rt.Globals.Profile)
+			if rt.Config.Claimable != nil {
+				if _, src := rt.Config.Credential(); src == config.SourceClaimable || src == config.SourceNone {
+					return claimableStatus(rt, profileName)
+				}
+			}
 			token, credSource := rt.Config.Credential()
 			authenticated := token != ""
 			projectStatus := "not_configured"

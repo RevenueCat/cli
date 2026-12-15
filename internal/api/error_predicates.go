@@ -58,3 +58,24 @@ func IsServerError(err error) bool {
 	t, ok := apiErrorType(err)
 	return ok && t == string(ErrorTypeServerError)
 }
+
+// Error codes for projects started without an account (see agent_auth.go).
+const (
+	ErrorCodeRequiresClaim  = "requires_claim"
+	ErrorCodeProjectClaimed = "project_claimed"
+)
+
+func apiErrorCode(err error) string {
+	var e *APIError
+	if errors.As(err, &e) {
+		return e.Code
+	}
+	return ""
+}
+
+// IsRequiresClaim reports a 403 refused because the project is not claimed yet.
+func IsRequiresClaim(err error) bool { return apiErrorCode(err) == ErrorCodeRequiresClaim }
+
+// IsProjectClaimed reports a 401 because the project was claimed and the
+// pre-claim credential no longer works.
+func IsProjectClaimed(err error) bool { return apiErrorCode(err) == ErrorCodeProjectClaimed }

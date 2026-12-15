@@ -103,9 +103,17 @@ func (r *Runtime) API() (*api.Client, error) {
 	if _, source := r.Config.Credential(); source == config.SourceOAuth && r.Config.NeedsRefresh() {
 		r.silentRefresh()
 	}
+	if _, source := r.Config.Credential(); source == config.SourceClaimable && r.Config.Claimable.NeedsToken() {
+		if err := r.refreshClaimableToken(); err != nil {
+			return nil, err
+		}
+	}
 
 	token, source := r.Config.Credential()
 	if token == "" {
+		if r.Config.Claimable != nil && r.Config.Claimable.Status == config.ClaimStatusClaimed {
+			return nil, errClaimedNoCredential(r.Config.Claimable.ProjectID)
+		}
 		return nil, ErrNotAuthenticated
 	}
 	r.warnCredentialConflict(source)
@@ -250,7 +258,7 @@ func ExitCodeFor(err error) int {
 	case api.IsRateLimited(err):
 		return 6
 	}
-	if errors.Is(err, ErrNotAuthenticated) {
+	if errors.Is(err, ErrNotAuthenticated) || errors.Is(err, ErrProjectClaimed) {
 		return 4
 	}
 	return 1

@@ -41,6 +41,11 @@ type Config struct {
 	ProjectID string `json:"project_id,omitempty"`
 	BaseURL   string `json:"base_url,omitempty"`
 
+	// Claimable holds a project started without an account (rc init
+	// --claimable). It lives in the 0600 profile file, not the keyring, so the
+	// whole identity stays together and is dropped in one write on claim.
+	Claimable *ClaimableIdentity `json:"claimable,omitempty"`
+
 	// Provenance of env-var overrides applied at Load. Unexported (never
 	// serialized) and comparable (Config stays usable with ==). RC_API_KEY /
 	// RC_PROJECT_ID / RC_BASE_URL override for a single invocation; without
@@ -77,7 +82,10 @@ const (
 	SourceOAuth   CredentialSource = "oauth"
 	SourceEnv     CredentialSource = "env"
 	SourceProfile CredentialSource = "profile"
-	SourceNone    CredentialSource = "none"
+	// SourceClaimable is a short-lived token exchanged from a claimable
+	// project's identity assertion.
+	SourceClaimable CredentialSource = "claimable"
+	SourceNone      CredentialSource = "none"
 )
 
 const (
@@ -97,6 +105,8 @@ func (s CredentialSource) Describe() string {
 		return "the RC_API_KEY environment variable"
 	case SourceProfile:
 		return "the API key stored in this profile"
+	case SourceClaimable:
+		return "the unclaimed project identity in this profile"
 	default:
 		return "no credential"
 	}
@@ -126,6 +136,11 @@ func (c *Config) Credential() (token string, source CredentialSource) {
 	}
 	if c.envAPIKey.set && c.envAPIKey.env != "" {
 		return c.envAPIKey.env, SourceEnv
+	}
+	// The token may still be empty here: Runtime.API exchanges the assertion
+	// for one before building a client.
+	if c.HasClaimableIdentity() {
+		return c.Claimable.AccessToken, SourceClaimable
 	}
 	if c.TokenType == "oauth" && c.AccessToken != "" {
 		return c.AccessToken, SourceOAuth
@@ -203,6 +218,9 @@ func (c *Config) PresentCredentialSources() []CredentialSource {
 	if c.envAPIKey.set && c.envAPIKey.env != "" {
 		s = append(s, SourceEnv)
 	}
+	if c.HasClaimableIdentity() {
+		s = append(s, SourceClaimable)
+	}
 	if c.TokenType == "oauth" && c.AccessToken != "" {
 		s = append(s, SourceOAuth)
 	}
@@ -217,6 +235,7 @@ func (c *Config) SetFlagAPIKey(key string) { c.flagAPIKey = key }
 // SetAPIKey sets an explicit stored API key, clearing any flag or env override.
 func (c *Config) SetAPIKey(key string) {
 	c.APIKey = key
+	c.Claimable = nil
 	c.flagAPIKey = ""
 	c.envAPIKey = envOverride{}
 }
@@ -231,6 +250,7 @@ func (c *Config) SetOAuthTokens(accessToken, refreshToken string, expiresAt time
 	c.RefreshToken = refreshToken
 	c.TokenExpiresAt = expiresAt
 	c.APIKey = ""
+	c.Claimable = nil
 	c.flagAPIKey = ""
 	c.envAPIKey = envOverride{}
 }
@@ -636,7 +656,12 @@ func Save(profile string, cfg *Config) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, b, 0o600)
+	if err := os.WriteFile(path, b, 0o600); err != nil {
+		return err
+	}
+	// WriteFile keeps the mode of an existing file; the profile can hold
+	// secrets, so tighten one created looser (e.g. by hand) on every save.
+	return os.Chmod(path, 0o600)
 }
 
 // statePath returns the path of a named auxiliary state file stored beside

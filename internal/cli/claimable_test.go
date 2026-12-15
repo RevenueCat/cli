@@ -1,0 +1,502 @@
+package cli
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/spf13/cobra"
+
+	"github.com/revenuecat/cli/internal/api"
+	"github.com/revenuecat/cli/internal/config"
+)
+
+const (
+	testAssertion  = "eyJhbGciOi.assertion-secret.sig"
+	testClaimToken = "rcclm_projclaim1.nonce-secret"
+)
+
+// claimServer fakes the identity, token, claim and v2 endpoints. pollReplies
+// are served in order to claim-grant polls.
+type claimServer struct {
+	t           *testing.T
+	mu          sync.Mutex
+	requests    []string
+	exchanges   int
+	tokenSeq    int
+	pollReplies []func(w http.ResponseWriter)
+	apps        func(w http.ResponseWriter, r *http.Request)
+	identityReq map[string]any
+	claimReq    map[string]any
+	headers     http.Header
+}
+
+func newClaimServer(t *testing.T) *claimServer {
+	t.Helper()
+	cs := &claimServer{t: t}
+	srv := httptest.NewServer(http.HandlerFunc(cs.serve))
+	t.Cleanup(srv.Close)
+	t.Setenv("RC_OAUTH_BASE_URL", srv.URL)
+	t.Setenv("RC_CONFIG_DIR", t.TempDir())
+	t.Setenv("RC_BASE_URL", srv.URL+"/v2")
+	t.Setenv("RC_API_KEY", "")
+	t.Setenv("RC_PROJECT_ID", "")
+	t.Setenv("RC_PROFILE", "")
+	t.Setenv("RC_HEADERS", "X-Test-Route: claim")
+	claimPollSleep = func(context.Context, time.Duration) error { return nil }
+	t.Cleanup(func() { claimPollSleep = defaultClaimPollSleep })
+	return cs
+}
+
+var defaultClaimPollSleep = claimPollSleep
+
+func writeJSON(w http.ResponseWriter, status int, body string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_, _ = io.WriteString(w, body)
+}
+
+func (cs *claimServer) serve(w http.ResponseWriter, r *http.Request) {
+	cs.mu.Lock()
+	defer cs.mu.Unlock()
+	cs.requests = append(cs.requests, r.Method+" "+r.URL.Path)
+	cs.headers = r.Header.Clone()
+	switch r.URL.Path {
+	case "/v2/agent/identity":
+		_ = json.NewDecoder(r.Body).Decode(&cs.identityReq)
+		writeJSON(w, http.StatusCreated, `{"identity_assertion":"`+testAssertion+`","claim_token":"`+testClaimToken+`",
+			"pre_claim_scopes":["a","b","c","d","e","f"],"post_claim_scopes":[],"project_id":"projclaim1",
+			"test_store_public_key":"test_pubkey","expires_at":"`+time.Now().Add(72*time.Hour).UTC().Format(time.RFC3339)+`",
+			"terms_url":"https://example.com/terms","next_step":"build"}`)
+	case "/oauth2/token":
+		if err := r.ParseForm(); err != nil {
+			cs.t.Errorf("parse form: %v", err)
+			return
+		}
+		switch r.Form.Get("grant_type") {
+		case api.GrantTypeJWTBearer:
+			if r.Form.Get("assertion") != testAssertion {
+				cs.t.Errorf("assertion = %q", r.Form.Get("assertion"))
+			}
+			cs.exchanges++
+			cs.tokenSeq++
+			writeJSON(w, http.StatusOK, `{"access_token":"at-`+string(rune('0'+cs.tokenSeq))+`","token_type":"Bearer","expires_in":900,"scope":"a b"}`)
+		case api.GrantTypeClaim:
+			if r.Form.Get("claim_token") != testClaimToken {
+				cs.t.Errorf("claim_token = %q", r.Form.Get("claim_token"))
+			}
+			if len(cs.pollReplies) == 0 {
+				cs.t.Errorf("unexpected claim poll")
+				replyExpired(w)
+				return
+			}
+			next := cs.pollReplies[0]
+			cs.pollReplies = cs.pollReplies[1:]
+			next(w)
+		default:
+			cs.t.Errorf("unexpected grant_type %q", r.Form.Get("grant_type"))
+		}
+	case "/v2/agent/claim":
+		_ = json.NewDecoder(r.Body).Decode(&cs.claimReq)
+		writeJSON(w, http.StatusOK, `{"user_code":"482913","verification_uri":"https://app.example.com/claim",
+			"verification_uri_complete":"https://app.example.com/claim?attempt=ca_projclaim1.x","expires_in":600,"interval":5}`)
+	case "/v2/projects/projclaim1/apps":
+		if cs.apps != nil {
+			cs.apps(w, r)
+			return
+		}
+		writeJSON(w, http.StatusOK, `{"items":[],"object":"list","next_page":null}`)
+	default:
+		http.Error(w, "unexpected "+r.URL.Path, http.StatusNotFound)
+	}
+}
+
+func replyPending(w http.ResponseWriter) {
+	writeJSON(w, http.StatusBadRequest, `{"error":"authorization_pending"}`)
+}
+
+func replySlowDown(w http.ResponseWriter) {
+	writeJSON(w, http.StatusBadRequest, `{"error":"slow_down"}`)
+}
+
+func replyClaimed(w http.ResponseWriter) {
+	writeJSON(w, http.StatusUnauthorized, `{"code":"project_claimed","error":"project_claimed","error_description":"This project was claimed. Ask its owner for an API key.","message":"This project was claimed. Ask its owner for an API key.","type":"authentication_error"}`)
+}
+
+func replyExpired(w http.ResponseWriter) {
+	writeJSON(w, http.StatusBadRequest, `{"error":"expired_token","error_description":"No claim is in progress. Start one first."}`)
+}
+
+func runRC(t *testing.T, args ...string) (stdout, stderr string, cmd *cobra.Command, err error) {
+	t.Helper()
+	var out, errb bytes.Buffer
+	root := NewRootCmd("test")
+	root.SetOut(&out)
+	root.SetErr(&errb)
+	root.SetArgs(args)
+	cmd, err = root.ExecuteContextC(context.Background())
+	return out.String(), errb.String(), cmd, err
+}
+
+func loadProfile(t *testing.T) *config.Config {
+	t.Helper()
+	cfg, err := config.LoadStored("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cfg
+}
+
+func seedClaimable(t *testing.T, mutate func(*config.ClaimableIdentity)) {
+	t.Helper()
+	ci := &config.ClaimableIdentity{
+		ProjectID:         "projclaim1",
+		Status:            config.ClaimStatusUnclaimed,
+		ExpiresAt:         time.Now().Add(71*time.Hour + 30*time.Minute),
+		IdentityAssertion: testAssertion,
+		ClaimToken:        testClaimToken,
+	}
+	if mutate != nil {
+		mutate(ci)
+	}
+	if err := config.Save("", &config.Config{ProjectID: "projclaim1", Claimable: ci}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func assertNoSecrets(t *testing.T, output string) {
+	t.Helper()
+	for _, secret := range []string{testAssertion, testClaimToken, "at-1", "at-2"} {
+		if strings.Contains(output, secret) {
+			t.Errorf("output leaked %q:\n%s", secret, output)
+		}
+	}
+}
+
+func TestInitClaimable_StoresIdentityOwnerOnlyAndNeverPrintsSecrets(t *testing.T) {
+	cs := newClaimServer(t)
+
+	stdout, stderr, _, err := runRC(t, "init", "--claimable", "--name", "Habit Tracker")
+	if err != nil {
+		t.Fatalf("init: %v\n%s", err, stderr)
+	}
+	assertNoSecrets(t, stdout+stderr)
+	for _, want := range []string{"Created test project Habit Tracker (projclaim1)", "test project", "Nothing reaches a real store before the claim", "rc auth claim"} {
+		if !strings.Contains(stderr, want) {
+			t.Errorf("human output missing %q:\n%s", want, stderr)
+		}
+	}
+	if cs.identityReq["type"] != "anonymous" || cs.identityReq["project_name"] != "Habit Tracker" {
+		t.Errorf("identity request = %v", cs.identityReq)
+	}
+	if cs.headers.Get("X-Test-Route") != "claim" {
+		t.Error("RC_HEADERS were not forwarded to the claimable endpoints")
+	}
+
+	info, err := os.Stat(filepath.Join(os.Getenv("RC_CONFIG_DIR"), "default.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o600 {
+		t.Errorf("profile mode = %o, want 600", info.Mode().Perm())
+	}
+	cfg := loadProfile(t)
+	ci := cfg.Claimable
+	if ci == nil || ci.IdentityAssertion != testAssertion || ci.ClaimToken != testClaimToken || ci.Status != "unclaimed" || ci.AccessToken != "at-1" {
+		t.Fatalf("claimable identity not stored: %+v", ci)
+	}
+	if cfg.ProjectID != "projclaim1" {
+		t.Errorf("active project = %q, want projclaim1", cfg.ProjectID)
+	}
+}
+
+func TestInitClaimable_JSON(t *testing.T) {
+	newClaimServer(t)
+	stdout, stderr, _, err := runRC(t, "init", "--claimable", "--name", "Habit Tracker", "--json")
+	if err != nil {
+		t.Fatalf("init: %v\n%s", err, stderr)
+	}
+	assertNoSecrets(t, stdout+stderr)
+	var env struct {
+		Data map[string]any `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &env); err != nil {
+		t.Fatalf("not JSON: %v\n%s", err, stdout)
+	}
+	if env.Data["project_id"] != "projclaim1" || env.Data["status"] != "unclaimed" || env.Data["expires_at"] == "" {
+		t.Errorf("init JSON = %v", env.Data)
+	}
+}
+
+func TestInitClaimable_RefusesProfileWithCredential(t *testing.T) {
+	cs := newClaimServer(t)
+	if err := config.Save("", &config.Config{APIKey: "sk_existing"}); err != nil {
+		t.Fatal(err)
+	}
+	_, _, _, err := runRC(t, "init", "--claimable")
+	if err == nil || !strings.Contains(err.Error(), "already has a credential") {
+		t.Fatalf("err = %v, want refusal", err)
+	}
+	if !strings.Contains(hintFor(err), "--profile") {
+		t.Errorf("hint = %q, want a --profile suggestion", hintFor(err))
+	}
+	if len(cs.requests) != 0 {
+		t.Errorf("refusal still called the server: %v", cs.requests)
+	}
+}
+
+func TestClaimable_CommandsUseExchangedTokenAndRefreshWhenExpired(t *testing.T) {
+	cs := newClaimServer(t)
+	var auths []string
+	cs.apps = func(w http.ResponseWriter, r *http.Request) {
+		auths = append(auths, r.Header.Get("Authorization"))
+		writeJSON(w, http.StatusOK, `{"items":[],"object":"list","next_page":null}`)
+	}
+	seedClaimable(t, nil)
+
+	for range 2 {
+		if _, stderr, _, err := runRC(t, "apps", "list", "--json"); err != nil {
+			t.Fatalf("apps list: %v\n%s", err, stderr)
+		}
+	}
+	if cs.exchanges != 1 {
+		t.Errorf("exchanges = %d, want 1 (second run reuses the cached token)", cs.exchanges)
+	}
+
+	cfg := loadProfile(t)
+	cfg.Claimable.AccessTokenExpiresAt = time.Now().Add(-time.Minute)
+	if err := config.Save("", cfg); err != nil {
+		t.Fatal(err)
+	}
+	if _, stderr, _, err := runRC(t, "apps", "list", "--json"); err != nil {
+		t.Fatalf("apps list after expiry: %v\n%s", err, stderr)
+	}
+	if cs.exchanges != 2 {
+		t.Errorf("exchanges = %d, want 2 after the token expired", cs.exchanges)
+	}
+	want := []string{"Bearer at-1", "Bearer at-1", "Bearer at-2"}
+	if strings.Join(auths, ",") != strings.Join(want, ",") {
+		t.Errorf("Authorization headers = %v, want %v", auths, want)
+	}
+}
+
+func TestAuthClaim_PollsThroughPendingAndSlowDownUntilClaimed(t *testing.T) {
+	cs := newClaimServer(t)
+	cs.pollReplies = []func(http.ResponseWriter){replyPending, replySlowDown, replyPending, replyClaimed}
+	var waits []time.Duration
+	claimPollSleep = func(_ context.Context, d time.Duration) error {
+		waits = append(waits, d)
+		return nil
+	}
+	seedClaimable(t, nil)
+
+	stdout, stderr, _, err := runRC(t, "auth", "claim", "--email", "dev@example.com")
+	if err != nil {
+		t.Fatalf("claim: %v\n%s", err, stderr)
+	}
+	assertNoSecrets(t, stdout+stderr)
+	for _, want := range []string{
+		"Open https://app.example.com/claim?attempt=ca_projclaim1.x and enter 482 913 (valid 10 minutes).",
+		"Waiting for the claim...",
+		"Project projclaim1 was claimed.",
+		"Your access to this project has ended.",
+		"rc auth login --api-key",
+	} {
+		if !strings.Contains(stderr, want) {
+			t.Errorf("output missing %q:\n%s", want, stderr)
+		}
+	}
+	if cs.claimReq["email"] != "dev@example.com" || cs.claimReq["claim_token"] != testClaimToken {
+		t.Errorf("claim request = %v", cs.claimReq)
+	}
+	wantWaits := []time.Duration{5 * time.Second, 5 * time.Second, 10 * time.Second, 10 * time.Second}
+	if len(waits) != len(wantWaits) {
+		t.Fatalf("waits = %v, want %v", waits, wantWaits)
+	}
+	for i := range waits {
+		if waits[i] != wantWaits[i] {
+			t.Errorf("waits = %v, want %v (slow_down adds 5s)", waits, wantWaits)
+			break
+		}
+	}
+	ci := loadProfile(t).Claimable
+	if ci.Status != "claimed" || ci.IdentityAssertion != "" || ci.ClaimToken != "" || ci.AccessToken != "" || ci.PendingClaim != nil {
+		t.Errorf("claimed profile still holds pre-claim state: %+v", ci)
+	}
+
+	_, _, _, err = runRC(t, "apps", "list")
+	if !errorsIsClaimed(err) {
+		t.Errorf("command after claim: err = %v, want ErrProjectClaimed", err)
+	}
+}
+
+func errorsIsClaimed(err error) bool {
+	return err != nil && ExitCodeFor(err) == 4 && strings.Contains(err.Error(), "claimed")
+}
+
+func TestAuthClaim_ExpiredCodeSuggestsAnotherClaim(t *testing.T) {
+	cs := newClaimServer(t)
+	cs.pollReplies = []func(http.ResponseWriter){replyPending, replyExpired}
+	seedClaimable(t, nil)
+
+	_, stderr, _, err := runRC(t, "auth", "claim")
+	if err == nil || !strings.Contains(err.Error(), "expired") {
+		t.Fatalf("err = %v, want expiry\n%s", err, stderr)
+	}
+	if !strings.Contains(hintFor(err), "rc auth claim") {
+		t.Errorf("hint = %q", hintFor(err))
+	}
+	ci := loadProfile(t).Claimable
+	if ci.Status != "unclaimed" || ci.ClaimToken != testClaimToken || ci.PendingClaim != nil {
+		t.Errorf("expiry should keep the identity and drop the attempt: %+v", ci)
+	}
+}
+
+func TestAuthClaim_NoWaitThenWait(t *testing.T) {
+	cs := newClaimServer(t)
+	seedClaimable(t, nil)
+
+	stdout, stderr, _, err := runRC(t, "auth", "claim", "--no-wait", "--json")
+	if err != nil {
+		t.Fatalf("claim --no-wait: %v\n%s", err, stderr)
+	}
+	var env struct {
+		Data map[string]any `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &env); err != nil {
+		t.Fatalf("not JSON: %v\n%s", err, stdout)
+	}
+	if env.Data["user_code"] != "482913" || env.Data["status"] != "pending" ||
+		env.Data["verification_uri_complete"] != "https://app.example.com/claim?attempt=ca_projclaim1.x" {
+		t.Errorf("no-wait JSON = %v", env.Data)
+	}
+	for _, r := range cs.requests {
+		if r == "POST /oauth2/token" {
+			t.Errorf("--no-wait polled: %v", cs.requests)
+		}
+	}
+
+	cs.requests = nil
+	cs.pollReplies = []func(http.ResponseWriter){replyClaimed}
+	stdout, stderr, _, err = runRC(t, "auth", "claim", "--wait", "--json")
+	if err != nil {
+		t.Fatalf("claim --wait: %v\n%s", err, stderr)
+	}
+	if strings.Contains(strings.Join(cs.requests, ","), "/v2/agent/claim") {
+		t.Errorf("--wait started a new claim: %v", cs.requests)
+	}
+	if !strings.Contains(stderr, "482 913") {
+		t.Errorf("--wait --json should still print the link and code on stderr:\n%s", stderr)
+	}
+	if !strings.Contains(stdout, `"status": "claimed"`) {
+		t.Errorf("--wait JSON = %s", stdout)
+	}
+}
+
+func TestRequiresClaim_PrintsServerMessageAndClaimHint(t *testing.T) {
+	cs := newClaimServer(t)
+	cs.apps = func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusForbidden, `{"type":"authorization_error","code":"requires_claim","message":"This needs a claimed project. Start a claim with POST /v2/agent/claim and ask your human to finish it."}`)
+	}
+	seedClaimable(t, nil)
+
+	_, _, _, err := runRC(t, "apps", "list")
+	if !api.IsRequiresClaim(err) {
+		t.Fatalf("err = %v, want requires_claim", err)
+	}
+	if !strings.Contains(err.Error(), "This needs a claimed project.") {
+		t.Errorf("message = %q", err.Error())
+	}
+	if !strings.Contains(hintFor(err), "rc auth claim") {
+		t.Errorf("hint = %q", hintFor(err))
+	}
+	var buf bytes.Buffer
+	writeJSONError(&buf, err)
+	if !strings.Contains(buf.String(), `"code": "requires_claim"`) {
+		t.Errorf("JSON error lacks the code:\n%s", buf.String())
+	}
+	if loadProfile(t).Claimable.Status != "unclaimed" {
+		t.Error("requires_claim must not drop the identity")
+	}
+}
+
+func TestProjectClaimed_OnAnyCommandClearsIdentity(t *testing.T) {
+	cs := newClaimServer(t)
+	cs.apps = func(w http.ResponseWriter, _ *http.Request) { replyClaimed(w) }
+	seedClaimable(t, nil)
+
+	_, _, cmd, err := runRC(t, "apps", "list")
+	if !api.IsProjectClaimed(err) {
+		t.Fatalf("err = %v, want project_claimed", err)
+	}
+	if !strings.Contains(err.Error(), "This project was claimed.") || !strings.Contains(hintFor(err), "API key") {
+		t.Errorf("message/hint = %q / %q", err.Error(), hintFor(err))
+	}
+	noteProjectClaimed(cmd, err)
+
+	ci := loadProfile(t).Claimable
+	if ci.Status != "claimed" || ci.IdentityAssertion != "" || ci.ClaimToken != "" {
+		t.Fatalf("identity not cleared: %+v", ci)
+	}
+	stdout, _, _, err := runRC(t, "auth", "status", "--json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(stdout, `"claim_status": "claimed"`) {
+		t.Errorf("status after claim = %s", stdout)
+	}
+}
+
+func TestProjectClaimed_DuringTokenExchangeClearsIdentity(t *testing.T) {
+	newClaimServer(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { replyClaimed(w) }))
+	t.Cleanup(srv.Close)
+	t.Setenv("RC_OAUTH_BASE_URL", srv.URL)
+	seedClaimable(t, nil)
+
+	stdout, stderr, _, err := runRC(t, "auth", "status")
+	if err != nil {
+		t.Fatalf("status: %v\n%s", err, stderr)
+	}
+	if !strings.Contains(stderr, "Project projclaim1: claimed") {
+		t.Errorf("status output:\n%s%s", stdout, stderr)
+	}
+	if loadProfile(t).Claimable.IdentityAssertion != "" {
+		t.Error("assertion kept after project_claimed")
+	}
+}
+
+func TestAuthStatus_UnclaimedShowsTimeLeft(t *testing.T) {
+	newClaimServer(t)
+	seedClaimable(t, nil)
+
+	_, stderr, _, err := runRC(t, "auth", "status")
+	if err != nil {
+		t.Fatalf("status: %v\n%s", err, stderr)
+	}
+	if !strings.Contains(stderr, "Project projclaim1: unclaimed, deleted in 71 hours unless claimed") {
+		t.Errorf("status output:\n%s", stderr)
+	}
+	assertNoSecrets(t, stderr)
+}
+
+func TestUserCodeAndTimeText(t *testing.T) {
+	if got := userCodeText("057395"); got != "057 395" {
+		t.Errorf("userCodeText = %q", got)
+	}
+	if got := userCodeText("ABCD"); got != "ABCD" {
+		t.Errorf("userCodeText = %q", got)
+	}
+	if got := untilText(time.Now().Add(600 * time.Second)); got != "10 minutes" {
+		t.Errorf("untilText(10m) = %q", got)
+	}
+}
