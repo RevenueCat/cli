@@ -5,7 +5,6 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 
 	"github.com/revenuecat/cli/internal/api"
@@ -29,8 +28,8 @@ func TestRawWrapsNonJSONErrors(t *testing.T) {
 	if !errors.As(err, &apiErr) {
 		t.Fatalf("error = %T %v", err, err)
 	}
-	if strings.Contains(apiErr.Message, "<html>") || !strings.Contains(apiErr.Message, "non-JSON HTTP 405") {
-		t.Fatalf("message = %q", apiErr.Message)
+	if got, want := apiErr.Error(), "http_error (HTTP 405): upstream returned a non-JSON response (Method Not Allowed)"; got != want {
+		t.Fatalf("error = %q, want %q", got, want)
 	}
 	if apiErr.RequestID != "req_123" {
 		t.Fatalf("request ID = %q", apiErr.RequestID)
