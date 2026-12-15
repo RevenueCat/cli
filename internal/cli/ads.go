@@ -145,11 +145,24 @@ func entitlementAdReward(r api.EntitlementAdReward) adReward {
 		Type:      "entitlement",
 		AdUnitID:  r.AdUnitID,
 		Mediator:  string(r.Mediator),
-		Reward:    r.EntitlementID + " for " + formatExperimentRunTime(r.DurationSeconds),
+		Reward:    r.EntitlementID + " for " + formatRewardDuration(r.DurationSeconds),
 		CreatedAt: r.CreatedAt,
 		UpdatedAt: r.UpdatedAt,
 		Raw:       r,
 	}
+}
+
+// formatRewardDuration prints Go duration syntax, the same as --duration takes:
+// 3600 -> "1h", 1859 -> "30m59s".
+func formatRewardDuration(seconds int) string {
+	s := (time.Duration(seconds) * time.Second).String()
+	if strings.HasSuffix(s, "m0s") {
+		s = strings.TrimSuffix(s, "0s")
+	}
+	if strings.HasSuffix(s, "h0m") {
+		s = strings.TrimSuffix(s, "0m")
+	}
+	return s
 }
 
 func currencyAdReward(r api.VirtualCurrencyAdReward) adReward {
@@ -166,7 +179,7 @@ func currencyAdReward(r api.VirtualCurrencyAdReward) adReward {
 }
 
 // listAdRewards fetches every reward of both kinds. A project has at most 100
-// ad rewards, so this is one request per kind.
+// ad rewards, so the list stays small.
 func listAdRewards(ctx context.Context, client *api.Client, projectID string) ([]adReward, error) {
 	entitlementRewards, err := client.Ads.EntitlementRewards(ctx, projectID, api.ListOptions{All: true})
 	if err != nil {
@@ -234,10 +247,11 @@ A project has at most 100 ad rewards, so the list is never paginated.`,
 				items = append(items, r.Raw)
 			}
 			return rt.Out.RenderTable(output.Table{
-				Columns: []string{"ID", "TYPE", "AD UNIT", "REWARD"},
-				Rows:    rows,
-				Raw:     map[string]any{"items": items},
-				Empty:   "no ad rewards",
+				Columns:    []string{"ID", "TYPE", "AD UNIT", "REWARD"},
+				Rows:       rows,
+				Raw:        map[string]any{"items": items},
+				Empty:      "no ad rewards",
+				Pagination: &output.Pagination{},
 			})
 		},
 	}
