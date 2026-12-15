@@ -146,6 +146,7 @@ func TestClientPreservesEscapedCustomerID(t *testing.T) {
 func TestClientRawPreservesEscapedPathAndQuery(t *testing.T) {
 	for _, tc := range []struct{ path, want string }{
 		{"/a%2Fb?filter=A%26B", "/a%2Fb?filter=A%26B"},
+		{"/a%2F*%2Fb", "/a%2F*%2Fb"},
 		{"/50%off", "/50%25off"},
 		{"/a b%2Fc", "/a%20b%2Fc"},
 		{"/café%2F50%?filter=A%26B", "/caf%C3%A9%2F50%25?filter=A%26B"},
