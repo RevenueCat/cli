@@ -96,7 +96,7 @@ func (r *Renderer) RenderCard(c Card) error {
 			if msg == "" {
 				msg = "none"
 			}
-			fmt.Fprintln(r.stdout, r.style(emptyStyle, "  "+msg))
+			fmt.Fprintln(r.stdout, r.style(emptyStyle, "  "+SanitizeLine(msg)))
 		}
 	}
 	return nil

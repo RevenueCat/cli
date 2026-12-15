@@ -55,6 +55,7 @@ type Client struct {
 	Customers       *CustomersService
 	Audiences       *AudiencesService
 	Checkpoints     *CheckpointsService
+	Ads             *AdsService
 	Entitlements    *EntitlementsService
 	Currencies      *CurrenciesService
 	Flows           *FlowsService
@@ -105,6 +106,7 @@ func NewClient(opts Options) *Client {
 	c.Customers = &CustomersService{c: c}
 	c.Audiences = &AudiencesService{c: c}
 	c.Checkpoints = &CheckpointsService{c: c}
+	c.Ads = &AdsService{c: c}
 	c.Entitlements = &EntitlementsService{c: c}
 	c.Currencies = &CurrenciesService{c: c}
 	c.Flows = &FlowsService{c: c}

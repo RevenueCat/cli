@@ -16,6 +16,7 @@ import (
 // project-view-content.tsx); the project root is the overview.
 var openSections = map[string]string{
 	"overview":     "",
+	"ads":          "/ads",
 	"apps":         "/apps/{id}",
 	"customers":    "/customers/{id}",
 	"catalog":      "/product-catalog",
