@@ -18,13 +18,98 @@ const adsSandboxEventsShown = 10
 func newAdsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "ads",
-		Short: "Check your ad monetization setup",
+		Short: "Check your ads setup and manage ad units",
 		Long: `RevenueCat Ads tracks the ads your app shows (impressions, clicks and ad
 revenue) and can grant rewards for rewarded ads.`,
-		Example: `  rc ads status`,
+		Example: `  rc ads status
+  rc ads units list --ad-format rewarded`,
 	}
-	cmd.AddCommand(newAdsStatusCmd())
+	cmd.AddCommand(newAdsStatusCmd(), newAdsUnitsCmd())
 	return cmd
+}
+
+func newAdsUnitsCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "units",
+		Short: "List and refresh ad units",
+		Long:  `Ad units come from the ad mediation platform connected to the project (AdMob).`,
+	}
+	cmd.AddCommand(newAdsUnitsListCmd(), newAdsUnitsRefreshCmd())
+	return cmd
+}
+
+func newAdsUnitsListCmd() *cobra.Command {
+	var opts api.AdUnitListOptions
+	cmd := &cobra.Command{
+		Use:   "list",
+		Short: "List ad units",
+		Long:  `Lists the project's ad units with their format and mediation platform.`,
+		Example: `  rc ads units list
+  rc ads units list --name level --ad-format rewarded --ad-format rewarded_interstitial
+  rc ads units list --json | jq -r '.data.items[].id'`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			page, err := client.Ads.Units(cmd.Context(), projectID, opts)
+			if err != nil {
+				return err
+			}
+			rows := make([][]string, 0, len(page.Items))
+			for _, u := range page.Items {
+				rows = append(rows, []string{u.ID, u.DisplayName, string(u.AdFormat), string(u.Mediator)})
+			}
+			return renderList(rt, page, output.Table{
+				Columns: []string{"ID", "NAME", "FORMAT", "MEDIATOR"},
+				Rows:    rows,
+				Empty:   "no ad units",
+			})
+		},
+	}
+	addListFlags(cmd, &opts.ListOptions)
+	cmd.Flags().StringVar(&opts.Name, "name", "", "only ad units whose name contains this text, ignoring case")
+	cmd.Flags().StringSliceVar(&opts.Format, "ad-format", nil, "only these formats: app_open, banner, interstitial, native, rewarded, rewarded_interstitial, other (repeatable)")
+	cmd.Flags().StringSliceVar(&opts.Mediator, "mediator", nil, "only these mediation platforms: admob (repeatable)")
+	return cmd
+}
+
+func newAdsUnitsRefreshCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "refresh",
+		Short: "Sync ad units from AdMob now",
+		Long: `Syncs the project's ad units from AdMob. Use it when an ad unit you just
+created in AdMob is missing from rc ads units list.`,
+		Example: `  rc ads units refresh`,
+		Args:    cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			err = client.Ads.RefreshUnits(cmd.Context(), projectID)
+			var apiErr *api.APIError
+			if errors.As(err, &apiErr) && apiErr.Status == http.StatusUnprocessableEntity {
+				return WithHint(err, "Check the AdMob connection: "+dashboardURL(projectID, "integrations"))
+			}
+			if err != nil {
+				return err
+			}
+			rt.Out.Success("Refreshed ad units from AdMob")
+			return rt.Out.Render(map[string]any{"ok": true})
+		},
+	}
 }
 
 func newAdsStatusCmd() *cobra.Command {

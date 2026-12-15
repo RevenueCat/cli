@@ -29,6 +29,7 @@ var listCases = []struct {
 	args   []string   // positional IDs and flags the command needs
 	filter url.Values // query params the command's flags must send on every request
 }{
+	{"ads units list", []string{"--name", "level", "--ad-format", "rewarded"}, url.Values{"display_name": {"level"}, "ad_format": {"rewarded"}}},
 	{"apps list", nil, nil},
 	{"audit", nil, nil},
 	{"checkpoints list", nil, nil},
