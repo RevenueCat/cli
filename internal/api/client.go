@@ -230,12 +230,17 @@ type Millis int64
 // otherwise the server receives a literal "?" in the path and 404s.
 func (c *Client) buildURL(path string) (string, error) {
 	u := *c.baseURL
-	if i := strings.IndexByte(path, '?'); i >= 0 {
-		u.Path = u.Path + path[:i]
-		u.RawQuery = path[i+1:]
-	} else {
-		u.Path = u.Path + path
+	rawPath, query, hasQuery := strings.Cut(path, "?")
+	if hasQuery {
+		u.RawQuery = query
 	}
+	// Generated paths already escape each ID. Keep escaped slashes inside the ID.
+	decoded, err := url.PathUnescape(rawPath)
+	if err != nil {
+		return "", err
+	}
+	u.RawPath = u.EscapedPath() + rawPath
+	u.Path += decoded
 	return u.String(), nil
 }
 

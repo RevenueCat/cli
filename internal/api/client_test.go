@@ -127,3 +127,32 @@ func TestClient_RespectsContextCancellation(t *testing.T) {
 		t.Fatal("expected an error from a canceled context")
 	}
 }
+
+func TestClientPreservesEscapedCustomerID(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		const want = "/v2/projects/proj/customers/user%20one%2Fa%252Fb%3F"
+		if r.URL.EscapedPath() != want || r.URL.RawQuery != "" {
+			t.Errorf("got %s, want %s", r.RequestURI, want)
+		}
+		_, _ = w.Write([]byte(`{"id":"user one/a%2Fb?"}`))
+	}))
+	defer srv.Close()
+	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL + "/v2"})
+	if _, err := c.Customers.Get(context.Background(), "proj", "user one/a%2Fb?"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestClientRawPreservesEscapedPathAndQuery(t *testing.T) {
+	const path = "/projects/proj/customers/a%2Fb?filter=A%26B"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.RequestURI != path {
+			t.Errorf("got %s, want %s", r.RequestURI, path)
+		}
+	}))
+	defer srv.Close()
+	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
+	if _, _, err := c.Raw(context.Background(), http.MethodGet, path, nil); err != nil {
+		t.Fatal(err)
+	}
+}
