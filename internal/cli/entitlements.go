@@ -426,7 +426,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			if err != nil {
 				return err
 			}
-			if err := confirmOrAbort(rt, deleteEntitlementQuestion(cmd.Context(), rt, client, projectID, entID)); err != nil {
+			if err := confirmOrAbort(rt, deleteEntitlementQuestion(cmd.Context(), client, projectID, entID)); err != nil {
 				return err
 			}
 			if err := client.Entitlements.Delete(cmd.Context(), projectID, entID); err != nil {
@@ -439,13 +439,13 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 }
 
 // deleteEntitlementQuestion names the ad rewards that the API deletes together
-// with the entitlement. A failed check warns but doesn't block the delete.
-func deleteEntitlementQuestion(ctx context.Context, rt *Runtime, client *api.Client, projectID, entitlementID string) string {
+// with the entitlement. A failed check is named in the question but doesn't
+// block the delete.
+func deleteEntitlementQuestion(ctx context.Context, client *api.Client, projectID, entitlementID string) string {
 	question := fmt.Sprintf("Delete entitlement %q?", entitlementID)
 	rewards, err := client.Ads.EntitlementRewards(ctx, projectID, api.ListOptions{All: true})
 	if err != nil {
-		rt.Out.AlwaysWarn("Couldn't check the entitlement's ad rewards: " + err.Error())
-		return question
+		return fmt.Sprintf("Couldn't check which ad rewards would be deleted with entitlement %q. Delete it anyway?", entitlementID)
 	}
 	var ids []string
 	for _, r := range rewards.Items {
