@@ -41,6 +41,8 @@ var consentGuardCases = []struct {
 	{args: []string{"webhooks", "delete", "wh_x"}},
 	{args: []string{"webhooks", "update", "wh_x", "--status", "disabled"}},
 	{args: []string{"webhooks", "update", "wh_x", "--status", "active"}},
+	{args: []string{"ads", "rewards", "delete", "adrwent_x"}},
+	{args: []string{"ads", "rewards", "update", "adrwvc_x", "--amount", "20"}},
 	{args: []string{"purchases", "refund", "txn_x"}},
 	{args: []string{"subscriptions", "cancel", "sub_x"}},
 	{args: []string{"subscriptions", "refund", "sub_x"}},
