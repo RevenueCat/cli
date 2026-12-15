@@ -19,7 +19,8 @@ func newIntegrationsCmd() *cobra.Command {
 	}
 	vendors := &cobra.Command{Use: "vendors", Short: "Discover supported vendors and their settings"}
 	vendors.AddCommand(newIntegrationVendorsListCmd(), newIntegrationVendorsShowCmd())
-	cmd.AddCommand(newIntegrationsListCmd(), newIntegrationsShowCmd(), vendors)
+	cmd.AddCommand(newIntegrationsListCmd(), newIntegrationsShowCmd(), vendors,
+		newIntegrationWriteCmd(false), newIntegrationWriteCmd(true), newIntegrationDeleteCmd())
 	return cmd
 }
 
@@ -38,14 +39,16 @@ func integrationTarget(cmd *cobra.Command) (*Runtime, *api.IntegrationsService, 
 
 // The API returns vendor-specific settings with secret fields replaced by presence flags.
 type integrationView struct {
-	ID        string         `json:"id"`
-	ProjectID string         `json:"project_id"`
-	Name      string         `json:"name,omitempty"`
-	AppIDs    *[]string      `json:"app_ids,omitempty"`
-	Vendor    string         `json:"vendor"`
-	Status    string         `json:"status"`
-	CreatedAt *int64         `json:"created_at"`
-	Settings  map[string]any `json:"settings"`
+	SecretsURL    string         `json:"secrets_url,omitempty"`
+	ConnectionURL string         `json:"connection_url,omitempty"`
+	ID            string         `json:"id"`
+	ProjectID     string         `json:"project_id"`
+	Name          string         `json:"name,omitempty"`
+	AppIDs        *[]string      `json:"app_ids,omitempty"`
+	Vendor        string         `json:"vendor"`
+	Status        string         `json:"status"`
+	CreatedAt     *int64         `json:"created_at"`
+	Settings      map[string]any `json:"settings"`
 }
 
 func viewIntegration(i api.Integration) (integrationView, error) {
@@ -128,20 +131,53 @@ func newIntegrationsShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return renderIntegration(rt, i)
+			return renderIntegration(rt, project, i)
 		},
 	}
 }
 
-func renderIntegration(rt *Runtime, i *api.Integration) error {
+// Presence flags don't say which credentials are required. Offer initial setup
+// only for a disabled integration with no user-supplied credentials yet.
+// Webhook authentication is optional and generated secrets aren't entered here.
+func (v integrationView) offerSecretSetup() bool {
+	if v.Status != "disabled" || v.Vendor == "webhooks" {
+		return false
+	}
+	missing := false
+	for key, value := range v.Settings {
+		set, ok := value.(bool)
+		if !ok || !strings.HasPrefix(key, "has_") || key == "has_signing_secret" || key == "has_extension_function_shared_secret" {
+			continue
+		}
+		if set {
+			return false
+		}
+		missing = true
+	}
+	return missing
+}
+
+func renderIntegration(rt *Runtime, project string, i *api.Integration) error {
 	v, err := viewIntegration(*i)
 	if err != nil {
 		return err
+	}
+	if v.offerSecretSetup() {
+		v.SecretsURL = dashboardURL(project, "secrets", "integrations", v.ID)
+	}
+	if v.Status == "not_connected" || v.Status == "connection_revoked" {
+		v.ConnectionURL = dashboardURL(project, "connections", "integrations", v.ID)
 	}
 	if rt.Out.IsJSON() {
 		return rt.Out.Render(v)
 	}
 	fields := map[string]any{"id": v.ID, "project_id": v.ProjectID, "vendor": v.Vendor, "status": v.Status, "created_at": v.CreatedAt}
+	if v.SecretsURL != "" {
+		fields["secrets_url"] = v.SecretsURL
+	}
+	if v.ConnectionURL != "" {
+		fields["connection_url"] = v.ConnectionURL
+	}
 	if v.Name != "" {
 		fields["name"] = v.Name
 	}
