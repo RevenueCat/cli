@@ -35,6 +35,7 @@ func TestIntegrationReadOutput(t *testing.T) {
 	defer srv.Close()
 	for _, tc := range []struct{ args, want string }{
 		{"list --no-input", "Mobile"}, {"list --json", "has_ios_app_token"}, {"show intg --json", "trial"}, {"show intg --no-input", "active"},
+		{"show intg --no-input", "has_ios_app_token"}, {"show intg --no-input", "events.trial.enabled"},
 		{"vendors list --no-input", "Adjust"}, {"vendors show adjust --json", "settings_schema"},
 	} {
 		out, stderr, err := runProjectSetupCommand(t, srv.URL, append([]string{"integrations"}, strings.Fields(tc.args)...)...)

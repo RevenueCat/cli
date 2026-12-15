@@ -3,6 +3,7 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -156,7 +157,28 @@ func renderIntegration(rt *Runtime, i *api.Integration) error {
 	if err != nil {
 		return err
 	}
-	return rt.Out.Render(v)
+	if rt.Out.IsJSON() {
+		return rt.Out.Render(v)
+	}
+	fields := map[string]any{"id": v.ID, "project_id": v.ProjectID, "vendor": v.Vendor, "status": v.Status, "created_at": v.CreatedAt}
+	if v.Name != "" {
+		fields["name"] = v.Name
+	}
+	if v.AppIDs != nil {
+		fields["app_ids"] = strings.Join(*v.AppIDs, ", ")
+	}
+	for key, value := range v.Settings {
+		if events, ok := value.(map[string]any); ok {
+			for name, event := range events {
+				if flags, ok := event.(map[string]bool); ok {
+					fields["events."+name+".enabled"] = flags["enabled"]
+				}
+			}
+		} else if enabled, ok := value.(bool); ok {
+			fields["settings."+key] = enabled
+		}
+	}
+	return rt.Out.Render(fields)
 }
 
 func newIntegrationVendorsListCmd() *cobra.Command {
