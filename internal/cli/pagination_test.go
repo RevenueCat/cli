@@ -30,7 +30,7 @@ var listCases = []struct {
 	filter url.Values // query params the command's flags must send on every request
 }{
 	{"apps list", nil, nil},
-	{"audit", nil, nil},
+	{"audit", []string{"--start-date", "2026-01-01", "--end-date", "2026-01-31"}, url.Values{"start_date": {"2026-01-01"}, "end_date": {"2026-01-31"}}},
 	{"checkpoints list", nil, nil},
 	{"customers aliases", []string{"cus_1"}, nil},
 	{"customers attributes", []string{"cus_1"}, nil},
@@ -359,4 +359,17 @@ func TestListMoreResultsHint(t *testing.T) {
 			t.Errorf("stderr = %q, stdout = %s", stderr, out)
 		}
 	})
+}
+
+func TestAuditInvalidDates(t *testing.T) {
+	for _, args := range [][]string{
+		{"--start-date", "2026-02-29"},
+		{"--end-date", "today"},
+		{"--start-date", "2026-05-02", "--end-date", "2026-05-01"},
+	} {
+		_, _, err := runProjectSetupCommand(t, "http://127.0.0.1:1", append([]string{"audit"}, args...)...)
+		if err == nil || !strings.Contains(err.Error(), "date must") {
+			t.Errorf("%v: got %v, want date error", args, err)
+		}
+	}
 }

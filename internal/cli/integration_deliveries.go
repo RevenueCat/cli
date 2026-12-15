@@ -3,10 +3,8 @@ package cli
 import (
 	"fmt"
 	"strconv"
-	"time"
 
 	"github.com/google/uuid"
-	"github.com/oapi-codegen/runtime/types"
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
@@ -46,11 +44,11 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 				filters.EventID = &v
 			}
 			var err error
-			filters.StartDate, err = deliveryDate("--start-date", start)
+			filters.StartDate, err = parseDateFlag("--start-date", start)
 			if err != nil {
 				return err
 			}
-			filters.EndDate, err = deliveryDate("--end-date", end)
+			filters.EndDate, err = parseDateFlag("--end-date", end)
 			if err != nil {
 				return err
 			}
@@ -113,15 +111,4 @@ func newIntegrationDeliveriesShowCmd() *cobra.Command {
 	}
 	cmd.Flags().BoolVar(&includeResponseBody, "include-response-body", false, "include potentially sensitive vendor response text")
 	return cmd
-}
-
-func deliveryDate(flag, value string) (*types.Date, error) {
-	if value == "" {
-		return nil, nil
-	}
-	date, err := time.Parse(time.DateOnly, value)
-	if err != nil {
-		return nil, usageError{fmt.Errorf("%s must be YYYY-MM-DD", flag)}
-	}
-	return &types.Date{Time: date}, nil
 }

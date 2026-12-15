@@ -333,7 +333,7 @@ rc charts show <name> [--filter k=v --segment ...]      # interactive TUI in TTY
 rc charts options <name>                                # GET /charts/{name}/options
 
 # Cross-resource
-rc audit                                                 # /audit_logs with --limit, --since
+rc audit [--start-date YYYY-MM-DD] [--end-date YYYY-MM-DD]  # inclusive, paginated
 ```
 
 Experiment results accept both the legacy labels (`Control`, `Treatment`,
