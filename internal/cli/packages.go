@@ -186,8 +186,9 @@ func newPackagesCreateCmd() *cobra.Command {
 $rc_monthly or $rc_annual so SDKs and paywalls resolve it automatically. Omit
 the Offering ID in a terminal to pick from a list. Attach Products afterward
 with ` + "`rc packages attach`" + `.`,
-		Example: `  rc packages create ofrng_default --lookup-key '$rc_monthly' --display-name "Monthly"`,
-		Args:    cobra.MaximumNArgs(1),
+		Example: `  rc packages create ofrng_default --lookup-key '$rc_monthly' --display-name "Monthly"
+  rc packages create ofrng_default --lookup-key '$rc_annual' --display-name "Annual" --position 1`,
+		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			pos, err := packagePosition(cmd, position)
 			if err != nil {
@@ -226,7 +227,7 @@ with ` + "`rc packages attach`" + `.`,
 	}
 	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key (required)")
 	cmd.Flags().StringVar(&displayName, "display-name", "", "display name (required)")
-	cmd.Flags().IntVar(&position, "position", 0, "position within the offering (1-32767, defaults to the end)")
+	cmd.Flags().IntVar(&position, "position", 0, "position within the offering (1-32767, omit to append to the end)")
 	return cmd
 }
 
@@ -394,7 +395,8 @@ func newPackagesAttachCmd() *cobra.Command {
 		Short: "Attach Products to a Package",
 		Long: `Attaches one or more Products to a Package. Positional arguments are the
 Package ID followed by every Product ID to attach. Products default to the
-"all" eligibility criteria, which applies to every supported SDK version.`,
+"all" eligibility criteria, which applies to every supported SDK version.
+Use --eligibility product-id=criterion once per Product to override it.`,
 		Example: `  rc packages attach pkg_x prod_monthly
   rc packages attach pkg_x prod_old prod_new --eligibility prod_old=google_sdk_lt_6 --eligibility prod_new=google_sdk_ge_6`,
 		Args: cobra.MinimumNArgs(2),
