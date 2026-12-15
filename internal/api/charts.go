@@ -10,16 +10,24 @@ import (
 
 type ChartsService struct{ c *Client }
 
-// ValidChartNames is the closed enum the API enforces server-side. Discovered
-// by triggering a parameter_error: any name outside this list returns 400.
-// Kept here so we can validate locally and offer shell completion.
+// ValidChartNames is the closed enum the API enforces server-side: the
+// chart_name enum of get-chart-data in docs/specs/openapi-cli.yaml (a test
+// keeps them equal). Kept here so we can validate locally and offer shell
+// completion.
 var ValidChartNames = []string{
-	"actives", "actives_movement", "actives_new", "arr", "churn",
-	"cohort_explorer", "conversion_to_paying", "customers_active",
-	"customers_new", "ltv_per_customer", "ltv_per_paying_customer",
-	"mrr", "mrr_movement", "prediction_explorer", "refund_rate", "revenue",
-	"subscription_retention", "subscription_status", "trial_conversion_rate",
-	"trials", "trials_movement", "trials_new",
+	"actives", "actives_movement", "actives_new", "ad_arpdau", "ad_clicks",
+	"ad_ctr", "ad_fill_rate", "ad_impressions", "ad_monetized_customers",
+	"ad_revenue", "ad_reward_acceptance_rate", "ad_reward_completion_rate",
+	"ad_reward_grants", "ad_rpm", "app_store_save_outcomes",
+	"app_store_save_rate_conversion", "arr", "churn", "cohort_explorer",
+	"conversion_to_paying", "customers_active", "customers_new",
+	"initial_conversion", "ltv_per_customer", "ltv_per_paying_customer", "mrr",
+	"mrr_movement", "non-subscription_purchases", "paywall_abandonment",
+	"paywall_conversion", "paywall_encounter", "paywall_ltv",
+	"prediction_explorer", "refund_rate", "refund_request", "refunds",
+	"revenue", "subscription_retention", "subscription_status",
+	"trial_cancellation", "trial_conversion", "trial_conversion_rate", "trials",
+	"trials_movement", "trials_new",
 }
 
 func IsValidChartName(name string) bool {

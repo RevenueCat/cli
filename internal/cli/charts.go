@@ -35,7 +35,7 @@ without arguments to list the available charts, then 'show' one or inspect its
 }
 
 // `rc charts list` is intentionally a static command — there's no list
-// endpoint, but the API enforces a closed enum of 22 chart names. Surfacing
+// endpoint, but the API enforces a closed enum of chart names. Surfacing
 // it locally helps both humans and LLM agents discover what's available
 // without making a request that 400s.
 func newChartsListCmd() *cobra.Command {
