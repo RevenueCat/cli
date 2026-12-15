@@ -120,6 +120,16 @@ func (s *CustomersService) AdStats(ctx context.Context, projectID, customerID st
 	return s.c.GetCustomerAdStats(ctx, projectID, customerID, &GetCustomerAdStatsParams{Environment: &env})
 }
 
+func (s *CustomersService) Events(ctx context.Context, projectID, customerID string, sandbox bool, opts ListOptions) (*Page[CustomerEvent], error) {
+	env := ListCustomerEventsParamsEnvironmentProduction
+	if sandbox {
+		env = ListCustomerEventsParamsEnvironmentSandbox
+	}
+	return listPages(ctx, opts, &ListCustomerEventsParams{Environment: &env}, func(ctx context.Context, p *ListCustomerEventsParams) (*Page[CustomerEvent], error) {
+		return s.c.ListCustomerEvents(ctx, projectID, customerID, p)
+	})
+}
+
 // AdRewardGrants returns the newest grants, expired ones included. The API
 // never returns a next page.
 func (s *CustomersService) AdRewardGrants(ctx context.Context, projectID, customerID string, limit int) (*Page[CustomerAdRewardGrant], error) {

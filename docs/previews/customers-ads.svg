@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg width="774.00" height="336.00" xmlns="http://www.w3.org/2000/svg">
+<svg width="774.00" height="403.00" xmlns="http://www.w3.org/2000/svg">
 <style>
 @font-face {
 	font-family: &apos;JetBrains Mono&apos;;
@@ -8,7 +8,7 @@
 	font-weight: normal;
 	font-style: normal;
 }
-</style><rect width="774.00" height="336.00" fill="#282a36" x="0.00px" y="0.00px"/>
+</style><rect width="774.00" height="403.00" fill="#282a36" x="0.00px" y="0.00px"/>
 <g font-family="JetBrains Mono" font-size="14.00px" fill="#f8f8f2" clip-path="url(#terminalMask)">
 <text x="12.00px" y="43.80px" xml:space="preserve">$ rc customers ads cus_snap --no-input --project-id proj_snap --api-key sk_snap
 </text><text x="12.00px" y="60.60px" xml:space="preserve">▍ cus_snap
@@ -27,6 +27,10 @@
 </text><text x="12.00px" y="279.00px" xml:space="preserve">  GRANTED (UTC)     ENTITLEMENT  EXPIRES (UTC)     AD UNIT                               
 </text><text x="12.00px" y="295.80px" xml:space="preserve">  2026-07-25 17:20  pro          2026-07-25 18:20  Level end reward                      
 </text><text x="12.00px" y="312.60px" xml:space="preserve">  2026-07-16 22:45  old_pro      2026-07-16 23:15  ca-app-pub-3940256099942544/5224354917
+</text><text x="12.00px" y="329.40px" xml:space="preserve">
+</text><text x="12.00px" y="346.20px" xml:space="preserve">Currency ad rewards (production, latest 100 events)
+</text><text x="12.00px" y="363.00px" xml:space="preserve">  TIME (UTC)        CURRENCY         
+</text><text x="12.00px" y="379.80px" xml:space="preserve">  2026-07-25 17:20  +5 COINS, +1 GEMS
 </text>
 </g>
 <svg x="0.00px" y="0.00px"><circle cx="13.50" cy="12.00" r="5.50" fill="#FF5A54"/><circle cx="32.50" cy="12.00" r="5.50" fill="#E6BF29"/><circle cx="51.50" cy="12.00" r="5.50" fill="#52C12B"/></svg></svg>

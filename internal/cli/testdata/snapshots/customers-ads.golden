@@ -15,3 +15,7 @@ Ad reward grants (all environments)
   GRANTED (UTC)     ENTITLEMENT  EXPIRES (UTC)     AD UNIT                               
   2026-07-25 17:20  pro          2026-07-25 18:20  Level end reward                      
   2026-07-16 22:45  old_pro      2026-07-16 23:15  ca-app-pub-3940256099942544/5224354917
+
+Currency ad rewards (production, latest 100 events)
+  TIME (UTC)        CURRENCY         
+  2026-07-25 17:20  +5 COINS, +1 GEMS
