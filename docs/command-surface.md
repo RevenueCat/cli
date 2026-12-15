@@ -179,9 +179,9 @@ rc offerings list
 rc offerings show <id>
 rc offerings verify [id]                                 # graph: packages → products/prices → entitlements + paywall state
 rc offerings preview [app-id]                           # SDK-eye v1 offerings response; --app-user-id/--public-api-key
-rc offerings create
+rc offerings create [--metadata-file <path|->]
 rc offerings duplicate <id>                              # server-side copy: packages, plus the paywall draft or the whole default Flow; --no-paywall for packages only
-rc offerings update <id>
+rc offerings update <id> [--metadata-file <path|->]      # replaces metadata, {} clears it
 rc offerings set-current <id>                            # make this the SDK's current offering; confirmation/--yes
 rc offerings delete <id>
 rc offerings archive <id>
