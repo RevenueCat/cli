@@ -55,36 +55,28 @@ type mcpResult struct {
 	warn string
 }
 
-// configureAgentMCP registers the RevenueCat MCP server for the chosen agent
-// with the CLI's credential, so the agent has authenticated MCP access from
-// its first turn. mcp.revenuecat.ai accepts both OAuth tokens and v2 secret
-// API keys as Bearer credentials.
-func configureAgentMCP(cmd *cobra.Command, rt *Runtime, agent *agentClient) mcpResult {
-	token := ""
-	if rt.Config != nil {
-		token = rt.Config.BearerToken()
-	}
+// configureAgentMCP registers the RevenueCat MCP server for the chosen agent.
+// The CLI's credential is never passed to the agent's command, because
+// command line arguments are readable by every local user through
+// /proc/<pid>/cmdline and ps. Each agent authenticates the server itself
+// through OAuth.
+func configureAgentMCP(cmd *cobra.Command, agent *agentClient) mcpResult {
 	switch agent.Binary {
 	case "claude":
-		// Idempotent refresh: if OUR server entry exists (matched by URL),
-		// remove and re-add so the Bearer credential is always current —
-		// a stale token is worse than none (silent 401s mid-run). An entry
-		// with a different URL is the user's own config; leave it alone.
+		// If OUR server entry exists (matched by URL), remove and re-add it,
+		// which also drops a Bearer header written by older rc versions. An
+		// entry with a different URL is the user's own config; leave it alone.
 		existing, _ := exec.CommandContext(cmd.Context(), "claude", "mcp", "get", "RevenueCat").CombinedOutput()
 		if strings.Contains(string(existing), "mcp.revenuecat.ai") {
 			_ = exec.CommandContext(cmd.Context(), "claude", "mcp", "remove", "--scope", "user", "RevenueCat").Run()
 		} else if strings.Contains(string(existing), "http") {
 			return mcpResult{note: "left your custom entry untouched"}
 		}
-		args := []string{"mcp", "add", "--scope", "user", "--transport", "http", "RevenueCat", revenueCatMCPURL}
-		if token != "" {
-			args = append(args, "--header", "Authorization: Bearer "+token)
-		}
-		run := exec.CommandContext(cmd.Context(), "claude", args...)
+		run := exec.CommandContext(cmd.Context(), "claude", "mcp", "add", "--scope", "user", "--transport", "http", "RevenueCat", revenueCatMCPURL)
 		if out, err := run.CombinedOutput(); err != nil {
 			return mcpResult{warn: "Couldn't configure the RevenueCat MCP for Claude Code: " + strings.TrimSpace(string(out))}
 		}
-		return mcpResult{note: "authenticated with your rc credential"}
+		return mcpResult{note: "registered", hint: "authenticate it once inside Claude Code with:  /mcp"}
 	case "codex":
 		// Codex owns its own OAuth store, so registration and auth are
 		// separate: register if missing, then hint login only when needed.
