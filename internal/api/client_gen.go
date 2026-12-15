@@ -366,6 +366,46 @@ func (c *Client) GetChartOptions(ctx context.Context, projectID string, chartNam
 	return &out, nil
 }
 
+// createChartSubscriberListExportPath builds the POST /projects/{project_id}/charts/{chart_name}/subscriber_list_exports path.
+func createChartSubscriberListExportPath(projectID string, chartName CreateChartSubscriberListExportParamsChartName) (string, error) {
+	return buildPath("/projects/%s/charts/%s/subscriber_list_exports", pathParam{"project_id", projectID, "string", ""}, pathParam{"chart_name", chartName, "string", ""})
+}
+
+// Create a chart subscriber list export
+//
+// POST /projects/{project_id}/charts/{chart_name}/subscriber_list_exports
+func (c *Client) CreateChartSubscriberListExport(ctx context.Context, projectID string, chartName CreateChartSubscriberListExportParamsChartName, body CreateChartSubscriberListExportJSONRequestBody) (*ChartSubscriberListExport, error) {
+	path, err := createChartSubscriberListExportPath(projectID, chartName)
+	if err != nil {
+		return nil, err
+	}
+	var out ChartSubscriberListExport
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getChartSubscriberListExportPath builds the GET /projects/{project_id}/charts/{chart_name}/subscriber_list_exports/{export_id} path.
+func getChartSubscriberListExportPath(projectID string, chartName GetChartSubscriberListExportParamsChartName, exportID openapi_types.UUID) (string, error) {
+	return buildPath("/projects/%s/charts/%s/subscriber_list_exports/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"chart_name", chartName, "string", ""}, pathParam{"export_id", exportID, "string", "uuid"})
+}
+
+// Get a chart subscriber list export
+//
+// GET /projects/{project_id}/charts/{chart_name}/subscriber_list_exports/{export_id}
+func (c *Client) GetChartSubscriberListExport(ctx context.Context, projectID string, chartName GetChartSubscriberListExportParamsChartName, exportID openapi_types.UUID) (*ChartSubscriberListExport, error) {
+	path, err := getChartSubscriberListExportPath(projectID, chartName, exportID)
+	if err != nil {
+		return nil, err
+	}
+	var out ChartSubscriberListExport
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listCheckpointsPath builds the GET /projects/{project_id}/checkpoints path.
 func listCheckpointsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/checkpoints", pathParam{"project_id", projectID, "string", ""})
@@ -487,6 +527,58 @@ func (c *Client) ListCustomers(ctx context.Context, projectID string, params *Li
 func (p *ListCustomersParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
+}
+
+// listBlockedCustomersPath builds the GET /projects/{project_id}/customers/blocked_customers path.
+func listBlockedCustomersPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/customers/blocked_customers", pathParam{"project_id", projectID, "string", ""})
+}
+
+// List blocked customers
+//
+// GET /projects/{project_id}/customers/blocked_customers
+func (c *Client) ListBlockedCustomers(ctx context.Context, projectID string) (*ListBlockedCustomers, error) {
+	path, err := listBlockedCustomersPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out ListBlockedCustomers
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// unblockCustomerPath builds the DELETE /projects/{project_id}/customers/blocked_customers/{customer_id} path.
+func unblockCustomerPath(projectID string, customerID string) (string, error) {
+	return buildPath("/projects/%s/customers/blocked_customers/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
+}
+
+// Remove a customer from the block list
+//
+// DELETE /projects/{project_id}/customers/blocked_customers/{customer_id}
+func (c *Client) UnblockCustomer(ctx context.Context, projectID string, customerID string) error {
+	path, err := unblockCustomerPath(projectID, customerID)
+	if err != nil {
+		return err
+	}
+	return c.do(ctx, http.MethodDelete, path, nil, nil)
+}
+
+// blockCustomerPath builds the POST /projects/{project_id}/customers/blocked_customers/{customer_id} path.
+func blockCustomerPath(projectID string, customerID string) (string, error) {
+	return buildPath("/projects/%s/customers/blocked_customers/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
+}
+
+// Add a customer to the block list
+//
+// POST /projects/{project_id}/customers/blocked_customers/{customer_id}
+func (c *Client) BlockCustomer(ctx context.Context, projectID string, customerID string) error {
+	path, err := blockCustomerPath(projectID, customerID)
+	if err != nil {
+		return err
+	}
+	return c.do(ctx, http.MethodPost, path, nil, nil)
 }
 
 // getCustomerPath builds the GET /projects/{project_id}/customers/{customer_id} path.
@@ -924,6 +1016,214 @@ func (c *Client) UpdateVirtualCurrenciesBalance(ctx context.Context, projectID s
 	}
 	var out ListVirtualCurrenciesBalances
 	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listDiscountsPath builds the GET /projects/{project_id}/discounts path.
+func listDiscountsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/discounts", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get a list of discounts
+//
+// GET /projects/{project_id}/discounts
+func (c *Client) ListDiscounts(ctx context.Context, projectID string, params *ListDiscountsParams) (*ListDiscounts, error) {
+	path, err := listDiscountsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListDiscounts
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListDiscountsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// createDiscountPath builds the POST /projects/{project_id}/discounts path.
+func createDiscountPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/discounts", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Create a discount
+//
+// POST /projects/{project_id}/discounts
+func (c *Client) CreateDiscount(ctx context.Context, projectID string, body CreateDiscountJSONRequestBody) (*Discount, error) {
+	path, err := createDiscountPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out Discount
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getDiscountPath builds the GET /projects/{project_id}/discounts/{discount_id} path.
+func getDiscountPath(projectID string, discountID string) (string, error) {
+	return buildPath("/projects/%s/discounts/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"discount_id", discountID, "string", ""})
+}
+
+// Get a discount
+//
+// GET /projects/{project_id}/discounts/{discount_id}
+func (c *Client) GetDiscount(ctx context.Context, projectID string, discountID string) (*Discount, error) {
+	path, err := getDiscountPath(projectID, discountID)
+	if err != nil {
+		return nil, err
+	}
+	var out Discount
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateDiscountOfferPath builds the PATCH /projects/{project_id}/discounts/{discount_id} path.
+func updateDiscountOfferPath(projectID string, discountID string) (string, error) {
+	return buildPath("/projects/%s/discounts/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"discount_id", discountID, "string", ""})
+}
+
+// Update a discount offer
+//
+// PATCH /projects/{project_id}/discounts/{discount_id}
+func (c *Client) UpdateDiscountOffer(ctx context.Context, projectID string, discountID string, body UpdateDiscountOfferJSONRequestBody) (*Discount, error) {
+	path, err := updateDiscountOfferPath(projectID, discountID)
+	if err != nil {
+		return nil, err
+	}
+	var out Discount
+	if err := c.do(ctx, http.MethodPatch, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// disableDiscountPath builds the POST /projects/{project_id}/discounts/{discount_id}/actions/disable path.
+func disableDiscountPath(projectID string, discountID string) (string, error) {
+	return buildPath("/projects/%s/discounts/%s/actions/disable", pathParam{"project_id", projectID, "string", ""}, pathParam{"discount_id", discountID, "string", ""})
+}
+
+// Disable a discount
+//
+// POST /projects/{project_id}/discounts/{discount_id}/actions/disable
+func (c *Client) DisableDiscount(ctx context.Context, projectID string, discountID string) (*Discount, error) {
+	path, err := disableDiscountPath(projectID, discountID)
+	if err != nil {
+		return nil, err
+	}
+	var out Discount
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// enableDiscountPath builds the POST /projects/{project_id}/discounts/{discount_id}/actions/enable path.
+func enableDiscountPath(projectID string, discountID string) (string, error) {
+	return buildPath("/projects/%s/discounts/%s/actions/enable", pathParam{"project_id", projectID, "string", ""}, pathParam{"discount_id", discountID, "string", ""})
+}
+
+// Enable a discount
+//
+// POST /projects/{project_id}/discounts/{discount_id}/actions/enable
+func (c *Client) EnableDiscount(ctx context.Context, projectID string, discountID string) (*Discount, error) {
+	path, err := enableDiscountPath(projectID, discountID)
+	if err != nil {
+		return nil, err
+	}
+	var out Discount
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listDiscountCodesPath builds the GET /projects/{project_id}/discounts/{discount_id}/discount_codes path.
+func listDiscountCodesPath(projectID string, discountID string) (string, error) {
+	return buildPath("/projects/%s/discounts/%s/discount_codes", pathParam{"project_id", projectID, "string", ""}, pathParam{"discount_id", discountID, "string", ""})
+}
+
+// List discount codes for a discount
+//
+// GET /projects/{project_id}/discounts/{discount_id}/discount_codes
+func (c *Client) ListDiscountCodes(ctx context.Context, projectID string, discountID string, params *ListDiscountCodesParams) (*ListDiscountCodes, error) {
+	path, err := listDiscountCodesPath(projectID, discountID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListDiscountCodes
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListDiscountCodesParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// createDiscountCodesPath builds the POST /projects/{project_id}/discounts/{discount_id}/discount_codes path.
+func createDiscountCodesPath(projectID string, discountID string) (string, error) {
+	return buildPath("/projects/%s/discounts/%s/discount_codes", pathParam{"project_id", projectID, "string", ""}, pathParam{"discount_id", discountID, "string", ""})
+}
+
+// Create discount codes for a discount
+//
+// POST /projects/{project_id}/discounts/{discount_id}/discount_codes
+func (c *Client) CreateDiscountCodes(ctx context.Context, projectID string, discountID string, body CreateDiscountCodesJSONRequestBody) (*DiscountCodes, error) {
+	path, err := createDiscountCodesPath(projectID, discountID)
+	if err != nil {
+		return nil, err
+	}
+	var out DiscountCodes
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// deleteDiscountCodePath builds the DELETE /projects/{project_id}/discounts/{discount_id}/discount_codes/{discount_code} path.
+func deleteDiscountCodePath(projectID string, discountID string, discountCode string) (string, error) {
+	return buildPath("/projects/%s/discounts/%s/discount_codes/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"discount_id", discountID, "string", ""}, pathParam{"discount_code", discountCode, "string", ""})
+}
+
+// Delete a discount code from a discount
+//
+// DELETE /projects/{project_id}/discounts/{discount_id}/discount_codes/{discount_code}
+func (c *Client) DeleteDiscountCode(ctx context.Context, projectID string, discountID string, discountCode string) (*DeletedObject, error) {
+	path, err := deleteDiscountCodePath(projectID, discountID, discountCode)
+	if err != nil {
+		return nil, err
+	}
+	var out DeletedObject
+	if err := c.do(ctx, http.MethodDelete, path, nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -1652,6 +1952,115 @@ func (c *Client) CreateFont(ctx context.Context, projectID string, body CreateFo
 	return &out, nil
 }
 
+// listIntegrationsPath builds the GET /projects/{project_id}/integrations path.
+func listIntegrationsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/integrations", pathParam{"project_id", projectID, "string", ""})
+}
+
+// List integrations
+//
+// GET /projects/{project_id}/integrations
+func (c *Client) ListIntegrations(ctx context.Context, projectID string, params *ListIntegrationsParams) (*ListIntegrations, error) {
+	path, err := listIntegrationsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "vendor", params.Vendor, "string", "")
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListIntegrations
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListIntegrationsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// createIntegrationPath builds the POST /projects/{project_id}/integrations path.
+func createIntegrationPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/integrations", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Create an integration
+//
+// POST /projects/{project_id}/integrations
+func (c *Client) CreateIntegration(ctx context.Context, projectID string, body CreateIntegrationJSONRequestBody) (*Integration, error) {
+	path, err := createIntegrationPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out Integration
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listIntegrationVendorsPath builds the GET /projects/{project_id}/integrations/vendors path.
+func listIntegrationVendorsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/integrations/vendors", pathParam{"project_id", projectID, "string", ""})
+}
+
+// List integration vendors
+//
+// GET /projects/{project_id}/integrations/vendors
+func (c *Client) ListIntegrationVendors(ctx context.Context, projectID string, params *ListIntegrationVendorsParams) (*ListIntegrationVendors, error) {
+	path, err := listIntegrationVendorsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListIntegrationVendors
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListIntegrationVendorsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// getIntegrationVendorPath builds the GET /projects/{project_id}/integrations/vendors/{integration_vendor} path.
+func getIntegrationVendorPath(projectID string, integrationVendor IntegrationVendorName) (string, error) {
+	return buildPath("/projects/%s/integrations/vendors/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_vendor", integrationVendor, "string", ""})
+}
+
+// Get an integration vendor
+//
+// GET /projects/{project_id}/integrations/vendors/{integration_vendor}
+func (c *Client) GetIntegrationVendor(ctx context.Context, projectID string, integrationVendor IntegrationVendorName) (*IntegrationVendor, error) {
+	path, err := getIntegrationVendorPath(projectID, integrationVendor)
+	if err != nil {
+		return nil, err
+	}
+	var out IntegrationVendor
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listWebhookIntegrationsPath builds the GET /projects/{project_id}/integrations/webhooks path.
 func listWebhookIntegrationsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/integrations/webhooks", pathParam{"project_id", projectID, "string", ""})
@@ -1761,6 +2170,125 @@ func (c *Client) UpdateWebhookIntegration(ctx context.Context, projectID string,
 	}
 	var out WebhookIntegration
 	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// deleteIntegrationPath builds the DELETE /projects/{project_id}/integrations/{integration_id} path.
+func deleteIntegrationPath(projectID string, integrationID string) (string, error) {
+	return buildPath("/projects/%s/integrations/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""})
+}
+
+// Delete an integration
+//
+// DELETE /projects/{project_id}/integrations/{integration_id}
+func (c *Client) DeleteIntegration(ctx context.Context, projectID string, integrationID string) (*DeletedObject, error) {
+	path, err := deleteIntegrationPath(projectID, integrationID)
+	if err != nil {
+		return nil, err
+	}
+	var out DeletedObject
+	if err := c.do(ctx, http.MethodDelete, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getIntegrationPath builds the GET /projects/{project_id}/integrations/{integration_id} path.
+func getIntegrationPath(projectID string, integrationID string) (string, error) {
+	return buildPath("/projects/%s/integrations/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""})
+}
+
+// Get an integration
+//
+// GET /projects/{project_id}/integrations/{integration_id}
+func (c *Client) GetIntegration(ctx context.Context, projectID string, integrationID string) (*Integration, error) {
+	path, err := getIntegrationPath(projectID, integrationID)
+	if err != nil {
+		return nil, err
+	}
+	var out Integration
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateIntegrationPath builds the POST /projects/{project_id}/integrations/{integration_id} path.
+func updateIntegrationPath(projectID string, integrationID string) (string, error) {
+	return buildPath("/projects/%s/integrations/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""})
+}
+
+// Update an integration
+//
+// POST /projects/{project_id}/integrations/{integration_id}
+func (c *Client) UpdateIntegration(ctx context.Context, projectID string, integrationID string, body UpdateIntegrationJSONRequestBody) (*Integration, error) {
+	path, err := updateIntegrationPath(projectID, integrationID)
+	if err != nil {
+		return nil, err
+	}
+	var out Integration
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listIntegrationEventDeliveriesPath builds the GET /projects/{project_id}/integrations/{integration_id}/event_deliveries path.
+func listIntegrationEventDeliveriesPath(projectID string, integrationID string) (string, error) {
+	return buildPath("/projects/%s/integrations/%s/event_deliveries", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""})
+}
+
+// List the event deliveries of an integration
+//
+// GET /projects/{project_id}/integrations/{integration_id}/event_deliveries
+func (c *Client) ListIntegrationEventDeliveries(ctx context.Context, projectID string, integrationID string, params *ListIntegrationEventDeliveriesParams) (*ListIntegrationEventDeliveries, error) {
+	path, err := listIntegrationEventDeliveriesPath(projectID, integrationID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "event_id", params.EventID, "string", "uuid")
+		q.add("form", true, "status", params.Status, "string", "")
+		q.add("form", true, "template", params.Template, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "start_date", params.StartDate, "string", "date")
+		q.add("form", true, "end_date", params.EndDate, "string", "date")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListIntegrationEventDeliveries
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListIntegrationEventDeliveriesParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// getIntegrationEventDeliveriesPath builds the GET /projects/{project_id}/integrations/{integration_id}/event_deliveries/{event_id} path.
+func getIntegrationEventDeliveriesPath(projectID string, integrationID string, eventID openapi_types.UUID) (string, error) {
+	return buildPath("/projects/%s/integrations/%s/event_deliveries/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""}, pathParam{"event_id", eventID, "string", "uuid"})
+}
+
+// Get the deliveries of an event to an integration, with their attempts
+//
+// GET /projects/{project_id}/integrations/{integration_id}/event_deliveries/{event_id}
+func (c *Client) GetIntegrationEventDeliveries(ctx context.Context, projectID string, integrationID string, eventID openapi_types.UUID) (*ListIntegrationEventDeliveries, error) {
+	path, err := getIntegrationEventDeliveriesPath(projectID, integrationID, eventID)
+	if err != nil {
+		return nil, err
+	}
+	var out ListIntegrationEventDeliveries
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -3230,6 +3758,160 @@ func (c *Client) UpdateTargetingRule(ctx context.Context, projectID string, targ
 	}
 	var out TargetingRule
 	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listVirtualCurrenciesPath builds the GET /projects/{project_id}/virtual_currencies path.
+func listVirtualCurrenciesPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/virtual_currencies", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get a list of in-app currencies (virtual currencies)
+//
+// GET /projects/{project_id}/virtual_currencies
+func (c *Client) ListVirtualCurrencies(ctx context.Context, projectID string, params *ListVirtualCurrenciesParams) (*ListVirtualCurrencies, error) {
+	path, err := listVirtualCurrenciesPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListVirtualCurrencies
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListVirtualCurrenciesParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// createVirtualCurrencyPath builds the POST /projects/{project_id}/virtual_currencies path.
+func createVirtualCurrencyPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/virtual_currencies", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Create an in-app currency (virtual currency)
+//
+// POST /projects/{project_id}/virtual_currencies
+func (c *Client) CreateVirtualCurrency(ctx context.Context, projectID string, body CreateVirtualCurrencyJSONRequestBody) (*VirtualCurrency, error) {
+	path, err := createVirtualCurrencyPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out VirtualCurrency
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// deleteVirtualCurrencyPath builds the DELETE /projects/{project_id}/virtual_currencies/{virtual_currency_code} path.
+func deleteVirtualCurrencyPath(projectID string, virtualCurrencyCode string) (string, error) {
+	return buildPath("/projects/%s/virtual_currencies/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"virtual_currency_code", virtualCurrencyCode, "string", ""})
+}
+
+// Delete an in-app currency (virtual currency)
+//
+// DELETE /projects/{project_id}/virtual_currencies/{virtual_currency_code}
+func (c *Client) DeleteVirtualCurrency(ctx context.Context, projectID string, virtualCurrencyCode string) (*DeletedObject, error) {
+	path, err := deleteVirtualCurrencyPath(projectID, virtualCurrencyCode)
+	if err != nil {
+		return nil, err
+	}
+	var out DeletedObject
+	if err := c.do(ctx, http.MethodDelete, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getVirtualCurrencyPath builds the GET /projects/{project_id}/virtual_currencies/{virtual_currency_code} path.
+func getVirtualCurrencyPath(projectID string, virtualCurrencyCode string) (string, error) {
+	return buildPath("/projects/%s/virtual_currencies/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"virtual_currency_code", virtualCurrencyCode, "string", ""})
+}
+
+// Get an in-app currency (virtual currency)
+//
+// GET /projects/{project_id}/virtual_currencies/{virtual_currency_code}
+func (c *Client) GetVirtualCurrency(ctx context.Context, projectID string, virtualCurrencyCode string) (*VirtualCurrency, error) {
+	path, err := getVirtualCurrencyPath(projectID, virtualCurrencyCode)
+	if err != nil {
+		return nil, err
+	}
+	var out VirtualCurrency
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateVirtualCurrencyPath builds the POST /projects/{project_id}/virtual_currencies/{virtual_currency_code} path.
+func updateVirtualCurrencyPath(projectID string, virtualCurrencyCode string) (string, error) {
+	return buildPath("/projects/%s/virtual_currencies/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"virtual_currency_code", virtualCurrencyCode, "string", ""})
+}
+
+// Update an in-app currency (virtual currency)
+//
+// POST /projects/{project_id}/virtual_currencies/{virtual_currency_code}
+func (c *Client) UpdateVirtualCurrency(ctx context.Context, projectID string, virtualCurrencyCode string, body UpdateVirtualCurrencyJSONRequestBody) (*VirtualCurrency, error) {
+	path, err := updateVirtualCurrencyPath(projectID, virtualCurrencyCode)
+	if err != nil {
+		return nil, err
+	}
+	var out VirtualCurrency
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// archiveVirtualCurrencyPath builds the POST /projects/{project_id}/virtual_currencies/{virtual_currency_code}/actions/archive path.
+func archiveVirtualCurrencyPath(projectID string, virtualCurrencyCode string) (string, error) {
+	return buildPath("/projects/%s/virtual_currencies/%s/actions/archive", pathParam{"project_id", projectID, "string", ""}, pathParam{"virtual_currency_code", virtualCurrencyCode, "string", ""})
+}
+
+// Archive an in-app currency (virtual currency)
+//
+// POST /projects/{project_id}/virtual_currencies/{virtual_currency_code}/actions/archive
+func (c *Client) ArchiveVirtualCurrency(ctx context.Context, projectID string, virtualCurrencyCode string) (*VirtualCurrency, error) {
+	path, err := archiveVirtualCurrencyPath(projectID, virtualCurrencyCode)
+	if err != nil {
+		return nil, err
+	}
+	var out VirtualCurrency
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// unarchiveVirtualCurrencyPath builds the POST /projects/{project_id}/virtual_currencies/{virtual_currency_code}/actions/unarchive path.
+func unarchiveVirtualCurrencyPath(projectID string, virtualCurrencyCode string) (string, error) {
+	return buildPath("/projects/%s/virtual_currencies/%s/actions/unarchive", pathParam{"project_id", projectID, "string", ""}, pathParam{"virtual_currency_code", virtualCurrencyCode, "string", ""})
+}
+
+// Unarchive an in-app currency (virtual currency)
+//
+// POST /projects/{project_id}/virtual_currencies/{virtual_currency_code}/actions/unarchive
+func (c *Client) UnarchiveVirtualCurrency(ctx context.Context, projectID string, virtualCurrencyCode string) (*VirtualCurrency, error) {
+	path, err := unarchiveVirtualCurrencyPath(projectID, virtualCurrencyCode)
+	if err != nil {
+		return nil, err
+	}
+	var out VirtualCurrency
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
