@@ -302,6 +302,10 @@ rc media-assets upload <file>                            # upload an image (jpg/
 # Integrations (experimental)
 rc integrations list [--vendor <vendor>]
 rc integrations show <id>                               # app scope, status, settings and events returned by the API
+rc integrations create --config <path|->                # vendor and settings, active by default
+rc integrations update <id> --config <path|->           # vendor and changed fields only
+rc integrations delete <id>
+# Confirm all three writes or pass --yes. Prefer stdin for credentials.
 rc integrations vendors list
 rc integrations vendors show <vendor>                   # settings schema for this project
 

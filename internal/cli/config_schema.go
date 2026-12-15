@@ -16,6 +16,18 @@ func configFieldsFor(cmd *cobra.Command) map[string]any {
 		return flowConfigFields(true)
 	case "rc flows update":
 		return flowConfigFields(false)
+	case "rc integrations create", "rc integrations update":
+		required := []string{"vendor"}
+		if cmd.Name() == "create" {
+			required = append(required, "settings")
+		}
+		return map[string]any{"type": "object", "required": required, "additionalProperties": false, "properties": map[string]any{
+			"vendor":   configField("string", "Vendor ID from rc integrations vendors list. Cannot change on update."),
+			"settings": configField("object", "Use rc integrations vendors show <vendor> for the project schema. Supply secrets through stdin."),
+			"name":     configField("string", "Name for vendors that allow multiple integrations."),
+			"app_ids":  map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "App IDs for per-app integrations. An empty list selects every app."},
+			"status":   configEnum("Active by default on create.", "active", "disabled"),
+		}}
 	case "rc customer-center update":
 		return customerCenterConfigFields()
 	}

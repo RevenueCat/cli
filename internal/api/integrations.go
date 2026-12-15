@@ -24,3 +24,16 @@ func (s *IntegrationsService) ListVendors(ctx context.Context, projectID string,
 func (s *IntegrationsService) Vendor(ctx context.Context, projectID, vendor string) (*IntegrationVendor, error) {
 	return s.c.GetIntegrationVendor(ctx, projectID, IntegrationVendorName(vendor))
 }
+
+func (s *IntegrationsService) Create(ctx context.Context, projectID string, body CreateIntegrationRequest) (*Integration, error) {
+	return s.c.CreateIntegration(ctx, projectID, body)
+}
+
+func (s *IntegrationsService) Update(ctx context.Context, projectID, id string, body UpdateIntegrationRequest) (*Integration, error) {
+	return s.c.UpdateIntegration(ctx, projectID, id, body)
+}
+
+func (s *IntegrationsService) Delete(ctx context.Context, projectID, id string) error {
+	_, err := s.c.DeleteIntegration(ctx, projectID, id)
+	return err
+}
