@@ -36,7 +36,7 @@ var listCases = []struct {
 	{"customers aliases", []string{"cus_1"}, nil},
 	{"customers attributes", []string{"cus_1"}, nil},
 	{"customers balances", []string{"cus_1"}, nil},
-	{"customers list", nil, nil},
+	{"customers list", []string{"--search", "user+test@example.com"}, url.Values{"search": {"user+test@example.com"}}},
 	{"entitlements list", nil, nil},
 	{"entitlements products", []string{"ent_1"}, nil},
 	{"experiments iterations", []string{"exp_1"}, nil},
@@ -283,6 +283,13 @@ func TestListCommandsPaginate(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestCustomerListRejectsEmptySearch(t *testing.T) {
+	_, _, err := runProjectSetupCommand(t, "http://127.0.0.1:1", "customers", "list", "--search", "")
+	if err == nil || !strings.Contains(err.Error(), "--search must not be empty") {
+		t.Fatalf("got %v, want empty search error", err)
 	}
 }
 

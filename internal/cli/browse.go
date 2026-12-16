@@ -47,7 +47,7 @@ func browseHubItems(ctx context.Context, client *api.Client, projectID string, n
 			Label: "Customers",
 			Meta:  "browse customer records",
 			DirectLoad: func() (string, []string, []tui.BrowserItem, error) {
-				page, err := client.Customers.List(ctx, projectID, api.ListOptions{})
+				page, err := client.Customers.List(ctx, projectID, "", api.ListOptions{})
 				if err != nil {
 					return "", nil, nil, err
 				}

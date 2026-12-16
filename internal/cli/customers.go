@@ -854,6 +854,7 @@ func pickProjectInteractive(ctx context.Context, rt *Runtime) (string, error) {
 }
 
 func newCustomerListCmd() *cobra.Command {
+	var search string
 	var opts api.ListOptions
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -861,9 +862,13 @@ func newCustomerListCmd() *cobra.Command {
 		Long: `Lists Customers, paginated. In TTY mode launches an interactive browser;
 pass --json for machine-readable output or --no-input to disable the browser.`,
 		Example: `  rc customers list
+  rc customers list --search user@example.com --json
   rc customers list --json --limit 100 | jq '.data.items[].id'
   rc customers list --cursor cus_xyz --limit 50`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if cmd.Flags().Changed("search") && strings.TrimSpace(search) == "" {
+				return usageError{errors.New("--search must not be empty")}
+			}
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -873,7 +878,7 @@ pass --json for machine-readable output or --no-input to disable the browser.`,
 			if err != nil {
 				return err
 			}
-			page, err := client.Customers.List(cmd.Context(), projectID, opts)
+			page, err := client.Customers.List(cmd.Context(), projectID, search, opts)
 			if err != nil {
 				return err
 			}
@@ -900,6 +905,7 @@ pass --json for machine-readable output or --no-input to disable the browser.`,
 		},
 	}
 	addListFlags(cmd, &opts)
+	cmd.Flags().StringVar(&search, "search", "", "match an exact email, App User ID, store transaction ID or Apple order ID")
 	return cmd
 }
 
