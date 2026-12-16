@@ -296,6 +296,11 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				return withFlowPublishHint(err, flowID)
 			}
 			rt.Out.Success(fmt.Sprintf("Published %s", flow.ID))
+			for _, id := range slices.Sorted(maps.Keys(flow.StepWarnings)) {
+				for _, warning := range flow.StepWarnings[id] {
+					rt.Out.Warn(fmt.Sprintf("Step %s: %s", id, warning.Message))
+				}
+			}
 			return renderFlowSaved(rt, flow)
 		},
 	}

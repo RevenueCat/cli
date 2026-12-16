@@ -161,6 +161,9 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any) err
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
+	if pref, ok := body.(interface{ responsePreference() string }); ok {
+		req.Header.Set("Prefer", pref.responsePreference())
+	}
 	httpx.Apply(req, c.extraHeaders)
 
 	// ETag cache: send If-None-Match on repeat GETs.

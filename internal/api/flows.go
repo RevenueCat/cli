@@ -21,7 +21,8 @@ type Flow struct {
 	HasUnpublishedChanges bool    `json:"has_unpublished_changes"`
 	Revision              int     `json:"revision"`
 
-	Steps map[string]json.RawMessage `json:"steps,omitempty"`
+	Steps        map[string]json.RawMessage       `json:"steps,omitempty"`
+	StepWarnings map[string][]FlowValidationIssue `json:"step_warnings,omitempty"`
 }
 
 // Settings are RawMessage so omitted stays unchanged and a literal null clears the field.
@@ -90,6 +91,10 @@ func (s *FlowsService) Create(ctx context.Context, projectID string, body Create
 func (s *FlowsService) Duplicate(ctx context.Context, projectID, id string, body DuplicateFlow) (*Flow, error) {
 	return s.c.DuplicateFlow(ctx, projectID, id, body)
 }
+
+// Older servers ignore Prefer and return the original response shape.
+func (ValidateFlow) responsePreference() string { return "include-flow-warnings" }
+func (PublishFlow) responsePreference() string  { return "include-flow-warnings" }
 
 func (s *FlowsService) Validate(ctx context.Context, projectID, id string, body ValidateFlow) (*FlowValidation, error) {
 	return s.c.ValidateFlow(ctx, projectID, id, body)
