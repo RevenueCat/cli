@@ -96,24 +96,15 @@ type ExperimentPinnedAudience struct {
 	Rules    json.RawMessage `json:"rules"`
 }
 
-// ParsedRules returns the rules when the API sent a groups list and each group
-// has a conditions list. Empty lists mean everyone. A missing or unreadable
-// list returns false.
+// ParsedRules reads the pinned rules with ParseAudienceRules.
 func (a *ExperimentPinnedAudience) ParsedRules() (AudienceRules, bool) {
-	return parseAudienceRules(a.Rules)
+	return ParseAudienceRules(a.Rules)
 }
 
-// ParsedAudienceRules reads the custom rules in the same way as ParsedRules.
-// The API sends audience_rules only for custom rules; AudienceID is then a
-// hidden audience that the audiences endpoints do not find.
-func (e *Experiment) ParsedAudienceRules() (AudienceRules, bool) {
-	if e.AudienceRules == nil {
-		return AudienceRules{}, false
-	}
-	return parseAudienceRules(*e.AudienceRules)
-}
-
-func parseAudienceRules(raw json.RawMessage) (AudienceRules, bool) {
+// ParseAudienceRules returns the rules when the API sent a groups list and each
+// group has a conditions list. Empty lists mean everyone. A missing or
+// unreadable list returns false.
+func ParseAudienceRules(raw json.RawMessage) (AudienceRules, bool) {
 	var rules AudienceRules
 	if err := json.Unmarshal(raw, &rules); err != nil || rules.Groups == nil {
 		return AudienceRules{}, false

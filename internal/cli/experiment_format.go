@@ -286,7 +286,7 @@ func experimentAudienceLines(experiment *api.Experiment) []output.CardLine {
 	}
 	if experiment.AudienceRules != nil {
 		lines := []output.CardLine{{Key: "Audience", Value: "custom rules"}}
-		if rules, ok := experiment.ParsedAudienceRules(); ok {
+		if rules, ok := api.ParseAudienceRules(*experiment.AudienceRules); ok {
 			lines = append(lines, audienceRuleLines(rules)...)
 		}
 		return lines
