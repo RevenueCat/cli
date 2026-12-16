@@ -341,6 +341,10 @@ rc charts show <name> [--filter k=v --segment ...]      # interactive TUI in TTY
 rc charts options <name>                                # GET /charts/{name}/options
 rc charts export <chart-name> [--config <path|->] --yes # experimental, queue a subscriber CSV and email the link to the authenticated developer or, for project credentials, the project owner
 rc charts export-status <chart-name> <export-id> [--wait <duration>] [--show-url] # experimental, poll the job and optionally reveal its private download URL
+rc charts annotations list [--start-date YYYY-MM-DD] [--end-date YYYY-MM-DD]
+rc charts annotations create --description <text> --start-date YYYY-MM-DD [--end-date YYYY-MM-DD]
+rc charts annotations update <id> --description <text> --start-date YYYY-MM-DD [--end-date YYYY-MM-DD]  # replaces all fields
+rc charts annotations delete <id> [--yes]
 
 # Ads (RevenueCat Ads: ad tracking and rewarded ads)
 rc ads status                                            # composite: ad setup per app, AdMob connection + SSV callback URL, integration warnings, latest 10 sandbox events; a section that fails says why (<section>_error in --json); rc open ads opens the dashboard page

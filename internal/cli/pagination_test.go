@@ -32,6 +32,7 @@ var listCases = []struct {
 	{"ads units list", []string{"--name", "level", "--ad-format", "rewarded"}, url.Values{"display_name": {"level"}, "ad_format": {"rewarded"}}},
 	{"apps list", nil, nil},
 	{"audit", []string{"--start-date", "2026-01-01", "--end-date", "2026-01-31"}, url.Values{"start_date": {"2026-01-01"}, "end_date": {"2026-01-31"}}},
+	{"charts annotations list", []string{"--start-date", "2026-01-01", "--end-date", "2026-01-31"}, url.Values{"start_date": {"2026-01-01"}, "end_date": {"2026-01-31"}}},
 	{"checkpoints list", nil, nil},
 	{"customers aliases", []string{"cus_1"}, nil},
 	{"customers attributes", []string{"cus_1"}, nil},
