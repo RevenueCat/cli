@@ -6034,6 +6034,12 @@ paths:
   /projects/{project_id}/flows/{flow_id}/actions/publish:
     post:
       summary: Publish a Flow draft
+      description: 'Send `Prefer: include-flow-warnings` to receive warnings in `step_warnings`
+        for edits that a running or paused experiment will ignore. This endpoint requires
+        the following permission(s): <code>project_configuration:workflows:read_write</code>,
+        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
       operationId: publish-flow
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -6078,13 +6084,15 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'This endpoint requires the following permission(s): <code>project_configuration:workflows:read_write</code>,
-        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/flows/{flow_id}/actions/validate:
     post:
       summary: Validate a Flow draft
+      description: 'Send `Prefer: include-flow-warnings` to receive warnings in `step_issues`
+        for edits that a running or paused experiment will ignore. This endpoint requires
+        the following permission(s): <code>project_configuration:workflows:read</code>,
+        <code>project_configuration:offerings:read</code>. This endpoint belongs to
+        the <strong>Project Configuration</strong> domain, which has a default rate
+        limit of <strong>60 requests per minute</strong>.'
       operationId: validate-flow
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -6128,10 +6136,6 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'This endpoint requires the following permission(s): <code>project_configuration:workflows:read</code>,
-        <code>project_configuration:offerings:read</code>. This endpoint belongs to
-        the <strong>Project Configuration</strong> domain, which has a default rate
-        limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/fonts:
     get:
       summary: Get a list of fonts
@@ -20882,6 +20886,16 @@ components:
       - has_unpublished_changes
       - revision
       properties:
+        step_warnings:
+          type: object
+          description: 'Returned on publish with `Prefer: include-flow-warnings` when
+            an edit to a started experiment was ignored. Warnings are keyed by step
+            ID. Other changes were published successfully.'
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/FlowValidationIssue'
+          example: {}
         object:
           description: String representing the object's type. Objects of the same
             type share the same value.
@@ -21534,6 +21548,7 @@ components:
       - Authentication_LoginPageUnsupportedMethod
       - Authentication_LoginPageHasNextStep
       - Authentication_LoginPageSellsProducts
+      - Experiment_EditIgnored
       - Experiment_InvalidPrimaryMetric
       - Experiment_VariantNoSteps
       - Experiment_FallbackRequired
