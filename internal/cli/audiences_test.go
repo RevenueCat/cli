@@ -136,6 +136,12 @@ func TestAudiencePreviewAndWrites(t *testing.T) {
 				t.Fatal(err)
 			}
 			args := append([]string{"audiences", "--json", "--no-input", "--config", path}, tc.args...)
+			if tc.name == "replace rules" {
+				_, _, err := runProjectSetupCommand(t, srv.URL, "audiences", "update", "aud_1", "--config", path, "--no-input")
+				if err == nil || !strings.Contains(err.Error(), "--yes") {
+					t.Fatalf("expected confirmation requirement, got %v", err)
+				}
+			}
 			out, _, err := runProjectSetupCommand(t, srv.URL, args...)
 			want := "aud_1"
 			if tc.name == "preview" {
