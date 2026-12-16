@@ -482,8 +482,26 @@ func promptOfferingNames(rt *Runtime, lookupKey, displayName *string) error {
 	return form.Run()
 }
 
+func offeringMetadata(cmd *cobra.Command, path string) (*api.OfferingMetadata, error) {
+	if !cmd.Flags().Changed("metadata-file") {
+		return nil, nil
+	}
+	if path == "" {
+		return nil, usageError{fmt.Errorf("--metadata-file requires a path or - for stdin")}
+	}
+	data, err := readConfigBytes(path, maxConfigBytes)
+	if err != nil {
+		return nil, usageError{fmt.Errorf("--metadata-file: %w", err)}
+	}
+	var metadata api.OfferingMetadata
+	if json.Unmarshal(data, &metadata) != nil || metadata == nil {
+		return nil, usageError{fmt.Errorf("--metadata-file must contain one JSON object")}
+	}
+	return &metadata, nil
+}
+
 func newOfferingsCreateCmd() *cobra.Command {
-	var lookupKey, displayName string
+	var lookupKey, displayName, metadataFile string
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create an Offering",
@@ -492,6 +510,10 @@ func newOfferingsCreateCmd() *cobra.Command {
 interactively.`,
 		Example: `  rc offerings create --lookup-key default --display-name "Default"`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			metadata, err := offeringMetadata(cmd, metadataFile)
+			if err != nil {
+				return err
+			}
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -505,7 +527,7 @@ interactively.`,
 				return err
 			}
 			o, err := client.Offerings.Create(cmd.Context(), projectID, api.CreateOfferingRequest{
-				LookupKey: lookupKey, DisplayName: displayName,
+				LookupKey: lookupKey, DisplayName: displayName, Metadata: metadata,
 			})
 			if err != nil {
 				return err
@@ -516,6 +538,7 @@ interactively.`,
 	}
 	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "identifier apps use to fetch the Offering; unique, can't be changed (required)")
 	cmd.Flags().StringVar(&displayName, "display-name", "", "label shown in the dashboard; unique (required)")
+	cmd.Flags().StringVar(&metadataFile, "metadata-file", "", "metadata as a JSON object from a file or - for stdin")
 	return cmd
 }
 
@@ -594,14 +617,19 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 }
 
 func newOfferingsUpdateCmd() *cobra.Command {
-	var displayName string
+	var displayName, metadataFile string
 	cmd := &cobra.Command{
-		Use:     "update [id]",
-		Short:   "Update an Offering",
-		Long:    `Updates an Offering's display name. Omit the ID in a terminal to pick from a list. To make an Offering current, use ` + "`rc offerings set-current`" + `.`,
-		Example: `  rc offerings update ofrng_default --display-name "Default"`,
-		Args:    cobra.MaximumNArgs(1),
+		Use:   "update [id]",
+		Short: "Update an Offering",
+		Long:  `Updates an Offering's display name or replaces its metadata. Omit the ID in a terminal to pick from a list. To make an Offering current, use ` + "`rc offerings set-current`" + `.`,
+		Example: `  rc offerings update ofrng_default --display-name "Default"
+  rc offerings update ofrng_default --metadata-file metadata.json`,
+		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			metadata, err := offeringMetadata(cmd, metadataFile)
+			if err != nil {
+				return err
+			}
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -617,7 +645,7 @@ func newOfferingsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			body := api.UpdateOfferingRequest{}
+			body := api.UpdateOfferingRequest{Metadata: metadata}
 			if cmd.Flags().Changed("display-name") {
 				body.DisplayName = &displayName
 			}
@@ -630,6 +658,7 @@ func newOfferingsUpdateCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&displayName, "display-name", "", "new display name")
+	cmd.Flags().StringVar(&metadataFile, "metadata-file", "", "replace metadata with a JSON object from a file or - for stdin ({} clears it)")
 	return cmd
 }
 
