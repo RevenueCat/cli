@@ -12,7 +12,7 @@ func TestDiscountReads(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/projects/proj/discounts":
-			_, _ = io.WriteString(w, `{"items":[{"type":"percentage","percentage":25,"identifier":"sale"},{"type":"fixed_amount","disabled_at":123,"identifier":"winter"}]}`)
+			_, _ = io.WriteString(w, `{"items":[{"type":"percentage","percentage":25,"identifier":"sale","id":"discnt_one","customer_facing_name":"Summer"},{"type":"fixed_amount","disabled_at":123,"identifier":"winter"}]}`)
 		case "/projects/proj/discounts/d":
 			_, _ = io.WriteString(w, `{"id":"d","type":"fixed_amount","fixed_amount":{"EUR":3.50}}`)
 		case "/projects/proj/discounts/d/discount_codes":
@@ -26,7 +26,7 @@ func TestDiscountReads(t *testing.T) {
 		args string
 		want []string
 	}{
-		{"discounts list", []string{"25%", "sale", "winter", "disabled"}},
+		{"discounts list", []string{"discnt_one", "Summer", "25%", "sale", "winter", "disabled"}},
 		{"discounts show d --json", []string{"EUR", "3.50"}},
 		{"discounts codes list d --json", []string{"WINTER_1", "pagination"}},
 	} {

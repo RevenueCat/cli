@@ -45,20 +45,24 @@ func discountID(cmd *cobra.Command, rt *Runtime, s *api.DiscountsService, projec
 		}
 		items := make([]PickerItem, 0, len(page.Items))
 		for _, d := range page.Items {
-			row, err := discountRow(d)
+			summary, err := summarizeDiscount(d)
 			if err != nil {
 				return nil, err
 			}
-			items = append(items, PickerItem{ID: row[0], Label: fmt.Sprintf("%s (%s)", row[1], row[2])})
+			items = append(items, PickerItem{ID: summary.id, Label: fmt.Sprintf("%s (%s)", summary.identifier, summary.name)})
 		}
 		return items, nil
 	})
 }
 
-func discountRow(d api.Discount) ([]string, error) {
+type discountSummary struct {
+	id, identifier, name, discount, status string
+}
+
+func summarizeDiscount(d api.Discount) (discountSummary, error) {
 	value, err := d.ValueByDiscriminator()
 	if err != nil {
-		return nil, err
+		return discountSummary{}, err
 	}
 	status := "enabled"
 	switch v := value.(type) {
@@ -66,14 +70,14 @@ func discountRow(d api.Discount) ([]string, error) {
 		if v.DisabledAt != nil {
 			status = "disabled"
 		}
-		return []string{v.ID, v.Identifier, v.CustomerFacingName, string(v.Type), status}, nil
+		return discountSummary{id: v.ID, identifier: v.Identifier, name: v.CustomerFacingName, discount: string(v.Type), status: status}, nil
 	case api.DiscountPercentageVariant:
 		if v.DisabledAt != nil {
 			status = "disabled"
 		}
-		return []string{v.ID, v.Identifier, v.CustomerFacingName, fmt.Sprintf("%d%%", v.Percentage), status}, nil
+		return discountSummary{id: v.ID, identifier: v.Identifier, name: v.CustomerFacingName, discount: fmt.Sprintf("%d%%", v.Percentage), status: status}, nil
 	}
-	return nil, fmt.Errorf("unexpected discount type %T", value)
+	return discountSummary{}, fmt.Errorf("unexpected discount type %T", value)
 }
 
 func newDiscountsListCmd() *cobra.Command {
@@ -95,11 +99,11 @@ func newDiscountsListCmd() *cobra.Command {
 			table := output.Table{Columns: []string{"ID", "IDENTIFIER", "NAME", "DISCOUNT", "STATUS"}}
 			if !rt.Out.IsJSON() {
 				for _, d := range page.Items {
-					row, err := discountRow(d)
+					summary, err := summarizeDiscount(d)
 					if err != nil {
 						return err
 					}
-					table.Rows = append(table.Rows, row)
+					table.Rows = append(table.Rows, []string{summary.id, summary.identifier, summary.name, summary.discount, summary.status})
 				}
 			}
 			return renderList(rt, page, table)
