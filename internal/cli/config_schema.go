@@ -200,7 +200,7 @@ func experimentConfigFields(create bool) map[string]any {
 	// offering_a_id is the control, as with --control.
 	label := func(key string) string { return experimentVariantLabel(key, key == "a") }
 	fallback := func(key string) map[string]any {
-		return map[string]any{"type": []string{"string", "null"}, "description": label(key) + " fallback Offering ID, for placements not in placement_offerings. Null means no fallback Offering."}
+		return map[string]any{"type": []string{"string", "null"}, "description": label(key) + " fallback Offering ID, for placements not in placement_offerings. Null means no fallback Offering. Otherwise it must be the same Offering as offering_" + key + "_id."}
 	}
 	placementOffering := func(key string) map[string]any {
 		return map[string]any{"type": []string{"string", "null"}, "description": label(key) + " Offering ID for this placement. Null or missing means that this variant shows no paywall on this placement."}
@@ -239,6 +239,10 @@ func experimentConfigFields(create bool) map[string]any {
 		"daily_enrolled_customers_is_override":   configField("boolean", "Daily enrolled count was manually overridden"),
 	}}
 	secondaryNames := append(append([]string{}, experimentPrimaryMetrics...), "exposed_customers")
+	variantDRule := "Requires offering_c_id."
+	if !create {
+		variantDRule = "Requires offering_c_id or a saved variant c."
+	}
 	audience := map[string]any{
 		"type":        []string{"string", "null"},
 		"description": "Audience ID to target. Omit or set null to target all eligible customers. targeting_conditions is no longer supported; create an audience and use its ID instead.",
@@ -249,7 +253,7 @@ func experimentConfigFields(create bool) map[string]any {
 		"offering_a_id":                configField("string", label("a")+" Offering ID"),
 		"offering_b_id":                configField("string", label("b")+" Offering ID"),
 		"offering_c_id":                configField("string", label("c")+" Offering ID (optional)"),
-		"offering_d_id":                configField("string", label("d")+" Offering ID (optional)"),
+		"offering_d_id":                configField("string", label("d")+" Offering ID (optional). "+variantDRule),
 		"audience_id":                  audience,
 		"placements":                   placements,
 		"notes":                        configField("string", "Experiment notes"),

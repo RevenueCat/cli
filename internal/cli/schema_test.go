@@ -311,6 +311,13 @@ func assertDescriptionStartsWith(t *testing.T, name string, field any, prefix st
 	}
 }
 
+func assertDescriptionEndsWith(t *testing.T, name string, field any, suffix string) {
+	t.Helper()
+	if description := field.(map[string]any)["description"].(string); !strings.HasSuffix(description, suffix) {
+		t.Errorf("%s description %q does not end with %q", name, description, suffix)
+	}
+}
+
 // Create and update share the placements schema.
 func TestExperimentOfferingSchemaFieldsUseOutputLabelsAndAllowNullPlacements(t *testing.T) {
 	fields := experimentConfigFields(true)["properties"].(map[string]any)
@@ -323,6 +330,21 @@ func TestExperimentOfferingSchemaFieldsUseOutputLabelsAndAllowNullPlacements(t *
 		assertDescriptionStartsWith(t, "offering_"+key+"_id", offering, label)
 		assertDescriptionStartsWith(t, "fallback_offering_"+key+"_id", fallback, label)
 		assertDescriptionStartsWith(t, "placement offering_"+key+"_id", placementOffering, label)
+	}
+}
+
+func TestExperimentSchemaDescribesVariantRules(t *testing.T) {
+	for _, create := range []bool{true, false} {
+		fields := experimentConfigFields(create)["properties"].(map[string]any)
+		placementFields := fields["placements"].(map[string]any)["properties"].(map[string]any)
+		for _, key := range []string{"a", "b", "c", "d"} {
+			assertDescriptionEndsWith(t, "fallback_offering_"+key+"_id", placementFields["fallback_offering_"+key+"_id"], "the same Offering as offering_"+key+"_id.")
+		}
+		variantDRule := "Requires offering_c_id."
+		if !create {
+			variantDRule = "Requires offering_c_id or a saved variant c."
+		}
+		assertDescriptionEndsWith(t, "offering_d_id", fields["offering_d_id"], variantDRule)
 	}
 }
 
