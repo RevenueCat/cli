@@ -6623,6 +6623,7 @@ const (
 	FlowValidationIssueKeyScreenNoOffering                              FlowValidationIssueKey = "Screen_NoOffering"
 	FlowValidationIssueKeyScreenNoOfferingWebProducts                   FlowValidationIssueKey = "Screen_NoOfferingWebProducts"
 	FlowValidationIssueKeyScreenNoRedemptionButton                      FlowValidationIssueKey = "Screen_NoRedemptionButton"
+	FlowValidationIssueKeyScreenOfferingUnavailable                     FlowValidationIssueKey = "Screen_OfferingUnavailable"
 	FlowValidationIssueKeyScreenPaywallStepHasOutgoingNavigation        FlowValidationIssueKey = "Screen_PaywallStepHasOutgoingNavigation"
 	FlowValidationIssueKeyScreenPaywallWorkflowLeafNotPaywall           FlowValidationIssueKey = "Screen_PaywallWorkflowLeafNotPaywall"
 	FlowValidationIssueKeyScreenPaywallWorkflowMultipleIncoming         FlowValidationIssueKey = "Screen_PaywallWorkflowMultipleIncoming"
@@ -6750,6 +6751,8 @@ func (e FlowValidationIssueKey) Valid() bool {
 	case FlowValidationIssueKeyScreenNoOfferingWebProducts:
 		return true
 	case FlowValidationIssueKeyScreenNoRedemptionButton:
+		return true
+	case FlowValidationIssueKeyScreenOfferingUnavailable:
 		return true
 	case FlowValidationIssueKeyScreenPaywallStepHasOutgoingNavigation:
 		return true
@@ -8310,6 +8313,8 @@ const (
 	PaywallValidationIssueKeyButtonNoURLLocalization                  PaywallValidationIssueKey = "Button_NoUrlLocalization"
 	PaywallValidationIssueKeyButtonSampleURL                          PaywallValidationIssueKey = "Button_SampleUrl"
 	PaywallValidationIssueKeyButtonWPLNoOffering                      PaywallValidationIssueKey = "Button_WPLNoOffering"
+	PaywallValidationIssueKeyCarouselInitialPageOutOfRange            PaywallValidationIssueKey = "Carousel_InitialPageOutOfRange"
+	PaywallValidationIssueKeyCarouselNoPages                          PaywallValidationIssueKey = "Carousel_NoPages"
 	PaywallValidationIssueKeyChoiceDuplicateID                        PaywallValidationIssueKey = "Choice_DuplicateId"
 	PaywallValidationIssueKeyChoiceInvalidFieldID                     PaywallValidationIssueKey = "Choice_InvalidFieldId"
 	PaywallValidationIssueKeyChoiceNoID                               PaywallValidationIssueKey = "Choice_NoId"
@@ -8404,6 +8409,10 @@ func (e PaywallValidationIssueKey) Valid() bool {
 	case PaywallValidationIssueKeyButtonSampleURL:
 		return true
 	case PaywallValidationIssueKeyButtonWPLNoOffering:
+		return true
+	case PaywallValidationIssueKeyCarouselInitialPageOutOfRange:
+		return true
+	case PaywallValidationIssueKeyCarouselNoPages:
 		return true
 	case PaywallValidationIssueKeyChoiceDuplicateID:
 		return true
