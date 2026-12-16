@@ -686,6 +686,26 @@ func (c *Client) GetAppStorekitConfig(ctx context.Context, projectID string, app
 	return &out, nil
 }
 
+// createProductStoreStateReviewScreenshotPath builds the POST /projects/{project_id}/apps/{app_id}/store_state/review_screenshots path.
+func createProductStoreStateReviewScreenshotPath(projectID string, appID string) (string, error) {
+	return buildPath("/projects/%s/apps/%s/store_state/review_screenshots", pathParam{"project_id", projectID, "string", ""}, pathParam{"app_id", appID, "string", ""})
+}
+
+// Upload a product store state review screenshot
+//
+// POST /projects/{project_id}/apps/{app_id}/store_state/review_screenshots
+func (c *Client) CreateProductStoreStateReviewScreenshot(ctx context.Context, projectID string, appID string, body CreateProductStoreStateReviewScreenshotJSONRequestBody) (*ProductStoreStateReviewScreenshot, error) {
+	path, err := createProductStoreStateReviewScreenshotPath(projectID, appID)
+	if err != nil {
+		return nil, err
+	}
+	var out ProductStoreStateReviewScreenshot
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listAudiencesPath builds the GET /projects/{project_id}/audiences path.
 func listAudiencesPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/audiences", pathParam{"project_id", projectID, "string", ""})
