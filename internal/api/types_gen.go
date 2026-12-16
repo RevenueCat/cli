@@ -6624,6 +6624,7 @@ const (
 	FlowValidationIssueKeyCheckoutNoAppConfig                           FlowValidationIssueKey = "Checkout_NoAppConfig"
 	FlowValidationIssueKeyCheckoutNoExternalURL                         FlowValidationIssueKey = "Checkout_NoExternalUrl"
 	FlowValidationIssueKeyCheckoutNoPaywall                             FlowValidationIssueKey = "Checkout_NoPaywall"
+	FlowValidationIssueKeyExperimentEditIgnored                         FlowValidationIssueKey = "Experiment_EditIgnored"
 	FlowValidationIssueKeyExperimentFallbackRequired                    FlowValidationIssueKey = "Experiment_FallbackRequired"
 	FlowValidationIssueKeyExperimentInvalidPrimaryMetric                FlowValidationIssueKey = "Experiment_InvalidPrimaryMetric"
 	FlowValidationIssueKeyExperimentNeedsMoreVariants                   FlowValidationIssueKey = "Experiment_NeedsMoreVariants"
@@ -6736,6 +6737,8 @@ func (e FlowValidationIssueKey) Valid() bool {
 	case FlowValidationIssueKeyCheckoutNoExternalURL:
 		return true
 	case FlowValidationIssueKeyCheckoutNoPaywall:
+		return true
+	case FlowValidationIssueKeyExperimentEditIgnored:
 		return true
 	case FlowValidationIssueKeyExperimentFallbackRequired:
 		return true
