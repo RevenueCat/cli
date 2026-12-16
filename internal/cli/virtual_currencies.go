@@ -139,15 +139,28 @@ func newCurrencyUpdateCmd() *cobra.Command {
 		Use: "update [code]", Short: "Edit an In-App Currency", Args: cobra.MaximumNArgs(1),
 		Annotations: requiresConfirmation(),
 		Long: `Send only the name, description or product_grants to change. The code is fixed.
+Omit name or description to keep it. A description cannot be cleared.
 Omit product_grants for a metadata-only edit. Sending an array replaces all
 product grants and resets custom schedules. Use [] or null to remove all grants.`,
 		Example: `  echo '{"name":"Gold coins"}' | rc virtual-currencies update GLD --config - --yes`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			// Start with a nil slice so decoding can distinguish an omitted key
-			// (preserve grants) from an explicit null (remove grants).
-			body := api.UpdateVirtualCurrencyRequest{ProductGrants: new([]api.VirtualCurrencyProductGrantInput)}
-			if err := readJSONConfigForRequest(config, &body, maxConfigBytes); err != nil {
+			// An omitted field keeps its initial pointer. JSON null sets it to nil.
+			input := struct {
+				Name          **string                                `json:"name,omitempty"`
+				Description   **string                                `json:"description,omitempty"`
+				ProductGrants *[]api.VirtualCurrencyProductGrantInput `json:"product_grants,omitempty"`
+			}{new(*string), new(*string), new([]api.VirtualCurrencyProductGrantInput)}
+			if err := readJSONConfigForRequest(config, &input, maxConfigBytes); err != nil {
 				return usageError{err}
+			}
+			if input.Name == nil {
+				return usageError{fmt.Errorf("name cannot be null")}
+			}
+			if input.Description == nil {
+				return usageError{fmt.Errorf("the API cannot clear a description with null, omit description to keep it")}
+			}
+			body := api.UpdateVirtualCurrencyRequest{
+				Name: *input.Name, Description: *input.Description, ProductGrants: input.ProductGrants,
 			}
 			if body.ProductGrants == nil {
 				body.ProductGrants = new([]api.VirtualCurrencyProductGrantInput)

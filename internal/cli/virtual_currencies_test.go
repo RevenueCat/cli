@@ -23,6 +23,7 @@ func TestVirtualCurrencyCommands(t *testing.T) {
 		{"show GLD", "GET", "/GLD", ""},
 		{"create", "POST", "", `{"name":"Gold","code":"GLD","product_grants":` + grants + `}`},
 		{"update GLD", "POST", "/GLD", `{"name":"Coins"}`},
+		{"update GLD", "POST", "/GLD", `{"description":"Reward points"}`},
 		{"update GLD", "POST", "/GLD", `{"product_grants":` + grants + `}`},
 		{"update GLD", "POST", "/GLD", `{"product_grants":[]}`},
 		{"update GLD", "POST", "/GLD", `{"product_grants":null}`},
@@ -87,6 +88,9 @@ func TestVirtualCurrencyInvalidConfig(t *testing.T) {
 		{"create", `{"name":"Gold"}`, "code"},
 		{"create", `{"code":"GLD","name":"Gold","product_grants":[{"product_ids":["prod_a"]}]}`, "amount"},
 		{"update GLD", `{}`, "provide"},
+		{"update GLD", `{"name":null,"product_grants":[]}`, "name cannot be null"},
+		{"update GLD", `{"description":null}`, "cannot clear"},
+		{"update GLD", `{"description":null,"name":"New"}`, "cannot clear"},
 		{"update GLD", `{"code":"SIL"}`, "unknown field"},
 		{"update GLD", `{"product_grants":[{"product_ids":["prod_a"]}]}`, "amount"},
 	} {
