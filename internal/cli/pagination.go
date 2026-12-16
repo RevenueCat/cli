@@ -64,13 +64,13 @@ func shellQuote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
-func parseDateFlag(flag, value string) (*types.Date, error) {
-	if value == "" {
+func parseDateFlag(cmd *cobra.Command, flag string) (*types.Date, error) {
+	if !cmd.Flags().Changed(flag) {
 		return nil, nil
 	}
-	date, err := time.Parse(time.DateOnly, value)
+	date, err := time.Parse(time.DateOnly, cmd.Flags().Lookup(flag).Value.String())
 	if err != nil {
-		return nil, usageError{fmt.Errorf("%s must be YYYY-MM-DD", flag)}
+		return nil, usageError{fmt.Errorf("--%s must be YYYY-MM-DD", flag)}
 	}
 	return &types.Date{Time: date}, nil
 }

@@ -363,6 +363,8 @@ func TestListMoreResultsHint(t *testing.T) {
 
 func TestAuditInvalidDates(t *testing.T) {
 	for _, args := range [][]string{
+		{"--start-date", ""},
+		{"--end-date="},
 		{"--start-date", "2026-02-29"},
 		{"--end-date", "today"},
 		{"--start-date", "2026-05-02", "--end-date", "2026-05-01"},

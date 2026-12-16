@@ -11,7 +11,6 @@ import (
 
 func newAuditCmd() *cobra.Command {
 	var opts api.ListOptions
-	var start, end string
 	cmd := &cobra.Command{
 		Use:   "audit",
 		Short: "List recent audit log entries",
@@ -23,11 +22,11 @@ compliance review and debugging "who changed this?" questions.`,
   rc audit --json | jq '.data.items[] | select(.action_type | contains("delete"))'
   rc audit --cursor log_abc --limit 100`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			from, err := parseDateFlag("--start-date", start)
+			from, err := parseDateFlag(cmd, "start-date")
 			if err != nil {
 				return err
 			}
-			to, err := parseDateFlag("--end-date", end)
+			to, err := parseDateFlag(cmd, "end-date")
 			if err != nil {
 				return err
 			}
@@ -64,7 +63,7 @@ compliance review and debugging "who changed this?" questions.`,
 		},
 	}
 	addListFlags(cmd, &opts)
-	cmd.Flags().StringVar(&start, "start-date", "", "first day to include (YYYY-MM-DD)")
-	cmd.Flags().StringVar(&end, "end-date", "", "last day to include (YYYY-MM-DD)")
+	cmd.Flags().String("start-date", "", "first day to include (YYYY-MM-DD)")
+	cmd.Flags().String("end-date", "", "last day to include (YYYY-MM-DD)")
 	return cmd
 }

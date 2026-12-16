@@ -19,7 +19,7 @@ func newIntegrationDeliveriesCmd() *cobra.Command {
 
 func newIntegrationDeliveriesListCmd() *cobra.Command {
 	var opts api.ListOptions
-	var status, template, eventID, start, end string
+	var status, template, eventID string
 	cmd := &cobra.Command{
 		Use: "list [id]", Short: "List recent deliveries for an integration", Args: cobra.MaximumNArgs(1),
 		Long:    "Lists newest activity first. Defaults to the last seven days. Choose up to 31 days in the last 18 months, in UTC.",
@@ -44,11 +44,11 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 				filters.EventID = &v
 			}
 			var err error
-			filters.StartDate, err = parseDateFlag("--start-date", start)
+			filters.StartDate, err = parseDateFlag(cmd, "start-date")
 			if err != nil {
 				return err
 			}
-			filters.EndDate, err = parseDateFlag("--end-date", end)
+			filters.EndDate, err = parseDateFlag(cmd, "end-date")
 			if err != nil {
 				return err
 			}
@@ -74,8 +74,8 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 	cmd.Flags().StringVar(&status, "status", "", "succeeded, failed, retrying or skipped")
 	cmd.Flags().StringVar(&template, "template", "", "vendor template")
 	cmd.Flags().StringVar(&eventID, "event-id", "", "event UUID (cannot be combined with dates or a cursor)")
-	cmd.Flags().StringVar(&start, "start-date", "", "first day in UTC (YYYY-MM-DD)")
-	cmd.Flags().StringVar(&end, "end-date", "", "last day in UTC (YYYY-MM-DD)")
+	cmd.Flags().String("start-date", "", "first day in UTC (YYYY-MM-DD)")
+	cmd.Flags().String("end-date", "", "last day in UTC (YYYY-MM-DD)")
 	addListFlags(cmd, &opts)
 	return cmd
 }
