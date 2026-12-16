@@ -21944,10 +21944,10 @@ type CreateExperimentRequest struct {
 	// OfferingBId ID of the treatment offering
 	OfferingBId string `json:"offering_b_id"`
 
-	// OfferingCId ID of the treatment C offering
+	// OfferingCId ID of the treatment C offering. Required when `offering_d_id` is set.
 	OfferingCId *string `json:"offering_c_id,omitempty"`
 
-	// OfferingDId ID of the treatment D offering
+	// OfferingDId ID of the treatment D offering. Requires `offering_c_id`.
 	OfferingDId *string `json:"offering_d_id,omitempty"`
 
 	// Placements Placement configuration for the experiment
@@ -24098,34 +24098,34 @@ type ExperimentPlacement struct {
 
 // ExperimentPlacementInput Placement configuration for the experiment
 type ExperimentPlacementInput struct {
-	// FallbackOfferingAId ID of the fallback control offering for placements
+	// FallbackOfferingAId ID of the fallback offering of the control (variant A), for the placements that are not in `placement_offerings`. It must be null (no fallback offering) or the same offering as `offering_a_id`.
 	FallbackOfferingAId *string `json:"fallback_offering_a_id,omitempty"`
 
-	// FallbackOfferingBId ID of the fallback treatment offering for placements
+	// FallbackOfferingBId ID of the fallback offering of the treatment (variant B), for the placements that are not in `placement_offerings`. It must be null (no fallback offering) or the same offering as `offering_b_id`.
 	FallbackOfferingBId *string `json:"fallback_offering_b_id,omitempty"`
 
-	// FallbackOfferingCId ID of the fallback treatment C offering for placements
+	// FallbackOfferingCId ID of the fallback offering of variant C, for the placements that are not in `placement_offerings`. It must be null (no fallback offering) or the same offering as `offering_c_id`.
 	FallbackOfferingCId *string `json:"fallback_offering_c_id,omitempty"`
 
-	// FallbackOfferingDId ID of the fallback treatment D offering for placements
+	// FallbackOfferingDId ID of the fallback offering of variant D, for the placements that are not in `placement_offerings`. It must be null (no fallback offering) or the same offering as `offering_d_id`.
 	FallbackOfferingDId *string `json:"fallback_offering_d_id,omitempty"`
 
-	// PlacementOfferings Per-placement offering overrides
+	// PlacementOfferings The offering of each variant on each placement, one entry per placement. With an empty list the API saves no placements, and it also ignores the `fallback_offering_X_id` fields of this object.
 	PlacementOfferings *[]ExperimentPlacementInputPlacementOfferingsItem `json:"placement_offerings,omitempty"`
 }
 
 // ExperimentPlacementInputPlacementOfferingsItem defines model for ExperimentPlacementInputPlacementOfferingsItem.
 type ExperimentPlacementInputPlacementOfferingsItem struct {
-	// OfferingAId ID of the control offering for this placement
+	// OfferingAId ID of the control offering for this placement. If it is null or missing, variant A shows no paywall on this placement.
 	OfferingAId *string `json:"offering_a_id,omitempty"`
 
-	// OfferingBId ID of the treatment offering for this placement
+	// OfferingBId ID of the treatment offering for this placement. If it is null or missing, variant B shows no paywall on this placement.
 	OfferingBId *string `json:"offering_b_id,omitempty"`
 
-	// OfferingCId ID of the treatment C offering for this placement
+	// OfferingCId ID of the treatment C offering for this placement. If it is null or missing, variant C shows no paywall on this placement.
 	OfferingCId *string `json:"offering_c_id,omitempty"`
 
-	// OfferingDId ID of the treatment D offering for this placement
+	// OfferingDId ID of the treatment D offering for this placement. If it is null or missing, variant D shows no paywall on this placement.
 	OfferingDId *string `json:"offering_d_id,omitempty"`
 
 	// PlacementIdentifier The placement identifier
@@ -34440,10 +34440,10 @@ type UpdateExperimentRequest struct {
 	// OfferingBId ID of the treatment offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one.
 	OfferingBId *string `json:"offering_b_id,omitempty"`
 
-	// OfferingCId ID of the treatment C offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one.
+	// OfferingCId ID of the treatment C offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one. Required when you set `offering_d_id` and the draft has no variant C. A saved variant C counts, also one whose offering was deleted.
 	OfferingCId *string `json:"offering_c_id,omitempty"`
 
-	// OfferingDId ID of the treatment D offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one.
+	// OfferingDId ID of the treatment D offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one. Needs a variant C: set `offering_c_id`, or keep the saved variant C (also one whose offering was deleted).
 	OfferingDId *string `json:"offering_d_id,omitempty"`
 
 	// Placements Placement configuration for the experiment. Only for draft experiments: the placements of a started experiment cannot change, so leave this field out when you update one.
