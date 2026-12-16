@@ -1420,6 +1420,55 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>project_configuration:apps:read</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/apps/{app_id}/store_state/review_screenshots:
+    post:
+      summary: Upload a product store state review screenshot
+      description: "Stages an Apple review screenshot in RevenueCat storage for an
+        App Store\napp and returns an `asset_id` that can be referenced from a product
+        store\nstate plan.\n This endpoint requires the following permission(s): <code>project_configuration:products:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>."
+      operationId: create-product-store-state-review-screenshot
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:products:read_write
+      tags:
+      - Product
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: app_id
+        description: ID of the app
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: app1ab2c3d4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductStoreStateReviewScreenshotRequest'
+      responses:
+        '201':
+          description: The review screenshot was staged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductStoreStateReviewScreenshot'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/audiences:
     get:
       summary: Get a list of Audiences
@@ -16507,6 +16556,39 @@ components:
           items:
             $ref: '#/components/schemas/ProductStoreStatePlanDesiredState'
       additionalProperties: false
+    CreateProductStoreStateReviewScreenshotRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - filename
+      - content_type
+      - file_data_base64
+      properties:
+        filename:
+          description: File name for the uploaded screenshot.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: review.png
+        content_type:
+          description: MIME type for the uploaded screenshot.
+          type: string
+          enum:
+          - image/png
+          - image/jpeg
+          example: image/png
+        file_data_base64:
+          description: 'Base64-encoded PNG or JPEG screenshot bytes. The image must
+            be exactly one of these portrait iPhone screenshot sizes (width x height):
+            640x920, 640x960, 640x1096, 640x1136, 750x1334, 1080x2340, 1125x2436,
+            1170x2532, 1179x2556, 1206x2622, 1242x2208, 1242x2688, 1260x2736, 1284x2778,
+            1290x2796, 1320x2868. Screenshots shared in chat are often scaled down
+            and get rejected: scale them to fit 640x1136 without stretching, pad them
+            with the background color, and save them as JPEG to keep the upload small.'
+          type: string
+          minLength: 1
+          maxLength: 11184812
+          example: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
     CreateSegmentIntegrationRequest:
       type: object
       additionalProperties: false
@@ -26207,6 +26289,7 @@ components:
       - Stack_IntegerBorderWidth
       - Tabs_ToggleRequiresTwoTabs
       - Tab_OrphanedComponent
+      - Tab_DuplicateId
       - State_UnreachableCondition
       - Choice_NoId
       - Choice_InvalidFieldId
@@ -29487,6 +29570,47 @@ components:
         offer:
           $ref: '#/components/schemas/ProductStoreStateRcBillingStateResponseOffer'
       additionalProperties: false
+    ProductStoreStateReviewScreenshot:
+      type: object
+      required:
+      - object
+      - id
+      - filename
+      - file_size
+      - source_file_checksum
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - product_store_state_review_screenshot
+          type: string
+          example: product_store_state_review_screenshot
+        id:
+          description: Staged review screenshot identifier to pass as screenshot.asset_id.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: rss_4d5c046e-fadd-4d91-bd78-744fe44d314d
+        filename:
+          description: Original screenshot filename.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: review.png
+        file_size:
+          description: Screenshot size in bytes.
+          type: integer
+          format: int64
+          minimum: 1
+          example: 125000
+        source_file_checksum:
+          description: MD5 checksum of the uploaded source file.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: d41d8cd98f00b204e9800998ecf8427e
+      additionalProperties: true
     ProductStoreStateScreenshotUpload:
       type: object
       required:

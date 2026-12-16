@@ -3772,6 +3772,24 @@ func (e CreatePosthogIntegrationRequestVendor) Valid() bool {
 	}
 }
 
+// Defines values for CreateProductStoreStateReviewScreenshotRequestContentType.
+const (
+	CreateProductStoreStateReviewScreenshotRequestContentTypeImageJpeg CreateProductStoreStateReviewScreenshotRequestContentType = "image/jpeg"
+	CreateProductStoreStateReviewScreenshotRequestContentTypeImagePng  CreateProductStoreStateReviewScreenshotRequestContentType = "image/png"
+)
+
+// Valid indicates whether the value is a known member of the CreateProductStoreStateReviewScreenshotRequestContentType enum.
+func (e CreateProductStoreStateReviewScreenshotRequestContentType) Valid() bool {
+	switch e {
+	case CreateProductStoreStateReviewScreenshotRequestContentTypeImageJpeg:
+		return true
+	case CreateProductStoreStateReviewScreenshotRequestContentTypeImagePng:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateSegmentIntegrationRequestVendor.
 const (
 	CreateSegmentIntegrationRequestVendorSegment CreateSegmentIntegrationRequestVendor = "segment"
@@ -8361,6 +8379,7 @@ const (
 	PaywallValidationIssueKeyStackNegativeMargin                      PaywallValidationIssueKey = "Stack_NegativeMargin"
 	PaywallValidationIssueKeyStackNegativePadding                     PaywallValidationIssueKey = "Stack_NegativePadding"
 	PaywallValidationIssueKeyStateUnreachableCondition                PaywallValidationIssueKey = "State_UnreachableCondition"
+	PaywallValidationIssueKeyTabDuplicateID                           PaywallValidationIssueKey = "Tab_DuplicateId"
 	PaywallValidationIssueKeyTabOrphanedComponent                     PaywallValidationIssueKey = "Tab_OrphanedComponent"
 	PaywallValidationIssueKeyTabsToggleRequiresTwoTabs                PaywallValidationIssueKey = "Tabs_ToggleRequiresTwoTabs"
 	PaywallValidationIssueKeyTextDefaultModifier                      PaywallValidationIssueKey = "Text_DefaultModifier"
@@ -8505,6 +8524,8 @@ func (e PaywallValidationIssueKey) Valid() bool {
 	case PaywallValidationIssueKeyStackNegativePadding:
 		return true
 	case PaywallValidationIssueKeyStateUnreachableCondition:
+		return true
+	case PaywallValidationIssueKeyTabDuplicateID:
 		return true
 	case PaywallValidationIssueKeyTabOrphanedComponent:
 		return true
@@ -10834,6 +10855,21 @@ func (e ProductStoreStateRcBillingStateResponseOfferTrialDuration) Valid() bool 
 	case ProductStoreStateRcBillingStateResponseOfferTrialDurationP3M:
 		return true
 	case ProductStoreStateRcBillingStateResponseOfferTrialDurationP6M:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProductStoreStateReviewScreenshotObject.
+const (
+	ProductStoreStateReviewScreenshotObjectProductStoreStateReviewScreenshot ProductStoreStateReviewScreenshotObject = "product_store_state_review_screenshot"
+)
+
+// Valid indicates whether the value is a known member of the ProductStoreStateReviewScreenshotObject enum.
+func (e ProductStoreStateReviewScreenshotObject) Valid() bool {
+	switch e {
+	case ProductStoreStateReviewScreenshotObjectProductStoreStateReviewScreenshot:
 		return true
 	default:
 		return false
@@ -22309,6 +22345,21 @@ type CreateProductStoreStatePlanRequest struct {
 	DesiredStates []ProductStoreStatePlanDesiredState `json:"desired_states"`
 }
 
+// CreateProductStoreStateReviewScreenshotRequest defines model for CreateProductStoreStateReviewScreenshotRequest.
+type CreateProductStoreStateReviewScreenshotRequest struct {
+	// ContentType MIME type for the uploaded screenshot.
+	ContentType CreateProductStoreStateReviewScreenshotRequestContentType `json:"content_type"`
+
+	// FileDataBase64 Base64-encoded PNG or JPEG screenshot bytes. The image must be exactly one of these portrait iPhone screenshot sizes (width x height): 640x920, 640x960, 640x1096, 640x1136, 750x1334, 1080x2340, 1125x2436, 1170x2532, 1179x2556, 1206x2622, 1242x2208, 1242x2688, 1260x2736, 1284x2778, 1290x2796, 1320x2868. Screenshots shared in chat are often scaled down and get rejected: scale them to fit 640x1136 without stretching, pad them with the background color, and save them as JPEG to keep the upload small.
+	FileDataBase64 string `json:"file_data_base64"`
+
+	// Filename File name for the uploaded screenshot.
+	Filename string `json:"filename"`
+}
+
+// CreateProductStoreStateReviewScreenshotRequestContentType MIME type for the uploaded screenshot.
+type CreateProductStoreStateReviewScreenshotRequestContentType string
+
 // CreateSegmentIntegrationRequest defines model for CreateSegmentIntegrationRequest.
 type CreateSegmentIntegrationRequest struct {
 	// Settings The settings of an integration with Segment that can be written. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
@@ -30579,6 +30630,28 @@ type ProductStoreStateRcBillingStateResponseOfferTrial struct {
 // ProductStoreStateRcBillingStateResponseOfferTrialDuration Free-trial duration as an ISO-8601 period from the supported Web Billing set.
 type ProductStoreStateRcBillingStateResponseOfferTrialDuration string
 
+// ProductStoreStateReviewScreenshot defines model for ProductStoreStateReviewScreenshot.
+type ProductStoreStateReviewScreenshot struct {
+	// FileSize Screenshot size in bytes.
+	FileSize int64 `json:"file_size"`
+
+	// Filename Original screenshot filename.
+	Filename string `json:"filename"`
+
+	// ID Staged review screenshot identifier to pass as screenshot.asset_id.
+	ID string `json:"id"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object ProductStoreStateReviewScreenshotObject `json:"object"`
+
+	// SourceFileChecksum MD5 checksum of the uploaded source file.
+	SourceFileChecksum   string                 `json:"source_file_checksum"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// ProductStoreStateReviewScreenshotObject String representing the object's type. Objects of the same type share the same value.
+type ProductStoreStateReviewScreenshotObject string
+
 // ProductStoreStateScreenshotUpload defines model for ProductStoreStateScreenshotUpload.
 type ProductStoreStateScreenshotUpload struct {
 	// FileSize Reserved file size echoed from App Store Connect.
@@ -36769,6 +36842,9 @@ type CreateAppJSONRequestBody = AppCreate
 
 // UpdateAppJSONRequestBody defines body for UpdateApp for application/json ContentType.
 type UpdateAppJSONRequestBody = UpdateAppRequest
+
+// CreateProductStoreStateReviewScreenshotJSONRequestBody defines body for CreateProductStoreStateReviewScreenshot for application/json ContentType.
+type CreateProductStoreStateReviewScreenshotJSONRequestBody = CreateProductStoreStateReviewScreenshotRequest
 
 // CreateAudienceJSONRequestBody defines body for CreateAudience for application/json ContentType.
 type CreateAudienceJSONRequestBody = CreateAudienceRequest
@@ -68217,6 +68293,124 @@ func (a ProductStoreStateChangesProductType) MarshalJSON() ([]byte, error) {
 	object["to"], err = json.Marshal(a.To)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'to': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ProductStoreStateReviewScreenshot. Returns the specified
+// element and whether it was found
+func (a ProductStoreStateReviewScreenshot) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ProductStoreStateReviewScreenshot
+func (a *ProductStoreStateReviewScreenshot) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ProductStoreStateReviewScreenshot to handle AdditionalProperties
+func (a *ProductStoreStateReviewScreenshot) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["file_size"]; found {
+		err = json.Unmarshal(raw, &a.FileSize)
+		if err != nil {
+			return fmt.Errorf("error reading 'file_size': %w", err)
+		}
+		delete(object, "file_size")
+	}
+
+	if raw, found := object["filename"]; found {
+		err = json.Unmarshal(raw, &a.Filename)
+		if err != nil {
+			return fmt.Errorf("error reading 'filename': %w", err)
+		}
+		delete(object, "filename")
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.ID)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["source_file_checksum"]; found {
+		err = json.Unmarshal(raw, &a.SourceFileChecksum)
+		if err != nil {
+			return fmt.Errorf("error reading 'source_file_checksum': %w", err)
+		}
+		delete(object, "source_file_checksum")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ProductStoreStateReviewScreenshot to handle AdditionalProperties
+func (a ProductStoreStateReviewScreenshot) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["file_size"], err = json.Marshal(a.FileSize)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'file_size': %w", err)
+	}
+
+	object["filename"], err = json.Marshal(a.Filename)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'filename': %w", err)
+	}
+
+	object["id"], err = json.Marshal(a.ID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["source_file_checksum"], err = json.Marshal(a.SourceFileChecksum)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'source_file_checksum': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
