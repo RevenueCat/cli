@@ -15,6 +15,8 @@ import (
 	"github.com/revenuecat/cli/internal/api"
 )
 
+const reviewScreenshotMaxBytes = 8 << 20
+
 func newProductsStoreScreenshotCmd() *cobra.Command {
 	var file string
 	var planOnly bool
@@ -64,6 +66,9 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			}
 			if len(data) == 0 {
 				return fmt.Errorf("screenshot %s is empty", file)
+			}
+			if len(data) > reviewScreenshotMaxBytes {
+				return fmt.Errorf("screenshot %s is %d KB; the upload limit is 8 MiB", file, len(data)/1024)
 			}
 			contentType := api.CreateProductStoreStateReviewScreenshotRequestContentType(http.DetectContentType(data))
 			if !contentType.Valid() {

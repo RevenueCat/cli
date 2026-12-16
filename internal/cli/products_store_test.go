@@ -199,6 +199,17 @@ func TestProductsStoreScreenshot_RejectsNonImage(t *testing.T) {
 	}
 }
 
+func TestProductsStoreScreenshot_RejectsOversizedFile(t *testing.T) {
+	image := append(append([]byte{}, pngHeader...), make([]byte, reviewScreenshotMaxBytes)...)
+	requests, _, _, _, err := runStoreScreenshot(t, image, "--yes")
+	if err == nil || !strings.Contains(err.Error(), "8 MiB") {
+		t.Fatalf("want size limit error, got %v", err)
+	}
+	if len(requests) != 0 {
+		t.Fatalf("requests sent for an oversized file: %v", requests)
+	}
+}
+
 var pngHeader = []byte("\x89PNG\r\n\x1a\n")
 
 func runStoreScreenshot(t *testing.T, image []byte, flags ...string) (requests []string, stdout, stderr string, desired api.StoreStatePlanCreate, err error) {
