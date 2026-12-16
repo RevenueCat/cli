@@ -19521,9 +19521,10 @@ components:
             `trials_completed`, `trials_converted`, `trial_conversion_rate`, `paid_customers`,
             `conversion_to_paying`, `active_subscribers`, `churned_subscribers`, `refunded_customers`,
             `realized_ltv_revenue`, `realized_ltv_per_customer`, `realized_ltv_per_paying_customer`,
-            `total_mrr`, `mrr_per_customer` or `mrr_per_paying_customer`. Flow, funnel
-            and retention messaging experiments use their own metrics, e.g. `paywall_conversion_rate`
-            or `save_rate`.
+            `total_mrr`, `mrr_per_customer` or `mrr_per_paying_customer`. Flow experiments
+            use `initial_conversion_rate`, `conversion_to_paying` or `realized_ltv_per_customer`.
+            Only funnels support `paywall_conversion_rate`. Retention messaging experiments
+            use their own metrics, e.g. `save_rate`.
           type:
           - string
           - 'null'
@@ -21094,7 +21095,16 @@ components:
           example: screen
         param_values:
           type: object
-          description: Step-specific configuration.
+          description: Step-specific configuration. New experiment steps require `primary_metric`
+            to publish. For general and paywall Flows use `initial_conversion_rate`,
+            `conversion_to_paying` or `realized_ltv_per_customer`. For web funnels
+            use `initial_conversions`, `initial_conversion_rate`, `paywall_views`,
+            `paywall_view_rate`, `paywall_conversion_rate`, `paywall_drop-offs`, `paywall_drop-off_rate`,
+            `checkout_views`, `checkout_drop-offs`, `checkout_drop-off_rate` or `revenue`.
+            The corresponding dashboard labels are also accepted. When you read a
+            draft step, primary_metric returns the stored value. New API writes store
+            supported names as dashboard labels (for example, "Initial conversion
+            rate"). Older drafts may still contain the API name.
           example: {}
           additionalProperties: true
         trigger_actions:
@@ -21513,6 +21523,7 @@ components:
       - Authentication_LoginPageUnsupportedMethod
       - Authentication_LoginPageHasNextStep
       - Authentication_LoginPageSellsProducts
+      - Experiment_InvalidPrimaryMetric
       - Experiment_VariantNoSteps
       - Experiment_FallbackRequired
       - Experiment_NeedsMoreVariants
