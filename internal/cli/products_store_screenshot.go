@@ -1,12 +1,8 @@
 package cli
 
 import (
-	"bytes"
-	"context"
-	"crypto/md5"
-	"encoding/hex"
+	"encoding/base64"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -19,23 +15,31 @@ import (
 	"github.com/revenuecat/cli/internal/api"
 )
 
+const reviewScreenshotMaxBytes = 8 << 20
+
 func newProductsStoreScreenshotCmd() *cobra.Command {
 	var file string
+	var planOnly bool
 	var timeout time.Duration
 	cmd := &cobra.Command{
-		Use:   "screenshot [product-id]",
-		Short: "Upload a real App Review screenshot for a Product",
-		Long: `Uploads a paywall screenshot to App Store Connect for App Review and
-attaches it to the Product, replacing the automatic placeholder. Omit the
+		Use:         "screenshot [product-id]",
+		Annotations: requiresConfirmationWhen("Unless --plan-only is set, non-interactive runs require --yes before uploading and interactive runs ask before applying changes."),
+		Short:       "Attach a real App Review screenshot to an App Store Product",
+		Long: `Uploads a paywall screenshot to RevenueCat and attaches it to the Product
+through a store-state plan, replacing the automatic placeholder. Omit the
 product-id in a terminal to pick from a list.
 
-The image bytes upload directly to Apple through presigned URLs; RevenueCat
-only stores the resulting screenshot reference. Attaching is asynchronous —
-the command waits for the operation to finish.
+The plan's diff is shown before applying, like rc products store sync. Pass
+--plan-only to create and review the plan without applying it; apply it later
+with rc products store apply <plan-id>.
 
-Apple accepts PNG or JPEG review screenshots.`,
+Apple accepts PNG or JPEG portrait iPhone screenshots at its exact sizes (for
+example 640x1136 or 1290x2796); other sizes are rejected when uploading.
+
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
 		Example: `  rc products store screenshot prod_abc --file paywall.png
-  rc products store screenshot prod_abc --file paywall.png --json --no-input`,
+  rc products store screenshot prod_abc --file paywall.png --yes --json --no-input
+  rc products store screenshot prod_abc --file paywall.png --plan-only --json --no-input`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -50,13 +54,12 @@ Apple accepts PNG or JPEG review screenshots.`,
 			if file == "" {
 				return fmt.Errorf("a screenshot image is required: pass --file <path to .png or .jpg>")
 			}
-			pickedID, err := requireID(rt, argAt(args, 0), "product", func() ([]PickerItem, error) {
+			productID, err := requireID(rt, argAt(args, 0), "product", func() ([]PickerItem, error) {
 				return productPickerItems(cmd.Context(), client, projectID)
 			})
 			if err != nil {
 				return err
 			}
-			args = []string{pickedID}
 			data, err := os.ReadFile(file)
 			if err != nil {
 				return fmt.Errorf("read screenshot: %w", err)
@@ -64,124 +67,64 @@ Apple accepts PNG or JPEG review screenshots.`,
 			if len(data) == 0 {
 				return fmt.Errorf("screenshot %s is empty", file)
 			}
+			if len(data) > reviewScreenshotMaxBytes {
+				return fmt.Errorf("screenshot %s is %d KB; the upload limit is 8 MiB", file, len(data)/1024)
+			}
+			contentType := api.CreateProductStoreStateReviewScreenshotRequestContentType(http.DetectContentType(data))
+			if !contentType.Valid() {
+				return fmt.Errorf("screenshot %s is %s; Apple accepts PNG or JPEG review screenshots", file, contentType)
+			}
 			filename := filepath.Base(file)
-			sum := md5.Sum(data)
-			checksum := hex.EncodeToString(sum[:])
-			productID := args[0]
-
-			rt.Out.Info(fmt.Sprintf("Reserving App Store Connect screenshot slot for %s (%d KB)…", filename, len(data)/1024))
-			reservation, err := client.StoreState.ReserveScreenshotUpload(cmd.Context(), projectID, productID, filename, int64(len(data)))
+			// A run that can't prompt can only apply with --yes. Settle that
+			// before uploading, so a refusal leaves nothing behind. Interactive
+			// runs still ask after the preview.
+			if !planOnly && !rt.CanPrompt() {
+				if err := confirmOrAbort(rt, fmt.Sprintf("Attach %s to %s in App Store Connect?", filename, productID)); err != nil {
+					return err
+				}
+			}
+			product, err := client.Products.Get(cmd.Context(), projectID, productID)
 			if err != nil {
 				return err
 			}
-			if reservation.UploadOperations == nil || len(*reservation.UploadOperations) == 0 {
-				return fmt.Errorf("no upload operations returned for screenshot %s", reservation.ScreenshotID)
-			}
-			operations := *reservation.UploadOperations
 
-			rt.Out.Info(fmt.Sprintf("Uploading to Apple (%d part(s))…", len(operations)))
-			for i, op := range operations {
-				if err := executeUploadOperation(cmd.Context(), op, data); err != nil {
-					return fmt.Errorf("upload part %d/%d: %w", i+1, len(operations), err)
-				}
+			rt.Out.Info(fmt.Sprintf("Uploading review screenshot %s (%d KB)…", filename, len(data)/1024))
+			screenshot, err := client.StoreStatePlans.CreateReviewScreenshot(cmd.Context(), projectID, product.AppID, api.CreateProductStoreStateReviewScreenshotRequest{
+				Filename:       filename,
+				ContentType:    contentType,
+				FileDataBase64: base64.StdEncoding.EncodeToString(data),
+			})
+			if err != nil {
+				return err
 			}
 
-			rt.Out.Info("Attaching the screenshot to the product…")
-			queued, err := client.StoreState.Set(cmd.Context(), projectID, productID, map[string]any{
-				"store": "app_store",
-				"store_state": map[string]any{
+			states := []api.StoreStatePlanDesiredState{{
+				ProductID: productID,
+				Store:     "app_store",
+				StoreState: map[string]any{
 					"review_information": map[string]any{
-						"screenshot": map[string]any{
-							"screenshot_id":        reservation.ScreenshotID,
-							"filename":             filename,
-							"file_size":            int64(len(data)),
-							"source_file_checksum": checksum,
-						},
+						"screenshot": map[string]any{"asset_id": screenshot.ID},
 					},
 				},
-			})
+			}}
+			plan, err := createAndWaitForStoreStatePlan(cmd.Context(), rt, client, projectID, states, timeout)
 			if err != nil {
 				return err
 			}
-
-			operation, err := waitForStoreStateOperation(cmd.Context(), client, projectID, productID, queued.OperationID, timeout)
-			if err != nil {
+			printStoreStatePlanPreview(rt, plan)
+			if err := validatePlannedStoreState(plan); err != nil {
 				return err
 			}
-			if operation.Status != api.ProductStoreStateOperationStatusSucceeded {
-				message := "operation " + operation.ID + " " + string(operation.Status)
-				if operation.ErrorMessage != nil && *operation.ErrorMessage != "" {
-					message += ": " + *operation.ErrorMessage
-				}
-				return fmt.Errorf("attach screenshot: %s", message)
+			if planOnly {
+				return renderStoreStatePlanResult(rt, plan)
 			}
-			rt.Out.Success(fmt.Sprintf("Review screenshot %s attached to %s", filename, productID))
-			return rt.Out.Render(map[string]any{
-				"ok":            true,
-				"product_id":    productID,
-				"screenshot_id": reservation.ScreenshotID,
-				"operation_id":  operation.ID,
-			})
+			return applyStoreStatePlan(cmd.Context(), rt, client, projectID, plan, timeout)
 		},
 	}
 	cmd.Flags().StringVarP(&file, "file", "f", "", "screenshot image to upload (.png or .jpg)")
-	cmd.Flags().DurationVar(&timeout, "timeout", 5*time.Minute, "how long to wait for the attach operation")
+	cmd.Flags().BoolVar(&planOnly, "plan-only", false, "create and review the persisted plan without applying it")
+	cmd.Flags().DurationVar(&timeout, "timeout", 5*time.Minute, "maximum time to wait for planning and apply")
 	return cmd
-}
-
-// executeUploadOperation performs one presigned upload directly against
-// Apple: no RevenueCat auth, exactly the method/URL/headers Apple specified,
-// and only the requested byte range of the source file.
-func executeUploadOperation(ctx context.Context, op api.ProductStoreStateScreenshotUploadUploadOperationsItem, data []byte) error {
-	if op.Offset < 0 || op.Length <= 0 || op.Offset+op.Length > int64(len(data)) {
-		return fmt.Errorf("upload range %d..%d exceeds file size %d", op.Offset, op.Offset+op.Length, len(data))
-	}
-	chunk := data[op.Offset : op.Offset+op.Length]
-	method := strings.ToUpper(op.Method)
-	if method == "" {
-		method = http.MethodPut
-	}
-	req, err := http.NewRequestWithContext(ctx, method, op.URL, bytes.NewReader(chunk))
-	if err != nil {
-		return err
-	}
-	req.ContentLength = op.Length
-	if op.RequestHeaders != nil {
-		for _, h := range *op.RequestHeaders {
-			req.Header.Set(h.Name, h.Value)
-		}
-	}
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode >= 300 {
-		body, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
-		return fmt.Errorf("upload to Apple returned %s: %s", resp.Status, strings.TrimSpace(string(body)))
-	}
-	return nil
-}
-
-func waitForStoreStateOperation(ctx context.Context, client *api.Client, projectID, productID, operationID string, timeout time.Duration) (*api.ProductStoreStateOperation, error) {
-	deadline := time.Now().Add(timeout)
-	for {
-		operation, err := client.StoreState.GetOperation(ctx, projectID, productID, operationID)
-		if err != nil {
-			return nil, err
-		}
-		if operation.Status == api.ProductStoreStateOperationStatusSucceeded || operation.Status == api.ProductStoreStateOperationStatusFailed {
-			return operation, nil
-		}
-		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("timed out after %s waiting for operation %s (status %s); check later with the operation ID", timeout, operationID, operation.Status)
-		}
-		select {
-		case <-ctx.Done():
-			return nil, ctx.Err()
-		case <-time.After(2 * time.Second):
-		}
-	}
 }
 
 // renderLiveStoreState prints the live store read under the product: status,

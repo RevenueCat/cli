@@ -83,6 +83,12 @@ type StoreStatePlanWarning struct {
 	Message  string `json:"message"`
 }
 
+// CreateReviewScreenshot stages a review screenshot in RevenueCat. A plan
+// attaches it to a product through store_state.review_information.screenshot.asset_id.
+func (s *StoreStatePlansService) CreateReviewScreenshot(ctx context.Context, projectID, appID string, body CreateProductStoreStateReviewScreenshotRequest) (*ProductStoreStateReviewScreenshot, error) {
+	return s.c.CreateProductStoreStateReviewScreenshot(ctx, projectID, appID, body)
+}
+
 func (s *StoreStatePlansService) Create(ctx context.Context, projectID string, body StoreStatePlanCreate) (*StoreStatePlanActionResponse, error) {
 	path, err := createProductStoreStatePlanPath(projectID)
 	if err != nil {

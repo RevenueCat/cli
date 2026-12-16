@@ -2,14 +2,10 @@ package api
 
 import (
 	"context"
-	"fmt"
 	"net/http"
-
-	"github.com/google/uuid"
 )
 
-// StoreStateService covers the direct per-product store-state endpoints
-// (POST /products/{id}/store_state and friends), as opposed to the
+// StoreStateService reads a product's live store state. Writes go through the
 // plan/review/apply lifecycle in StoreStatePlansService.
 type StoreStateService struct {
 	c *Client
@@ -18,7 +14,7 @@ type StoreStateService struct {
 // LiveStoreState is the live read of a product's state in its store. Pricing
 // is the next effective price per territory (scheduled changes carry
 // start_date). It flattens the spec's store-discriminated ProductStoreState
-// oneOf, so Get and Set stay on c.do.
+// oneOf, so Get stays on c.do.
 type LiveStoreState struct {
 	ProjectID   string            `json:"project_id"`
 	ProductID   string            `json:"product_id"`
@@ -69,30 +65,4 @@ func (s *StoreStateService) Get(ctx context.Context, projectID, productID string
 		return nil, err
 	}
 	return &out, nil
-}
-
-func (s *StoreStateService) ReserveScreenshotUpload(ctx context.Context, projectID, productID, filename string, fileSize int64) (*ProductStoreStateScreenshotUpload, error) {
-	return s.c.UploadProductStoreStateScreenshot(ctx, projectID, productID, UploadProductStoreStateScreenshotRequest{Filename: filename, FileSize: fileSize})
-}
-
-// Set enqueues a partial store-state update for a product; omitted fields
-// leave App Store Connect unchanged.
-func (s *StoreStateService) Set(ctx context.Context, projectID, productID string, body map[string]any) (*ProductStoreStateOperationAccepted, error) {
-	path, err := setProductStoreStatePath(projectID, productID)
-	if err != nil {
-		return nil, err
-	}
-	var out ProductStoreStateOperationAccepted
-	if err := s.c.do(ctx, http.MethodPost, path, body, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (s *StoreStateService) GetOperation(ctx context.Context, projectID, productID, operationID string) (*ProductStoreStateOperation, error) {
-	id, err := uuid.Parse(operationID)
-	if err != nil {
-		return nil, fmt.Errorf("invalid operation ID %q: %w", operationID, err)
-	}
-	return s.c.GetProductStoreStateOperation(ctx, projectID, productID, id)
 }
