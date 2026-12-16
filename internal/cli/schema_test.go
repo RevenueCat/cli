@@ -304,13 +304,25 @@ func assertSchemaNullable(t *testing.T, name string, field any) {
 	}
 }
 
+func assertDescriptionStartsWith(t *testing.T, name string, field any, prefix string) {
+	t.Helper()
+	if description := field.(map[string]any)["description"].(string); !strings.HasPrefix(description, prefix+" ") {
+		t.Errorf("%s description %q does not start with %q", name, description, prefix)
+	}
+}
+
 // Create and update share the placements schema.
-func TestExperimentPlacementSchemaDocumentsNullableOfferings(t *testing.T) {
-	placementFields := experimentConfigFields(true)["properties"].(map[string]any)["placements"].(map[string]any)["properties"].(map[string]any)
+func TestExperimentOfferingSchemaFieldsUseOutputLabelsAndAllowNullPlacements(t *testing.T) {
+	fields := experimentConfigFields(true)["properties"].(map[string]any)
+	placementFields := fields["placements"].(map[string]any)["properties"].(map[string]any)
 	itemFields := placementFields["placement_offerings"].(map[string]any)["items"].(map[string]any)["properties"].(map[string]any)
-	for _, key := range []string{"a", "b", "c", "d"} {
-		assertSchemaNullable(t, "fallback_offering_"+key+"_id", placementFields["fallback_offering_"+key+"_id"])
-		assertSchemaNullable(t, "placement offering_"+key+"_id", itemFields["offering_"+key+"_id"])
+	for key, label := range map[string]string{"a": "Control (a)", "b": "Variant b", "c": "Variant c", "d": "Variant d"} {
+		fallback, offering, placementOffering := placementFields["fallback_offering_"+key+"_id"], fields["offering_"+key+"_id"], itemFields["offering_"+key+"_id"]
+		assertSchemaNullable(t, "fallback_offering_"+key+"_id", fallback)
+		assertSchemaNullable(t, "placement offering_"+key+"_id", placementOffering)
+		assertDescriptionStartsWith(t, "offering_"+key+"_id", offering, label)
+		assertDescriptionStartsWith(t, "fallback_offering_"+key+"_id", fallback, label)
+		assertDescriptionStartsWith(t, "placement offering_"+key+"_id", placementOffering, label)
 	}
 }
 
