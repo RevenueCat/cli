@@ -166,12 +166,18 @@ to pick from a list.`,
 	}
 }
 
+func addPackagePositionFlag(cmd *cobra.Command, position *int, omission string) {
+	cmd.Flags().IntVar(position, "position", 0, "position within the offering (1-32767, 1 is first, omit to "+omission+")")
+	// The internal zero value is invalid as an explicit position.
+	_ = cmd.Flags().SetAnnotation("position", annotationNoDefault, []string{"true"})
+}
+
 func packagePosition(cmd *cobra.Command, position int) (*int, error) {
 	if !cmd.Flags().Changed("position") {
 		return nil, nil
 	}
 	if position < 1 || position > 32767 {
-		return nil, usageError{fmt.Errorf("--position must be between 1 and 32767")}
+		return nil, usageError{fmt.Errorf("--position must be between 1 and 32767. Use --position 1 for the first package")}
 	}
 	return &position, nil
 }
@@ -227,7 +233,7 @@ with ` + "`rc packages attach`" + `.`,
 	}
 	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key (required)")
 	cmd.Flags().StringVar(&displayName, "display-name", "", "display name (required)")
-	cmd.Flags().IntVar(&position, "position", 0, "position within the offering (1-32767, omit to append to the end)")
+	addPackagePositionFlag(cmd, &position, "append")
 	return cmd
 }
 
@@ -274,7 +280,7 @@ func newPackagesUpdateCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&displayName, "display-name", "", "new display name")
-	cmd.Flags().IntVar(&position, "position", 0, "position within the offering (1-32767, omit to keep the current position)")
+	addPackagePositionFlag(cmd, &position, "keep the current position")
 	return cmd
 }
 

@@ -90,17 +90,23 @@ func newVersionCmd() *cobra.Command {
 	}
 }
 
+const annotationNoDefault = "rc:no-default"
+
 func commandSchema(c *cobra.Command) map[string]any {
 	flags := []map[string]any{}
 	addFlag := func(f *pflag.Flag) {
 		if f.Hidden {
 			return
 		}
+		def := f.DefValue
+		if _, ok := f.Annotations[annotationNoDefault]; ok {
+			def = ""
+		}
 		flags = append(flags, map[string]any{
 			"name":        f.Name,
 			"shorthand":   f.Shorthand,
 			"type":        f.Value.Type(),
-			"default":     f.DefValue,
+			"default":     def,
 			"description": f.Usage,
 		})
 	}
