@@ -313,6 +313,11 @@ rc integrations vendors show <vendor>                   # settings schema for th
 rc fonts list                                            # list fonts uploaded to the project
 rc fonts upload <file>                                   # upload a font (ttf/otf, ≤5 MiB) to the project for use in paywalls
 
+# Web Billing discounts (agent surface)
+rc discounts list
+rc discounts show [discount-id]
+rc discounts codes list [discount-id]
+
 # Webhooks (under /integrations/webhooks)
 rc webhooks list
 rc webhooks show <id>
