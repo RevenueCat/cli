@@ -197,26 +197,28 @@ var experimentPrimaryMetrics = []string{
 }
 
 func experimentConfigFields(create bool) map[string]any {
-	fallback := func(variant string) map[string]any {
-		return map[string]any{"type": []string{"string", "null"}, "description": variant + " fallback Offering ID, for placements not in placement_offerings. Null means no fallback Offering."}
+	// offering_a_id is the control, as with --control.
+	label := func(key string) string { return experimentVariantLabel(key, key == "a") }
+	fallback := func(key string) map[string]any {
+		return map[string]any{"type": []string{"string", "null"}, "description": label(key) + " fallback Offering ID, for placements not in placement_offerings. Null means no fallback Offering."}
 	}
-	placementOffering := func(variant string) map[string]any {
-		return map[string]any{"type": []string{"string", "null"}, "description": variant + " Offering ID for this placement. Null or missing means that this variant shows no paywall on this placement."}
+	placementOffering := func(key string) map[string]any {
+		return map[string]any{"type": []string{"string", "null"}, "description": label(key) + " Offering ID for this placement. Null or missing means that this variant shows no paywall on this placement."}
 	}
 	placements := map[string]any{
 		"type": "object", "description": "Fallback Offerings and per-placement overrides",
 		"properties": map[string]any{
-			"fallback_offering_a_id": fallback("Control"),
-			"fallback_offering_b_id": fallback("Treatment"),
-			"fallback_offering_c_id": fallback("Variant C"),
-			"fallback_offering_d_id": fallback("Variant D"),
+			"fallback_offering_a_id": fallback("a"),
+			"fallback_offering_b_id": fallback("b"),
+			"fallback_offering_c_id": fallback("c"),
+			"fallback_offering_d_id": fallback("d"),
 			"placement_offerings": map[string]any{
 				"type": "array", "items": map[string]any{"type": "object", "required": []string{"placement_identifier"}, "properties": map[string]any{
 					"placement_identifier": configField("string", "Placement identifier, such as onboarding"),
-					"offering_a_id":        placementOffering("Control"),
-					"offering_b_id":        placementOffering("Treatment"),
-					"offering_c_id":        placementOffering("Variant C"),
-					"offering_d_id":        placementOffering("Variant D"),
+					"offering_a_id":        placementOffering("a"),
+					"offering_b_id":        placementOffering("b"),
+					"offering_c_id":        placementOffering("c"),
+					"offering_d_id":        placementOffering("d"),
 				}},
 			},
 		},
@@ -244,10 +246,10 @@ func experimentConfigFields(create bool) map[string]any {
 	fields := map[string]any{
 		"display_name":                 configField("string", "Experiment name"),
 		"enrollment_percentage":        map[string]any{"type": "integer", "minimum": 1, "maximum": 100, "description": "Percentage of eligible customers to enroll"},
-		"offering_a_id":                configField("string", "Control Offering ID"),
-		"offering_b_id":                configField("string", "Treatment Offering ID"),
-		"offering_c_id":                configField("string", "Optional third variant Offering ID"),
-		"offering_d_id":                configField("string", "Optional fourth variant Offering ID"),
+		"offering_a_id":                configField("string", label("a")+" Offering ID"),
+		"offering_b_id":                configField("string", label("b")+" Offering ID"),
+		"offering_c_id":                configField("string", label("c")+" Offering ID (optional)"),
+		"offering_d_id":                configField("string", label("d")+" Offering ID (optional)"),
 		"audience_id":                  audience,
 		"placements":                   placements,
 		"notes":                        configField("string", "Experiment notes"),

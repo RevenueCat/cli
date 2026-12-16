@@ -314,6 +314,23 @@ func TestExperimentPlacementSchemaDocumentsNullableOfferings(t *testing.T) {
 	}
 }
 
+func TestExperimentConfigSchemaUsesTheVariantLabelsOfTheOutput(t *testing.T) {
+	fields := experimentConfigFields(true)["properties"].(map[string]any)
+	placementFields := fields["placements"].(map[string]any)["properties"].(map[string]any)
+	itemFields := placementFields["placement_offerings"].(map[string]any)["items"].(map[string]any)["properties"].(map[string]any)
+	for key, label := range map[string]string{"a": "Control (a)", "b": "Variant b", "c": "Variant c", "d": "Variant d"} {
+		for name, field := range map[string]any{
+			"offering_" + key + "_id":           fields["offering_"+key+"_id"],
+			"fallback_offering_" + key + "_id":  placementFields["fallback_offering_"+key+"_id"],
+			"placement offering_" + key + "_id": itemFields["offering_"+key+"_id"],
+		} {
+			if description := field.(map[string]any)["description"].(string); !strings.HasPrefix(description, label+" ") {
+				t.Errorf("%s description %q does not start with %q", name, description, label)
+			}
+		}
+	}
+}
+
 func TestTargetingSchemaDocumentsNullableFields(t *testing.T) {
 	fields := targetingConfigFields(false)["properties"].(map[string]any)
 	schedule := fields["schedule"].(map[string]any)["properties"].(map[string]any)
