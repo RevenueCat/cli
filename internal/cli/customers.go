@@ -78,6 +78,7 @@ one Customer are aliases.`,
 		newCustomerBlockCmd(true),
 		newCustomerBlockCmd(false),
 		newCustomerShowCmd(),
+		newCustomerEventsCmd(),
 		newCustomerGrantCmd(),
 		newCustomerRevokeCmd(),
 		newCustomerAliasesCmd(),
@@ -604,6 +605,53 @@ payload still say virtual_currencies.`,
 	return cmd
 }
 
+func customerEventTime(e api.CustomerEvent) time.Time {
+	if e.OccurredAt != nil {
+		return time.UnixMilli(*e.OccurredAt).UTC()
+	}
+	return time.UnixMilli(e.CreatedAt).UTC()
+}
+
+func newCustomerEventsCmd() *cobra.Command {
+	var sandbox bool
+	var opts api.ListOptions
+	cmd := &cobra.Command{
+		Use:   "events <customer-id>",
+		Short: "List a Customer's event history",
+		Long:  "Lists production events by default. Times use the event timestamp when available and the creation time otherwise. Use --json to include event bodies.",
+		Example: `  rc customers events cus_abc --limit 20
+  rc customers events cus_abc --sandbox --json`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			page, err := client.Customers.Events(cmd.Context(), projectID, args[0], sandbox, opts)
+			if err != nil {
+				return err
+			}
+			rows := make([][]string, 0, len(page.Items))
+			for _, e := range page.Items {
+				rows = append(rows, []string{customerEventTime(e).Format("2006-01-02 15:04:05"), e.Type, derefStr(e.AppID), e.ID})
+			}
+			return renderList(rt, page, output.Table{
+				Columns: []string{"TIME (UTC)", "TYPE", "APP ID", "EVENT ID"},
+				Rows:    rows,
+				Empty:   "no customer events",
+			})
+		},
+	}
+	addListFlags(cmd, &opts)
+	cmd.Flags().BoolVar(&sandbox, "sandbox", false, "show sandbox events instead of production events")
+	return cmd
+}
+
 const (
 	customerAdRewardGrantsShown = 20
 	customerEventsScanned       = 100
@@ -765,12 +813,8 @@ func customerCurrencyAdRewardsSection(events []api.CustomerEvent, err error, env
 		for _, a := range body.Adjustments {
 			amounts = append(amounts, fmt.Sprintf("%+d %s", a.Amount, a.Currency.Code))
 		}
-		at := e.CreatedAt
-		if e.OccurredAt != nil {
-			at = *e.OccurredAt
-		}
 		tab.Rows = append(tab.Rows, []string{
-			time.UnixMilli(at).UTC().Format("2006-01-02 15:04"),
+			customerEventTime(e).Format("2006-01-02 15:04"),
 			nonEmpty(strings.Join(amounts, ", "), "—"),
 		})
 	}

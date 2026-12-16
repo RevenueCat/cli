@@ -132,6 +132,7 @@ rc customers list [--search <email-or-id>]
 rc customers blocked                                     # all blocked App User IDs in the project
 rc customers block <id>                                  # permanently deletes an existing customer and prevents recreation, requires confirmation
 rc customers unblock <id>                                # creates a customer if missing, cannot recover deleted data, requires confirmation
+rc customers events <id> [--sandbox]                     # production event history by default, --json includes event bodies
 rc customers aliases <id>
 rc customers attributes <id>                              # GET all subscriber attributes
 rc customers set-attribute <id> <key> <value>            # set a single subscriber attribute
