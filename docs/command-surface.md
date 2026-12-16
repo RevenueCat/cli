@@ -375,7 +375,8 @@ the date it was pinned as `Version` (like the dashboard), and the saved
 their `audience_id` is a hidden audience, so it is not shown. A saved audience
 with a blank name (from before names were required) shows as
 `unnamed saved audience` with its `audience_id`. Without a pinned audience,
-they show the `audience_id`, the targeting conditions, or
+an experiment with `audience_rules` shows as `custom rules` with its rules.
+In all other cases they show the `audience_id`, the targeting conditions, or
 `All eligible customers`.
 
 The API returns the current iteration of an experiment by default: its
