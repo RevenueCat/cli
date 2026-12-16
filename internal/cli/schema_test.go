@@ -326,6 +326,21 @@ func TestExperimentOfferingSchemaFieldsUseOutputLabelsAndAllowNullPlacements(t *
 	}
 }
 
+func TestExperimentSchemaDescribesVariantRules(t *testing.T) {
+	for create, variantDRule := range map[bool]string{true: "Requires offering_c_id.", false: "Requires offering_c_id or a saved variant c."} {
+		fields := experimentConfigFields(create)["properties"].(map[string]any)
+		placementFields := fields["placements"].(map[string]any)["properties"].(map[string]any)
+		for _, key := range []string{"a", "b", "c", "d"} {
+			if description := placementFields["fallback_offering_"+key+"_id"].(map[string]any)["description"].(string); !strings.HasSuffix(description, "the same Offering as offering_"+key+"_id.") {
+				t.Errorf("create=%v: fallback_offering_%s_id description %q does not name offering_%s_id", create, key, description, key)
+			}
+		}
+		if description := fields["offering_d_id"].(map[string]any)["description"].(string); !strings.HasSuffix(description, variantDRule) {
+			t.Errorf("create=%v: offering_d_id description %q does not end with %q", create, description, variantDRule)
+		}
+	}
+}
+
 func TestTargetingSchemaDocumentsNullableFields(t *testing.T) {
 	fields := targetingConfigFields(false)["properties"].(map[string]any)
 	schedule := fields["schedule"].(map[string]any)["properties"].(map[string]any)
