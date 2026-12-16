@@ -436,6 +436,102 @@ func (c *Client) UpdateVirtualCurrencyAdReward(ctx context.Context, projectID st
 	return &out, nil
 }
 
+// listChartAnnotationsPath builds the GET /projects/{project_id}/annotations path.
+func listChartAnnotationsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/annotations", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get chart annotations
+//
+// GET /projects/{project_id}/annotations
+func (c *Client) ListChartAnnotations(ctx context.Context, projectID string, params *ListChartAnnotationsParams) (*ListChartAnnotations, error) {
+	path, err := listChartAnnotationsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "start_date", params.StartDate, "string", "date")
+		q.add("form", true, "end_date", params.EndDate, "string", "date")
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListChartAnnotations
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListChartAnnotationsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// createChartAnnotationPath builds the POST /projects/{project_id}/annotations path.
+func createChartAnnotationPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/annotations", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Create a chart annotation
+//
+// POST /projects/{project_id}/annotations
+func (c *Client) CreateChartAnnotation(ctx context.Context, projectID string, body CreateChartAnnotationJSONRequestBody) (*ChartAnnotation, error) {
+	path, err := createChartAnnotationPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out ChartAnnotation
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// deleteChartAnnotationPath builds the DELETE /projects/{project_id}/annotations/{annotation_id} path.
+func deleteChartAnnotationPath(projectID string, annotationID string) (string, error) {
+	return buildPath("/projects/%s/annotations/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"annotation_id", annotationID, "string", ""})
+}
+
+// Delete a chart annotation
+//
+// DELETE /projects/{project_id}/annotations/{annotation_id}
+func (c *Client) DeleteChartAnnotation(ctx context.Context, projectID string, annotationID string) (*DeletedObject, error) {
+	path, err := deleteChartAnnotationPath(projectID, annotationID)
+	if err != nil {
+		return nil, err
+	}
+	var out DeletedObject
+	if err := c.do(ctx, http.MethodDelete, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateChartAnnotationPath builds the POST /projects/{project_id}/annotations/{annotation_id} path.
+func updateChartAnnotationPath(projectID string, annotationID string) (string, error) {
+	return buildPath("/projects/%s/annotations/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"annotation_id", annotationID, "string", ""})
+}
+
+// Update a chart annotation
+//
+// POST /projects/{project_id}/annotations/{annotation_id}
+func (c *Client) UpdateChartAnnotation(ctx context.Context, projectID string, annotationID string, body UpdateChartAnnotationJSONRequestBody) (*ChartAnnotation, error) {
+	path, err := updateChartAnnotationPath(projectID, annotationID)
+	if err != nil {
+		return nil, err
+	}
+	var out ChartAnnotation
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listAppsPath builds the GET /projects/{project_id}/apps path.
 func listAppsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/apps", pathParam{"project_id", projectID, "string", ""})
@@ -610,6 +706,81 @@ func (c *Client) ListAudiences(ctx context.Context, projectID string) (*ListAudi
 	return &out, nil
 }
 
+// createAudiencePath builds the POST /projects/{project_id}/audiences path.
+func createAudiencePath(projectID string) (string, error) {
+	return buildPath("/projects/%s/audiences", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Create an Audience
+//
+// POST /projects/{project_id}/audiences
+func (c *Client) CreateAudience(ctx context.Context, projectID string, body CreateAudienceJSONRequestBody) (*Audience, error) {
+	path, err := createAudiencePath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out Audience
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// previewAudiencePath builds the POST /projects/{project_id}/audiences/actions/preview path.
+func previewAudiencePath(projectID string) (string, error) {
+	return buildPath("/projects/%s/audiences/actions/preview", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Preview Audience members
+//
+// POST /projects/{project_id}/audiences/actions/preview
+func (c *Client) PreviewAudience(ctx context.Context, projectID string, params *PreviewAudienceParams, body PreviewAudienceJSONRequestBody) (*AudiencePreview, error) {
+	path, err := previewAudiencePath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "sort_by", params.SortBy, "string", "")
+		q.add("form", true, "sort_direction", params.SortDirection, "string", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out AudiencePreview
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getAudienceFilterOptionsPath builds the GET /projects/{project_id}/audiences/filter_options path.
+func getAudienceFilterOptionsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/audiences/filter_options", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get Audience filter options
+//
+// GET /projects/{project_id}/audiences/filter_options
+func (c *Client) GetAudienceFilterOptions(ctx context.Context, projectID string, params *GetAudienceFilterOptionsParams) (*ListAudienceFilterOptions, error) {
+	path, err := getAudienceFilterOptionsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "fields", params.Fields, "array", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListAudienceFilterOptions
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // getAudiencePath builds the GET /projects/{project_id}/audiences/{audience_id} path.
 func getAudiencePath(projectID string, audienceID string) (string, error) {
 	return buildPath("/projects/%s/audiences/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"audience_id", audienceID, "string", ""})
@@ -632,6 +803,26 @@ func (c *Client) GetAudience(ctx context.Context, projectID string, audienceID s
 	}
 	var out Audience
 	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateAudiencePath builds the POST /projects/{project_id}/audiences/{audience_id} path.
+func updateAudiencePath(projectID string, audienceID string) (string, error) {
+	return buildPath("/projects/%s/audiences/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"audience_id", audienceID, "string", ""})
+}
+
+// Update an Audience
+//
+// POST /projects/{project_id}/audiences/{audience_id}
+func (c *Client) UpdateAudience(ctx context.Context, projectID string, audienceID string, body UpdateAudienceJSONRequestBody) (*Audience, error) {
+	path, err := updateAudiencePath(projectID, audienceID)
+	if err != nil {
+		return nil, err
+	}
+	var out Audience
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
