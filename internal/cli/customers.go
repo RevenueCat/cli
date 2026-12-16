@@ -604,20 +604,24 @@ payload still say virtual_currencies.`,
 	return cmd
 }
 
-const customerAdRewardGrantsShown = 20
+const (
+	customerAdRewardGrantsShown = 20
+	customerEventsScanned       = 100
+)
 
 func newCustomerAdsCmd() *cobra.Command {
 	var sandbox bool
 	cmd := &cobra.Command{
 		Use:   "ads <customer-id>",
-		Short: "Show a Customer's ad stats and ad reward grants",
-		Long: `Shows the Customer's lifetime ad stats (impressions, clicks, ad revenue) and
-the latest Entitlements they were granted for watching rewarded ads, expired
-ones included.
+		Short: "Show a Customer's ad stats and ad rewards",
+		Long: `Shows the Customer's lifetime ad stats (impressions, clicks, ad revenue), the
+latest Entitlements they were granted for watching rewarded ads (expired ones
+included), and the In-App Currency they earned from rewarded ads in their latest
+100 events.
 
-Stats are from production ads unless you pass --sandbox. Reward grants cover
-both environments. A section that can't load says why, and --json adds a
-<section>_error field for it.`,
+Stats and currency rewards are from production unless you pass --sandbox.
+Entitlement grants cover both environments. A section that can't load says why,
+and --json adds a <section>_error field for it.`,
 		Example: `  rc customers ads cus_abc
   rc customers ads cus_abc --sandbox --json | jq '.data.ad_stats'`,
 		Args: cobra.ExactArgs(1),
@@ -638,29 +642,38 @@ both environments. A section that can't load says why, and --json adds a
 				return statsErr
 			}
 			grants, grantsErr := client.Customers.AdRewardGrants(ctx, projectID, id, customerAdRewardGrantsShown)
-			if statsErr != nil && grantsErr != nil {
+			events, eventsErr := client.Customers.Events(ctx, projectID, id, sandbox, api.ListOptions{Limit: customerEventsScanned})
+			if statsErr != nil && grantsErr != nil && eventsErr != nil {
 				return statsErr
 			}
+			currencyRewards := currencyAdRewardEvents(events)
 
-			raw := map[string]any{"ad_stats": stats, "reward_grants": grants}
+			raw := map[string]any{"ad_stats": stats, "reward_grants": grants, "currency_rewards": currencyRewards}
 			if statsErr != nil {
 				raw["ad_stats_error"] = statsErr.Error()
 			}
 			if grantsErr != nil {
 				raw["reward_grants_error"] = grantsErr.Error()
 			}
+			if eventsErr != nil {
+				raw["currency_rewards_error"] = eventsErr.Error()
+			}
 			env := "production"
 			if sandbox {
 				env = "sandbox"
 			}
 			return rt.Out.RenderCard(output.Card{
-				Title:    id,
-				Raw:      raw,
-				Sections: []output.CardSection{customerAdStatsSection(stats, statsErr, env), customerAdRewardGrantsSection(grants, grantsErr)},
+				Title: id,
+				Raw:   raw,
+				Sections: []output.CardSection{
+					customerAdStatsSection(stats, statsErr, env),
+					customerAdRewardGrantsSection(grants, grantsErr),
+					customerCurrencyAdRewardsSection(currencyRewards, eventsErr, env),
+				},
 			})
 		},
 	}
-	cmd.Flags().BoolVar(&sandbox, "sandbox", false, "show stats from sandbox ads instead of production")
+	cmd.Flags().BoolVar(&sandbox, "sandbox", false, "show stats and currency rewards from sandbox instead of production")
 	return cmd
 }
 
@@ -706,6 +719,59 @@ func customerAdRewardGrantsSection(page *api.Page[api.CustomerAdRewardGrant], er
 			g.EntitlementLookupKey,
 			utc(g.ExpiresAt),
 			nonEmpty(derefStr(g.AdUnitDisplayName), g.AdUnitID),
+		})
+	}
+	section.Table = tab
+	return section
+}
+
+func currencyAdRewardEvents(page *api.Page[api.CustomerEvent]) []api.CustomerEvent {
+	if page == nil {
+		return nil
+	}
+	out := []api.CustomerEvent{}
+	for _, e := range page.Items {
+		if e.Type == "VIRTUAL_CURRENCY_TRANSACTION" && e.Body["source"] == "ad_reward" {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+func customerCurrencyAdRewardsSection(events []api.CustomerEvent, err error, env string) output.CardSection {
+	section := output.CardSection{Heading: "Currency ad rewards (" + env + ", latest " + strconv.Itoa(customerEventsScanned) + " events)", Empty: "no currency ad rewards"}
+	if err != nil {
+		section.Empty = couldNotLoad(err)
+		return section
+	}
+	if len(events) == 0 {
+		return section
+	}
+	tab := &output.CardTable{Columns: []string{"TIME (UTC)", "CURRENCY"}}
+	for _, e := range events {
+		var body struct {
+			Adjustments []struct {
+				Amount   int `json:"amount"`
+				Currency struct {
+					Code string `json:"code"`
+				} `json:"currency"`
+			} `json:"adjustments"`
+		}
+		raw, _ := json.Marshal(e.Body)
+		if json.Unmarshal(raw, &body) != nil {
+			body.Adjustments = nil
+		}
+		amounts := make([]string, 0, len(body.Adjustments))
+		for _, a := range body.Adjustments {
+			amounts = append(amounts, fmt.Sprintf("%+d %s", a.Amount, a.Currency.Code))
+		}
+		at := e.CreatedAt
+		if e.OccurredAt != nil {
+			at = *e.OccurredAt
+		}
+		tab.Rows = append(tab.Rows, []string{
+			time.UnixMilli(at).UTC().Format("2006-01-02 15:04"),
+			nonEmpty(strings.Join(amounts, ", "), "—"),
 		})
 	}
 	section.Table = tab

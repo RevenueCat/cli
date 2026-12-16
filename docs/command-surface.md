@@ -143,7 +143,7 @@ rc customers clear-override <id>
 rc customers restore-google <id> --order-id <id>
 rc customers simulate-purchase                            # Test Store only; --app-id/--product/--app-user-id + confirmation/--yes
 rc customers balances <id>                                # per-customer In-App Currency balances (virtual_currencies endpoint); wallet is kept as an alias
-rc customers ads <id> [--sandbox]                         # composite: lifetime ad stats (production unless --sandbox) + latest 20 ad reward grants; a section that fails says why (<section>_error in --json)
+rc customers ads <id> [--sandbox]                         # composite: lifetime ad stats + latest 20 ad reward grants + currency ad rewards in the latest 100 events (stats and currency: production unless --sandbox); a section that fails says why (<section>_error in --json)
 
 # Audiences (saved customer segments used by targeting and experiments)
 rc audiences list
