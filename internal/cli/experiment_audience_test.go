@@ -33,6 +33,10 @@ func TestExperimentAudienceLines(t *testing.T) {
 			[]output.CardLine{{Key: "Audience", Value: "custom rules"}, {Key: "Rules", Value: "country isAnyOf US"}, versionLine}},
 		{"saved audience with a blank name", api.Experiment{AudienceID: strPtr("aud_legacy"), PinnedAudience: pinned(" ", `{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"US"}]}]}`)},
 			[]output.CardLine{{Key: "Audience", Value: "unnamed saved audience"}, {Key: "Rules", Value: "country isAnyOf US"}, versionLine, {Key: "Saved audience", Value: "aud_legacy"}}},
+		{"custom rules of a draft hide the hidden audience ID", api.Experiment{AudienceID: strPtr("aud_hidden"), AudienceRules: new(json.RawMessage(`{"groups":[{"conditions":[{"field":"country","operator":"isAnyOf","value":"US"}]}]}`))},
+			[]output.CardLine{{Key: "Audience", Value: "custom rules"}, {Key: "Rules", Value: "country isAnyOf US"}}},
+		{"unreadable custom rules of a draft", api.Experiment{AudienceID: strPtr("aud_hidden"), AudienceRules: new(json.RawMessage(`"not rules"`))},
+			[]output.CardLine{{Key: "Audience", Value: "custom rules"}}},
 		{"no audience", api.Experiment{},
 			[]output.CardLine{{Key: "Audience", Value: "All eligible customers"}}},
 	} {

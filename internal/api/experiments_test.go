@@ -172,7 +172,7 @@ func TestExperimentResultsPreservesControlVariant(t *testing.T) {
 	}
 }
 
-func TestPinnedAudienceParsedRules(t *testing.T) {
+func TestParseAudienceRules(t *testing.T) {
 	for _, tc := range []struct {
 		rules  string
 		groups int
@@ -188,10 +188,9 @@ func TestPinnedAudienceParsedRules(t *testing.T) {
 		{`"not rules"`, 0, false},
 		{``, 0, false},
 	} {
-		audience := api.ExperimentPinnedAudience{Rules: json.RawMessage(tc.rules)}
-		rules, ok := audience.ParsedRules()
+		rules, ok := api.ParseAudienceRules(json.RawMessage(tc.rules))
 		if ok != tc.ok || len(rules.Groups) != tc.groups {
-			t.Errorf("ParsedRules(%s) = %d groups, %v; want %d groups, %v", tc.rules, len(rules.Groups), ok, tc.groups, tc.ok)
+			t.Errorf("ParseAudienceRules(%s) = %d groups, %v; want %d groups, %v", tc.rules, len(rules.Groups), ok, tc.groups, tc.ok)
 		}
 	}
 }

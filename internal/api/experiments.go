@@ -96,12 +96,12 @@ type ExperimentPinnedAudience struct {
 	Rules    json.RawMessage `json:"rules"`
 }
 
-// ParsedRules returns the rules when the API sent a groups list and each group
-// has a conditions list. Empty lists mean everyone. A missing or unreadable
-// list returns false.
-func (a *ExperimentPinnedAudience) ParsedRules() (AudienceRules, bool) {
+// ParseAudienceRules returns the rules when the API sent a groups list and each
+// group has a conditions list. Empty lists mean everyone. A missing or
+// unreadable list returns false.
+func ParseAudienceRules(raw json.RawMessage) (AudienceRules, bool) {
 	var rules AudienceRules
-	if err := json.Unmarshal(a.Rules, &rules); err != nil || rules.Groups == nil {
+	if err := json.Unmarshal(raw, &rules); err != nil || rules.Groups == nil {
 		return AudienceRules{}, false
 	}
 	for _, group := range rules.Groups {
@@ -134,6 +134,7 @@ type Experiment struct {
 	SecondaryMetrics    []string                    `json:"secondary_metrics,omitempty"`
 	EnrollmentMode      *string                     `json:"enrollment_mode,omitempty"`
 	AudienceID          *string                     `json:"audience_id,omitempty"`
+	AudienceRules       *json.RawMessage            `json:"audience_rules,omitempty"`
 	TargetingConditions []ExperimentCondition       `json:"targeting_conditions,omitempty"`
 	PinnedAudience      *ExperimentPinnedAudience   `json:"pinned_audience,omitempty"`
 	DurationSettings    *ExperimentDurationSettings `json:"experiment_duration_settings,omitempty"`
