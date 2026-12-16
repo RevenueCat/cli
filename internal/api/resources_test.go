@@ -253,7 +253,7 @@ func TestAuditList_DecodesAdditionalData(t *testing.T) {
 		"GET /projects/" + projID + "/audit_logs": "projects_PROJ_audit_logs.json",
 	})
 	c := newClient(t, srv.URL)
-	page, err := c.Audit.List(context.Background(), projID, api.ListOptions{})
+	page, err := c.Audit.List(context.Background(), projID, api.ListOptions{}, api.ListAuditLogsParams{})
 	if err != nil {
 		t.Fatal(err)
 	}

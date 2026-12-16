@@ -338,7 +338,7 @@ rc ads rewards update <id> [--entitlement --duration | --currency --amount]   # 
 rc ads rewards delete <id>                               # confirms
 
 # Cross-resource
-rc audit                                                 # /audit_logs with --limit, --since
+rc audit [--start-date YYYY-MM-DD] [--end-date YYYY-MM-DD]  # inclusive, paginated
 ```
 
 Experiment results accept both the legacy labels (`Control`, `Treatment`,

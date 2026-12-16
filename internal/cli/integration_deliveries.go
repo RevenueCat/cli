@@ -3,10 +3,8 @@ package cli
 import (
 	"fmt"
 	"strconv"
-	"time"
 
 	"github.com/google/uuid"
-	"github.com/oapi-codegen/runtime/types"
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
@@ -21,7 +19,7 @@ func newIntegrationDeliveriesCmd() *cobra.Command {
 
 func newIntegrationDeliveriesListCmd() *cobra.Command {
 	var opts api.ListOptions
-	var status, template, eventID, start, end string
+	var status, template, eventID string
 	cmd := &cobra.Command{
 		Use: "list [id]", Short: "List recent deliveries for an integration", Args: cobra.MaximumNArgs(1),
 		Long:    "Lists newest activity first. Defaults to the last seven days. Choose up to 31 days in the last 18 months, in UTC.",
@@ -46,11 +44,11 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 				filters.EventID = &v
 			}
 			var err error
-			filters.StartDate, err = deliveryDate("--start-date", start)
+			filters.StartDate, err = parseDateFlag(cmd, "start-date")
 			if err != nil {
 				return err
 			}
-			filters.EndDate, err = deliveryDate("--end-date", end)
+			filters.EndDate, err = parseDateFlag(cmd, "end-date")
 			if err != nil {
 				return err
 			}
@@ -76,8 +74,8 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 	cmd.Flags().StringVar(&status, "status", "", "succeeded, failed, retrying or skipped")
 	cmd.Flags().StringVar(&template, "template", "", "vendor template")
 	cmd.Flags().StringVar(&eventID, "event-id", "", "event UUID (cannot be combined with dates or a cursor)")
-	cmd.Flags().StringVar(&start, "start-date", "", "first day in UTC (YYYY-MM-DD)")
-	cmd.Flags().StringVar(&end, "end-date", "", "last day in UTC (YYYY-MM-DD)")
+	cmd.Flags().String("start-date", "", "first day in UTC (YYYY-MM-DD)")
+	cmd.Flags().String("end-date", "", "last day in UTC (YYYY-MM-DD)")
 	addListFlags(cmd, &opts)
 	return cmd
 }
@@ -113,15 +111,4 @@ func newIntegrationDeliveriesShowCmd() *cobra.Command {
 	}
 	cmd.Flags().BoolVar(&includeResponseBody, "include-response-body", false, "include potentially sensitive vendor response text")
 	return cmd
-}
-
-func deliveryDate(flag, value string) (*types.Date, error) {
-	if value == "" {
-		return nil, nil
-	}
-	date, err := time.Parse(time.DateOnly, value)
-	if err != nil {
-		return nil, usageError{fmt.Errorf("%s must be YYYY-MM-DD", flag)}
-	}
-	return &types.Date{Time: date}, nil
 }

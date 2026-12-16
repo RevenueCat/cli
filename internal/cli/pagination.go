@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
+	"github.com/oapi-codegen/runtime/types"
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
@@ -60,4 +62,15 @@ func shellQuote(s string) string {
 		return s
 	}
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
+func parseDateFlag(cmd *cobra.Command, flag string) (*types.Date, error) {
+	if !cmd.Flags().Changed(flag) {
+		return nil, nil
+	}
+	date, err := time.Parse(time.DateOnly, cmd.Flags().Lookup(flag).Value.String())
+	if err != nil {
+		return nil, usageError{fmt.Errorf("--%s must be YYYY-MM-DD", flag)}
+	}
+	return &types.Date{Time: date}, nil
 }
