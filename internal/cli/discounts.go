@@ -198,6 +198,9 @@ Add redemption codes separately with rc discounts codes.`,
 			if body.Type == "fixed_amount" && (body.FixedAmounts == nil || len(*body.FixedAmounts) == 0 || body.Percentage != nil) {
 				return fmt.Errorf("fixed discounts require fixed_amounts and no percentage")
 			}
+			if body.TimeWindow != nil && body.DurationMode != "time_window" {
+				return fmt.Errorf("time_window requires duration_mode time_window")
+			}
 			if body.DurationMode == "time_window" && (body.TimeWindow == nil || *body.TimeWindow == "") {
 				return fmt.Errorf("time_window duration requires a time_window such as P1M")
 			}
@@ -227,7 +230,8 @@ func newDiscountsUpdateCmd() *cobra.Command {
 		Annotations: requiresConfirmation(),
 		Long: `Send only the fields to change. Use the same JSON fields as create except
 identifier. Include type when updating percentage or fixed_amounts and
-duration_mode when updating time_window. Send the complete product list.
+duration_mode when updating time_window. Omit product_identifiers to keep
+the current products, pass [] to remove restrictions, or send a replacement list.
 Confirm the change or pass --yes.`,
 		Example: `  echo '{"customer_facing_name":"Summer sale"}' | rc discounts update discnt123 --config - --yes`,
 		RunE: func(cmd *cobra.Command, args []string) error {

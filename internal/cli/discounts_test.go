@@ -100,6 +100,7 @@ func TestDiscountConfigValidation(t *testing.T) {
 	defer server.Close()
 	for _, tc := range []struct{ args, config string }{
 		{"create", `{"identifier":"missing"}`},
+		{"create", `{"identifier":"test","type":"percentage","percentage":10,"duration_mode":"forever","time_window":"P1M","eligibility":"everyone","customer_facing_name":"Sale"}`},
 		{"create", `{"identifier":"test","type":"fixed_amount","duration_mode":"forever","eligibility":"everyone","customer_facing_name":"Discount","fixed_amounts":{"EUR":{"currency":"EUR"}}}`},
 		{"update d", `{}`},
 		{"update d", `{"percentage":10}`},
