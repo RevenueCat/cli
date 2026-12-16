@@ -153,7 +153,7 @@ rc entitlements list
 rc entitlements show <id>
 rc entitlements create
 rc entitlements update <id>
-rc entitlements delete <id>
+rc entitlements delete <id>                               # the confirmation names the ad rewards deleted with it
 rc entitlements archive <id>
 rc entitlements restore <id>
 rc entitlements products <id>
