@@ -119,9 +119,7 @@ func classifyProductReadiness(productID string, state *api.LiveStoreState, apply
 }
 
 // readinessNextActions turns a non-ready verdict into concrete CLI steps, so an
-// agent isn't left inferring the remedy from a raw status string. The unpriced
-// remedy differs by store — --equalize-base-territory is App Store subscription
-// equalization, so Play products get their own guidance rather than an Apple flag.
+// agent isn't left inferring the remedy from a raw status string.
 func readinessNextActions(pr productReadiness, store string) []string {
 	if pr.Verdict == readinessReady || pr.Verdict == readinessInProgress {
 		return nil
@@ -129,10 +127,8 @@ func readinessNextActions(pr productReadiness, store string) []string {
 	var actions []string
 	if len(pr.UnpricedTerritories) > 0 {
 		switch store {
-		case "app_store":
+		case "app_store", "play_store":
 			actions = append(actions, "set prices for the unpriced territories, or fill them from a base territory: re-run `products store plan`/`sync` (not `apply`) with --equalize-base-territory <TERRITORY> (e.g. US)")
-		case "play_store":
-			actions = append(actions, "set prices for the unpriced territories, or let Google fill them from a base-plan other-regions price (usd_price / eur_price)")
 		default:
 			actions = append(actions, "set prices for the unpriced territories")
 		}
