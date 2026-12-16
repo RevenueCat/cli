@@ -88,6 +88,8 @@ func TestVirtualCurrencyInvalidConfig(t *testing.T) {
 		{"create", `{"name":"Gold"}`, "code"},
 		{"create", `{"code":"GLD","name":"Gold","product_grants":[{"product_ids":["prod_a"]}]}`, "amount"},
 		{"update GLD", `{}`, "provide"},
+		{"update GLD", `{"name":"  ","product_grants":[]}`, "name cannot be blank"},
+		{"update GLD", `{"description":"\t","name":"New"}`, "description cannot be blank"},
 		{"update GLD", `{"name":null,"product_grants":[]}`, "name cannot be null"},
 		{"update GLD", `{"description":null}`, "cannot clear"},
 		{"update GLD", `{"description":null,"name":"New"}`, "cannot clear"},

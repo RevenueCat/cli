@@ -162,6 +162,12 @@ product grants and resets custom schedules. Use [] or null to remove all grants.
 			body := api.UpdateVirtualCurrencyRequest{
 				Name: *input.Name, Description: *input.Description, ProductGrants: input.ProductGrants,
 			}
+			if body.Name != nil && strings.TrimSpace(*body.Name) == "" {
+				return usageError{fmt.Errorf("name cannot be blank")}
+			}
+			if body.Description != nil && strings.TrimSpace(*body.Description) == "" {
+				return usageError{fmt.Errorf("description cannot be blank")}
+			}
 			if body.ProductGrants == nil {
 				body.ProductGrants = new([]api.VirtualCurrencyProductGrantInput)
 			} else if *body.ProductGrants == nil {
