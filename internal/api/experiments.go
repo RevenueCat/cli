@@ -100,8 +100,22 @@ type ExperimentPinnedAudience struct {
 // has a conditions list. Empty lists mean everyone. A missing or unreadable
 // list returns false.
 func (a *ExperimentPinnedAudience) ParsedRules() (AudienceRules, bool) {
+	return parseAudienceRules(a.Rules)
+}
+
+// ParsedAudienceRules reads the custom rules in the same way as ParsedRules.
+// The API sends audience_rules only for custom rules; AudienceID is then a
+// hidden audience that the audiences endpoints do not find.
+func (e *Experiment) ParsedAudienceRules() (AudienceRules, bool) {
+	if e.AudienceRules == nil {
+		return AudienceRules{}, false
+	}
+	return parseAudienceRules(*e.AudienceRules)
+}
+
+func parseAudienceRules(raw json.RawMessage) (AudienceRules, bool) {
 	var rules AudienceRules
-	if err := json.Unmarshal(a.Rules, &rules); err != nil || rules.Groups == nil {
+	if err := json.Unmarshal(raw, &rules); err != nil || rules.Groups == nil {
 		return AudienceRules{}, false
 	}
 	for _, group := range rules.Groups {
@@ -134,6 +148,7 @@ type Experiment struct {
 	SecondaryMetrics    []string                    `json:"secondary_metrics,omitempty"`
 	EnrollmentMode      *string                     `json:"enrollment_mode,omitempty"`
 	AudienceID          *string                     `json:"audience_id,omitempty"`
+	AudienceRules       *json.RawMessage            `json:"audience_rules,omitempty"`
 	TargetingConditions []ExperimentCondition       `json:"targeting_conditions,omitempty"`
 	PinnedAudience      *ExperimentPinnedAudience   `json:"pinned_audience,omitempty"`
 	DurationSettings    *ExperimentDurationSettings `json:"experiment_duration_settings,omitempty"`
