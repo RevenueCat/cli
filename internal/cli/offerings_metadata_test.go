@@ -31,15 +31,23 @@ func TestOfferingMetadata(t *testing.T) {
 				if r.Method != http.MethodPost || r.URL.Path != tc.path || string(body["metadata"]) != tc.metadata {
 					t.Errorf("got %s %s, metadata %s", r.Method, r.URL.Path, body["metadata"])
 				}
-				io.WriteString(w, `{"object":"offering","id":"ofrng_x"}`)
+				if tc.metadata == data {
+					io.WriteString(w, `{"object":"offering","id":"ofrng_x","metadata":`+data+`}`)
+				} else {
+					io.WriteString(w, `{"object":"offering","id":"ofrng_x"}`)
+				}
 			}))
 			defer srv.Close()
 			args := append([]string{"offerings", "--json", "--no-input"}, tc.args...)
 			if tc.metadata != "" {
 				args = append(args, "--metadata-file", writeMetadata(t, tc.metadata))
 			}
-			if _, _, err := runProjectSetupCommand(t, srv.URL, args...); err != nil {
+			out, _, err := runProjectSetupCommand(t, srv.URL, args...)
+			if err != nil {
 				t.Fatal(err)
+			}
+			if tc.metadata == data && !strings.Contains(out, "9007199254740993") {
+				t.Fatalf("rounded metadata in response: %s", out)
 			}
 		})
 	}
@@ -55,8 +63,12 @@ func writeMetadata(t *testing.T, data string) string {
 }
 
 func TestRejectInvalidOfferingMetadata(t *testing.T) {
-	for _, data := range []string{"null", "[]", "{} {}", "{"} {
-		_, _, err := runProjectSetupCommand(t, "http://127.0.0.1:1", "offerings", "update", "ofrng_x", "--metadata-file", writeMetadata(t, data))
+	for _, data := range []string{"", "null", "[]", "{} {}", "{"} {
+		path := ""
+		if data != "" {
+			path = writeMetadata(t, data)
+		}
+		_, _, err := runProjectSetupCommand(t, "http://127.0.0.1:1", "offerings", "update", "ofrng_x", "--metadata-file", path)
 		if err == nil || !strings.Contains(err.Error(), "--metadata-file") {
 			t.Errorf("%q: got %v", data, err)
 		}

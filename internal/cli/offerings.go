@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -483,19 +482,19 @@ func promptOfferingNames(rt *Runtime, lookupKey, displayName *string) error {
 	return form.Run()
 }
 
-func offeringMetadata(path string) (*api.OfferingMetadata, error) {
-	if path == "" {
+func offeringMetadata(cmd *cobra.Command, path string) (*api.OfferingMetadata, error) {
+	if !cmd.Flags().Changed("metadata-file") {
 		return nil, nil
+	}
+	if path == "" {
+		return nil, usageError{fmt.Errorf("--metadata-file requires a path or - for stdin")}
 	}
 	data, err := readConfigBytes(path, maxConfigBytes)
 	if err != nil {
 		return nil, usageError{fmt.Errorf("--metadata-file: %w", err)}
 	}
-	// Preserve integer values that would lose precision as float64.
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
 	var metadata api.OfferingMetadata
-	if !json.Valid(data) || dec.Decode(&metadata) != nil || metadata == nil {
+	if json.Unmarshal(data, &metadata) != nil || metadata == nil {
 		return nil, usageError{fmt.Errorf("--metadata-file must contain one JSON object")}
 	}
 	return &metadata, nil
@@ -511,7 +510,7 @@ func newOfferingsCreateCmd() *cobra.Command {
 interactively.`,
 		Example: `  rc offerings create --lookup-key default --display-name "Default"`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			metadata, err := offeringMetadata(metadataFile)
+			metadata, err := offeringMetadata(cmd, metadataFile)
 			if err != nil {
 				return err
 			}
@@ -627,7 +626,7 @@ func newOfferingsUpdateCmd() *cobra.Command {
   rc offerings update ofrng_default --metadata-file metadata.json`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			metadata, err := offeringMetadata(metadataFile)
+			metadata, err := offeringMetadata(cmd, metadataFile)
 			if err != nil {
 				return err
 			}

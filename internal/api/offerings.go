@@ -1,8 +1,17 @@
 package api
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 )
+
+// Keep large integers exact in arbitrary metadata, including nested values.
+func (m *OfferingMetadata) UnmarshalJSON(data []byte) error {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	return dec.Decode((*map[string]any)(m))
+}
 
 type OfferingsService struct{ c *Client }
 
