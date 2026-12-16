@@ -169,9 +169,9 @@ func withConsecutiveVariantKeys(source *api.Experiment) ([]api.ExperimentVariant
 	return variants, nil
 }
 
-// duplicatePlacementsConfig sends every fallback and placement cell for each
-// variant, with null for no offering, because the API can refuse a missing
-// cell later.
+// duplicatePlacementsConfig sends null for each empty fallback and placement
+// cell of each variant. The API reads a missing cell as no offering too, but
+// it may start to refuse missing cells to catch callers that forget a variant.
 func duplicatePlacementsConfig(variants []api.ExperimentVariant) map[string]any {
 	placements := map[string]any{}
 	emptyRow := map[string]any{}
