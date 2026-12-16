@@ -846,6 +846,203 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/annotations:
+    get:
+      summary: Get chart annotations
+      description: "Returns a list of chart annotations for the project, optionally
+        filtered by date range.\n\nAnnotations mark significant events on charts (such
+        as app releases, pricing changes, or\nexternal events) that may explain changes
+        in chart data. Each annotation has a start date\nand an optional end date.\n
+        This endpoint requires the following permission(s): <code>charts_metrics:charts:read</code>.
+        This endpoint belongs to the <strong>Charts & Metrics</strong> domain, which
+        has a default rate limit of <strong>25 requests per minute</strong>."
+      operationId: list-chart-annotations
+      x-revenuecat-rate-limiting-domain: charts_metrics
+      x-scopes:
+      - charts_metrics:charts:read
+      tags:
+      - Charts & Metrics
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: start_date
+        description: Start date for the data range (ISO 8601 format)
+        in: query
+        schema:
+          type: string
+          format: date
+          example: '2024-01-01'
+      - name: end_date
+        description: End date for the data range (ISO 8601 format)
+        in: query
+        schema:
+          type: string
+          format: date
+          example: '2024-12-31'
+      - name: starting_after
+        in: query
+        required: false
+        description: Pagination cursor. Pass the id of the last item from the previous
+          page to fetch the next page; omit for the first page.
+        schema:
+          type: string
+          example: ent12354
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of items to return per page. Values below 1 or
+          above 100 are clamped to that range rather than rejected.
+        schema:
+          type: integer
+          example: 10
+          default: 20
+      responses:
+        '200':
+          description: Chart annotations retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListChartAnnotations'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+    post:
+      summary: Create a chart annotation
+      operationId: create-chart-annotation
+      x-revenuecat-rate-limiting-domain: charts_metrics
+      x-scopes:
+      - charts_metrics:charts:read_write
+      tags:
+      - Charts & Metrics
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateChartAnnotationRequest'
+      responses:
+        '201':
+          description: Annotation created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChartAnnotation'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>charts_metrics:charts:read_write</code>.
+        This endpoint belongs to the <strong>Charts & Metrics</strong> domain, which
+        has a default rate limit of <strong>25 requests per minute</strong>.'
+  /projects/{project_id}/annotations/{annotation_id}:
+    delete:
+      summary: Delete a chart annotation
+      operationId: delete-chart-annotation
+      x-revenuecat-rate-limiting-domain: charts_metrics
+      x-scopes:
+      - charts_metrics:charts:read_write
+      tags:
+      - Charts & Metrics
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: annotation_id
+        description: ID of the chart annotation
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: chartannot1a2b3c
+      responses:
+        '200':
+          description: Annotation deleted successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletedObject'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>charts_metrics:charts:read_write</code>.
+        This endpoint belongs to the <strong>Charts & Metrics</strong> domain, which
+        has a default rate limit of <strong>25 requests per minute</strong>.'
+    post:
+      summary: Update a chart annotation
+      description: 'Replaces the description and dates of the annotation. If `end_date`
+        is omitted or null, the annotation becomes a single-day event. This endpoint
+        requires the following permission(s): <code>charts_metrics:charts:read_write</code>.
+        This endpoint belongs to the <strong>Charts & Metrics</strong> domain, which
+        has a default rate limit of <strong>25 requests per minute</strong>.'
+      operationId: update-chart-annotation
+      x-revenuecat-rate-limiting-domain: charts_metrics
+      x-scopes:
+      - charts_metrics:charts:read_write
+      tags:
+      - Charts & Metrics
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: annotation_id
+        description: ID of the chart annotation
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: chartannot1a2b3c
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateChartAnnotationRequest'
+      responses:
+        '200':
+          description: Annotation updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChartAnnotation'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/apps:
     get:
       summary: Get a list of apps
@@ -1254,6 +1451,158 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>audiences:audiences:read</code>.
         This endpoint belongs to the <strong>Audiences</strong> domain, which has
         a default rate limit of <strong>60 requests per minute</strong>.'
+    post:
+      summary: Create an Audience
+      operationId: create-audience
+      x-revenuecat-rate-limiting-domain: audiences
+      x-scopes:
+      - audiences:audiences:read_write
+      tags:
+      - Audience
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAudienceRequest'
+      responses:
+        '201':
+          description: Success. The Audience was created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audience'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>audiences:audiences:read_write</code>.
+        This endpoint belongs to the <strong>Audiences</strong> domain, which has
+        a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/audiences/actions/preview:
+    post:
+      summary: Preview Audience members
+      operationId: preview-audience
+      x-revenuecat-rate-limiting-domain: audiences
+      x-scopes:
+      - audiences:audiences:read
+      tags:
+      - Audience
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: sort_by
+        description: Customer sample field to sort by.
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - status
+          - latest_auto_renew_intent
+          - first_seen_at
+          - last_seen_at
+          - total_spent
+          example: last_seen_at
+      - name: sort_direction
+        description: Direction to sort the customer sample.
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: asc
+          example: desc
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewAudienceRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudiencePreview'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>audiences:audiences:read</code>.
+        This endpoint belongs to the <strong>Audiences</strong> domain, which has
+        a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/audiences/filter_options:
+    get:
+      summary: Get Audience filter options
+      description: 'Returns the known values for audience rule condition fields whose
+        options are derived from the project''s data (attribution fields, price experiments,
+        and custom attributes). Custom attributes are returned as dynamic fields using
+        the format `customAttribute:<key>`; requesting `customAttribute` expands to
+        every known custom attribute. Fields with a fixed set of values (e.g. `country`,
+        `platform`, `status`) are not served by this endpoint. This endpoint requires
+        the following permission(s): <code>audiences:audiences:read</code>. This endpoint
+        belongs to the <strong>Audiences</strong> domain, which has a default rate
+        limit of <strong>60 requests per minute</strong>.'
+      operationId: get-audience-filter-options
+      x-revenuecat-rate-limiting-domain: audiences
+      x-scopes:
+      - audiences:audiences:read
+      tags:
+      - Audience
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: fields
+        in: query
+        description: Audience condition fields to load options for. Custom attributes
+          use the field format `customAttribute:<key>`; `customAttribute` alone expands
+          to every known custom attribute.
+        required: true
+        schema:
+          type: array
+          minItems: 1
+          items:
+            example: mediaSource
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListAudienceFilterOptions'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/audiences/{audience_id}:
     get:
       summary: Get an Audience
@@ -1316,6 +1665,53 @@ paths:
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
       description: 'This endpoint requires the following permission(s): <code>audiences:audiences:read</code>.
+        This endpoint belongs to the <strong>Audiences</strong> domain, which has
+        a default rate limit of <strong>60 requests per minute</strong>.'
+    post:
+      summary: Update an Audience
+      operationId: update-audience
+      x-revenuecat-rate-limiting-domain: audiences
+      x-scopes:
+      - audiences:audiences:read_write
+      tags:
+      - Audience
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: audience_id
+        description: ID of the Audience
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: aud1a2b3c4d5e6f7g8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAudienceRequest'
+      responses:
+        '200':
+          description: Success. The Audience was updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audience'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>audiences:audiences:read_write</code>.
         This endpoint belongs to the <strong>Audiences</strong> domain, which has
         a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/audit_logs:
@@ -12792,6 +13188,91 @@ components:
           - paused
           - stopped
           example: running
+    AudienceFilterFieldOptions:
+      type: object
+      additionalProperties: false
+      required:
+      - object
+      - field
+      - options
+      properties:
+        object:
+          type: string
+          enum:
+          - audience_filter_field_options
+          example: audience_filter_field_options
+        field:
+          description: The Audience rule condition field these options belong to
+          example: mediaSource
+          type: string
+        options:
+          description: The known values for this field
+          type: array
+          items:
+            $ref: '#/components/schemas/AudienceFilterOption'
+        cardinality_exceeded:
+          description: Whether additional values exist beyond the stored custom-attribute
+            options. Only present for custom-attribute fields.
+          type: boolean
+          example: false
+    AudienceFilterOption:
+      type: object
+      additionalProperties: false
+      required:
+      - object
+      - id
+      - display_name
+      properties:
+        object:
+          type: string
+          enum:
+          - audience_filter_option
+          example: audience_filter_option
+        id:
+          description: The option value to use in an Audience rule condition
+          type: string
+          example: Facebook Ads
+        display_name:
+          description: The display name of the option
+          type: string
+          example: Facebook Ads
+    AudiencePreview:
+      type: object
+      additionalProperties: false
+      required:
+      - object
+      - stats
+      - customer_sample
+      properties:
+        object:
+          type: string
+          enum:
+          - audience_preview
+          example: audience_preview
+        stats:
+          $ref: '#/components/schemas/AudiencePreviewStats'
+        customer_sample:
+          type: array
+          items:
+            $ref: '#/components/schemas/AudienceSampleItem'
+    AudiencePreviewById:
+      type: object
+      additionalProperties: false
+      required:
+      - audience_uuid
+      properties:
+        audience_uuid:
+          type: string
+          description: UUID of the saved Audience.
+          example: abc12345
+    AudiencePreviewByRules:
+      type: object
+      additionalProperties: false
+      required:
+      - rules
+      properties:
+        rules:
+          $ref: '#/components/schemas/AudienceRules'
     AudiencePreviewStats:
       type: object
       additionalProperties: false
@@ -14813,6 +15294,22 @@ components:
           $ref: '#/components/schemas/IntegrationStatusInput'
         settings:
           $ref: '#/components/schemas/AsaptyIntegrationSettingsInput'
+    CreateAudienceRequest:
+      type: object
+      required:
+      - name
+      - rules
+      properties:
+        name:
+          description: The name of the Audience
+          type: string
+          minLength: 1
+          maxLength: 256
+          example: Active subscribers
+        rules:
+          description: The Audience membership rules
+          $ref: '#/components/schemas/AudienceRules'
+      additionalProperties: false
     CreateBranchIntegrationRequest:
       type: object
       additionalProperties: false
@@ -14847,6 +15344,32 @@ components:
           $ref: '#/components/schemas/IntegrationStatusInput'
         settings:
           $ref: '#/components/schemas/BrazeIntegrationSettingsInput'
+    CreateChartAnnotationRequest:
+      type: object
+      required:
+      - description
+      - start_date
+      properties:
+        description:
+          description: Human-readable description of the event this annotation represents.
+          type: string
+          minLength: 2
+          maxLength: 255
+          example: App version 2.0 released
+        start_date:
+          description: The start date of the annotated period (ISO 8601 date format).
+          type: string
+          format: date
+          example: '2024-01-15'
+        end_date:
+          description: The end date of the annotated period (ISO 8601 date format),
+            or null for a single-day event.
+          type:
+          - string
+          - 'null'
+          format: date
+          example: '2024-01-20'
+      additionalProperties: false
     CreateChartSubscriberListExportParams:
       type: object
       properties:
@@ -22125,6 +22648,39 @@ components:
           type: string
           example: /v2/projects/projec1a2b3c4d/apps
       additionalProperties: false
+    ListAudienceFilterOptions:
+      type: object
+      required:
+      - items
+      - next_page
+      - object
+      - url
+      title: AudienceFilterOptionsList
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/AudienceFilterFieldOptions'
+          type: array
+        next_page:
+          description: URL to access the next page. Filter options are not paginated,
+            so this is always null.
+          type:
+          - string
+          - 'null'
+          example: null
+        url:
+          description: The URL where this list can be accessed.
+          maxLength: 5000
+          type: string
+          example: /v2/projects/proj1ab2c3d4/audiences/filter_options
+      additionalProperties: false
     ListAudiences:
       type: object
       required:
@@ -22214,6 +22770,39 @@ components:
             example: 1758617658369
         required:
         - updated_at_ms
+    ListChartAnnotations:
+      type: object
+      required:
+      - items
+      - next_page
+      - object
+      - url
+      title: ChartAnnotationList
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/ChartAnnotation'
+          type: array
+        next_page:
+          description: URL to access the next page of the project's chart annotations.
+            If not present / null, there is no next page
+          type:
+          - string
+          - 'null'
+          example: /v2/projects/proj1ab2c3d4/annotations?starting_after=chartannot1a2b3c
+        url:
+          description: The URL where this list can be accessed.
+          maxLength: 5000
+          type: string
+          example: /v2/projects/proj1ab2c3d4/annotations
+      additionalProperties: false
     ListCheckpoints:
       type: object
       required:
@@ -26482,6 +27071,10 @@ components:
           maximum: 100
           example: 85
       additionalProperties: false
+    PreviewAudienceRequest:
+      oneOf:
+      - $ref: '#/components/schemas/AudiencePreviewById'
+      - $ref: '#/components/schemas/AudiencePreviewByRules'
     Price:
       type: object
       required:
@@ -31868,6 +32461,20 @@ components:
           $ref: '#/components/schemas/IntegrationStatusInput'
         settings:
           $ref: '#/components/schemas/AsaptyIntegrationSettingsInput'
+    UpdateAudienceRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          description: The name of the Audience
+          type: string
+          minLength: 1
+          maxLength: 256
+          example: Active subscribers
+        rules:
+          description: The Audience membership rules
+          $ref: '#/components/schemas/AudienceRules'
+      additionalProperties: false
     UpdateBranchIntegrationRequest:
       type: object
       additionalProperties: false
@@ -31902,6 +32509,32 @@ components:
           $ref: '#/components/schemas/IntegrationStatusInput'
         settings:
           $ref: '#/components/schemas/BrazeIntegrationSettingsInput'
+    UpdateChartAnnotationRequest:
+      type: object
+      required:
+      - description
+      - start_date
+      properties:
+        description:
+          description: Human-readable description of the event this annotation represents.
+          type: string
+          minLength: 2
+          maxLength: 255
+          example: App version 2.0 released
+        start_date:
+          description: The start date of the annotated period (ISO 8601 date format).
+          type: string
+          format: date
+          example: '2024-01-15'
+        end_date:
+          description: The end date of the annotated period (ISO 8601 date format),
+            or null for a single-day event.
+          type:
+          - string
+          - 'null'
+          format: date
+          example: '2024-01-20'
+      additionalProperties: false
     UpdateClevertapIntegrationRequest:
       type: object
       additionalProperties: false

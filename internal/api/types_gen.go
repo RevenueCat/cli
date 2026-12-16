@@ -1225,6 +1225,51 @@ func (e AudienceExperimentReferenceStatus) Valid() bool {
 	}
 }
 
+// Defines values for AudienceFilterFieldOptionsObject.
+const (
+	AudienceFilterFieldOptionsObjectAudienceFilterFieldOptions AudienceFilterFieldOptionsObject = "audience_filter_field_options"
+)
+
+// Valid indicates whether the value is a known member of the AudienceFilterFieldOptionsObject enum.
+func (e AudienceFilterFieldOptionsObject) Valid() bool {
+	switch e {
+	case AudienceFilterFieldOptionsObjectAudienceFilterFieldOptions:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AudienceFilterOptionObject.
+const (
+	AudienceFilterOptionObjectAudienceFilterOption AudienceFilterOptionObject = "audience_filter_option"
+)
+
+// Valid indicates whether the value is a known member of the AudienceFilterOptionObject enum.
+func (e AudienceFilterOptionObject) Valid() bool {
+	switch e {
+	case AudienceFilterOptionObjectAudienceFilterOption:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AudiencePreviewObject.
+const (
+	AudiencePreviewObjectAudiencePreview AudiencePreviewObject = "audience_preview"
+)
+
+// Valid indicates whether the value is a known member of the AudiencePreviewObject enum.
+func (e AudiencePreviewObject) Valid() bool {
+	switch e {
+	case AudiencePreviewObjectAudiencePreview:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AudienceRuleConditionCurrency.
 const (
 	AudienceRuleConditionCurrencyAUD AudienceRuleConditionCurrency = "AUD"
@@ -14773,6 +14818,51 @@ func (e ListAdUnitsParamsAdFormat) Valid() bool {
 	}
 }
 
+// Defines values for PreviewAudienceParamsSortBy.
+const (
+	PreviewAudienceParamsSortByFirstSeenAt           PreviewAudienceParamsSortBy = "first_seen_at"
+	PreviewAudienceParamsSortByLastSeenAt            PreviewAudienceParamsSortBy = "last_seen_at"
+	PreviewAudienceParamsSortByLatestAutoRenewIntent PreviewAudienceParamsSortBy = "latest_auto_renew_intent"
+	PreviewAudienceParamsSortByStatus                PreviewAudienceParamsSortBy = "status"
+	PreviewAudienceParamsSortByTotalSpent            PreviewAudienceParamsSortBy = "total_spent"
+)
+
+// Valid indicates whether the value is a known member of the PreviewAudienceParamsSortBy enum.
+func (e PreviewAudienceParamsSortBy) Valid() bool {
+	switch e {
+	case PreviewAudienceParamsSortByFirstSeenAt:
+		return true
+	case PreviewAudienceParamsSortByLastSeenAt:
+		return true
+	case PreviewAudienceParamsSortByLatestAutoRenewIntent:
+		return true
+	case PreviewAudienceParamsSortByStatus:
+		return true
+	case PreviewAudienceParamsSortByTotalSpent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PreviewAudienceParamsSortDirection.
+const (
+	PreviewAudienceParamsSortDirectionAsc  PreviewAudienceParamsSortDirection = "asc"
+	PreviewAudienceParamsSortDirectionDesc PreviewAudienceParamsSortDirection = "desc"
+)
+
+// Valid indicates whether the value is a known member of the PreviewAudienceParamsSortDirection enum.
+func (e PreviewAudienceParamsSortDirection) Valid() bool {
+	switch e {
+	case PreviewAudienceParamsSortDirectionAsc:
+		return true
+	case PreviewAudienceParamsSortDirectionDesc:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetAudienceParamsExpand.
 const (
 	GetAudienceParamsExpandCustomerSample GetAudienceParamsExpand = "customer_sample"
@@ -19755,6 +19845,57 @@ type AudienceExperimentReferenceObject string
 // AudienceExperimentReferenceStatus The status of the experiment
 type AudienceExperimentReferenceStatus string
 
+// AudienceFilterFieldOptions defines model for AudienceFilterFieldOptions.
+type AudienceFilterFieldOptions struct {
+	// CardinalityExceeded Whether additional values exist beyond the stored custom-attribute options. Only present for custom-attribute fields.
+	CardinalityExceeded *bool `json:"cardinality_exceeded,omitempty"`
+
+	// Field The Audience rule condition field these options belong to
+	Field  string                           `json:"field"`
+	Object AudienceFilterFieldOptionsObject `json:"object"`
+
+	// Options The known values for this field
+	Options []AudienceFilterOption `json:"options"`
+}
+
+// AudienceFilterFieldOptionsObject defines model for AudienceFilterFieldOptions.Object.
+type AudienceFilterFieldOptionsObject string
+
+// AudienceFilterOption defines model for AudienceFilterOption.
+type AudienceFilterOption struct {
+	// DisplayName The display name of the option
+	DisplayName string `json:"display_name"`
+
+	// ID The option value to use in an Audience rule condition
+	ID     string                     `json:"id"`
+	Object AudienceFilterOptionObject `json:"object"`
+}
+
+// AudienceFilterOptionObject defines model for AudienceFilterOption.Object.
+type AudienceFilterOptionObject string
+
+// AudiencePreview defines model for AudiencePreview.
+type AudiencePreview struct {
+	CustomerSample []AudienceSampleItem  `json:"customer_sample"`
+	Object         AudiencePreviewObject `json:"object"`
+	Stats          AudiencePreviewStats  `json:"stats"`
+}
+
+// AudiencePreviewObject defines model for AudiencePreview.Object.
+type AudiencePreviewObject string
+
+// AudiencePreviewByID defines model for AudiencePreviewById.
+type AudiencePreviewByID struct {
+	// AudienceUUID UUID of the saved Audience.
+	AudienceUUID string `json:"audience_uuid"`
+}
+
+// AudiencePreviewByRules defines model for AudiencePreviewByRules.
+type AudiencePreviewByRules struct {
+	// Rules The Audience membership rules. A subscriber matches the Audience when any group matches (groups are combined with OR); within a group all conditions must match (conditions are combined with AND).
+	Rules AudienceRules `json:"rules"`
+}
+
 // AudiencePreviewStats defines model for AudiencePreviewStats.
 type AudiencePreviewStats struct {
 	ActiveSubscriptions int `json:"active_subscriptions"`
@@ -21465,6 +21606,15 @@ type CreateAsaptyIntegrationRequest struct {
 // CreateAsaptyIntegrationRequestVendor The vendor of the integration. It cannot be changed afterwards.
 type CreateAsaptyIntegrationRequestVendor string
 
+// CreateAudienceRequest defines model for CreateAudienceRequest.
+type CreateAudienceRequest struct {
+	// Name The name of the Audience
+	Name string `json:"name"`
+
+	// Rules The Audience membership rules
+	Rules AudienceRules `json:"rules"`
+}
+
 // CreateBranchIntegrationRequest defines model for CreateBranchIntegrationRequest.
 type CreateBranchIntegrationRequest struct {
 	// Settings The settings of an integration with Branch that can be written. Only events that have a price are sent: from the App Store, the Play Store, the Amazon Appstore or the Galaxy Store, or from another store for a customer last seen on iOS or Android. A trial start is sent as the `START_TRIAL` event of Branch. An initial purchase that starts no trial, a renewal, a trial conversion and a non-subscription purchase are sent as its `PURCHASE` event, with their name as its alias. The other events are sent as custom events under their name. An event named like one of those is sent the way that one is. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
@@ -21494,6 +21644,18 @@ type CreateBrazeIntegrationRequest struct {
 
 // CreateBrazeIntegrationRequestVendor The vendor of the integration. It cannot be changed afterwards.
 type CreateBrazeIntegrationRequestVendor string
+
+// CreateChartAnnotationRequest defines model for CreateChartAnnotationRequest.
+type CreateChartAnnotationRequest struct {
+	// Description Human-readable description of the event this annotation represents.
+	Description string `json:"description"`
+
+	// EndDate The end date of the annotated period (ISO 8601 date format), or null for a single-day event.
+	EndDate *openapi_types.Date `json:"end_date,omitempty"`
+
+	// StartDate The start date of the annotated period (ISO 8601 date format).
+	StartDate openapi_types.Date `json:"start_date"`
+}
 
 // CreateChartSubscriberListExportParams defines model for CreateChartSubscriberListExportParams.
 type CreateChartSubscriberListExportParams struct {
@@ -26003,6 +26165,9 @@ type ListAdsOnboarding = Page[AdsOnboardingApp]
 // ListApps defines model for ListApps.
 type ListApps = Page[App]
 
+// ListAudienceFilterOptions defines model for ListAudienceFilterOptions.
+type ListAudienceFilterOptions = Page[AudienceFilterFieldOptions]
+
 // ListAudiences defines model for ListAudiences.
 type ListAudiences = Page[Audience]
 
@@ -26021,6 +26186,9 @@ type ListBlockedCustomers struct {
 
 // ListBlockedCustomersObject String representing the object's type. Objects of the same type share the same value.
 type ListBlockedCustomersObject string
+
+// ListChartAnnotations defines model for ListChartAnnotations.
+type ListChartAnnotations = Page[ChartAnnotation]
 
 // ListCheckpoints defines model for ListCheckpoints.
 type ListCheckpoints = Page[Checkpoint]
@@ -29059,6 +29227,11 @@ type PredictedLTVObject string
 
 // PredictedLTVPredictedWinnerVariant The variant predicted to win based on 12-month LTV modeling. Corresponds to one of the experiment's offering keys (offering_a, offering_b, offering_c, offering_d).
 type PredictedLTVPredictedWinnerVariant string
+
+// PreviewAudienceRequest defines model for PreviewAudienceRequest.
+type PreviewAudienceRequest struct {
+	union json.RawMessage
+}
 
 // Price defines model for Price.
 type Price struct {
@@ -34000,6 +34173,15 @@ type UpdateAsaptyIntegrationRequest struct {
 // UpdateAsaptyIntegrationRequestVendor The vendor of the integration, which says how to read `settings`. It has to be the one the integration was created with.
 type UpdateAsaptyIntegrationRequestVendor string
 
+// UpdateAudienceRequest defines model for UpdateAudienceRequest.
+type UpdateAudienceRequest struct {
+	// Name The name of the Audience
+	Name *string `json:"name,omitempty"`
+
+	// Rules The Audience membership rules
+	Rules *AudienceRules `json:"rules,omitempty"`
+}
+
 // UpdateBranchIntegrationRequest defines model for UpdateBranchIntegrationRequest.
 type UpdateBranchIntegrationRequest struct {
 	// Settings The settings of an integration with Branch that can be written. Only events that have a price are sent: from the App Store, the Play Store, the Amazon Appstore or the Galaxy Store, or from another store for a customer last seen on iOS or Android. A trial start is sent as the `START_TRIAL` event of Branch. An initial purchase that starts no trial, a renewal, a trial conversion and a non-subscription purchase are sent as its `PURCHASE` event, with their name as its alias. The other events are sent as custom events under their name. An event named like one of those is sent the way that one is. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
@@ -34029,6 +34211,18 @@ type UpdateBrazeIntegrationRequest struct {
 
 // UpdateBrazeIntegrationRequestVendor The vendor of the integration, which says how to read `settings`. It has to be the one the integration was created with.
 type UpdateBrazeIntegrationRequestVendor string
+
+// UpdateChartAnnotationRequest defines model for UpdateChartAnnotationRequest.
+type UpdateChartAnnotationRequest struct {
+	// Description Human-readable description of the event this annotation represents.
+	Description string `json:"description"`
+
+	// EndDate The end date of the annotated period (ISO 8601 date format), or null for a single-day event.
+	EndDate *openapi_types.Date `json:"end_date,omitempty"`
+
+	// StartDate The start date of the annotated period (ISO 8601 date format).
+	StartDate openapi_types.Date `json:"start_date"`
+}
 
 // UpdateClevertapIntegrationRequest defines model for UpdateClevertapIntegrationRequest.
 type UpdateClevertapIntegrationRequest struct {
@@ -35734,6 +35928,21 @@ type ListVirtualCurrencyAdRewardsParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// ListChartAnnotationsParams defines parameters for ListChartAnnotations.
+type ListChartAnnotationsParams struct {
+	// StartDate Start date for the data range (ISO 8601 format)
+	StartDate *openapi_types.Date `form:"start_date,omitempty" json:"start_date,omitempty"`
+
+	// EndDate End date for the data range (ISO 8601 format)
+	EndDate *openapi_types.Date `form:"end_date,omitempty" json:"end_date,omitempty"`
+
+	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
+	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
+
+	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // ListAppsParams defines parameters for ListApps.
 type ListAppsParams struct {
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
@@ -35741,6 +35950,27 @@ type ListAppsParams struct {
 
 	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// PreviewAudienceParams defines parameters for PreviewAudience.
+type PreviewAudienceParams struct {
+	// SortBy Customer sample field to sort by.
+	SortBy *PreviewAudienceParamsSortBy `form:"sort_by,omitempty" json:"sort_by,omitempty"`
+
+	// SortDirection Direction to sort the customer sample.
+	SortDirection *PreviewAudienceParamsSortDirection `form:"sort_direction,omitempty" json:"sort_direction,omitempty"`
+}
+
+// PreviewAudienceParamsSortBy defines parameters for PreviewAudience.
+type PreviewAudienceParamsSortBy string
+
+// PreviewAudienceParamsSortDirection defines parameters for PreviewAudience.
+type PreviewAudienceParamsSortDirection string
+
+// GetAudienceFilterOptionsParams defines parameters for GetAudienceFilterOptions.
+type GetAudienceFilterOptionsParams struct {
+	// Fields Audience condition fields to load options for. Custom attributes use the field format `customAttribute:<key>`; `customAttribute` alone expands to every known custom attribute.
+	Fields []string `form:"fields" json:"fields"`
 }
 
 // GetAudienceParams defines parameters for GetAudience.
@@ -36519,11 +36749,26 @@ type CreateVirtualCurrencyAdRewardJSONRequestBody = CreateVirtualCurrencyAdRewar
 // UpdateVirtualCurrencyAdRewardJSONRequestBody defines body for UpdateVirtualCurrencyAdReward for application/json ContentType.
 type UpdateVirtualCurrencyAdRewardJSONRequestBody = UpdateVirtualCurrencyAdRewardRequest
 
+// CreateChartAnnotationJSONRequestBody defines body for CreateChartAnnotation for application/json ContentType.
+type CreateChartAnnotationJSONRequestBody = CreateChartAnnotationRequest
+
+// UpdateChartAnnotationJSONRequestBody defines body for UpdateChartAnnotation for application/json ContentType.
+type UpdateChartAnnotationJSONRequestBody = UpdateChartAnnotationRequest
+
 // CreateAppJSONRequestBody defines body for CreateApp for application/json ContentType.
 type CreateAppJSONRequestBody = AppCreate
 
 // UpdateAppJSONRequestBody defines body for UpdateApp for application/json ContentType.
 type UpdateAppJSONRequestBody = UpdateAppRequest
+
+// CreateAudienceJSONRequestBody defines body for CreateAudience for application/json ContentType.
+type CreateAudienceJSONRequestBody = CreateAudienceRequest
+
+// PreviewAudienceJSONRequestBody defines body for PreviewAudience for application/json ContentType.
+type PreviewAudienceJSONRequestBody = PreviewAudienceRequest
+
+// UpdateAudienceJSONRequestBody defines body for UpdateAudience for application/json ContentType.
+type UpdateAudienceJSONRequestBody = UpdateAudienceRequest
 
 // CreateChartSubscriberListExportJSONRequestBody defines body for CreateChartSubscriberListExport for application/json ContentType.
 type CreateChartSubscriberListExportJSONRequestBody = CreateChartSubscriberListExportParams
@@ -83075,6 +83320,68 @@ func (t Integration) MarshalJSON() ([]byte, error) {
 }
 
 func (t *Integration) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsAudiencePreviewByID returns the union data inside the PreviewAudienceRequest as a AudiencePreviewByID
+func (t PreviewAudienceRequest) AsAudiencePreviewByID() (AudiencePreviewByID, error) {
+	var body AudiencePreviewByID
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAudiencePreviewByID overwrites any union data inside the PreviewAudienceRequest as the provided AudiencePreviewByID
+func (t *PreviewAudienceRequest) FromAudiencePreviewByID(v AudiencePreviewByID) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAudiencePreviewByID performs a merge with any union data inside the PreviewAudienceRequest, using the provided AudiencePreviewByID
+func (t *PreviewAudienceRequest) MergeAudiencePreviewByID(v AudiencePreviewByID) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAudiencePreviewByRules returns the union data inside the PreviewAudienceRequest as a AudiencePreviewByRules
+func (t PreviewAudienceRequest) AsAudiencePreviewByRules() (AudiencePreviewByRules, error) {
+	var body AudiencePreviewByRules
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAudiencePreviewByRules overwrites any union data inside the PreviewAudienceRequest as the provided AudiencePreviewByRules
+func (t *PreviewAudienceRequest) FromAudiencePreviewByRules(v AudiencePreviewByRules) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAudiencePreviewByRules performs a merge with any union data inside the PreviewAudienceRequest, using the provided AudiencePreviewByRules
+func (t *PreviewAudienceRequest) MergeAudiencePreviewByRules(v AudiencePreviewByRules) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PreviewAudienceRequest) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PreviewAudienceRequest) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
