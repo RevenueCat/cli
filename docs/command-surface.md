@@ -332,6 +332,9 @@ rc ads units list [--name <text>] [--ad-format <f>]... [--mediator admob]   # ad
 rc ads units refresh                                     # sync ad units from AdMob now; the API says when AdMob isn't connected
 rc ads rewards list                                      # entitlement and in-app currency ad rewards in one table; a project has at most 100, so no pagination
 rc ads rewards show [id]                                 # one ad reward; the ID prefix (adrwent / adrwvc) picks the kind
+rc ads rewards create --ad-unit <id> (--entitlement <id> --duration 1h | --currency <code> --amount <n>)   # pickers for a missing ad unit, entitlement or currency in a TTY
+rc ads rewards update <id> [--entitlement --duration | --currency --amount]   # only the passed flags change; confirms (customers get the new reward right away)
+rc ads rewards delete <id>                               # confirms
 
 # Cross-resource
 rc audit                                                 # /audit_logs with --limit, --since

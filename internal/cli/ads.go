@@ -118,11 +118,11 @@ created in AdMob is missing from rc ads units list.`,
 func newAdsRewardsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "rewards",
-		Short: "List and show ad rewards",
+		Short: "Manage ad rewards",
 		Long: `An ad reward gives a customer an entitlement for a while, or an amount of
 in-app currency, after they watch a rewarded ad.`,
 	}
-	cmd.AddCommand(newAdsRewardsListCmd(), newAdsRewardsShowCmd())
+	cmd.AddCommand(newAdsRewardsListCmd(), newAdsRewardsShowCmd(), newAdsRewardsCreateCmd(), newAdsRewardsUpdateCmd(), newAdsRewardsDeleteCmd())
 	return cmd
 }
 
@@ -199,22 +199,104 @@ func listAdRewards(ctx context.Context, client *api.Client, projectID string) ([
 	return rewards, nil
 }
 
-func getAdReward(ctx context.Context, client *api.Client, projectID, id string) (adReward, error) {
+// isEntitlementAdReward tells the two reward kinds apart by ID prefix.
+func isEntitlementAdReward(id string) (bool, error) {
 	switch {
 	case strings.HasPrefix(id, "adrwent"):
+		return true, nil
+	case strings.HasPrefix(id, "adrwvc"):
+		return false, nil
+	}
+	return false, usageError{fmt.Errorf("%q is not an ad reward ID; ad reward IDs start with adrwent or adrwvc", id)}
+}
+
+func getAdReward(ctx context.Context, client *api.Client, projectID, id string) (adReward, error) {
+	isEntitlement, err := isEntitlementAdReward(id)
+	if err != nil {
+		return adReward{}, err
+	}
+	if isEntitlement {
 		r, err := client.Ads.EntitlementReward(ctx, projectID, id)
 		if err != nil {
 			return adReward{}, err
 		}
 		return entitlementAdReward(*r), nil
-	case strings.HasPrefix(id, "adrwvc"):
-		r, err := client.Ads.CurrencyReward(ctx, projectID, id)
-		if err != nil {
-			return adReward{}, err
-		}
-		return currencyAdReward(*r), nil
 	}
-	return adReward{}, usageError{fmt.Errorf("%q is not an ad reward ID; ad reward IDs start with adrwent or adrwvc", id)}
+	r, err := client.Ads.CurrencyReward(ctx, projectID, id)
+	if err != nil {
+		return adReward{}, err
+	}
+	return currencyAdReward(*r), nil
+}
+
+func adRewardPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
+	rewards, err := listAdRewards(ctx, client, projectID)
+	if err != nil {
+		return nil, err
+	}
+	items := make([]PickerItem, 0, len(rewards))
+	for _, r := range rewards {
+		items = append(items, PickerItem{ID: r.ID, Label: r.Reward + " · " + r.AdUnitID})
+	}
+	return items, nil
+}
+
+func rewardedAdUnitPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
+	opts := api.AdUnitListOptions{ListOptions: pickerListOptions, Format: []string{"rewarded", "rewarded_interstitial"}}
+	page, err := pickerPage(client.Ads.Units(ctx, projectID, opts))
+	if err != nil {
+		return nil, err
+	}
+	items := make([]PickerItem, len(page.Items))
+	for i, u := range page.Items {
+		items[i] = PickerItem{ID: u.ID, Label: fmt.Sprintf("%s  (%s)", u.DisplayName, u.ID)}
+	}
+	return items, nil
+}
+
+// The reward pickers leave out archived entitlements and currencies, like the
+// dashboard does.
+func activeEntitlementPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
+	page, err := pickerPage(client.Entitlements.List(ctx, projectID, pickerListOptions))
+	if err != nil {
+		return nil, err
+	}
+	var items []PickerItem
+	for _, e := range page.Items {
+		if e.State == api.EntitlementStateActive {
+			items = append(items, entitlementPickerItem(e))
+		}
+	}
+	return items, nil
+}
+
+func activeCurrencyPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
+	page, err := pickerPage(client.Currencies.List(ctx, projectID, pickerListOptions))
+	if err != nil {
+		return nil, err
+	}
+	var items []PickerItem
+	for _, c := range page.Items {
+		if c.State == api.VirtualCurrencyStateActive {
+			items = append(items, PickerItem{ID: c.Code, Label: fmt.Sprintf("%s  (%s)", c.Name, c.Code)})
+		}
+	}
+	return items, nil
+}
+
+func adRewardCard(r adReward) output.Card {
+	return output.Card{
+		Title: "Ad reward " + r.ID,
+		Raw:   r.Raw,
+		Sections: []output.CardSection{{Lines: []output.CardLine{
+			{Key: "Type", Value: r.Type},
+			{Key: "Reward", Value: r.Reward},
+			{Key: "Ad unit", Value: r.AdUnitID},
+			{Key: "Mediator", Value: r.Mediator},
+			{Key: "Created", Value: formatMillis(r.CreatedAt)},
+			{Key: "Updated", Value: formatMillis(r.UpdatedAt)},
+		}}},
+	}
 }
 
 func newAdsRewardsListCmd() *cobra.Command {
@@ -276,15 +358,7 @@ func newAdsRewardsShowCmd() *cobra.Command {
 				return err
 			}
 			id, err := requireID(rt, argAt(args, 0), "ad reward", func() ([]PickerItem, error) {
-				rewards, err := listAdRewards(cmd.Context(), client, projectID)
-				if err != nil {
-					return nil, err
-				}
-				items := make([]PickerItem, 0, len(rewards))
-				for _, r := range rewards {
-					items = append(items, PickerItem{ID: r.ID, Label: r.Reward + " · " + r.AdUnitID})
-				}
-				return items, nil
+				return adRewardPickerItems(cmd.Context(), client, projectID)
 			})
 			if err != nil {
 				return err
@@ -293,18 +367,250 @@ func newAdsRewardsShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return rt.Out.RenderCard(output.Card{
-				Title: "Ad reward " + r.ID,
-				Raw:   r.Raw,
-				Sections: []output.CardSection{{Lines: []output.CardLine{
-					{Key: "Type", Value: r.Type},
-					{Key: "Reward", Value: r.Reward},
-					{Key: "Ad unit", Value: r.AdUnitID},
-					{Key: "Mediator", Value: r.Mediator},
-					{Key: "Created", Value: formatMillis(r.CreatedAt)},
-					{Key: "Updated", Value: formatMillis(r.UpdatedAt)},
-				}}},
+			return rt.Out.RenderCard(adRewardCard(r))
+		},
+	}
+}
+
+func newAdsRewardsCreateCmd() *cobra.Command {
+	var adUnit, entitlement, currency string
+	var duration time.Duration
+	var amount int
+	cmd := &cobra.Command{
+		Use:   "create",
+		Short: "Create an ad reward",
+		Long: `Creates an ad reward for a rewarded ad unit. Pass --entitlement and
+--duration to give an entitlement for a while, or --currency and --amount to
+give in-app currency. Customers get it the next time they watch the ad.
+
+In a terminal, a missing ad unit, entitlement or currency opens a picker.`,
+		Example: `  rc ads rewards create --ad-unit ca-app-pub-123/456 --entitlement premium --duration 1h
+  rc ads rewards create --ad-unit ca-app-pub-123/456 --currency GEMS --amount 10`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			flags := cmd.Flags()
+			isEntitlement := flags.Changed("entitlement") || flags.Changed("duration")
+			isCurrency := flags.Changed("currency") || flags.Changed("amount")
+			switch {
+			case isEntitlement == isCurrency:
+				return usageError{errors.New("pass --entitlement and --duration for an entitlement reward, or --currency and --amount for an in-app currency reward")}
+			case isEntitlement && !flags.Changed("duration"):
+				return usageError{errors.New("--duration is required for an entitlement reward, e.g. --duration 1h")}
+			case isCurrency && !flags.Changed("amount"):
+				return usageError{errors.New("--amount is required for an in-app currency reward")}
+			}
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			ctx := cmd.Context()
+			adUnit, err = requireID(rt, adUnit, "ad unit", func() ([]PickerItem, error) {
+				return rewardedAdUnitPickerItems(ctx, client, projectID)
 			})
+			if err != nil {
+				return err
+			}
+			var reward adReward
+			if isEntitlement {
+				entitlement, err = requireID(rt, entitlement, "entitlement", func() ([]PickerItem, error) {
+					return activeEntitlementPickerItems(ctx, client, projectID)
+				})
+				if err != nil {
+					return err
+				}
+				r, err := client.Ads.CreateEntitlementReward(ctx, projectID, api.CreateEntitlementAdRewardRequest{
+					AdUnitID:        adUnit,
+					EntitlementID:   entitlement,
+					DurationSeconds: int(duration / time.Second),
+					Mediator:        api.CreateEntitlementAdRewardRequestMediatorAdmob,
+				})
+				if err != nil {
+					return err
+				}
+				reward = entitlementAdReward(*r)
+			} else {
+				currency, err = requireID(rt, currency, "in-app currency", func() ([]PickerItem, error) {
+					return activeCurrencyPickerItems(ctx, client, projectID)
+				})
+				if err != nil {
+					return err
+				}
+				r, err := client.Ads.CreateCurrencyReward(ctx, projectID, api.CreateVirtualCurrencyAdRewardRequest{
+					AdUnitID:            adUnit,
+					VirtualCurrencyCode: currency,
+					Amount:              amount,
+					Mediator:            api.CreateVirtualCurrencyAdRewardRequestMediatorAdmob,
+				})
+				if err != nil {
+					return err
+				}
+				reward = currencyAdReward(*r)
+			}
+			rt.Out.Success("Created ad reward " + reward.ID)
+			return rt.Out.RenderCard(adRewardCard(reward))
+		},
+	}
+	cmd.Flags().StringVar(&adUnit, "ad-unit", "", "ID of a rewarded ad unit (see rc ads units list)")
+	cmd.Flags().StringVar(&entitlement, "entitlement", "", "entitlement ID or lookup key to give")
+	cmd.Flags().DurationVar(&duration, "duration", 0, "how long the entitlement lasts, at least 30m (e.g. 1h, 24h)")
+	cmd.Flags().StringVar(&currency, "currency", "", "code of the in-app currency to give")
+	cmd.Flags().IntVar(&amount, "amount", 0, "amount of in-app currency to give per ad")
+	return cmd
+}
+
+func newAdsRewardsUpdateCmd() *cobra.Command {
+	var entitlement, currency string
+	var duration time.Duration
+	var amount int
+	cmd := &cobra.Command{
+		Use:         "update [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Update an ad reward",
+		Long: `Changes what an ad reward gives. Only the flags you pass change. Entitlement
+rewards take --entitlement and --duration; in-app currency rewards take
+--currency and --amount. The ad unit can't change: delete the reward and
+create a new one.
+
+Customers get the new reward the next time they watch the ad.
+
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
+		Example: `  rc ads rewards update adrwent3f9a1c2e7b4d8f60 --duration 2h --yes
+  rc ads rewards update adrwvc3f9a1c2e7b4d8f60 --amount 20 --yes`,
+		Args: cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			flags := cmd.Flags()
+			if !flags.Changed("entitlement") && !flags.Changed("duration") && !flags.Changed("currency") && !flags.Changed("amount") {
+				return usageError{errors.New("nothing to update: pass --entitlement, --duration, --currency or --amount")}
+			}
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			ctx := cmd.Context()
+			id, err := requireID(rt, argAt(args, 0), "ad reward", func() ([]PickerItem, error) {
+				return adRewardPickerItems(ctx, client, projectID)
+			})
+			if err != nil {
+				return err
+			}
+			isEntitlement, err := isEntitlementAdReward(id)
+			if err != nil {
+				return err
+			}
+			if isEntitlement && (flags.Changed("currency") || flags.Changed("amount")) {
+				return usageError{errors.New("an entitlement reward takes --entitlement and --duration")}
+			}
+			if !isEntitlement && (flags.Changed("entitlement") || flags.Changed("duration")) {
+				return usageError{errors.New("an in-app currency reward takes --currency and --amount")}
+			}
+			// Confirm before reading the reward, so an edit made while the
+			// prompt is open isn't overwritten with the old values.
+			if err := confirmOrAbort(rt, fmt.Sprintf("Update ad reward %q?", id)); err != nil {
+				return err
+			}
+			var reward adReward
+			if isEntitlement {
+				current, err := client.Ads.EntitlementReward(ctx, projectID, id)
+				if err != nil {
+					return err
+				}
+				body := api.UpdateEntitlementAdRewardRequest{EntitlementID: current.EntitlementID, DurationSeconds: current.DurationSeconds}
+				if flags.Changed("entitlement") {
+					body.EntitlementID = entitlement
+				}
+				if flags.Changed("duration") {
+					body.DurationSeconds = int(duration / time.Second)
+				}
+				r, err := client.Ads.UpdateEntitlementReward(ctx, projectID, id, body)
+				if err != nil {
+					return err
+				}
+				reward = entitlementAdReward(*r)
+			} else {
+				current, err := client.Ads.CurrencyReward(ctx, projectID, id)
+				if err != nil {
+					return err
+				}
+				body := api.UpdateVirtualCurrencyAdRewardRequest{VirtualCurrencyCode: current.VirtualCurrencyCode, Amount: current.Amount}
+				if flags.Changed("currency") {
+					body.VirtualCurrencyCode = currency
+				}
+				if flags.Changed("amount") {
+					body.Amount = amount
+				}
+				r, err := client.Ads.UpdateCurrencyReward(ctx, projectID, id, body)
+				if err != nil {
+					return err
+				}
+				reward = currencyAdReward(*r)
+			}
+			rt.Out.Success("Updated ad reward " + reward.ID)
+			return rt.Out.RenderCard(adRewardCard(reward))
+		},
+	}
+	cmd.Flags().StringVar(&entitlement, "entitlement", "", "new entitlement ID or lookup key")
+	cmd.Flags().DurationVar(&duration, "duration", 0, "new entitlement duration, at least 30m (e.g. 1h, 24h)")
+	cmd.Flags().StringVar(&currency, "currency", "", "new in-app currency code")
+	cmd.Flags().IntVar(&amount, "amount", 0, "new amount of in-app currency per ad")
+	return cmd
+}
+
+func newAdsRewardsDeleteCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:         "delete [id]",
+		Annotations: requiresConfirmation(),
+		Short:       "Delete an ad reward",
+		Long: `Deletes an ad reward. Customers stop getting it when they watch the ad.
+
+Reversibility: irreversible. Create the reward again with rc ads rewards create.
+
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
+		Example: `  rc ads rewards delete adrwent3f9a1c2e7b4d8f60 --yes`,
+		Args:    cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			ctx := cmd.Context()
+			id, err := requireID(rt, argAt(args, 0), "ad reward", func() ([]PickerItem, error) {
+				return adRewardPickerItems(ctx, client, projectID)
+			})
+			if err != nil {
+				return err
+			}
+			isEntitlement, err := isEntitlementAdReward(id)
+			if err != nil {
+				return err
+			}
+			if err := confirmOrAbort(rt, fmt.Sprintf("Delete ad reward %q?", id)); err != nil {
+				return err
+			}
+			if isEntitlement {
+				err = client.Ads.DeleteEntitlementReward(ctx, projectID, id)
+			} else {
+				err = client.Ads.DeleteCurrencyReward(ctx, projectID, id)
+			}
+			if err != nil {
+				return err
+			}
+			rt.Out.Success("Deleted " + id)
+			return rt.Out.Render(map[string]any{"ok": true, "id": id})
 		},
 	}
 }
