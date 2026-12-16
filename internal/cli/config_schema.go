@@ -197,20 +197,26 @@ var experimentPrimaryMetrics = []string{
 }
 
 func experimentConfigFields(create bool) map[string]any {
+	fallback := func(variant string) map[string]any {
+		return map[string]any{"type": []string{"string", "null"}, "description": variant + " fallback Offering ID, for placements not in placement_offerings. Null means no fallback Offering."}
+	}
+	placementOffering := func(variant string) map[string]any {
+		return map[string]any{"type": []string{"string", "null"}, "description": variant + " Offering ID for this placement. Null or missing means that this variant shows no paywall on this placement."}
+	}
 	placements := map[string]any{
 		"type": "object", "description": "Fallback Offerings and per-placement overrides",
 		"properties": map[string]any{
-			"fallback_offering_a_id": configField("string", "Control Offering ID"),
-			"fallback_offering_b_id": configField("string", "Treatment Offering ID"),
-			"fallback_offering_c_id": configField("string", "Variant C Offering ID"),
-			"fallback_offering_d_id": configField("string", "Variant D Offering ID"),
+			"fallback_offering_a_id": fallback("Control"),
+			"fallback_offering_b_id": fallback("Treatment"),
+			"fallback_offering_c_id": fallback("Variant C"),
+			"fallback_offering_d_id": fallback("Variant D"),
 			"placement_offerings": map[string]any{
 				"type": "array", "items": map[string]any{"type": "object", "required": []string{"placement_identifier"}, "properties": map[string]any{
 					"placement_identifier": configField("string", "Placement identifier, such as onboarding"),
-					"offering_a_id":        configField("string", "Control Offering ID for this placement"),
-					"offering_b_id":        configField("string", "Treatment Offering ID for this placement"),
-					"offering_c_id":        configField("string", "Variant C Offering ID for this placement"),
-					"offering_d_id":        configField("string", "Variant D Offering ID for this placement"),
+					"offering_a_id":        placementOffering("Control"),
+					"offering_b_id":        placementOffering("Treatment"),
+					"offering_c_id":        placementOffering("Variant C"),
+					"offering_d_id":        placementOffering("Variant D"),
 				}},
 			},
 		},

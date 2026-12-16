@@ -296,6 +296,21 @@ func TestExperimentPlacementSchemaRequiresOverridesForFallbacks(t *testing.T) {
 	}
 }
 
+func TestExperimentPlacementSchemaDocumentsNullableOfferings(t *testing.T) {
+	for _, create := range []bool{true, false} {
+		placementFields := experimentConfigFields(create)["properties"].(map[string]any)["placements"].(map[string]any)["properties"].(map[string]any)
+		itemFields := placementFields["placement_offerings"].(map[string]any)["items"].(map[string]any)["properties"].(map[string]any)
+		for _, key := range []string{"a", "b", "c", "d"} {
+			for name, value := range map[string]any{"fallback_offering_" + key + "_id": placementFields["fallback_offering_"+key+"_id"], "placement offering_" + key + "_id": itemFields["offering_"+key+"_id"]} {
+				types, ok := value.(map[string]any)["type"].([]string)
+				if !ok || !contains(types, "null") {
+					t.Errorf("%s does not expose null: %v", name, value)
+				}
+			}
+		}
+	}
+}
+
 func TestTargetingSchemaDocumentsNullableFields(t *testing.T) {
 	fields := targetingConfigFields(false)["properties"].(map[string]any)
 	schedule := fields["schedule"].(map[string]any)["properties"].(map[string]any)

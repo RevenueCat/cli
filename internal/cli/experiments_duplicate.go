@@ -168,11 +168,14 @@ func withConsecutiveVariantKeys(source *api.Experiment) ([]api.ExperimentVariant
 	return variants, nil
 }
 
+// duplicatePlacementsConfig sends a value for every variant in every field,
+// with null for no offering, because the API can refuse a missing field later.
 func duplicatePlacementsConfig(variants []api.ExperimentVariant) map[string]any {
 	placements := map[string]any{}
-	rows := []map[string]string{}
-	rowByPlacement := map[string]map[string]string{}
+	rows := []map[string]any{}
+	rowByPlacement := map[string]map[string]any{}
 	for _, variant := range variants {
+		placements["fallback_offering_"+variant.Key+"_id"] = nil
 		if variant.Placements == nil {
 			continue
 		}
@@ -182,7 +185,10 @@ func duplicatePlacementsConfig(variants []api.ExperimentVariant) map[string]any 
 		for _, item := range variant.Placements.PlacementOfferings {
 			row, seen := rowByPlacement[item.PlacementIdentifier]
 			if !seen {
-				row = map[string]string{"placement_identifier": item.PlacementIdentifier}
+				row = map[string]any{"placement_identifier": item.PlacementIdentifier}
+				for _, other := range variants {
+					row["offering_"+other.Key+"_id"] = nil
+				}
 				rowByPlacement[item.PlacementIdentifier] = row
 				rows = append(rows, row)
 			}
@@ -191,8 +197,6 @@ func duplicatePlacementsConfig(variants []api.ExperimentVariant) map[string]any 
 			}
 		}
 	}
-	if len(rows) > 0 {
-		placements["placement_offerings"] = rows
-	}
+	placements["placement_offerings"] = rows
 	return placements
 }
