@@ -239,7 +239,10 @@ func experimentConfigFields(create bool) map[string]any {
 		"daily_enrolled_customers_is_override":   configField("boolean", "Daily enrolled count was manually overridden"),
 	}}
 	secondaryNames := append(append([]string{}, experimentPrimaryMetrics...), "exposed_customers")
-	offeringD := configField("string", label("d")+" Offering ID (optional). Requires offering_c_id.")
+	variantDRule := "Requires offering_c_id."
+	if !create {
+		variantDRule = "Requires offering_c_id or a saved variant c."
+	}
 	audience := map[string]any{
 		"type":        []string{"string", "null"},
 		"description": "Audience ID to target. Omit or set null to target all eligible customers. targeting_conditions is no longer supported; create an audience and use its ID instead.",
@@ -250,7 +253,7 @@ func experimentConfigFields(create bool) map[string]any {
 		"offering_a_id":                configField("string", label("a")+" Offering ID"),
 		"offering_b_id":                configField("string", label("b")+" Offering ID"),
 		"offering_c_id":                configField("string", label("c")+" Offering ID (optional)"),
-		"offering_d_id":                offeringD,
+		"offering_d_id":                configField("string", label("d")+" Offering ID (optional). "+variantDRule),
 		"audience_id":                  audience,
 		"placements":                   placements,
 		"notes":                        configField("string", "Experiment notes"),
@@ -263,7 +266,6 @@ func experimentConfigFields(create bool) map[string]any {
 	if create {
 		return map[string]any{"type": "object", "properties": fields, "required": []string{"display_name", "enrollment_percentage", "offering_a_id", "offering_b_id", "primary_metric"}}
 	}
-	offeringD["description"] = label("d") + " Offering ID (optional). Requires offering_c_id or a saved variant c."
 	audience["description"] = "Omit to keep current targeting. Set null to clear the audience and any legacy conditions so the experiment targets all eligible customers. A string selects an audience. Targeting can change only on drafts; targeting_conditions is no longer supported."
 	audience["examples"] = []any{"aud_123", nil}
 	return map[string]any{"type": "object", "properties": fields, "description": "Partial update. Running experiments accept only enrollment_percentage; paused experiments cannot be edited."}

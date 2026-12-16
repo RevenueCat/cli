@@ -311,6 +311,13 @@ func assertDescriptionStartsWith(t *testing.T, name string, field any, prefix st
 	}
 }
 
+func assertDescriptionEndsWith(t *testing.T, name string, field any, suffix string) {
+	t.Helper()
+	if description := field.(map[string]any)["description"].(string); !strings.HasSuffix(description, suffix) {
+		t.Errorf("%s description %q does not end with %q", name, description, suffix)
+	}
+}
+
 // Create and update share the placements schema.
 func TestExperimentOfferingSchemaFieldsUseOutputLabelsAndAllowNullPlacements(t *testing.T) {
 	fields := experimentConfigFields(true)["properties"].(map[string]any)
@@ -327,17 +334,17 @@ func TestExperimentOfferingSchemaFieldsUseOutputLabelsAndAllowNullPlacements(t *
 }
 
 func TestExperimentSchemaDescribesVariantRules(t *testing.T) {
-	for create, variantDRule := range map[bool]string{true: "Requires offering_c_id.", false: "Requires offering_c_id or a saved variant c."} {
+	for _, create := range []bool{true, false} {
 		fields := experimentConfigFields(create)["properties"].(map[string]any)
 		placementFields := fields["placements"].(map[string]any)["properties"].(map[string]any)
 		for _, key := range []string{"a", "b", "c", "d"} {
-			if description := placementFields["fallback_offering_"+key+"_id"].(map[string]any)["description"].(string); !strings.HasSuffix(description, "the same Offering as offering_"+key+"_id.") {
-				t.Errorf("create=%v: fallback_offering_%s_id description %q does not name offering_%s_id", create, key, description, key)
-			}
+			assertDescriptionEndsWith(t, "fallback_offering_"+key+"_id", placementFields["fallback_offering_"+key+"_id"], "the same Offering as offering_"+key+"_id.")
 		}
-		if description := fields["offering_d_id"].(map[string]any)["description"].(string); !strings.HasSuffix(description, variantDRule) {
-			t.Errorf("create=%v: offering_d_id description %q does not end with %q", create, description, variantDRule)
+		variantDRule := "Requires offering_c_id."
+		if !create {
+			variantDRule = "Requires offering_c_id or a saved variant c."
 		}
+		assertDescriptionEndsWith(t, "offering_d_id", fields["offering_d_id"], variantDRule)
 	}
 }
 
