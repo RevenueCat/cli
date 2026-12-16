@@ -15785,7 +15785,8 @@ components:
           maxLength: 255
           example: ofrnge1a2b3c4d6
         offering_c_id:
-          description: ID of the treatment C offering
+          description: ID of the treatment C offering. Required when `offering_d_id`
+            is set.
           type:
           - string
           - 'null'
@@ -15793,7 +15794,7 @@ components:
           maxLength: 255
           example: ofrnge1a2b3c4d7
         offering_d_id:
-          description: ID of the treatment D offering
+          description: ID of the treatment D offering. Requires `offering_c_id`.
           type:
           - string
           - 'null'
@@ -19916,31 +19917,41 @@ components:
       description: Placement configuration for the experiment
       properties:
         fallback_offering_a_id:
-          description: ID of the fallback control offering for placements
+          description: ID of the fallback offering of the control (variant A), for
+            the placements that are not in `placement_offerings`. It must be null
+            (no fallback offering) or the same offering as `offering_a_id`.
           type:
           - string
           - 'null'
           example: ofrnge1a2b3c4d5
         fallback_offering_b_id:
-          description: ID of the fallback treatment offering for placements
+          description: ID of the fallback offering of the treatment (variant B), for
+            the placements that are not in `placement_offerings`. It must be null
+            (no fallback offering) or the same offering as `offering_b_id`.
           type:
           - string
           - 'null'
           example: ofrnge1a2b3c4d6
         fallback_offering_c_id:
-          description: ID of the fallback treatment C offering for placements
+          description: ID of the fallback offering of variant C, for the placements
+            that are not in `placement_offerings`. It must be null (no fallback offering)
+            or the same offering as `offering_c_id`.
           type:
           - string
           - 'null'
           example: ofrnge1a2b3c4d7
         fallback_offering_d_id:
-          description: ID of the fallback treatment D offering for placements
+          description: ID of the fallback offering of variant D, for the placements
+            that are not in `placement_offerings`. It must be null (no fallback offering)
+            or the same offering as `offering_d_id`.
           type:
           - string
           - 'null'
           example: ofrnge1a2b3c4d8
         placement_offerings:
-          description: Per-placement offering overrides
+          description: The offering of each variant on each placement, one entry per
+            placement. With an empty list the API saves no placements, and it also
+            ignores the `fallback_offering_X_id` fields of this object.
           type: array
           items:
             $ref: '#/components/schemas/ExperimentPlacementInputPlacementOfferingsItem'
@@ -32981,7 +32992,9 @@ components:
         offering_c_id:
           description: 'ID of the treatment C offering. Only for draft experiments:
             the variants of a started experiment cannot change, so leave this field
-            out when you update one.'
+            out when you update one. Required when you set `offering_d_id` and the
+            draft has no variant C. A saved variant C counts, also one whose offering
+            was deleted.'
           type:
           - string
           - 'null'
@@ -32991,7 +33004,8 @@ components:
         offering_d_id:
           description: 'ID of the treatment D offering. Only for draft experiments:
             the variants of a started experiment cannot change, so leave this field
-            out when you update one.'
+            out when you update one. Needs a variant C: set `offering_c_id`, or keep
+            the saved variant C (also one whose offering was deleted).'
           type:
           - string
           - 'null'
@@ -43335,25 +43349,29 @@ components:
           type: string
           example: onboarding
         offering_a_id:
-          description: ID of the control offering for this placement
+          description: ID of the control offering for this placement. If it is null
+            or missing, variant A shows no paywall on this placement.
           type:
           - string
           - 'null'
           example: ofrnge1a2b3c4d5
         offering_b_id:
-          description: ID of the treatment offering for this placement
+          description: ID of the treatment offering for this placement. If it is null
+            or missing, variant B shows no paywall on this placement.
           type:
           - string
           - 'null'
           example: ofrnge1a2b3c4d6
         offering_c_id:
-          description: ID of the treatment C offering for this placement
+          description: ID of the treatment C offering for this placement. If it is
+            null or missing, variant C shows no paywall on this placement.
           type:
           - string
           - 'null'
           example: ofrnge1a2b3c4d7
         offering_d_id:
-          description: ID of the treatment D offering for this placement
+          description: ID of the treatment D offering for this placement. If it is
+            null or missing, variant D shows no paywall on this placement.
           type:
           - string
           - 'null'
