@@ -19477,11 +19477,23 @@ components:
           items:
             $ref: '#/components/schemas/TargetingCondition'
         audience_id:
-          description: ID of the Audience used for targeting, if set
+          description: 'ID of the Audience used for targeting, if set. When `audience_rules`
+            is present, the experiment uses custom rules and not a saved Audience:
+            this ID then belongs to these rules only, `GET /v2/projects/{project_id}/audiences/{audience_id}`
+            does not find it, and other experiments cannot use it. `null` after the
+            start when the saved Audience named in `pinned_audience.name` was deleted:
+            `pinned_audience` keeps its name and rules.'
           type:
           - string
           - 'null'
           example: audcf1a2b3c4d5
+        audience_rules:
+          description: 'The custom Audience rules of the experiment. Only present
+            when the experiment targets customers with custom rules. After the start,
+            they are the same as `pinned_audience.rules`. Omitted when the experiment
+            uses a saved Audience: after the start, `pinned_audience.rules` has the
+            rules of that Audience.'
+          $ref: '#/components/schemas/AudienceRules'
         pinned_audience:
           description: The frozen Audience rules of the experiment, or of the selected
             iteration when it has iterations (see `iteration`). `null` when no Audience
