@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -219,8 +220,12 @@ func audienceRulesSummary(rules api.AudienceRules) string {
 }
 
 // audienceRuleLines puts each OR'd group on its own line under a Rules key, so
-// long rules stay readable in cards and reviews.
-func audienceRuleLines(rules api.AudienceRules) []output.CardLine {
+// long rules stay readable in cards and reviews. Unreadable rules give no lines.
+func audienceRuleLines(raw json.RawMessage) []output.CardLine {
+	rules, ok := api.ParseAudienceRules(raw)
+	if !ok {
+		return nil
+	}
 	groups := audienceGroupSummaries(rules)
 	if len(groups) == 0 {
 		return []output.CardLine{{Key: "Rules", Value: "everyone"}}

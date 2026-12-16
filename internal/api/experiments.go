@@ -96,11 +96,6 @@ type ExperimentPinnedAudience struct {
 	Rules    json.RawMessage `json:"rules"`
 }
 
-// ParsedRules reads the pinned rules with ParseAudienceRules.
-func (a *ExperimentPinnedAudience) ParsedRules() (AudienceRules, bool) {
-	return ParseAudienceRules(a.Rules)
-}
-
 // ParseAudienceRules returns the rules when the API sent a groups list and each
 // group has a conditions list. Empty lists mean everyone. A missing or
 // unreadable list returns false.
