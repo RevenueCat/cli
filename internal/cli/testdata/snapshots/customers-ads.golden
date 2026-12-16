@@ -1,0 +1,17 @@
+$ rc customers ads cus_snap --no-input --project-id proj_snap --api-key sk_snap
+▍ cus_snap
+
+Ad stats (production)
+  Impressions:       28
+  Clicks:            12
+  Revenue (USD):     0.797735
+  RPM (USD):         28.49
+  Fill rate:         96.6%
+  CTR:               42.9%
+  First impression:  2026-07-16
+  Last impression:   2026-07-25
+
+Ad reward grants (all environments)
+  GRANTED (UTC)     ENTITLEMENT  EXPIRES (UTC)     AD UNIT                               
+  2026-07-25 17:20  pro          2026-07-25 18:20  Level end reward                      
+  2026-07-16 22:45  old_pro      2026-07-16 23:15  ca-app-pub-3940256099942544/5224354917

@@ -89,6 +89,7 @@ one Customer are aliases.`,
 		newCustomerRestoreGoogleCmd(),
 		newCustomerSimulatePurchaseCmd(),
 		newCustomerBalancesCmd(),
+		newCustomerAdsCmd(),
 	)
 	return cmd
 }
@@ -601,6 +602,114 @@ payload still say virtual_currencies.`,
 	}
 	addListFlags(cmd, &opts)
 	return cmd
+}
+
+const customerAdRewardGrantsShown = 20
+
+func newCustomerAdsCmd() *cobra.Command {
+	var sandbox bool
+	cmd := &cobra.Command{
+		Use:   "ads <customer-id>",
+		Short: "Show a Customer's ad stats and ad reward grants",
+		Long: `Shows the Customer's lifetime ad stats (impressions, clicks, ad revenue) and
+the latest Entitlements they were granted for watching rewarded ads, expired
+ones included.
+
+Stats are from production ads unless you pass --sandbox. Reward grants cover
+both environments. A section that can't load says why, and --json adds a
+<section>_error field for it.`,
+		Example: `  rc customers ads cus_abc
+  rc customers ads cus_abc --sandbox --json | jq '.data.ad_stats'`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			ctx := cmd.Context()
+			id := args[0]
+			stats, statsErr := client.Customers.AdStats(ctx, projectID, id, sandbox)
+			if statsErr != nil && failsEverySection(statsErr) {
+				return statsErr
+			}
+			grants, grantsErr := client.Customers.AdRewardGrants(ctx, projectID, id, customerAdRewardGrantsShown)
+			if statsErr != nil && grantsErr != nil {
+				return statsErr
+			}
+
+			raw := map[string]any{"ad_stats": stats, "reward_grants": grants}
+			if statsErr != nil {
+				raw["ad_stats_error"] = statsErr.Error()
+			}
+			if grantsErr != nil {
+				raw["reward_grants_error"] = grantsErr.Error()
+			}
+			env := "production"
+			if sandbox {
+				env = "sandbox"
+			}
+			return rt.Out.RenderCard(output.Card{
+				Title:    id,
+				Raw:      raw,
+				Sections: []output.CardSection{customerAdStatsSection(stats, statsErr, env), customerAdRewardGrantsSection(grants, grantsErr)},
+			})
+		},
+	}
+	cmd.Flags().BoolVar(&sandbox, "sandbox", false, "show stats from sandbox ads instead of production")
+	return cmd
+}
+
+func customerAdStatsSection(s *api.CustomerAdStats, err error, env string) output.CardSection {
+	section := output.CardSection{Heading: "Ad stats (" + env + ")"}
+	if err != nil {
+		section.Empty = couldNotLoad(err)
+		return section
+	}
+	ratio := func(v *float64, format string) string {
+		if v == nil {
+			return "—"
+		}
+		return fmt.Sprintf(format, *v)
+	}
+	section.Lines = []output.CardLine{
+		{Key: "Impressions", Value: strconv.FormatInt(s.ImpressionsCount, 10)},
+		{Key: "Clicks", Value: strconv.FormatInt(s.ClicksCount, 10)},
+		{Key: "Revenue (USD)", Value: strconv.FormatFloat(s.RevenueInUsd, 'f', -1, 64)},
+		{Key: "RPM (USD)", Value: ratio(s.RpmInUsd, "%.2f")},
+		{Key: "Fill rate", Value: ratio(s.FillRate, "%.1f%%")},
+		{Key: "CTR", Value: ratio(s.Ctr, "%.1f%%")},
+		{Key: "First impression", Value: nonEmpty(formatMillisPtr(s.FirstImpressionAt), "—")},
+		{Key: "Last impression", Value: nonEmpty(formatMillisPtr(s.LastImpressionAt), "—")},
+	}
+	return section
+}
+
+func customerAdRewardGrantsSection(page *api.Page[api.CustomerAdRewardGrant], err error) output.CardSection {
+	section := output.CardSection{Heading: "Ad reward grants (all environments)", Empty: "no ad reward grants"}
+	if err != nil {
+		section.Empty = couldNotLoad(err)
+		return section
+	}
+	if len(page.Items) == 0 {
+		return section
+	}
+	utc := func(ms int64) string { return time.UnixMilli(ms).UTC().Format("2006-01-02 15:04") }
+	tab := &output.CardTable{Columns: []string{"GRANTED (UTC)", "ENTITLEMENT", "EXPIRES (UTC)", "AD UNIT"}}
+	for _, g := range page.Items {
+		tab.Rows = append(tab.Rows, []string{
+			utc(g.GrantedAt),
+			g.EntitlementLookupKey,
+			utc(g.ExpiresAt),
+			nonEmpty(derefStr(g.AdUnitDisplayName), g.AdUnitID),
+		})
+	}
+	section.Table = tab
+	return section
 }
 
 func requireProject(rt *Runtime) (string, error) {
