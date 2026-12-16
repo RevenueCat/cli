@@ -145,7 +145,7 @@ func TestDiscountCodesRejectInvalidInput(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) { t.Error("unexpected write") }))
 	defer server.Close()
 	for _, args := range [][]string{
-		{"create", "d", "--code", "DUP", "--code", "DUP"},
+		{"create", "d", "--code", "DUP", "--code", "dup"},
 		{"create", "d", "--config", discountFile(t, `{"codes":[]}`)},
 		{"create", "d", "--code", "CODE", "--config", discountFile(t, `{"codes":["A"]}`)},
 		{"create", "d", "--code", strings.Repeat("A", 256)},

@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"regexp"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -19,10 +20,11 @@ func validateDiscountCodes(codes []string) error {
 		if !pattern.MatchString(c) {
 			return fmt.Errorf("code %d must contain 1 to 255 letters, digits or underscores (ASCII)", i+1)
 		}
-		if seen[c] {
+		key := strings.ToUpper(c)
+		if seen[key] {
 			return fmt.Errorf("code %d duplicates an earlier code", i+1)
 		}
-		seen[c] = true
+		seen[key] = true
 	}
 	return nil
 }
