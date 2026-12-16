@@ -336,8 +336,9 @@ paths:
     post:
       summary: Create an entitlement ad reward
       description: 'Creates the temporary entitlement access customers get for watching
-        a rewarded ad unit. The reward applies to customers immediately. This endpoint
-        requires the following permission(s): <code>project_configuration:apps:read_write</code>.
+        a rewarded ad unit. The reward applies to customers immediately. A project
+        can have at most 100 ad rewards, counting both types. This endpoint requires
+        the following permission(s): <code>project_configuration:apps:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
       operationId: create-entitlement-ad-reward
@@ -677,7 +678,8 @@ paths:
       summary: Create a virtual currency ad reward
       description: 'Creates the in-app currency (virtual currency) customers get for
         watching a rewarded ad unit. The reward applies to customers immediately.
-        This endpoint requires the following permission(s): <code>project_configuration:apps:read_write</code>.
+        A project can have at most 100 ad rewards, counting both types. This endpoint
+        requires the following permission(s): <code>project_configuration:apps:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
       operationId: create-virtual-currency-ad-reward
@@ -10587,6 +10589,11 @@ paths:
         which has a default rate limit of <strong>60 requests per minute</strong>.'
     post:
       summary: Create an in-app currency (virtual currency)
+      description: 'Creates an in-app currency (virtual currency). A project can have
+        at most 100 in-app currencies. This endpoint requires the following permission(s):
+        <code>project_configuration:virtual_currencies:read_write</code>. This endpoint
+        belongs to the <strong>Project Configuration</strong> domain, which has a
+        default rate limit of <strong>60 requests per minute</strong>.'
       operationId: create-virtual-currency
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -10620,9 +10627,6 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'This endpoint requires the following permission(s): <code>project_configuration:virtual_currencies:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/virtual_currencies/{virtual_currency_code}:
     delete:
       summary: Delete an in-app currency (virtual currency)
@@ -19866,6 +19870,7 @@ components:
       - currency
       - control_variant
       - statistics
+      - verdict
       - predicted_ltv
       - iteration
       properties:
@@ -19928,6 +19933,116 @@ components:
           items:
             $ref: '#/components/schemas/ExperimentResultsStatistic'
           example: []
+        verdict:
+          description: Which variant leads each rate metric in `statistics`, and the
+            variant to ship based on the experiment's primary metric. `null` when
+            the results have fewer than two variants.
+          anyOf:
+          - type: object
+            required:
+            - object
+            - primary_metric
+            - recommendation
+            - recommended_variant
+            - conflicting_variant
+            - metrics
+            properties:
+              object:
+                description: String representing the object's type. Objects of the
+                  same type share the same value.
+                enum:
+                - experiment_results_verdict
+                type: string
+                example: experiment_results_verdict
+              primary_metric:
+                description: API-normalized name of the experiment's primary metric.
+                type:
+                - string
+                - 'null'
+                example: initial_conversion_rate
+              recommendation:
+                description: '`winner` when a variant has more than a 90% chance to
+                  win the primary metric (the control wins when every other variant
+                  is below 10%). `frontrunner` above 60% (the control: every other
+                  variant below 40%). `conflicting_metrics` when the primary metric
+                  has a winner but another variant has the highest Realized LTV per
+                  customer. `none` when the primary metric has no chance to win or
+                  no leader.'
+                type: string
+                enum:
+                - winner
+                - frontrunner
+                - conflicting_metrics
+                - none
+                example: winner
+              recommended_variant:
+                description: Key of the variant that wins or leads the primary metric.
+                  May be the control. `null` when `recommendation` is `none`.
+                type:
+                - string
+                - 'null'
+                example: b
+              conflicting_variant:
+                description: Key of the variant with the highest Realized LTV per
+                  customer when `recommendation` is `conflicting_metrics`, otherwise
+                  `null`.
+                type:
+                - string
+                - 'null'
+                example: null
+              metrics:
+                description: One entry per rate metric in `statistics`.
+                type: array
+                items:
+                  type: object
+                  required:
+                  - object
+                  - metric_name
+                  - status
+                  - leading_variant
+                  - chance_to_win
+                  properties:
+                    object:
+                      description: String representing the object's type. Objects
+                        of the same type share the same value.
+                      enum:
+                      - experiment_results_metric_verdict
+                      type: string
+                      example: experiment_results_metric_verdict
+                    metric_name:
+                      description: API-normalized name of the rate metric (snake_case)
+                      type: string
+                      example: initial_conversion_rate
+                    status:
+                      description: '`winner` and `frontrunner` follow the thresholds
+                        described in `recommendation`. `inconclusive` when no variant
+                        reaches them. `insufficient_data` when a variant has fewer
+                        than 50 conversions.'
+                      type: string
+                      enum:
+                      - winner
+                      - frontrunner
+                      - inconclusive
+                      - insufficient_data
+                      example: winner
+                    leading_variant:
+                      description: Key of the winning or leading variant. May be the
+                        control. `null` unless `status` is `winner` or `frontrunner`.
+                      type:
+                      - string
+                      - 'null'
+                      example: b
+                    chance_to_win:
+                      description: The leading variant's chance to win, from 0 to
+                        1. For the control, one minus the best other variant's chance
+                        to win.
+                      type:
+                      - number
+                      - 'null'
+                      example: 0.96
+                  additionalProperties: false
+            additionalProperties: false
+          - type: 'null'
         predicted_ltv:
           description: 'Deprecated: predicted LTV is no longer computed for experiments,
             so this is always null.'
@@ -21285,6 +21400,7 @@ components:
       - Checkout_NoExternalUrl
       - Checkout_InvalidExternalUrl
       - Screen_NoOffering
+      - Screen_OfferingUnavailable
       - Screen_NoOfferingWebProducts
       - Screen_NoRedemptionButton
       - Screen_RedemptionButtonOnProtectedStep
@@ -26075,6 +26191,8 @@ components:
       - Footer_FillInsideFit
       - Component_FillInsideFit
       - Footer_StackHidden
+      - Carousel_NoPages
+      - Carousel_InitialPageOutOfRange
       - Icon_InvalidBaseUrl
       - Icon_NoBackgroundColor
       - Stack_BadgeText
