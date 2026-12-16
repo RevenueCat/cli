@@ -6,6 +6,8 @@ import (
 	"net/url"
 	"sort"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 type ChartsService struct{ c *Client }
@@ -118,6 +120,14 @@ func (s *ChartsService) Options(ctx context.Context, projectID, name string) (ma
 	var out map[string]any
 	err = s.c.do(ctx, http.MethodGet, path, nil, &out)
 	return out, err
+}
+
+func (s *ChartsService) ExportSubscribers(ctx context.Context, projectID, name string, params CreateChartSubscriberListExportParams) (*ChartSubscriberListExport, error) {
+	return s.c.CreateChartSubscriberListExport(ctx, projectID, CreateChartSubscriberListExportParamsChartName(name), params)
+}
+
+func (s *ChartsService) SubscriberExport(ctx context.Context, projectID, name string, id uuid.UUID) (*ChartSubscriberListExport, error) {
+	return s.c.GetChartSubscriberListExport(ctx, projectID, GetChartSubscriberListExportParamsChartName(name), id)
 }
 
 func init() {

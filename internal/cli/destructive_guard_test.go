@@ -59,6 +59,7 @@ var consentGuardCases = []struct {
 	{args: []string{"customers", "revoke", "cust_x", "entl_x"}},
 	{args: []string{"customers", "grant", "cust_x", "entl_x", "--duration", "monthly"}},
 	{args: []string{"customers", "transfer", "cust_x", "--to", "cust_y"}},
+	{args: []string{"charts", "export", "revenue"}},
 	{args: []string{"experiments", "delete", "exp_x"}, preflight: `{"id":"exp_x","status":"draft"}`},
 	{args: []string{"experiments", "start", "exp_x"}, preflight: `{"id":"exp_x","status":"draft"}`},
 	{args: []string{"experiments", "pause", "exp_x"}, preflight: `{"id":"exp_x","status":"running"}`},
@@ -109,7 +110,7 @@ func TestDestructiveCommandsRequireConsentBeforeMutation(t *testing.T) {
 					_, _ = io.WriteString(w, tc.response)
 					return
 				}
-				_, _ = io.WriteString(w, `{"id":"result","status":"running","state":"active"}`)
+				_, _ = io.WriteString(w, `{"id":"3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01","status":"running","state":"active"}`)
 			}))
 			t.Cleanup(server.Close)
 			t.Setenv("RC_BASE_URL", server.URL)
