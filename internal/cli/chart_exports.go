@@ -34,9 +34,11 @@ func newChartsExportCmd() *cobra.Command {
 	annotations[annotationSurface] = surfaceExperimental
 	cmd := &cobra.Command{
 		Use:   "export <chart-name>",
-		Short: "Export a chart's subscribers and email the link to the project owner",
+		Short: "Export a chart's subscribers and email a download link",
 		Long: `Queue a ZIP containing a CSV of customers contributing to a realtime chart.
-The project owner receives a download link by email. Confirm or pass --yes.
+With OAuth or a developer API key, the signed-in developer receives the email.
+With a project API key or service account, the project owner receives it.
+Confirm or pass --yes.
 
 Without --config the chart defaults apply. Use a JSON object with optional
 start_date, end_date (YYYY-MM-DD), resolution, filters, segment and selectors.
@@ -61,7 +63,7 @@ Check progress with 'rc charts export-status <chart-name> <export-id>'.`,
 			if err != nil {
 				return err
 			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Export subscriber data for chart %q in project %q and email the link to the project owner?", name, project)); err != nil {
+			if err := confirmOrAbort(rt, fmt.Sprintf("Export subscriber data for chart %q in project %q and email the link to the authenticated developer (project owner for project credentials)?", name, project)); err != nil {
 				return err
 			}
 			job, err := charts.ExportSubscribers(cmd.Context(), project, name, *params)

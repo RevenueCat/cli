@@ -339,7 +339,7 @@ rc metrics                                               # overview (project-wid
 rc charts list                                           # static enum, prints the chart names
 rc charts show <name> [--filter k=v --segment ...]      # interactive TUI in TTY; --json for raw data
 rc charts options <name>                                # GET /charts/{name}/options
-rc charts export <chart-name> [--config <path|->] --yes # experimental, queue a subscriber CSV and email the link to the project owner
+rc charts export <chart-name> [--config <path|->] --yes # experimental, queue a subscriber CSV and email the link to the authenticated developer or, for project credentials, the project owner
 rc charts export-status <chart-name> <export-id> [--wait <duration>] [--show-url] # experimental, poll the job and optionally reveal its private download URL
 
 # Ads (RevenueCat Ads: ad tracking and rewarded ads)
