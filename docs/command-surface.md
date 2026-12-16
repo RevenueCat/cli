@@ -146,7 +146,13 @@ rc customers balances <id>                                # per-customer In-App 
 rc customers ads <id> [--sandbox]                         # composite: lifetime ad stats + latest 20 ad reward grants + currency ad rewards in the latest 100 events (stats and currency: production unless --sandbox); a section that fails says why (<section>_error in --json)
 
 # Audiences (saved customer segments used by targeting and experiments)
+# Preview and create accept the same JSON. Preview ignores the name.
+# {"name":"Germany","rules":{"groups":[{"conditions":[{"field":"country","operator":"is","value":"DE"}]}]}}
 rc audiences list
+rc audiences filters <field>...                          # option IDs for fields such as mediaSource or customAttribute:plan
+rc audiences preview --config <path|->                   # stats and a customer sample for unsaved rules
+rc audiences create --config <path|->                    # name and rules
+rc audiences update [id] --config <path|-> [--yes]       # name or replacement rules, confirms
 rc audiences show [id] [--stats] [--sample] [--usage]     # membership rules; flags expand size/revenue, a customer sample, and what uses it
 
 # Entitlements (project catalog)

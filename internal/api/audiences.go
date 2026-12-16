@@ -31,3 +31,23 @@ func (s *AudiencesService) Get(ctx context.Context, projectID, id string, expand
 	}
 	return s.c.GetAudience(ctx, projectID, id, params)
 }
+
+func (s *AudiencesService) FilterOptions(ctx context.Context, projectID string, fields []string) (*ListAudienceFilterOptions, error) {
+	return s.c.GetAudienceFilterOptions(ctx, projectID, &GetAudienceFilterOptionsParams{Fields: fields})
+}
+
+func (s *AudiencesService) Preview(ctx context.Context, projectID string, rules AudienceRules) (*AudiencePreview, error) {
+	var body PreviewAudienceRequest
+	if err := body.FromAudiencePreviewByRules(AudiencePreviewByRules{Rules: rules}); err != nil {
+		return nil, err
+	}
+	return s.c.PreviewAudience(ctx, projectID, nil, body)
+}
+
+func (s *AudiencesService) Create(ctx context.Context, projectID string, body CreateAudienceRequest) (*Audience, error) {
+	return s.c.CreateAudience(ctx, projectID, body)
+}
+
+func (s *AudiencesService) Update(ctx context.Context, projectID, id string, body UpdateAudienceRequest) (*Audience, error) {
+	return s.c.UpdateAudience(ctx, projectID, id, body)
+}

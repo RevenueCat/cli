@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/revenuecat/cli/internal/api"
@@ -57,5 +58,21 @@ func TestAudiencesGet_NoExpandSendsNoQuery(t *testing.T) {
 	}
 	if gotQuery != "" {
 		t.Errorf("query = %q, want empty", gotQuery)
+	}
+}
+
+func TestAudienceFilterFields(t *testing.T) {
+	fields := []string{"mediaSource", "customAttribute:plan"}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" || r.URL.Path != "/projects/proj/audiences/filter_options" || !slices.Equal(r.URL.Query()["fields"], fields) {
+			t.Errorf("request = %s %s", r.Method, r.URL)
+		}
+		w.Write([]byte(`{"items":[{"field":"customAttribute:plan","options":[{"id":"pro","display_name":"Pro"}]}]}`))
+	}))
+	defer srv.Close()
+	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
+	page, err := c.Audiences.FilterOptions(t.Context(), "proj", fields)
+	if err != nil || len(page.Items) != 1 || len(page.Items[0].Options) != 1 || page.Items[0].Options[0].ID != "pro" {
+		t.Fatalf("options = %+v, err = %v", page, err)
 	}
 }
