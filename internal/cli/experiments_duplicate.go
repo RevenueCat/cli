@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -146,6 +147,9 @@ func duplicateExperimentConfig(source *api.Experiment, audienceID string) (api.E
 	}
 	if hasPlacements {
 		body.Placements, _ = json.Marshal(duplicatePlacementsConfig(variants))
+		if err := validExperimentPlacements(body.Placements); err != nil {
+			return api.ExperimentCreate{}, fmt.Errorf("experiment %s: %w", source.ID, err)
+		}
 	}
 	return body, nil
 }
@@ -168,21 +172,31 @@ func withConsecutiveVariantKeys(source *api.Experiment) ([]api.ExperimentVariant
 	return variants, nil
 }
 
+// duplicatePlacementsConfig sends null for each empty fallback and placement
+// cell of each variant. The API reads a missing cell as no offering too, but
+// it may start to refuse missing cells to catch callers that forget a variant.
 func duplicatePlacementsConfig(variants []api.ExperimentVariant) map[string]any {
 	placements := map[string]any{}
-	rows := []map[string]string{}
-	rowByPlacement := map[string]map[string]string{}
+	emptyRow := map[string]any{}
 	for _, variant := range variants {
+		emptyRow["offering_"+variant.Key+"_id"] = nil
+	}
+	rows := []map[string]any{}
+	rowByPlacement := map[string]map[string]any{}
+	for _, variant := range variants {
+		fallbackKey := "fallback_offering_" + variant.Key + "_id"
+		placements[fallbackKey] = nil
 		if variant.Placements == nil {
 			continue
 		}
 		if variant.Placements.FallbackOffering != nil {
-			placements["fallback_offering_"+variant.Key+"_id"] = variant.Placements.FallbackOffering.ID
+			placements[fallbackKey] = variant.Placements.FallbackOffering.ID
 		}
 		for _, item := range variant.Placements.PlacementOfferings {
 			row, seen := rowByPlacement[item.PlacementIdentifier]
 			if !seen {
-				row = map[string]string{"placement_identifier": item.PlacementIdentifier}
+				row = maps.Clone(emptyRow)
+				row["placement_identifier"] = item.PlacementIdentifier
 				rowByPlacement[item.PlacementIdentifier] = row
 				rows = append(rows, row)
 			}
@@ -191,8 +205,6 @@ func duplicatePlacementsConfig(variants []api.ExperimentVariant) map[string]any 
 			}
 		}
 	}
-	if len(rows) > 0 {
-		placements["placement_offerings"] = rows
-	}
+	placements["placement_offerings"] = rows
 	return placements
 }

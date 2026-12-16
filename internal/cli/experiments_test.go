@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -653,14 +654,17 @@ func TestExperimentDuplicateCopiesConfigurationIntoDraft(t *testing.T) {
 	if posted["display_name"] != "New test" || posted["offering_a_id"] != "ofrng_a" || posted["offering_b_id"] != "ofrng_b" || posted["offering_c_id"] != "ofrng_e" || posted["offering_d_id"] != nil || posted["primary_metric"] != "initial_conversion_rate" || posted["audience_id"] != "aud1" {
 		t.Fatalf("missing copied fields: %#v", posted)
 	}
-	placements := posted["placements"].(map[string]any)
-	rows := placements["placement_offerings"].([]any)
-	if placements["fallback_offering_a_id"] != "ofrng_fa" || placements["fallback_offering_b_id"] != nil || placements["fallback_offering_c_id"] != "ofrng_fe" || len(rows) != 2 {
-		t.Fatalf("placement IDs not copied: %#v", placements)
+	wantPlacements := map[string]any{
+		"fallback_offering_a_id": "ofrng_fa",
+		"fallback_offering_b_id": nil,
+		"fallback_offering_c_id": "ofrng_fe",
+		"placement_offerings": []any{
+			map[string]any{"placement_identifier": "onboarding", "offering_a_id": "ofrng_pa", "offering_b_id": "ofrng_pb", "offering_c_id": "ofrng_pe"},
+			map[string]any{"placement_identifier": "settings", "offering_a_id": nil, "offering_b_id": nil, "offering_c_id": nil},
+		},
 	}
-	onboarding, settings := rows[0].(map[string]any), rows[1].(map[string]any)
-	if onboarding["offering_a_id"] != "ofrng_pa" || onboarding["offering_b_id"] != "ofrng_pb" || onboarding["offering_c_id"] != "ofrng_pe" || len(onboarding) != 4 || settings["placement_identifier"] != "settings" || len(settings) != 1 {
-		t.Fatalf("placement rows not copied: %#v", rows)
+	if !reflect.DeepEqual(posted["placements"], wantPlacements) {
+		t.Fatalf("placements = %#v, want %#v", posted["placements"], wantPlacements)
 	}
 	if _, exists := posted["status"]; exists {
 		t.Fatalf("status should not be copied: %#v", posted)
