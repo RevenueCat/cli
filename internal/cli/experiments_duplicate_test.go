@@ -10,9 +10,34 @@ import (
 	"testing"
 )
 
+const duplicateSourceFields = `"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"primary_metric":"initial_conversion_rate"`
+
+// postDuplicate runs rc experiments duplicate against a server that returns
+// source, and returns the create request body, which is nil when none was sent.
+func postDuplicate(t *testing.T, source string, flags ...string) (map[string]any, error) {
+	t.Helper()
+	var posted map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodGet {
+			_, _ = io.WriteString(w, source)
+			return
+		}
+		if err := json.NewDecoder(r.Body).Decode(&posted); err != nil {
+			t.Error(err)
+		}
+		_, _ = io.WriteString(w, `{"id":"exp2","display_name":"Copy of Original","status":"draft"}`)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("RC_BASE_URL", srv.URL)
+	args := append([]string{"experiments", "duplicate", "exp1", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input"}, flags...)
+	_, _, err := runAgentCmd(t, args...)
+	return posted, err
+}
+
 func TestExperimentDuplicateAudience(t *testing.T) {
 	const (
-		base            = `"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"primary_metric":"initial_conversion_rate","variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}]`
+		base            = duplicateSourceFields + `,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}]`
 		deletedAudience = `"audience_id":null,"pinned_audience":{"object":"pinned_audience","name":"US users","pinned_at":1785000000000,"rules":{"groups":[]}}`
 		conditions      = `"audience_id":null,"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]`
 		customRules     = `"audience_id":"aud_hidden","audience_rules":{"groups":[]}`
@@ -37,22 +62,7 @@ func TestExperimentDuplicateAudience(t *testing.T) {
 		"flag value loses its outside spaces": {source: `"audience_id":null`, flag: []string{"--audience-id", " aud_new "}, want: "aud_new"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			var posted map[string]any
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "application/json")
-				if r.Method == http.MethodGet {
-					_, _ = io.WriteString(w, "{"+base+","+tc.source+"}")
-					return
-				}
-				if err := json.NewDecoder(r.Body).Decode(&posted); err != nil {
-					t.Error(err)
-				}
-				_, _ = io.WriteString(w, `{"id":"exp2","display_name":"Copy of Original","status":"draft"}`)
-			}))
-			t.Cleanup(srv.Close)
-			t.Setenv("RC_BASE_URL", srv.URL)
-			args := append([]string{"experiments", "duplicate", "exp1", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input"}, tc.flag...)
-			_, _, err := runAgentCmd(t, args...)
+			posted, err := postDuplicate(t, "{"+base+","+tc.source+"}", tc.flag...)
 			if tc.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.wantErr) || posted != nil {
 					t.Fatalf("err=%v posted=%#v", err, posted)
@@ -70,10 +80,7 @@ func TestExperimentDuplicateAudience(t *testing.T) {
 }
 
 func TestExperimentDuplicateSendsNullForEmptyPlacementFields(t *testing.T) {
-	const (
-		base       = `"id":"exp1","display_name":"Original","status":"running","enrollment_percentage":40,"primary_metric":"initial_conversion_rate","audience_id":null`
-		onboarding = `{"placement_identifier":"onboarding","offering":{"id":"ofrng_pa"}}`
-	)
+	const onboarding = `{"placement_identifier":"onboarding","offering":{"id":"ofrng_pa"}}`
 	for name, tc := range map[string]struct {
 		placementsA, placementsB string
 		want                     string
@@ -95,21 +102,8 @@ func TestExperimentDuplicateSendsNullForEmptyPlacementFields(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			var posted map[string]any
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "application/json")
-				if r.Method == http.MethodGet {
-					_, _ = io.WriteString(w, `{`+base+`,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"},"placements":`+tc.placementsA+`},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"},"placements":`+tc.placementsB+`}]}`)
-					return
-				}
-				if err := json.NewDecoder(r.Body).Decode(&posted); err != nil {
-					t.Error(err)
-				}
-				_, _ = io.WriteString(w, `{"id":"exp2","display_name":"Copy of Original","status":"draft"}`)
-			}))
-			t.Cleanup(srv.Close)
-			t.Setenv("RC_BASE_URL", srv.URL)
-			if _, _, err := runAgentCmd(t, "experiments", "duplicate", "exp1", "--project-id", "proj", "--api-key", "sk_test", "--json", "--no-input"); err != nil {
+			posted, err := postDuplicate(t, `{`+duplicateSourceFields+`,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"},"placements":`+tc.placementsA+`},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"},"placements":`+tc.placementsB+`}]}`)
+			if err != nil {
 				t.Fatal(err)
 			}
 			var want any

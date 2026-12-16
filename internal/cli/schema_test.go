@@ -296,18 +296,21 @@ func TestExperimentPlacementSchemaRequiresOverridesForFallbacks(t *testing.T) {
 	}
 }
 
+func assertSchemaNullable(t *testing.T, name string, field any) {
+	t.Helper()
+	types, ok := field.(map[string]any)["type"].([]string)
+	if !ok || !contains(types, "null") {
+		t.Errorf("%s does not expose null: %v", name, field)
+	}
+}
+
+// Create and update share the placements schema.
 func TestExperimentPlacementSchemaDocumentsNullableOfferings(t *testing.T) {
-	for _, create := range []bool{true, false} {
-		placementFields := experimentConfigFields(create)["properties"].(map[string]any)["placements"].(map[string]any)["properties"].(map[string]any)
-		itemFields := placementFields["placement_offerings"].(map[string]any)["items"].(map[string]any)["properties"].(map[string]any)
-		for _, key := range []string{"a", "b", "c", "d"} {
-			for name, value := range map[string]any{"fallback_offering_" + key + "_id": placementFields["fallback_offering_"+key+"_id"], "placement offering_" + key + "_id": itemFields["offering_"+key+"_id"]} {
-				types, ok := value.(map[string]any)["type"].([]string)
-				if !ok || !contains(types, "null") {
-					t.Errorf("%s does not expose null: %v", name, value)
-				}
-			}
-		}
+	placementFields := experimentConfigFields(true)["properties"].(map[string]any)["placements"].(map[string]any)["properties"].(map[string]any)
+	itemFields := placementFields["placement_offerings"].(map[string]any)["items"].(map[string]any)["properties"].(map[string]any)
+	for _, key := range []string{"a", "b", "c", "d"} {
+		assertSchemaNullable(t, "fallback_offering_"+key+"_id", placementFields["fallback_offering_"+key+"_id"])
+		assertSchemaNullable(t, "placement offering_"+key+"_id", itemFields["offering_"+key+"_id"])
 	}
 }
 
@@ -318,9 +321,6 @@ func TestTargetingSchemaDocumentsNullableFields(t *testing.T) {
 	placementFields := placements["properties"].(map[string]any)
 	itemFields := placementFields["placement_offerings"].(map[string]any)["items"].(map[string]any)["properties"].(map[string]any)
 	for name, value := range map[string]any{"audience_id": fields["audience_id"], "schedule": fields["schedule"], "start_date": schedule["start_date"], "end_date": schedule["end_date"], "placements": placements, "fallback_offering_id": placementFields["fallback_offering_id"], "placement offering_id": itemFields["offering_id"]} {
-		types, ok := value.(map[string]any)["type"].([]string)
-		if !ok || !contains(types, "null") {
-			t.Errorf("%s does not expose null: %v", name, value)
-		}
+		assertSchemaNullable(t, name, value)
 	}
 }

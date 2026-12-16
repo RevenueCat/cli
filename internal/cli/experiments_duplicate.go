@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -168,27 +169,31 @@ func withConsecutiveVariantKeys(source *api.Experiment) ([]api.ExperimentVariant
 	return variants, nil
 }
 
-// duplicatePlacementsConfig sends a value for every variant in every field,
-// with null for no offering, because the API can refuse a missing field later.
+// duplicatePlacementsConfig sends every fallback and placement cell for each
+// variant, with null for no offering, because the API can refuse a missing
+// cell later.
 func duplicatePlacementsConfig(variants []api.ExperimentVariant) map[string]any {
 	placements := map[string]any{}
+	emptyRow := map[string]any{}
+	for _, variant := range variants {
+		emptyRow["offering_"+variant.Key+"_id"] = nil
+	}
 	rows := []map[string]any{}
 	rowByPlacement := map[string]map[string]any{}
 	for _, variant := range variants {
-		placements["fallback_offering_"+variant.Key+"_id"] = nil
+		fallbackKey := "fallback_offering_" + variant.Key + "_id"
+		placements[fallbackKey] = nil
 		if variant.Placements == nil {
 			continue
 		}
 		if variant.Placements.FallbackOffering != nil {
-			placements["fallback_offering_"+variant.Key+"_id"] = variant.Placements.FallbackOffering.ID
+			placements[fallbackKey] = variant.Placements.FallbackOffering.ID
 		}
 		for _, item := range variant.Placements.PlacementOfferings {
 			row, seen := rowByPlacement[item.PlacementIdentifier]
 			if !seen {
-				row = map[string]any{"placement_identifier": item.PlacementIdentifier}
-				for _, other := range variants {
-					row["offering_"+other.Key+"_id"] = nil
-				}
+				row = maps.Clone(emptyRow)
+				row["placement_identifier"] = item.PlacementIdentifier
 				rowByPlacement[item.PlacementIdentifier] = row
 				rows = append(rows, row)
 			}
