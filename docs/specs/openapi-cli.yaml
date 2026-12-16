@@ -29848,11 +29848,13 @@ components:
             maxLength: 255
           organization_id:
             description: The ID of the organization to which the project will belong.
-              Not released yet. Please open a support ticket to express interest in
-              this feature detailing your use case.
+              It must be an organization that the caller belongs to. Not released
+              yet. Please open a support ticket to express interest in this feature
+              detailing your use case.
             type:
             - string
             - 'null'
+            example: rcorg1a2b3c4d
         additionalProperties: false
     PublicApiKey:
       type: object
