@@ -6625,6 +6625,7 @@ const (
 	FlowValidationIssueKeyCheckoutNoExternalURL                         FlowValidationIssueKey = "Checkout_NoExternalUrl"
 	FlowValidationIssueKeyCheckoutNoPaywall                             FlowValidationIssueKey = "Checkout_NoPaywall"
 	FlowValidationIssueKeyExperimentFallbackRequired                    FlowValidationIssueKey = "Experiment_FallbackRequired"
+	FlowValidationIssueKeyExperimentInvalidPrimaryMetric                FlowValidationIssueKey = "Experiment_InvalidPrimaryMetric"
 	FlowValidationIssueKeyExperimentNeedsMoreVariants                   FlowValidationIssueKey = "Experiment_NeedsMoreVariants"
 	FlowValidationIssueKeyExperimentPackageRulesBeforeOfferingSplit     FlowValidationIssueKey = "Experiment_PackageRulesBeforeOfferingSplit"
 	FlowValidationIssueKeyExperimentStartedStepChanged                  FlowValidationIssueKey = "Experiment_StartedStepChanged"
@@ -6737,6 +6738,8 @@ func (e FlowValidationIssueKey) Valid() bool {
 	case FlowValidationIssueKeyCheckoutNoPaywall:
 		return true
 	case FlowValidationIssueKeyExperimentFallbackRequired:
+		return true
+	case FlowValidationIssueKeyExperimentInvalidPrimaryMetric:
 		return true
 	case FlowValidationIssueKeyExperimentNeedsMoreVariants:
 		return true
@@ -24539,7 +24542,7 @@ type FlowStep struct {
 	// Outputs Values the step collects, keyed by component ID.
 	Outputs *map[string]FlowStepOutput `json:"outputs,omitempty"`
 
-	// ParamValues Step-specific configuration.
+	// ParamValues Step-specific configuration. New experiment steps require `primary_metric` to publish. For general and paywall Flows use `initial_conversion_rate`, `conversion_to_paying` or `realized_ltv_per_customer`. For web funnels use `initial_conversions`, `initial_conversion_rate`, `paywall_views`, `paywall_view_rate`, `paywall_conversion_rate`, `paywall_drop-offs`, `paywall_drop-off_rate`, `checkout_views`, `checkout_drop-offs`, `checkout_drop-off_rate` or `revenue`. The corresponding dashboard labels are also accepted. When you read a draft step, primary_metric returns the stored value. New API writes store supported names as dashboard labels (for example, "Initial conversion rate"). Older drafts may still contain the API name.
 	ParamValues *map[string]interface{} `json:"param_values,omitempty"`
 
 	// RcMetadata Step metadata.
