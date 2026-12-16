@@ -36,3 +36,18 @@ func TestCustomerEvents(t *testing.T) {
 		t.Fatalf("event body: %q, %v", out, err)
 	}
 }
+
+func TestCustomerEventsSandboxCursor(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		if q.Get("environment") != "sandbox" || q.Get("starting_after") != "evt_1" || q.Get("limit") != "1" {
+			t.Errorf("unexpected query: %s", r.URL)
+		}
+		io.WriteString(w, `{"object":"list","items":[{"id":"evt_2","type":"RENEWAL","created_at":1000,"body":{}}],"next_page":"/projects/proj/customers/cus_1/events?environment=sandbox&starting_after=evt_2"}`)
+	}))
+	defer srv.Close()
+	out, _, err := runProjectSetupCommand(t, srv.URL, "customers", "events", "cus_1", "--sandbox", "--cursor", "evt_1", "--limit", "1", "--json", "--format", ".pagination.next_cursor")
+	if err != nil || strings.TrimSpace(out) != "evt_2" {
+		t.Fatalf("next cursor: %q, %v", out, err)
+	}
+}
