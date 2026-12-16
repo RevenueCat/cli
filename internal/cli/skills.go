@@ -26,6 +26,7 @@ var defaultToolkitSkills = []string{
 	"revenuecat-paywall",
 	"revenuecat-store-state",
 	"revenuecat-status",
+	"ad-tracking",
 }
 
 var defaultToolkitAgents = []string{
@@ -72,6 +73,11 @@ func revenueCatStarterPrompts() []starterPrompt {
 			ID:     "check-project",
 			Title:  "Check my RevenueCat setup",
 			Prompt: "Use the revenuecat-status skill to audit my RevenueCat project, identify missing or inconsistent configuration, and give me exact recovery steps without changing anything first.",
+		},
+		{
+			ID:     "add-ad-tracking",
+			Title:  "Add ad tracking",
+			Prompt: "Use the ad-tracking skill to add RevenueCat ad tracking to this app, and follow its verification steps before you report done. Use rc ads status to check that sandbox events arrive.",
 		},
 	}
 }
@@ -260,9 +266,9 @@ The standard Skills CLI detects supported agents and owns installation paths,
 lock files, security review, and updates. This command does not vendor or cache
 a separate copy of the toolkit inside rc. Pass --project to install into the
 current repository instead. The default installs the core skills needed for
-complete project setup for RevenueCat's supported agent clients—Claude Code,
-Codex, Cursor, Gemini CLI, and GitHub Copilot/VS Code—without opening the
-underlying agent or skill pickers. Pass --agent to override the targets or
+complete project setup and ad tracking for RevenueCat's supported agent
+clients—Claude Code, Codex, Cursor, Gemini CLI, and GitHub Copilot/VS Code—
+without opening the underlying agent or skill pickers. Pass --agent to override the targets or
 --all to install every RevenueCat skill. Under --no-input, pass --yes.
 
 After installing or updating, start a new agent session or reload the agent so
