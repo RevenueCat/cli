@@ -290,6 +290,98 @@ func TestFlowPublishSurfacesIgnoredExperimentEdits(t *testing.T) {
 	}
 }
 
+func TestFlowShowPublished(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/projects/proj/flows/wf_1" || r.Method != "GET" {
+			t.Errorf("request = %s %s", r.Method, r.URL.Path)
+		}
+		if r.URL.Query().Get("expand") != "versions" {
+			t.Errorf("expand = %q, want versions", r.URL.Query().Get("expand"))
+		}
+		_, _ = io.WriteString(w, `{"id":"wf_1","object":"flow","revision":7,"type":"web-funnel","published_at":1734100000000,"has_unpublished_changes":true,"versions":{"published":{"revision":5,"initial_step_id":"welcome","single_step_fallback_id":null,"app_id":null,"metadata":null,"content_max_width":null,"custom_parameters":null,"steps":{"welcome":{"type":"screen"}}},"draft":{"revision":7,"initial_step_id":"welcome","single_step_fallback_id":null,"app_id":null,"metadata":null,"content_max_width":null,"custom_parameters":null,"steps":{"welcome":{"type":"screen"},"pricing":{"type":"screen"}}}}}`)
+	}))
+	defer server.Close()
+	out, _, err := runProjectSetupCommand(t, server.URL, "flows", "show", "wf_1", "--published", "--json", "--no-input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, `"revision": 5`) {
+		t.Fatalf("expected published revision 5 in output: %s", out)
+	}
+	if strings.Contains(out, `"pricing"`) {
+		t.Fatal("published version should not contain draft-only step pricing")
+	}
+}
+
+func TestFlowShowPublishedNeverPublished(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `{"id":"wf_1","object":"flow","revision":2,"type":"web-funnel","published_at":null,"has_unpublished_changes":true,"versions":{"published":null,"draft":{"revision":2,"initial_step_id":"welcome","single_step_fallback_id":null,"app_id":null,"metadata":null,"content_max_width":null,"custom_parameters":null,"steps":{"welcome":{"type":"screen"}}}}}`)
+	}))
+	defer server.Close()
+	_, _, err := runProjectSetupCommand(t, server.URL, "flows", "show", "wf_1", "--published", "--json", "--no-input")
+	if err == nil || !strings.Contains(err.Error(), "never been published") {
+		t.Fatalf("expected 'never been published' error, got: %v", err)
+	}
+}
+
+func TestFlowExportPublished(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("expand") != "versions" {
+			t.Errorf("expand = %q, want versions", r.URL.Query().Get("expand"))
+		}
+		_, _ = io.WriteString(w, `{"id":"wf_1","object":"flow","revision":7,"type":"web-funnel","published_at":1734100000000,"has_unpublished_changes":true,"versions":{"published":{"revision":5,"initial_step_id":"welcome","single_step_fallback_id":null,"app_id":null,"metadata":null,"content_max_width":null,"custom_parameters":null,"steps":{"welcome":{"type":"screen"}}},"draft":{"revision":7,"initial_step_id":"welcome","single_step_fallback_id":null,"app_id":null,"metadata":null,"content_max_width":null,"custom_parameters":null,"steps":{"welcome":{"type":"screen"},"pricing":{"type":"screen"}}}}}`)
+	}))
+	defer server.Close()
+	path := filepath.Join(t.TempDir(), "published.json")
+	out, _, err := runProjectSetupCommand(t, server.URL, "flows", "export", "wf_1", "--output", path, "--published", "--json", "--no-input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, `"revision": 5`) {
+		t.Fatalf("expected published revision 5 in envelope: %s", out)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var exported map[string]json.RawMessage
+	if err := json.Unmarshal(data, &exported); err != nil {
+		t.Fatal(err)
+	}
+	if string(exported["revision"]) != "5" {
+		t.Fatalf("exported revision = %s, want 5", exported["revision"])
+	}
+	if strings.Contains(string(exported["updated_steps"]), "pricing") {
+		t.Fatal("exported published steps should not contain draft-only step pricing")
+	}
+}
+
+func TestFlowExportPublishedPreservesRawJSON(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `{"id":"wf_1","object":"flow","revision":7,"type":"web-funnel","published_at":1734100000000,"has_unpublished_changes":true,"versions":{"published":{"revision":5,"initial_step_id":"welcome","single_step_fallback_id":null,"app_id":null,"metadata":{"haptics_enabled":true},"content_max_width":null,"custom_parameters":null,"steps":{"welcome":{"type":"screen","node_position":{"x":1216.0,"y":192.0},"extra_field":"preserved"}}},"draft":null}}`)
+	}))
+	defer server.Close()
+	path := filepath.Join(t.TempDir(), "published.json")
+	_, _, err := runProjectSetupCommand(t, server.URL, "flows", "export", "wf_1", "--output", path, "--published", "--json", "--no-input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	content := string(data)
+	if !strings.Contains(content, `"haptics_enabled"`) {
+		t.Fatal("metadata.haptics_enabled lost in export")
+	}
+	if !strings.Contains(content, `1216.0`) {
+		t.Fatal("node_position float precision lost in export")
+	}
+	if !strings.Contains(content, `"extra_field"`) {
+		t.Fatal("unknown step field lost in export")
+	}
+}
+
 func TestFlowPublishStaleRevisionPointsToCurrentDraft(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusConflict)

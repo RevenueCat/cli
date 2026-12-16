@@ -37,14 +37,27 @@ func resolveFlowTarget(cmd *cobra.Command, args []string) (rt *Runtime, client *
 }
 
 func newFlowsShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Use: "show [id]", Aliases: []string{"get"}, Short: "Show a Flow's editable draft", Args: cobra.MaximumNArgs(1),
+	var published bool
+	cmd := &cobra.Command{
+		Use: "show [id]", Aliases: []string{"get"}, Short: "Show a Flow's editable draft or published version", Args: cobra.MaximumNArgs(1),
+		Long: "Shows the editable draft by default. Pass --published to show the version that is live for customers.",
 		Example: `  rc flows show wf_abc
-  rc flows show wf_abc --json`,
+  rc flows show wf_abc --json
+  rc flows show wf_abc --published --json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
 			if err != nil {
 				return err
+			}
+			if published {
+				flow, err := client.Flows.GetWithVersions(cmd.Context(), projectID, flowID)
+				if err != nil {
+					return err
+				}
+				if flow.Versions == nil || flow.Versions.Published == nil {
+					return errors.New("flow has never been published")
+				}
+				return rt.Out.Render(flow.Versions.Published)
 			}
 			draft, err := client.Flows.Get(cmd.Context(), projectID, flowID, api.FlowExpandSteps)
 			if err != nil {
@@ -53,25 +66,51 @@ func newFlowsShowCmd() *cobra.Command {
 			return rt.Out.Render(draft)
 		},
 	}
+	cmd.Flags().BoolVar(&published, "published", false, "show the published version instead of the draft")
+	return cmd
 }
 
 func newFlowsExportCmd() *cobra.Command {
 	var path string
+	var published bool
 	cmd := &cobra.Command{
-		Use: "export [id]", Short: "Export an editable Flow update to a JSON file", Args: cobra.MaximumNArgs(1),
-		Long: "Writes the current revision, settings, and updated_steps for use with flows update --config. Steps omitted from updated_steps are preserved. Add IDs to deleted_step_ids to remove them.",
+		Use: "export [id]", Short: "Export a Flow update to a JSON file", Args: cobra.MaximumNArgs(1),
+		Long: "Writes the current revision, settings, and updated_steps for use with flows update --config. Steps omitted from updated_steps are preserved. Add IDs to deleted_step_ids to remove them. Pass --published to export the published version instead of the draft.",
 		Example: `  rc flows export wf_abc --output flow.json
+  rc flows export wf_abc --output published.json --published
   rc flows update wf_abc --config flow.json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
 			if err != nil {
 				return err
 			}
-			draft, err := client.Flows.Get(cmd.Context(), projectID, flowID, api.FlowExpandSteps)
-			if err != nil {
-				return err
+			var body api.UpdateFlow
+			var revision int
+			var id string
+			if published {
+				flow, err := client.Flows.GetWithVersions(cmd.Context(), projectID, flowID)
+				if err != nil {
+					return err
+				}
+				if flow.Versions == nil || flow.Versions.Published == nil {
+					return errors.New("flow has never been published")
+				}
+				var err2 error
+				body, err2 = flow.Versions.PublishedUpdateFlow()
+				if err2 != nil {
+					return err2
+				}
+				revision = int(flow.Versions.Published.Revision)
+				id = flow.ID
+			} else {
+				draft, err := client.Flows.Get(cmd.Context(), projectID, flowID, api.FlowExpandSteps)
+				if err != nil {
+					return err
+				}
+				body = api.UpdateFlow{FlowSettings: draft.FlowSettings, Revision: draft.Revision, UpdatedSteps: draft.Steps}
+				revision = draft.Revision
+				id = draft.ID
 			}
-			body := api.UpdateFlow{FlowSettings: draft.FlowSettings, Revision: draft.Revision, UpdatedSteps: draft.Steps}
 			data, err := json.MarshalIndent(body, "", "  ")
 			if err != nil {
 				return err
@@ -83,10 +122,11 @@ func newFlowsExportCmd() *cobra.Command {
 				Path     string `json:"path"`
 				FlowID   string `json:"flow_id"`
 				Revision int    `json:"revision"`
-			}{path, draft.ID, draft.Revision})
+			}{path, id, revision})
 		},
 	}
 	cmd.Flags().StringVar(&path, "output", "", "write the editable update to this file")
+	cmd.Flags().BoolVar(&published, "published", false, "export the published version instead of the draft")
 	_ = cmd.MarkFlagRequired("output")
 	return cmd
 }

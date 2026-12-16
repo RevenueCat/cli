@@ -231,8 +231,8 @@ rc paywalls delete <id> [--force]                        # attached/published pa
 
 # Flows (paywalls, web funnels, and multi-step experiences)
 rc flows list [--type paywall|web-funnel|general] [--exclude-type ...]   # repeatable; shows type and publish state
-rc flows show [id]                                      # editable draft, including steps and screen content (GET /flows/{id}?expand=steps)
-rc flows export [id] --output <path>                     # save an update request containing the current revision and all steps
+rc flows show [id] [--published]                         # editable draft (default) or published version; --published uses expand=versions (GET /flows/{id}?expand=steps|versions)
+rc flows export [id] --output <path> [--published]       # save an update request from the draft (default) or published version
 rc flows update [id] --config <path|->                   # save the exported JSON or a partial update; only deleted_step_ids removes steps (PATCH /flows/{id})
 rc flows create --config <path|->                       # create an unpublished paywall, web-funnel or general flow (type is required); a paywall flow needs single_step_fallback_id to publish
 rc flows duplicate [id] [--name <name>] # create an unpublished copy of the draft
