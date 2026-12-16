@@ -265,6 +265,25 @@ func TestFlowPublishSendsRevision(t *testing.T) {
 	}
 }
 
+func TestFlowPublishSurfacesIgnoredExperimentEdits(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/projects/proj/flows/wf_1/actions/publish" || r.Method != "POST" {
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+		}
+		_, _ = io.WriteString(w, `{"id":"wf_1","revision":5,"step_warnings":{"split":[{"key":"Experiment_EditIgnored","severity":"warning","path":"param_values.primary_metric","message":"The experiment will keep its primary metric."}]}}`)
+	}))
+	defer server.Close()
+	args := []string{"flows", "publish", "wf_1", "--yes", "--no-input"}
+	_, stderr, err := runProjectSetupCommand(t, server.URL, args...)
+	if err != nil || !strings.Contains(stderr, "Step split: The experiment will keep its primary metric.") {
+		t.Fatalf("stderr = %s, err = %v", stderr, err)
+	}
+	out, stderr, err := runProjectSetupCommand(t, server.URL, append(args, "--json")...)
+	if err != nil || !json.Valid([]byte(out)) || !strings.Contains(out, `"step_warnings"`) || !strings.Contains(out, "Experiment_EditIgnored") || strings.Contains(stderr, "Step split") {
+		t.Fatalf("out = %s, stderr = %s, err = %v", out, stderr, err)
+	}
+}
+
 func TestFlowPublishStaleRevisionPointsToCurrentDraft(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusConflict)

@@ -21,7 +21,8 @@ type Flow struct {
 	HasUnpublishedChanges bool    `json:"has_unpublished_changes"`
 	Revision              int     `json:"revision"`
 
-	Steps map[string]json.RawMessage `json:"steps,omitempty"`
+	Steps        map[string]json.RawMessage       `json:"steps,omitempty"`
+	StepWarnings map[string][]FlowValidationIssue `json:"step_warnings,omitempty"`
 }
 
 // Settings are RawMessage so omitted stays unchanged and a literal null clears the field.
