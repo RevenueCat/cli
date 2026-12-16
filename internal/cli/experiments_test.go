@@ -654,7 +654,6 @@ func TestExperimentDuplicateCopiesConfigurationIntoDraft(t *testing.T) {
 	if posted["display_name"] != "New test" || posted["offering_a_id"] != "ofrng_a" || posted["offering_b_id"] != "ofrng_b" || posted["offering_c_id"] != "ofrng_e" || posted["offering_d_id"] != nil || posted["primary_metric"] != "initial_conversion_rate" || posted["audience_id"] != "aud1" {
 		t.Fatalf("missing copied fields: %#v", posted)
 	}
-	// Empty fields are sent as null, and nothing is sent for the missing variant D.
 	wantPlacements := map[string]any{
 		"fallback_offering_a_id": "ofrng_fa",
 		"fallback_offering_b_id": nil,

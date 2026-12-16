@@ -147,6 +147,9 @@ func duplicateExperimentConfig(source *api.Experiment, audienceID string) (api.E
 	}
 	if hasPlacements {
 		body.Placements, _ = json.Marshal(duplicatePlacementsConfig(variants))
+		if err := validExperimentPlacements(body.Placements); err != nil {
+			return api.ExperimentCreate{}, fmt.Errorf("experiment %s: %w", source.ID, err)
+		}
 	}
 	return body, nil
 }

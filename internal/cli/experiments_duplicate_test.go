@@ -117,6 +117,13 @@ func TestExperimentDuplicateSendsNullForEmptyPlacementFields(t *testing.T) {
 	}
 }
 
+func TestExperimentDuplicateRefusesFallbacksWithoutPlacementRows(t *testing.T) {
+	posted, err := postDuplicate(t, `{`+duplicateSourceFields+`,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"},"placements":{"fallback_offering":{"id":"ofrng_a"},"placement_offerings":[]}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"},"placements":null}]}`)
+	if err == nil || !strings.Contains(err.Error(), "experiment exp1: placements with fallback Offering IDs require at least one placement_offerings entry") || posted != nil {
+		t.Fatalf("err=%v posted=%#v", err, posted)
+	}
+}
+
 // No project and no credentials: the flag check runs before both.
 func TestExperimentDuplicateRejectsBlankAudienceIDFirst(t *testing.T) {
 	for _, value := range []string{"", "  "} {
