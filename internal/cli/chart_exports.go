@@ -3,12 +3,14 @@ package cli
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
+	"github.com/revenuecat/cli/internal/config"
 )
 
 func chartExportTarget(cmd *cobra.Command, name string) (*Runtime, *api.ChartsService, string, error) {
@@ -29,7 +31,7 @@ func chartExportTarget(cmd *cobra.Command, name string) (*Runtime, *api.ChartsSe
 }
 
 func newChartsExportCmd() *cobra.Command {
-	var config string
+	var configPath string
 	annotations := requiresConfirmation()
 	annotations[annotationSurface] = surfaceExperimental
 	cmd := &cobra.Command{
@@ -52,7 +54,7 @@ Check progress with 'rc charts export-status <chart-name> <export-id>'.`,
 			name := args[0]
 			params := &api.CreateChartSubscriberListExportParams{}
 			if cmd.Flags().Changed("config") {
-				if err := readJSONConfigForRequest(config, &params, maxConfigBytes); err != nil {
+				if err := readJSONConfigForRequest(configPath, &params, maxConfigBytes); err != nil {
 					return usageError{err}
 				}
 				if params == nil {
@@ -63,7 +65,15 @@ Check progress with 'rc charts export-status <chart-name> <export-id>'.`,
 			if err != nil {
 				return err
 			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Export subscriber data for chart %q in project %q and email the link to the authenticated developer (project owner for project credentials)?", name, project)); err != nil {
+			token, source := rt.Config.Credential()
+			recipient := "the project owner for project credentials or the authenticated developer for developer credentials"
+			switch {
+			case source == config.SourceOAuth || strings.HasPrefix(token, "dk_"):
+				recipient = "the authenticated developer"
+			case strings.HasPrefix(token, "sk_"):
+				recipient = "the project owner"
+			}
+			if err := confirmOrAbort(rt, fmt.Sprintf("Export subscriber data for chart %q in project %q and email the link to %s?", name, project, recipient)); err != nil {
 				return err
 			}
 			job, err := charts.ExportSubscribers(cmd.Context(), project, name, *params)
@@ -75,7 +85,7 @@ Check progress with 'rc charts export-status <chart-name> <export-id>'.`,
 			return rt.Out.Render(job)
 		},
 	}
-	cmd.Flags().StringVar(&config, "config", "", "chart parameters as a JSON file, or - for stdin")
+	cmd.Flags().StringVar(&configPath, "config", "", "chart parameters as a JSON file, or - for stdin")
 	return cmd
 }
 
