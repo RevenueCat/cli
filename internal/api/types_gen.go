@@ -30852,7 +30852,7 @@ type ProjectCreate struct {
 	// Name The name of the project
 	Name string `json:"name"`
 
-	// OrganizationID The ID of the organization to which the project will belong. Not released yet. Please open a support ticket to express interest in this feature detailing your use case.
+	// OrganizationID The ID of the organization to which the project will belong. It must be an organization that the caller belongs to. Not released yet. Please open a support ticket to express interest in this feature detailing your use case.
 	OrganizationID *string `json:"organization_id,omitempty"`
 }
 
