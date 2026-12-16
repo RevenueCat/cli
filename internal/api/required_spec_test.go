@@ -14,6 +14,8 @@ import (
 // the spec marks required. This pins that down for every request type that
 // uses the check, so a generator change can't silently weaken it.
 var requiredKeyCheckedTypes = map[string]any{
+	"CreateDiscountRequest":              CreateDiscountRequest{},
+	"UpdateDiscountOfferRequest":         UpdateDiscountOfferRequest{},
 	"UpdateProjectCustomerCenterRequest": UpdateProjectCustomerCenterRequest{},
 	"CreateVirtualCurrencyRequest":       CreateVirtualCurrencyRequest{},
 	"UpdateVirtualCurrencyRequest":       UpdateVirtualCurrencyRequest{},

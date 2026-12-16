@@ -19,3 +19,19 @@ func (s *DiscountsService) ListCodes(ctx context.Context, projectID, id string, 
 		return s.c.ListDiscountCodes(ctx, projectID, id, p)
 	})
 }
+
+func (s *DiscountsService) Create(ctx context.Context, projectID string, body CreateDiscountRequest) (*Discount, error) {
+	return s.c.CreateDiscount(ctx, projectID, body)
+}
+
+func (s *DiscountsService) Update(ctx context.Context, projectID, id string, body UpdateDiscountOfferRequest) (*Discount, error) {
+	return s.c.UpdateDiscountOffer(ctx, projectID, id, body)
+}
+
+func (s *DiscountsService) Enable(ctx context.Context, projectID, id string) (*Discount, error) {
+	return s.c.EnableDiscount(ctx, projectID, id)
+}
+
+func (s *DiscountsService) Disable(ctx context.Context, projectID, id string) (*Discount, error) {
+	return s.c.DisableDiscount(ctx, projectID, id)
+}
