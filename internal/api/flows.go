@@ -92,6 +92,10 @@ func (s *FlowsService) Duplicate(ctx context.Context, projectID, id string, body
 	return s.c.DuplicateFlow(ctx, projectID, id, body)
 }
 
+// Older servers ignore Prefer and return the original response shape.
+func (ValidateFlow) responsePreference() string { return "include-flow-warnings" }
+func (PublishFlow) responsePreference() string  { return "include-flow-warnings" }
+
 func (s *FlowsService) Validate(ctx context.Context, projectID, id string, body ValidateFlow) (*FlowValidation, error) {
 	return s.c.ValidateFlow(ctx, projectID, id, body)
 }

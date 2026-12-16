@@ -108,6 +108,9 @@ func TestFlowValidationInvalidRendersIssueTableInHumanMode(t *testing.T) {
 
 func TestFlowValidationWarningsOnlyRendersTableAndSucceeds(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got := r.Header.Get("Prefer"); got != "include-flow-warnings" {
+			t.Errorf("Prefer = %q", got)
+		}
 		_, _ = io.WriteString(w, `{"object":"flow_validation","id":"wf_1","revision":4,"valid":true,"step_issues":{"step_a":[{"key":"k","message":"Missing title","severity":"warning"}]},"flow_issues":[]}`)
 	}))
 	defer server.Close()
@@ -267,6 +270,9 @@ func TestFlowPublishSendsRevision(t *testing.T) {
 
 func TestFlowPublishSurfacesIgnoredExperimentEdits(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got := r.Header.Get("Prefer"); got != "include-flow-warnings" {
+			t.Errorf("Prefer = %q", got)
+		}
 		if r.URL.Path != "/projects/proj/flows/wf_1/actions/publish" || r.Method != "POST" {
 			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
 		}

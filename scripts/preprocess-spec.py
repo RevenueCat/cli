@@ -42,6 +42,18 @@ def map_list_envelopes_to_page(spec):
         schema["x-go-type"] = f"Page[{go_type_name(ref[len(prefix):])}]"
 
 
+def omit_flow_warning_preference(spec):
+    # Client.do sets Prefer for these requests. The client template only
+    # encodes query parameters, so a generated header argument would be unused.
+    for path in spec["paths"].values():
+        op = path.get("post", {})
+        if op.get("operationId") in {"publish-flow", "validate-flow"}:
+            op["parameters"] = [
+                p for p in op.get("parameters", [])
+                if not (p.get("in") == "header" and p.get("name") == "Prefer")
+            ]
+
+
 def main():
     if len(sys.argv) != 3:
         print(f"Usage: {sys.argv[0]} INPUT OUTPUT", file=sys.stderr)
@@ -52,6 +64,7 @@ def main():
         spec = yaml.load(f, Loader=Loader)
 
     map_list_envelopes_to_page(spec)
+    omit_flow_warning_preference(spec)
 
     with open(output_path, "w") as f:
         yaml.dump(spec, f, Dumper=Dumper, allow_unicode=True, sort_keys=False, default_flow_style=False)
