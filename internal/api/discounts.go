@@ -35,3 +35,11 @@ func (s *DiscountsService) Enable(ctx context.Context, projectID, id string) (*D
 func (s *DiscountsService) Disable(ctx context.Context, projectID, id string) (*Discount, error) {
 	return s.c.DisableDiscount(ctx, projectID, id)
 }
+
+func (s *DiscountsService) CreateCodes(ctx context.Context, projectID, id string, body CreateDiscountCodesRequest) (*DiscountCodes, error) {
+	return s.c.CreateDiscountCodes(ctx, projectID, id, body)
+}
+
+func (s *DiscountsService) DeleteCode(ctx context.Context, projectID, id, code string) (*DeletedObject, error) {
+	return s.c.DeleteDiscountCode(ctx, projectID, id, code)
+}
