@@ -304,7 +304,6 @@ func assertSchemaNullable(t *testing.T, name string, field any) {
 	}
 }
 
-// Create and update share the placements schema.
 func assertDescriptionStartsWith(t *testing.T, name string, field any, prefix string) {
 	t.Helper()
 	if description := field.(map[string]any)["description"].(string); !strings.HasPrefix(description, prefix+" ") {
@@ -312,6 +311,7 @@ func assertDescriptionStartsWith(t *testing.T, name string, field any, prefix st
 	}
 }
 
+// Create and update share the placements schema.
 func TestExperimentOfferingSchemaFieldsUseOutputLabelsAndAllowNullPlacements(t *testing.T) {
 	fields := experimentConfigFields(true)["properties"].(map[string]any)
 	placementFields := fields["placements"].(map[string]any)["properties"].(map[string]any)
