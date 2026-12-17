@@ -27,7 +27,7 @@ func TestGeneratedOperations(t *testing.T) {
 		{"webhooks delete wh_1 --yes", "DELETE", project + "/integrations/webhooks/wh_1", "", `{"deleted":true}`, "wh_1"},
 		{"packages delete pkg_1 --yes", "DELETE", project + "/packages/pkg_1", "", `{"deleted":true}`, "pkg_1"},
 		{"packages show pkg_1", "GET", project + "/packages/pkg_1?expand=product", "", `{"id":"pkg_1"}`, "pkg_1"},
-		{"products store operation prod_1 " + opID, "GET", project + "/products/prod_1/store_state/" + opID, "", `{"status":"completed"}`, "completed"},
+		{"products store operation prod_1 " + opID, "GET", project + "/products/prod_1/store_state/" + opID, "", `{"id":"00000000-0000-0000-0000-000000000001","product_id":"prod_1","status":"succeeded"}`, "succeeded"},
 	} {
 		t.Run(tc.command, func(t *testing.T) {
 			wantURL, err := url.Parse(tc.path)
@@ -90,6 +90,13 @@ func TestGeneratedInvalidInput(t *testing.T) {
 		if _, _, err := runProjectSetupCommand(t, srv.URL, append(strings.Fields(line), "--no-input")...); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: got %v, want %s", line, err, want)
 		}
+	}
+}
+
+func TestStoreOperationWithoutProfile(t *testing.T) {
+	_, _, err := runCmd(t, "products", "store", "operation", "prod_1", "not-a-uuid", "--no-input")
+	if cli.ExitCodeFor(err) != 2 || !strings.Contains(err.Error(), "<operation-id> must be a valid UUID") {
+		t.Fatalf("unexpected error %v", err)
 	}
 }
 
