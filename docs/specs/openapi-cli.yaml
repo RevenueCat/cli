@@ -5882,6 +5882,7 @@ paths:
       - project_configuration:workflows:read
       x-expandable-fields:
       - steps: project_configuration:offerings:read
+      - versions: project_configuration:offerings:read
       tags:
       - Flow
       parameters:
@@ -5906,6 +5907,7 @@ paths:
         in: query
         description: "Specifies which fields in the response should be expanded.\n
           Accepted values are: `steps` (requires `project_configuration:offerings:read`
+          permission), `versions` (requires `project_configuration:offerings:read`
           permission)."
         required: false
         schema:
@@ -5916,6 +5918,7 @@ paths:
             type: string
             enum:
             - steps
+            - versions
             example: steps
       responses:
         '200':
@@ -6034,12 +6037,6 @@ paths:
   /projects/{project_id}/flows/{flow_id}/actions/publish:
     post:
       summary: Publish a Flow draft
-      description: 'Send `Prefer: include-flow-warnings` to receive warnings in `step_warnings`
-        for edits that a running or paused experiment will ignore. This endpoint requires
-        the following permission(s): <code>project_configuration:workflows:read_write</code>,
-        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
       operationId: publish-flow
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -6084,15 +6081,13 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:workflows:read_write</code>,
+        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/flows/{flow_id}/actions/validate:
     post:
       summary: Validate a Flow draft
-      description: 'Send `Prefer: include-flow-warnings` to receive warnings in `step_issues`
-        for edits that a running or paused experiment will ignore. This endpoint requires
-        the following permission(s): <code>project_configuration:workflows:read</code>,
-        <code>project_configuration:offerings:read</code>. This endpoint belongs to
-        the <strong>Project Configuration</strong> domain, which has a default rate
-        limit of <strong>60 requests per minute</strong>.'
       operationId: validate-flow
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -6136,6 +6131,10 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:workflows:read</code>,
+        <code>project_configuration:offerings:read</code>. This endpoint belongs to
+        the <strong>Project Configuration</strong> domain, which has a default rate
+        limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/fonts:
     get:
       summary: Get a list of fonts
@@ -20886,16 +20885,6 @@ components:
       - has_unpublished_changes
       - revision
       properties:
-        step_warnings:
-          type: object
-          description: 'Returned on publish with `Prefer: include-flow-warnings` when
-            an edit to a started experiment was ignored. Warnings are keyed by step
-            ID. Other changes were published successfully.'
-          additionalProperties:
-            type: array
-            items:
-              $ref: '#/components/schemas/FlowValidationIssue'
-          example: {}
         object:
           description: String representing the object's type. Objects of the same
             type share the same value.
@@ -21010,6 +20999,9 @@ components:
               type: string
           additionalProperties:
             $ref: '#/components/schemas/FlowCustomParametersValue'
+        versions:
+          description: Published and draft content for this Flow. Expandable.
+          $ref: '#/components/schemas/FlowVersions'
         steps:
           type: object
           description: Editable draft steps keyed by stable step ID.
@@ -21032,6 +21024,108 @@ components:
                     - params
                     - automatically_scale_font_size
                     - haptic_feedback_enabled
+          maxProperties: 1000
+      additionalProperties: false
+    FlowVersions:
+      description: Published and draft content for a Flow. Returned when expand=versions
+        is requested.
+      type: object
+      required:
+      - published
+      - draft
+      properties:
+        published:
+          description: The currently published version of the Flow. Null if the Flow
+            has never been published.
+          $ref: '#/components/schemas/FlowVersion'
+        draft:
+          description: The draft version of the Flow if there are unpublished changes.
+            Null if there are no unpublished changes.
+          $ref: '#/components/schemas/FlowVersion'
+      additionalProperties: false
+    FlowVersion:
+      description: A specific version (published or draft) of a Flow, including its
+        settings and step content.
+      type:
+      - object
+      - 'null'
+      required:
+      - revision
+      - initial_step_id
+      - single_step_fallback_id
+      - app_id
+      - metadata
+      - content_max_width
+      - custom_parameters
+      - steps
+      properties:
+        revision:
+          description: The revision number of this version.
+          type: integer
+          format: int64
+          example: 3
+        initial_step_id:
+          description: ID of the first screen visitors see.
+          type:
+          - string
+          - 'null'
+          example: welcome
+          maxLength: 255
+        single_step_fallback_id:
+          description: ID of the fallback screen for SDK versions that cannot present
+            multiple steps.
+          type:
+          - string
+          - 'null'
+          example: welcome
+          maxLength: 255
+        app_id:
+          description: ID of the app the Flow is served under.
+          type:
+          - string
+          - 'null'
+          example: app123456789a
+          maxLength: 200
+        metadata:
+          description: Display and consent settings for the Flow.
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        content_max_width:
+          description: Width of the web funnel column, in px.
+          type:
+          - integer
+          - 'null'
+          example: 600
+          minimum: 1
+        custom_parameters:
+          description: Custom URL parameters the Flow uses.
+          type:
+          - object
+          - 'null'
+          additionalProperties:
+            type: object
+            required:
+            - name
+            - type
+            properties:
+              name:
+                type: string
+                description: Name of the URL parameter.
+              type:
+                type: string
+                description: Type the editor uses for the parameter.
+                enum:
+                - string
+                - string[]
+                - number
+                - boolean
+        steps:
+          description: Steps keyed by stable step ID.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/FlowStep'
           maxProperties: 1000
       additionalProperties: false
     FlowScreen:
@@ -21548,7 +21642,6 @@ components:
       - Authentication_LoginPageUnsupportedMethod
       - Authentication_LoginPageHasNextStep
       - Authentication_LoginPageSellsProducts
-      - Experiment_EditIgnored
       - Experiment_InvalidPrimaryMetric
       - Experiment_VariantNoSteps
       - Experiment_FallbackRequired

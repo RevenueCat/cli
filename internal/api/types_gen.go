@@ -6624,7 +6624,6 @@ const (
 	FlowValidationIssueKeyCheckoutNoAppConfig                           FlowValidationIssueKey = "Checkout_NoAppConfig"
 	FlowValidationIssueKeyCheckoutNoExternalURL                         FlowValidationIssueKey = "Checkout_NoExternalUrl"
 	FlowValidationIssueKeyCheckoutNoPaywall                             FlowValidationIssueKey = "Checkout_NoPaywall"
-	FlowValidationIssueKeyExperimentEditIgnored                         FlowValidationIssueKey = "Experiment_EditIgnored"
 	FlowValidationIssueKeyExperimentFallbackRequired                    FlowValidationIssueKey = "Experiment_FallbackRequired"
 	FlowValidationIssueKeyExperimentInvalidPrimaryMetric                FlowValidationIssueKey = "Experiment_InvalidPrimaryMetric"
 	FlowValidationIssueKeyExperimentNeedsMoreVariants                   FlowValidationIssueKey = "Experiment_NeedsMoreVariants"
@@ -6738,8 +6737,6 @@ func (e FlowValidationIssueKey) Valid() bool {
 		return true
 	case FlowValidationIssueKeyCheckoutNoPaywall:
 		return true
-	case FlowValidationIssueKeyExperimentEditIgnored:
-		return true
 	case FlowValidationIssueKeyExperimentFallbackRequired:
 		return true
 	case FlowValidationIssueKeyExperimentInvalidPrimaryMetric:
@@ -6847,6 +6844,30 @@ func (e FlowValidationIssueKey) Valid() bool {
 	case FlowValidationIssueKeyWorkflowTooManyScreens:
 		return true
 	case FlowValidationIssueKeyWorkflowUnsupportedType:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FlowVersionCustomParametersType.
+const (
+	FlowVersionCustomParametersTypeBoolean FlowVersionCustomParametersType = "boolean"
+	FlowVersionCustomParametersTypeNumber  FlowVersionCustomParametersType = "number"
+	FlowVersionCustomParametersTypeString  FlowVersionCustomParametersType = "string"
+	FlowVersionCustomParametersTypeString1 FlowVersionCustomParametersType = "string[]"
+)
+
+// Valid indicates whether the value is a known member of the FlowVersionCustomParametersType enum.
+func (e FlowVersionCustomParametersType) Valid() bool {
+	switch e {
+	case FlowVersionCustomParametersTypeBoolean:
+		return true
+	case FlowVersionCustomParametersTypeNumber:
+		return true
+	case FlowVersionCustomParametersTypeString:
+		return true
+	case FlowVersionCustomParametersTypeString1:
 		return true
 	default:
 		return false
@@ -16017,13 +16038,16 @@ func (e ListFlowsParamsExcludeType) Valid() bool {
 
 // Defines values for GetFlowParamsExpand.
 const (
-	GetFlowParamsExpandSteps GetFlowParamsExpand = "steps"
+	GetFlowParamsExpandSteps    GetFlowParamsExpand = "steps"
+	GetFlowParamsExpandVersions GetFlowParamsExpand = "versions"
 )
 
 // Valid indicates whether the value is a known member of the GetFlowParamsExpand enum.
 func (e GetFlowParamsExpand) Valid() bool {
 	switch e {
 	case GetFlowParamsExpandSteps:
+		return true
+	case GetFlowParamsExpandVersions:
 		return true
 	default:
 		return false
@@ -24802,6 +24826,51 @@ type FlowValidationIssueSeverity string
 
 // FlowValidationIssueKey Flow validation issue key.
 type FlowValidationIssueKey string
+
+// FlowVersion A specific version (published or draft) of a Flow, including its settings and step content.
+type FlowVersion struct {
+	// AppID ID of the app the Flow is served under.
+	AppID *string `json:"app_id"`
+
+	// ContentMaxWidth Width of the web funnel column, in px.
+	ContentMaxWidth *int `json:"content_max_width"`
+
+	// CustomParameters Custom URL parameters the Flow uses.
+	CustomParameters *map[string]struct {
+		// Name Name of the URL parameter.
+		Name string `json:"name"`
+
+		// Type Type the editor uses for the parameter.
+		Type FlowVersionCustomParametersType `json:"type"`
+	} `json:"custom_parameters"`
+
+	// InitialStepID ID of the first screen visitors see.
+	InitialStepID *string `json:"initial_step_id"`
+
+	// Metadata Display and consent settings for the Flow.
+	Metadata *map[string]interface{} `json:"metadata"`
+
+	// Revision The revision number of this version.
+	Revision int64 `json:"revision"`
+
+	// SingleStepFallbackID ID of the fallback screen for SDK versions that cannot present multiple steps.
+	SingleStepFallbackID *string `json:"single_step_fallback_id"`
+
+	// Steps Steps keyed by stable step ID.
+	Steps map[string]FlowStep `json:"steps"`
+}
+
+// FlowVersionCustomParametersType Type the editor uses for the parameter.
+type FlowVersionCustomParametersType string
+
+// FlowVersions Published and draft content for a Flow. Returned when expand=versions is requested.
+type FlowVersions struct {
+	// Draft The draft version of the Flow if there are unpublished changes. Null if there are no unpublished changes.
+	Draft *FlowVersion `json:"draft"`
+
+	// Published The currently published version of the Flow. Null if the Flow has never been published.
+	Published *FlowVersion `json:"published"`
+}
 
 // Font defines model for Font.
 type Font struct {
@@ -36488,7 +36557,7 @@ type ListFlowsParamsExcludeType string
 // GetFlowParams defines parameters for GetFlow.
 type GetFlowParams struct {
 	// Expand Specifies which fields in the response should be expanded.
-	//  Accepted values are: `steps` (requires `project_configuration:offerings:read` permission).
+	//  Accepted values are: `steps` (requires `project_configuration:offerings:read` permission), `versions` (requires `project_configuration:offerings:read` permission).
 	Expand *[]GetFlowParamsExpand `form:"expand,omitempty" json:"expand,omitempty"`
 }
 
