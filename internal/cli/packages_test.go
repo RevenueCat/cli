@@ -83,7 +83,7 @@ func TestPackageFlagValidationBeforeRequest(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"create", "ofr", "--position", "0"}, "--position"},
+		{[]string{"create", "ofr", "--position", "0"}, "--position 1 for the first package"},
 		{[]string{"update", "pkg", "--position", "-1"}, "--position"},
 		{[]string{"update", "pkg", "--position", "32768"}, "--position"},
 		{[]string{"attach", "pkg", "a", "--eligibility", "a"}, "product-id=criterion"},
@@ -95,6 +95,19 @@ func TestPackageFlagValidationBeforeRequest(t *testing.T) {
 		_, _, err := runProjectSetupCommand(t, srv.URL, append([]string{"packages", "--no-input"}, tt.args...)...)
 		if cli.ExitCodeFor(err) != 2 || !strings.Contains(err.Error(), tt.want) {
 			t.Errorf("packages %v got %v (exit %d), want usage error containing %q", tt.args, err, cli.ExitCodeFor(err), tt.want)
+		}
+	}
+}
+
+func TestPackagePositionSchema(t *testing.T) {
+	for _, action := range []string{"create", "update"} {
+		out, _, err := runAgentCmd(t, "schema", "packages", action, "--json", "--format", `.data.flags[] | select(.name == "position") | [.type, .default]`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		if json.Unmarshal([]byte(out), &got) != nil || !reflect.DeepEqual(got, []string{"int", ""}) {
+			t.Errorf("%s position type and default = %q", action, out)
 		}
 	}
 }

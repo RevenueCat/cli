@@ -185,8 +185,8 @@ rc offerings archive <id>
 rc offerings restore <id>
 rc offerings packages <offering-id>                      # nested resource
 rc packages show <package-id>
-rc packages create <offering-id> [--position N]          # 1-based, append when omitted
-rc packages update <package-id> [--position N]           # move within the offering, keep existing name
+rc packages create <offering-id> [--position N]          # 1 is first, omit to append
+rc packages update <package-id> [--position N]           # 1 is first, omit to keep current position
 rc packages delete <package-id>
 rc packages products <package-id>                       # list attached products and eligibility criteria
 rc packages attach <package-id> <product-id> [...] [--eligibility <product-id>=<criterion> ...]
