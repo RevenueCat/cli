@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 
-from api_coverage import changes
+from api_coverage import change_line, changes
 
 
 class CoverageTest(unittest.TestCase):
@@ -28,3 +28,8 @@ class CoverageTest(unittest.TestCase):
         del self.new["operations"]["create"]
         self.assertEqual(list(changes(self.old, self.new)),
                          [("create", "removed"), ("list", "new")])
+
+    def test_report_distinguishes_removed_and_nonstable_commands(self):
+        self.assertEqual(change_line("gone", "removed", {}), "- removed: `gone`")
+        entries = {"test": {"commands": [], "experimentalCommands": ["rc test"]}}
+        self.assertEqual(change_line("test", "new", entries), "- new: `test` (experimental only)")

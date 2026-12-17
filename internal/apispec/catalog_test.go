@@ -13,7 +13,6 @@ func TestCatalog(t *testing.T) {
 	if len(c.Operations) == 0 || len(c.Components.Schemas) == 0 {
 		t.Fatal("empty API catalog")
 	}
-	bodies, examples := 0, 0
 	for id, raw := range c.Operations {
 		var op Operation
 		if err := json.Unmarshal(raw, &op); err != nil {
@@ -34,16 +33,28 @@ func TestCatalog(t *testing.T) {
 			check(response)
 		}
 		if len(op.RequestBody.Content) > 0 {
-			bodies++
 			if example := c.Example(op, ""); example != nil {
-				examples++
 				if !json.Valid(example) {
 					t.Errorf("%s has an invalid example", id)
 				}
 			}
 		}
 	}
-	t.Logf("%d operations, %d models, %d of %d request bodies have examples", len(c.Operations), len(c.Components.Schemas), examples, bodies)
+	for _, tc := range []struct{ id, variant, key string }{
+		{"create-chart-annotation", "", "description"},
+		{"create-app", "Stripe", "stripe"},
+		{"update-offering", "", "metadata"},
+	} {
+		var op Operation
+		if err := json.Unmarshal(c.Operations[tc.id], &op); err != nil {
+			t.Fatal(err)
+		}
+		var body map[string]json.RawMessage
+		raw := c.Example(op, tc.variant)
+		if json.Unmarshal(raw, &body) != nil || body[tc.key] == nil {
+			t.Fatalf("%s %q: %s", tc.id, tc.variant, raw)
+		}
+	}
 }
 
 func TestIncompleteExamples(t *testing.T) {

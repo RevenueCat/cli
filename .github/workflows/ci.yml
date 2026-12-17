@@ -21,14 +21,10 @@ jobs:
 
       - name: Verify generated code is up to date
         run: |
-          cp internal/api/types_gen.go /tmp/types_gen_committed.go
-          cp internal/api/client_gen.go /tmp/client_gen_committed.go
           make gen
-          git diff --exit-code -- internal/apispec/catalog.json.gz
-          for f in types_gen client_gen; do
-            if ! diff -q "internal/api/$f.go" "/tmp/${f}_committed.go" > /dev/null 2>&1; then
-              echo "::error::internal/api/$f.go is out of date. Run 'make gen' and commit the result."
-              diff "/tmp/${f}_committed.go" "internal/api/$f.go" || true
+          for f in internal/api/types_gen.go internal/api/client_gen.go internal/cli/api_operations_gen.go internal/apispec/catalog.json.gz; do
+            if ! git diff --exit-code -- "$f"; then
+              echo "::error::$f is out of date. Run 'make gen' and commit the result."
               exit 1
             fi
           done
@@ -36,11 +32,16 @@ jobs:
       - name: Test API spec tooling
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
+      - name: Report API v2 spec quality
+        continue-on-error: true
+        if: github.event_name == 'pull_request'
+        run: make api-quality >> "$GITHUB_STEP_SUMMARY"
+
       - name: Report API v2 command coverage
+        continue-on-error: true
         if: github.event_name == 'pull_request'
         run: |
           make api-coverage BASE=HEAD^ >> "$GITHUB_STEP_SUMMARY"
-          make api-quality >> "$GITHUB_STEP_SUMMARY"
 
       - name: gofmt
         run: |

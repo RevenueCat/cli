@@ -75,8 +75,8 @@ one Customer are aliases.`,
 	cmd.AddCommand(
 		newCustomerListCmd(),
 		newCustomersBlockedCmd(),
-		newCustomerBlockCmd(true),
-		newCustomerBlockCmd(false),
+		bindCommand(newCustomerBlockCmd(true), "block-customer"),
+		bindCommand(newCustomerBlockCmd(false), "unblock-customer"),
 		newCustomerShowCmd(),
 		newCustomerEventsCmd(),
 		newCustomerGrantCmd(),
@@ -294,13 +294,13 @@ func simulatedStoreFetchToken() (string, error) {
 }
 
 func newCustomerAliasesCmd() *cobra.Command {
-	cmd := fromAPI(api.ListCustomerAliasesOperation)
-	cmd.Use = "aliases <customer-id>"
-	cmd.Short = "List a Customer's aliases"
-	cmd.Long = `Lists the App User IDs that resolve to one Customer. Aliases accumulate
+	cmd := fromAPI(ListCustomerAliasesBinding)
+	cmd.Command.Use = "aliases <customer-id>"
+	cmd.Command.Short = "List a Customer's aliases"
+	cmd.Command.Long = `Lists the App User IDs that resolve to one Customer. Aliases accumulate
 when the same person is identified under different App User IDs (anonymous
 then logged-in, across devices, after a transfer).`
-	cmd.Example = `  rc customers aliases cus_abc
+	cmd.Command.Example = `  rc customers aliases cus_abc
   rc customers aliases cus_abc --json | jq '.data.items[].id'`
 	cmd.SetRows([]string{"ID", "CREATED"}, func(a api.CustomerAlias) []string {
 		return []string{a.ID, formatMillis(a.CreatedAt)}
@@ -309,12 +309,12 @@ then logged-in, across devices, after a transfer).`
 }
 
 func newCustomerAttributesCmd() *cobra.Command {
-	cmd := fromAPI(api.ListCustomerAttributesOperation)
-	cmd.Use = "attributes <customer-id>"
-	cmd.Short = "List a Customer's attributes"
-	cmd.Long = `Lists the Customer Attributes (metadata) stored on a Customer, including
+	cmd := fromAPI(ListCustomerAttributesBinding)
+	cmd.Command.Use = "attributes <customer-id>"
+	cmd.Command.Short = "List a Customer's attributes"
+	cmd.Command.Long = `Lists the Customer Attributes (metadata) stored on a Customer, including
 reserved keys like $email and any custom keys you set.`
-	cmd.Example = `  rc customers attributes cus_abc
+	cmd.Command.Example = `  rc customers attributes cus_abc
   rc customers attributes cus_abc --json | jq '.data'`
 	cmd.SetRows([]string{"NAME", "VALUE", "UPDATED"}, func(a api.CustomerAttribute) []string {
 		return []string{a.Name, derefStr(a.Value), formatMillis(a.UpdatedAt)}
@@ -325,8 +325,9 @@ reserved keys like $email and any custom keys you set.`
 func newCustomerSetAttributeCmd() *cobra.Command {
 	var sets []string
 	cmd := &cobra.Command{
-		Use:   "set-attribute <customer-id>",
-		Short: "Set Customer Attributes",
+		Annotations: withOperations(nil, "set-customer-attributes"),
+		Use:         "set-attribute <customer-id>",
+		Short:       "Set Customer Attributes",
 		Long: `Sets Customer Attributes (metadata) on a Customer. Pass --set key=value
 once per attribute. Existing attributes with the same key are overwritten;
 others are preserved.`,
@@ -378,7 +379,7 @@ func newCustomerTransferCmd() *cobra.Command {
 	var to string
 	cmd := &cobra.Command{
 		Use:         "transfer <source-customer-id> --to <dest-customer-id>",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "transfer-customer-data"),
 		Short:       "Transfer subscriptions and purchases between Customers",
 		Long: `Transfers all subscriptions and Non-Subscription Purchases from a source
 Customer to a destination Customer. Useful for merging duplicate Customer
@@ -421,8 +422,9 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 func newCustomerOverrideOfferingCmd() *cobra.Command {
 	var offering string
 	cmd := &cobra.Command{
-		Use:   "override-offering <customer-id> --offering <id>",
-		Short: "Assign an Offering override to a Customer",
+		Annotations: withOperations(nil, "assign-customer-offering"),
+		Use:         "override-offering <customer-id> --offering <id>",
+		Short:       "Assign an Offering override to a Customer",
 		Long: `Forces a specific Offering to be shown to one Customer regardless of
 which Offering is currently the project default. Common for A/B tests or
 support overrides. Use 'rc customers clear-override' to remove.`,
@@ -455,8 +457,9 @@ support overrides. Use 'rc customers clear-override' to remove.`,
 
 func newCustomerClearOverrideCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "clear-override <customer-id>",
-		Short: "Clear a Customer's Offering override",
+		Annotations: withOperations(nil, "assign-customer-offering"),
+		Use:         "clear-override <customer-id>",
+		Short:       "Clear a Customer's Offering override",
 		Long: `Removes any Offering override set via ` + "`rc customers override-offering`" + `.
 The Customer will see whichever Offering is the project default.
 
@@ -487,8 +490,9 @@ Confirmation: no prompt.`,
 func newCustomerRestoreGoogleCmd() *cobra.Command {
 	var orderID string
 	cmd := &cobra.Command{
-		Use:   "restore-google <customer-id> --order-id <order-id>",
-		Short: "Restore a Google Play purchase for a Customer",
+		Annotations: withOperations(nil, "restore-purchase-by-order-id"),
+		Use:         "restore-google <customer-id> --order-id <order-id>",
+		Short:       "Restore a Google Play purchase for a Customer",
 		Long: `Re-syncs a Google Play purchase to a Customer using its Google Play
 order ID. Useful when a purchase was made on-device but didn't reach
 RevenueCat (network failure, app uninstall mid-purchase, etc.).
@@ -523,14 +527,14 @@ Confirmation: no prompt — idempotent (re-running with the same order ID is saf
 }
 
 func newCustomerBalancesCmd() *cobra.Command {
-	cmd := fromAPI(api.ListVirtualCurrenciesBalancesOperation)
-	cmd.Use = "balances <customer-id>"
-	cmd.Aliases = []string{"wallet"}
-	cmd.Short = "Show a Customer's In-App Currency balances"
-	cmd.Long = `Shows the Customer's per-currency In-App Currency balances for the project.
+	cmd := fromAPI(ListVirtualCurrenciesBalancesBinding)
+	cmd.Command.Use = "balances <customer-id>"
+	cmd.Command.Aliases = []string{"wallet"}
+	cmd.Command.Short = "Show a Customer's In-App Currency balances"
+	cmd.Command.Long = `Shows the Customer's per-currency In-App Currency balances for the project.
 In-App Currency was formerly called Virtual Currency; the v2 API endpoint and
 payload still say virtual_currencies.`
-	cmd.Example = `  rc customers balances cus_abc
+	cmd.Command.Example = `  rc customers balances cus_abc
   rc customers balances cus_abc --json | jq '.data.items[]'`
 	cmd.SetRows([]string{"CURRENCY", "NAME", "BALANCE"}, func(b api.VirtualCurrencyBalance) []string {
 		return []string{b.CurrencyCode, derefStr(b.Name), strconv.Itoa(b.Balance)}
@@ -546,14 +550,16 @@ func customerEventTime(e api.CustomerEvent) time.Time {
 }
 
 func newCustomerEventsCmd() *cobra.Command {
-	cmd := fromAPI(api.ListCustomerEventsOperation)
-	cmd.Use = "events <customer-id>"
-	cmd.Short = "List a Customer's event history"
-	cmd.Long = "Lists production events by default. Times use the event timestamp when available and the creation time otherwise. Use --json to include event bodies."
-	cmd.Example = `  rc customers events cus_abc --limit 20
+	var sandbox bool
+	cmd := filteredList(ListCustomerEventsBinding, func(t operationTarget, o api.ListOptions) (*api.Page[api.CustomerEvent], error) {
+		return t.client.Customers.Events(t.Ctx, t.project, t.id, sandbox, o)
+	})
+	cmd.Command.Use = "events <customer-id>"
+	cmd.Command.Short = "List a Customer's event history"
+	cmd.Command.Long = "Lists production events by default. Times use the event timestamp when available and the creation time otherwise. Use --json to include event bodies."
+	cmd.Command.Example = `  rc customers events cus_abc --limit 20
   rc customers events cus_abc --sandbox --json`
-	sandbox := cmd.Flags().Bool("sandbox", false, "show sandbox events instead of production events")
-	cmd.Filters = func() api.ListCustomerEventsParams { return api.CustomerEventFilters(*sandbox) }
+	cmd.Command.Flags().BoolVar(&sandbox, "sandbox", false, "show sandbox events instead of production events")
 	cmd.Table = func(items []api.CustomerEvent) (output.Table, error) {
 		table := output.Table{Columns: []string{"TIME (UTC)", "TYPE", "APP ID", "EVENT ID"}, Empty: "no customer events"}
 		for _, e := range items {
@@ -572,8 +578,9 @@ const (
 func newCustomerAdsCmd() *cobra.Command {
 	var sandbox bool
 	cmd := &cobra.Command{
-		Use:   "ads <customer-id>",
-		Short: "Show a Customer's ad stats and ad rewards",
+		Annotations: withOperations(nil, "get-customer-ad-stats", "list-customer-ad-reward-grants", "list-customer-events"),
+		Use:         "ads <customer-id>",
+		Short:       "Show a Customer's ad stats and ad rewards",
 		Long: `Shows the Customer's lifetime ad stats (impressions, clicks, ad revenue), the
 latest Entitlements they were granted for watching rewarded ads (expired ones
 included), and the In-App Currency they earned from rewarded ads in their latest
@@ -813,8 +820,9 @@ func newCustomerListCmd() *cobra.Command {
 	var search string
 	var opts api.ListOptions
 	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List Customers in the active project",
+		Annotations: withOperations(nil, "list-customers"),
+		Use:         "list",
+		Short:       "List Customers in the active project",
 		Long: `Lists Customers, paginated. In TTY mode launches an interactive browser;
 pass --json for machine-readable output or --no-input to disable the browser.`,
 		Example: `  rc customers list
@@ -867,8 +875,9 @@ pass --json for machine-readable output or --no-input to disable the browser.`,
 
 func newCustomerShowCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "show <customer-id>",
-		Short: "Show a complete view of a Customer",
+		Annotations: withOperations(map[string]string{interactiveAnnotation: "list-customer-active-entitlements"}, "get-customer", "list-purchases", "list-subscriptions"),
+		Use:         "show <customer-id>",
+		Short:       "Show a complete view of a Customer",
 		Long: `Composes the Customer record (which already embeds active Entitlements),
 subscriptions, and Non-Subscription Purchases into one envelope — the CLI's
 take on the Customer Profile. In TTY mode launches an interactive detail view
@@ -929,7 +938,7 @@ func newCustomerGrantCmd() *cobra.Command {
 	var duration string
 	cmd := &cobra.Command{
 		Use:         "grant <customer-id> [entitlement-id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "grant-customer-entitlement"),
 		Short:       "Grant a promotional Entitlement to a Customer",
 		Long: `Grants a promotional Entitlement to a Customer for a fixed duration.
 
@@ -1003,7 +1012,7 @@ pick from the list interactively.`,
 func newCustomerRevokeCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "revoke <customer-id> [entitlement-id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "revoke-customer-granted-entitlement"),
 		Short:       "Revoke a promotional Entitlement from a Customer",
 		Long: `Revokes a previously-granted promotional Entitlement. Only affects
 promotional grants made through ` + "`rc customers grant`" + ` — store

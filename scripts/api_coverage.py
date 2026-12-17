@@ -45,27 +45,45 @@ def changes(old, new):
             yield key, "contract changed"
 
 
+def coverage(item):
+    if item["commands"]:
+        return "stable"
+    if item.get("experimentalCommands"):
+        return "experimental only"
+    if item.get("interactiveCommands"):
+        return "interactive only"
+    return "unmapped"
+
+
+def change_line(key, reason, entries):
+    # The head tree cannot tell us which commands existed before removal.
+    if reason == "removed":
+        return f"- removed: `{key}`"
+    item = entries[key]
+    target = ", ".join(item["commands"]) or coverage(item)
+    return f"- {reason}: `{key}` ({target})"
+
+
 def main():
     current = json.loads(gzip.decompress(Path(CATALOG).read_bytes()))
     entries = json.load(sys.stdin)["data"]
-    paths = {item["operationId"]: item["commands"] for item in entries}
-    missing = sorted(key for key, cmds in paths.items() if not cmds)
+    by_id = {item["operationId"]: item for item in entries}
+    missing = sorted(key for key, item in by_id.items() if not item["commands"])
     print("## API v2 command coverage")
-    print(f"{len(paths) - len(missing)} of {len(paths)} operations mapped. "
+    print(f"{len(entries) - len(missing)} of {len(entries)} operations have stable, non-interactive commands. "
           "A mapping can cover only part of an operation.")
     base = os.getenv("BASE", "HEAD")
     parent = subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options", base + "^{commit}"]).strip().decode()
     if subprocess.check_output(["git", "ls-tree", parent, CATALOG]):
         old = json.loads(gzip.decompress(subprocess.check_output(["git", "show", f"{parent}:{CATALOG}"])))
         for key, reason in changes(old, current):
-            target = ", ".join(paths.get(key, [])) or "unmapped"
-            print(f"- {reason}: `{key}` ({target})")
+            print(change_line(key, reason, by_id))
     for item in entries:
         if item.get("note"):
             print(f'- `{item["operationId"]}`  {item["note"]}')
-    print(f"\n### {len(missing)} unmapped operations")
+    print(f"\n### {len(missing)} operations without stable non-interactive commands")
     for key in missing:
-        print(f"- `{key}`")
+        print(f"- `{key}` ({coverage(by_id[key])})")
 
 
 if __name__ == "__main__":

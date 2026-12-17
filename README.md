@@ -299,7 +299,9 @@ Review example values before using them.
 The catalog covers the operations in the CLI’s synced API v2 spec. It
 includes success responses and may simplify model unions. A listed command
 may cover only part of an operation. Use
-`rc api list --unmapped` to find operations without a registered command.
+`rc api list --unmapped` to find operations without a stable, non-interactive command.
+Experimental and interactive paths appear separately in `experimentalCommands`
+and `interactiveCommands`. `rc api describe` lists available example variants.
 Raw requests work with any v2 path, including paths outside the catalog.
 
 ```bash

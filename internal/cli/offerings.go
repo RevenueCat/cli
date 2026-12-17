@@ -68,8 +68,9 @@ type verifiedEntitlement struct {
 
 func newOfferingsVerifyCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "verify [id]",
-		Short: "Verify the full configuration served by an Offering",
+		Annotations: withOperations(nil, "get-offering", "list-packages", "list-prices", "list-paywalls", "list-entitlements"),
+		Use:         "verify [id]",
+		Short:       "Verify the full configuration served by an Offering",
 		Long: `Builds one read-only graph of an Offering: its Packages, attached Products
 and prices, matching Entitlements, and attached paywall publication state. The
 issues array calls out missing links that would break a purchase flow. Omit the
@@ -256,7 +257,7 @@ ID in a terminal to pick from a list.`,
 func newOfferingsSetCurrentCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "set-current [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "update-offering"),
 		Short:       "Make an Offering the current Offering",
 		Long: `Makes this the project's current Offering. Apps that request the current
 Offering from a RevenueCat SDK receive it. Omit the ID in a terminal to pick
@@ -301,8 +302,9 @@ Reversibility: set a different Offering as current to change it back.`,
 
 func newOfferingsArchiveCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "archive [id]",
-		Short: "Archive an Offering",
+		Annotations: withOperations(nil, "archive-offering"),
+		Use:         "archive [id]",
+		Short:       "Archive an Offering",
 		Long: `Archives an Offering so it stops being served to new Customers while
 existing subscribers keep their access. Omit the ID in a terminal to pick from
 a list.
@@ -340,8 +342,9 @@ Confirmation: no prompt — soft, reversible state change.`,
 
 func newOfferingsRestoreCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "restore [id]",
-		Short: "Restore an archived Offering",
+		Annotations: withOperations(nil, "unarchive-offering"),
+		Use:         "restore [id]",
+		Short:       "Restore an archived Offering",
 		Long: `Restores a previously-archived Offering. Inverse of
 ` + "`rc offerings archive`" + `. Omit the ID in a terminal to pick from a list.
 
@@ -377,12 +380,11 @@ Confirmation: no prompt.`,
 }
 
 func newOfferingsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListOfferingsOperation)
-	cmd.Short = "List Offerings"
-	cmd.Long = `Lists the Offerings in the active project. The current Offering is marked with an asterisk.`
-	cmd.Example = `  rc offerings list
+	cmd := fromAPI(ListOfferingsBinding)
+	cmd.Command.Short = "List Offerings"
+	cmd.Command.Long = `Lists the Offerings in the active project. The current Offering is marked with an asterisk.`
+	cmd.Command.Example = `  rc offerings list
   rc offerings list --json | jq '.data.items[] | select(.is_current)'`
-	cmd.Args = nil
 	cmd.Browser("Offerings", []string{"ID", "LOOKUP KEY", "DISPLAY NAME", "STATE"}, func(t operationTarget, o api.Offering) tui.BrowserItem {
 		return offeringToItem(t.Ctx, t.client, t.project, o)
 	})
@@ -397,10 +399,10 @@ func newOfferingsListCmd() *cobra.Command {
 }
 
 func newOfferingsShowCmd() *cobra.Command {
-	cmd := apiShow(api.GetOfferingOperation).WithPicker(resourcePicker("offering", offeringPickerItems))
-	cmd.Short = "Show an Offering"
-	cmd.Long = `Shows an Offering's lookup key, display name, state, and whether it is current. Omit the ID in a terminal to pick from a list.`
-	cmd.Example = "  rc offerings show ofrng_default\n  rc offerings show                  # pick interactively"
+	cmd := apiShow(GetOfferingBinding).WithPicker(resourcePicker("offering", offeringPickerItems))
+	cmd.Command.Short = "Show an Offering"
+	cmd.Command.Long = `Shows an Offering's lookup key, display name, state, and whether it is current. Omit the ID in a terminal to pick from a list.`
+	cmd.Command.Example = "  rc offerings show ofrng_default\n  rc offerings show                  # pick interactively"
 	cmd.Browser("Offering", func(t operationTarget, v api.Offering) tui.BrowserItem {
 		return offeringToItem(t.Ctx, t.client, t.project, v)
 	})
@@ -447,8 +449,9 @@ func offeringMetadata(cmd *cobra.Command, path string) (*api.OfferingMetadata, e
 func newOfferingsCreateCmd() *cobra.Command {
 	var lookupKey, displayName, metadataFile string
 	cmd := &cobra.Command{
-		Use:   "create",
-		Short: "Create an Offering",
+		Annotations: withOperations(nil, "create-offering"),
+		Use:         "create",
+		Short:       "Create an Offering",
 		Long: `Creates an Offering in the active project. Add Packages afterward with
 ` + "`rc packages create`" + `. Prompts for the lookup key and display name when run
 interactively.`,
@@ -490,8 +493,9 @@ func newOfferingsDuplicateCmd() *cobra.Command {
 	var lookupKey, displayName, paywallName string
 	var noPaywall bool
 	cmd := &cobra.Command{
-		Use:   "duplicate [id]",
-		Short: "Duplicate an Offering and its Packages",
+		Annotations: withOperations(nil, "duplicate-offering"),
+		Use:         "duplicate [id]",
+		Short:       "Duplicate an Offering and its Packages",
 		Long: `Copies an Offering into a new one with the given lookup key and display name.
 The copy's Packages attach the same Products. Its paywall is copied as an
 unpublished draft, along with its RC Billing checkout configuration. When the
@@ -563,9 +567,10 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 func newOfferingsUpdateCmd() *cobra.Command {
 	var displayName, metadataFile string
 	cmd := &cobra.Command{
-		Use:   "update [id]",
-		Short: "Update an Offering",
-		Long:  `Updates an Offering's display name or replaces its metadata. Omit the ID in a terminal to pick from a list. To make an Offering current, use ` + "`rc offerings set-current`" + `.`,
+		Annotations: withOperations(nil, "update-offering"),
+		Use:         "update [id]",
+		Short:       "Update an Offering",
+		Long:        `Updates an Offering's display name or replaces its metadata. Omit the ID in a terminal to pick from a list. To make an Offering current, use ` + "`rc offerings set-current`" + `.`,
 		Example: `  rc offerings update ofrng_default --display-name "Default"
   rc offerings update ofrng_default --metadata-file metadata.json`,
 		Args: cobra.MaximumNArgs(1),
@@ -607,7 +612,7 @@ func newOfferingsUpdateCmd() *cobra.Command {
 }
 
 func newOfferingsDeleteCmd() *cobra.Command {
-	cmd := catalogDelete(api.DeleteOfferingOperation, "offering", offeringPickerItems, nil)
+	cmd := catalogDelete(DeleteOfferingBinding, "offering", offeringPickerItems, nil)
 	cmd.Short = "Delete an Offering"
 	cmd.Long = `Permanently deletes an Offering from the project. Omit the ID in a
 terminal to pick from a list.
@@ -758,14 +763,14 @@ func paywallToItem(projectID string, pw api.Paywall) tui.BrowserItem {
 }
 
 func newOfferingsPackagesCmd() *cobra.Command {
-	cmd := fromAPI(api.ListPackagesOperation)
-	cmd.Use = "packages [offering-id]"
-	cmd.Short = "List Packages in an Offering"
-	cmd.Long = `Lists the Packages that belong to an Offering. Omit the Offering ID in a
+	cmd := fromAPI(ListPackagesBinding)
+	cmd.Command.Use = "packages [offering-id]"
+	cmd.Command.Short = "List Packages in an Offering"
+	cmd.Command.Long = `Lists the Packages that belong to an Offering. Omit the Offering ID in a
 terminal to pick from a list.`
-	cmd.Example = `  rc offerings packages ofrng_default
+	cmd.Command.Example = `  rc offerings packages ofrng_default
   rc offerings packages ofrng_default --json | jq '.data.items[].lookup_key'`
-	cmd.Args = cobra.MaximumNArgs(1)
+	cmd.Command.Args = cobra.MaximumNArgs(1)
 	cmd.ResolveID = resourcePicker("offering", offeringPickerItems)
 	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"}, func(p api.Package) []string {
 		return []string{p.ID, p.LookupKey, p.DisplayName, formatMillis(p.CreatedAt)}

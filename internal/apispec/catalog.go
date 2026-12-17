@@ -77,11 +77,37 @@ type Schema struct {
 	Default    json.RawMessage
 	Example    json.RawMessage
 	OneOf      []Schema
+	AnyOf      []Schema
+	AllOf      []Schema
 	Properties map[string]Schema
 	Required   []string
 }
 
 func (s Schema) Model() string { return strings.TrimPrefix(s.Ref, "#/components/schemas/") }
+
+// Variants lists request examples the caller can select explicitly.
+func (c *Catalog) Variants(op Operation) []string {
+	media := op.RequestBody.Content["application/json"]
+	names := map[string]bool{}
+	for name, v := range media.Examples {
+		if v.Value != nil {
+			names[name] = true
+		}
+	}
+	s := media.Schema
+	if s.Ref != "" {
+		var target Schema
+		if json.Unmarshal(c.Components.Schemas[s.Model()], &target) == nil {
+			s = target
+		}
+	}
+	for _, choice := range s.OneOf {
+		if name := choice.Model(); name != "" && c.example(choice, 0) != nil {
+			names[name] = true
+		}
+	}
+	return slices.Sorted(maps.Keys(names))
+}
 
 // Example uses published values only. Never invent a value for a missing
 // required field or silently select a branch of a union.
@@ -131,7 +157,7 @@ func (c *Catalog) example(s Schema, depth int) json.RawMessage {
 		}
 		return c.example(target, depth+1)
 	}
-	if len(s.Required) == 0 {
+	if len(s.OneOf)+len(s.AllOf)+len(s.AnyOf) > 0 {
 		return nil
 	}
 	value := map[string]json.RawMessage{}
@@ -141,6 +167,16 @@ func (c *Catalog) example(s Schema, depth int) json.RawMessage {
 			return nil
 		}
 		value[k] = field
+	}
+	if len(s.Required) == 0 {
+		for name, property := range s.Properties {
+			if field := c.example(property, depth+1); field != nil {
+				value[name] = field
+			}
+		}
+		if len(value) == 0 {
+			return nil
+		}
 	}
 	raw, _ := json.Marshal(value)
 	return raw

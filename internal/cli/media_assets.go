@@ -59,11 +59,10 @@ func newMediaAssetsCmd() *cobra.Command {
 }
 
 func newMediaAssetsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListMediaAssetsOperation)
-	cmd.Short = "List media assets in the project Media Gallery"
-	cmd.Example = `  rc media-assets list
+	cmd := fromAPI(ListMediaAssetsBinding)
+	cmd.Command.Short = "List media assets in the project Media Gallery"
+	cmd.Command.Example = `  rc media-assets list
   rc media-assets list --json | jq '.data.items[].id'`
-	cmd.Args = nil
 	cmd.SetRows([]string{"ID", "NAME", "DIMENSIONS", "TYPE", "REFERENCE"}, func(a api.MediaAsset) []string {
 		dimensions := ""
 		if a.OriginalWidth != nil && a.OriginalHeight != nil {
@@ -80,8 +79,9 @@ func newMediaAssetsListCmd() *cobra.Command {
 
 func newMediaAssetsUploadCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "upload <file>",
-		Short: "Upload an image to the project Media Gallery",
+		Annotations: withOperations(nil, "create-media-asset"),
+		Use:         "upload <file>",
+		Short:       "Upload an image to the project Media Gallery",
 		Long: `Uploads an image to the project Media Gallery for use in paywalls.
 
 The upload response includes the asset URL. Use that URL to place the image

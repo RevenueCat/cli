@@ -30,18 +30,19 @@ func newFlowsCmd() *cobra.Command {
 }
 
 func newFlowsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListFlowsOperation)
-	cmd.Short = "List Flows"
-	cmd.Long = `Lists the project's Flows with their type and whether they are published.`
-	cmd.Example = `  rc flows list
+	var opts api.FlowListOptions
+	cmd := filteredList(ListFlowsBinding, func(t operationTarget, o api.ListOptions) (*api.Page[api.Flow], error) {
+		opts.ListOptions = o
+		return t.client.Flows.List(t.Ctx, t.project, opts)
+	})
+	cmd.Command.Short = "List Flows"
+	cmd.Command.Long = `Lists the project's Flows with their type and whether they are published.`
+	cmd.Command.Example = `  rc flows list
   rc flows list --type paywall --type web-funnel
   rc flows list --exclude-type general --json | jq '.data.items[].name'`
-	cmd.Args = nil
-	var opts api.FlowListOptions
-	cmd.Filters = opts.Filters
-	cmd.Flags().StringSliceVar(&opts.Type, "type", nil, "only these types: paywall, web-funnel, general (repeatable)")
-	cmd.Flags().StringSliceVar(&opts.ExcludeType, "exclude-type", nil, "every type except these (repeatable)")
-	cmd.MarkFlagsMutuallyExclusive("type", "exclude-type")
+	cmd.Command.Flags().StringSliceVar(&opts.Type, "type", nil, "only these types: paywall, web-funnel, general (repeatable)")
+	cmd.Command.Flags().StringSliceVar(&opts.ExcludeType, "exclude-type", nil, "every type except these (repeatable)")
+	cmd.Command.MarkFlagsMutuallyExclusive("type", "exclude-type")
 	cmd.SetRows([]string{"ID", "NAME", "TYPE", "PUBLISHED", "CREATED"}, func(f api.Flow) []string {
 		return []string{f.ID, f.Name, f.Type, flowPublishState(f), formatMillis(int64(f.CreatedAt))}
 	})

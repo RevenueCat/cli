@@ -37,12 +37,21 @@ Exit code reflects the HTTP status: non-2xx responses exit non-zero.`,
   rc api DELETE /projects/proj_abc/offerings/ofrng_xyz`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			method := strings.ToUpper(args[0])
+			switch method {
+			case "GET", "POST", "PUT", "PATCH", "DELETE":
+			default:
+				message := fmt.Sprintf("unknown API command or HTTP method %q", args[0])
+				if suggestions := cmd.SuggestionsFor(args[0]); len(suggestions) > 0 {
+					message += ". Did you mean " + strings.Join(suggestions, ", ") + "?"
+				}
+				return usageError{fmt.Errorf("%s", message)}
+			}
 			rt := RuntimeFrom(cmd.Context())
 			client, err := rt.API()
 			if err != nil {
 				return err
 			}
-			method := strings.ToUpper(args[0])
 			path := args[1]
 
 			var body []byte

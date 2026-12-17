@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/spf13/cobra"
 
@@ -29,19 +30,19 @@ func addAPIDocs(parent *cobra.Command) {
 		Short:   "Print a JSON request body using examples from the spec",
 		Example: "  rc api example create-audience",
 		Args:    cobra.ExactArgs(1),
-		RunE:    showAPIOperation,
+		RunE:    exampleAPIOperation,
 	}
 	example.Flags().String("variant", "", "named request example or oneOf model from the spec")
 	list.Flags().StringVar(&tag, "tag", "", "filter by API tag, e.g. Customer")
-	list.Flags().BoolVar(&unmapped, "unmapped", false, "only operations without a registered CLI command")
+	list.Flags().BoolVar(&unmapped, "unmapped", false, "only operations without a stable, non-interactive CLI command")
 	parent.AddCommand(
 		example, list,
 		&cobra.Command{
-			Use:   "search <term>",
+			Use:   "search <term>...",
 			Short: "Find API operations by name, path, tag, summary or CLI command",
-			Args:  cobra.ExactArgs(1),
+			Args:  cobra.MinimumNArgs(1),
 			RunE: func(cmd *cobra.Command, args []string) error {
-				return listAPIOperations(cmd, "", args[0], false)
+				return listAPIOperations(cmd, "", strings.Join(args, " "), false)
 			},
 		},
 		&cobra.Command{
@@ -83,7 +84,7 @@ func addAPIDocs(parent *cobra.Command) {
 			Short:   "Show parameters, scopes and response models",
 			Example: "  rc api describe list-customer-events",
 			Args:    cobra.ExactArgs(1),
-			RunE:    showAPIOperation,
+			RunE:    describeAPIOperation,
 		},
 	)
 }
@@ -91,8 +92,29 @@ func addAPIDocs(parent *cobra.Command) {
 type apiEntry struct {
 	apispec.Summary
 
-	Commands []string `json:"commands"`
-	Note     string   `json:"note,omitempty"`
+	commandCoverage
+	Note string `json:"note,omitempty"`
+}
+
+func searchWords(text string) []string {
+	return strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
+}
+
+func matchesOperation(op apispec.Summary, paths, terms []string) bool {
+	if len(terms) == 0 {
+		return true
+	}
+	text := strings.Join([]string{op.ID, op.Method, op.Path, op.Title, strings.Join(op.Tags, " ")}, " ")
+	for _, path := range paths {
+		text += " " + strings.TrimPrefix(path, "rc ")
+	}
+	words := searchWords(text)
+	for _, term := range terms {
+		if !slices.Contains(words, term) && !slices.Contains(words, term+"s") {
+			return false
+		}
+	}
+	return true
 }
 
 func listAPIOperations(cmd *cobra.Command, tag, term string, unmapped bool) error {
@@ -103,7 +125,7 @@ func listAPIOperations(cmd *cobra.Command, tag, term string, unmapped bool) erro
 		return err
 	}
 	items := []apiEntry{}
-	terms := strings.Fields(strings.ToLower(term))
+	terms := searchWords(term)
 	t := output.Table{Columns: []string{"OPERATION", "METHOD", "PATH", "COMMANDS"}, Empty: "no matching operations"}
 	for _, id := range slices.Sorted(maps.Keys(c.Operations)) {
 		var op apispec.Summary
@@ -113,47 +135,68 @@ func listAPIOperations(cmd *cobra.Command, tag, term string, unmapped bool) erro
 		if tag != "" && !slices.ContainsFunc(op.Tags, func(s string) bool { return strings.EqualFold(s, tag) }) {
 			continue
 		}
-		paths := bindings[id]
-		text := strings.ToLower(strings.Join([]string{op.ID, op.Method, op.Path, op.Title, strings.Join(op.Tags, " "), strings.Join(paths, " ")}, " "))
-		if slices.ContainsFunc(terms, func(word string) bool { return !strings.Contains(text, word) }) {
+		coverage := bindings[id]
+		if unmapped && len(coverage.Commands) > 0 {
 			continue
 		}
-		if unmapped && len(paths) > 0 {
+		paths := coverage.labels()
+		if !matchesOperation(op, paths, terms) {
 			continue
 		}
-		items = append(items, apiEntry{Summary: op, Commands: append([]string{}, paths...), Note: coverageNotes[id]})
+		if coverage.Commands == nil {
+			coverage.Commands = []string{}
+		}
+		items = append(items, apiEntry{Summary: op, commandCoverage: coverage, Note: coverageNotes[id]})
 		t.Rows = append(t.Rows, []string{id, op.Method, op.Path, strings.Join(paths, ", ")})
 	}
 	t.Raw = items
 	return rt.Out.RenderTable(t)
 }
 
-func showAPIOperation(cmd *cobra.Command, args []string) error {
-	rt := RuntimeFrom(cmd.Context())
+func loadOperation(id string) (*apispec.Catalog, apispec.Operation, error) {
+	var op apispec.Operation
 	c, err := apispec.Load()
+	if err != nil {
+		return nil, op, err
+	}
+	raw, ok := c.Operations[id]
+	if !ok {
+		return nil, op, usageError{fmt.Errorf("unknown operation %q. Run rc api list to see bundled operations", id)}
+	}
+	err = json.Unmarshal(raw, &op)
+	return c, op, err
+}
+
+func exampleAPIOperation(cmd *cobra.Command, args []string) error {
+	rt := RuntimeFrom(cmd.Context())
+	c, op, err := loadOperation(args[0])
 	if err != nil {
 		return err
 	}
-	raw, ok := c.Operations[args[0]]
-	if !ok {
-		return usageError{fmt.Errorf("unknown operation %q. Run rc api list to see bundled operations", args[0])}
+	if len(op.RequestBody.Content) == 0 {
+		return usageError{fmt.Errorf("%s has no request body", op.ID)}
 	}
-	var op apispec.Operation
-	if err := json.Unmarshal(raw, &op); err != nil {
+	variant, _ := cmd.Flags().GetString("variant")
+	body := c.Example(op, variant)
+	if body == nil {
+		return usageError{fmt.Errorf("no complete example for %s. Run rc api describe %s --json", op.ID, op.ID)}
+	}
+	if variants := c.Variants(op); variant == "" && len(variants) > 1 {
+		rt.Out.Hint("Choose a request example with --variant: " + strings.Join(variants, ", "))
+	}
+	return rt.Out.RenderJSON(body)
+}
+
+func describeAPIOperation(cmd *cobra.Command, args []string) error {
+	rt := RuntimeFrom(cmd.Context())
+	c, op, err := loadOperation(args[0])
+	if err != nil {
 		return err
 	}
-	if cmd.Name() == "example" {
-		if len(op.RequestBody.Content) == 0 {
-			return usageError{fmt.Errorf("%s has no request body", op.ID)}
-		}
-		variant, _ := cmd.Flags().GetString("variant")
-		body := c.Example(op, variant)
-		if body == nil {
-			return usageError{fmt.Errorf("no complete example for %s. Run rc api describe %s --json", op.ID, op.ID)}
-		}
-		return rt.Out.RenderJSON(body)
-	}
-	paths := apiBindings(cmd.Root())[op.ID]
+	coverage := apiBindings(cmd.Root())[op.ID]
+	paths := coverage.labels()
+	variants := c.Variants(op)
+	raw := c.Operations[op.ID]
 	if rt.Out.IsJSON() {
 		var detail map[string]any
 		dec := json.NewDecoder(strings.NewReader(string(raw)))
@@ -161,7 +204,16 @@ func showAPIOperation(cmd *cobra.Command, args []string) error {
 		if err := dec.Decode(&detail); err != nil {
 			return err
 		}
-		detail["commands"] = append([]string{}, paths...)
+		detail["commands"] = append([]string{}, coverage.Commands...)
+		if len(coverage.Experimental) > 0 {
+			detail["experimentalCommands"] = coverage.Experimental
+		}
+		if len(coverage.Interactive) > 0 {
+			detail["interactiveCommands"] = coverage.Interactive
+		}
+		if len(variants) > 0 {
+			detail["variants"] = variants
+		}
 		if note := coverageNotes[op.ID]; note != "" {
 			detail["note"] = note
 		}
@@ -177,6 +229,9 @@ func showAPIOperation(cmd *cobra.Command, args []string) error {
 			section.Lines = append(section.Lines, output.CardLine{Value: note})
 		}
 		card.Sections = append(card.Sections, section)
+	}
+	if len(variants) > 0 {
+		card.Sections = append(card.Sections, output.CardSection{Heading: "Example variants (--variant)", Lines: []output.CardLine{{Value: strings.Join(variants, ", ")}}})
 	}
 	if len(op.Scopes) > 0 {
 		card.Sections = append(card.Sections, output.CardSection{Heading: "Permissions", Lines: []output.CardLine{{Value: strings.Join(op.Scopes, ", ")}}})

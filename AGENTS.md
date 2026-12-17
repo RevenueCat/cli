@@ -35,11 +35,14 @@ internal/cli/   ← user-intent commands. Composes api/ calls into UX.
 endpoints to build one composite view; the `api/` package never knows that
 command exists.
 
-When you add functionality, ask: "is this a new API endpoint, or a new user
-intent?" If endpoint: add a method in `internal/api/<resource>.go`. If intent:
-add a command in `internal/cli/<resource>.go` that composes existing API
-methods. **Do not** auto-generate commands from API endpoints. Do not mirror
-REST shape in command names.
+Choose the user intent and command path first. Reuse the typed service
+in `internal/api` when it exists. For simple operations, opt in through
+`codegen/bindings.txt` and `make gen`. Use `fromAPI` for cursor lists,
+`apiShow` for single reads and `catalogDelete` for confirmed deletes.
+Override Cobra help, examples and rendering in the resource constructor.
+Use a handwritten action when a form or workflow owns most of the logic.
+Check `TestBoundCommandFlags` after a sync and review any golden diff.
+The generator never registers commands or chooses their names.
 
 If you find yourself naming a command after the HTTP verb + path
 (`rc post-customer-entitlement`), stop. The right name is the user's intent
@@ -87,7 +90,7 @@ Every command must support both:
 
 To add e.g. `offerings`:
 
-1. **API layer** — create `internal/api/offerings.go`:
+1. **API layer** (only if no suitable method exists) — create `internal/api/offerings.go`:
    ```go
    type OfferingsService struct{ c *Client }
    type Offering struct { ID string `json:"id"` /* ... */ }
@@ -122,6 +125,7 @@ To add e.g. `offerings`:
 - **Go version**: 1.26.12 (from `go.mod`, which mise reads; run `mise install` once)
 - **Formatting**: `gofmt` / `go vet` clean. CI enforces.
 - **Output style**: use the semantic helpers on the renderer — `Success` (result), `Info` (progress, dim `·`), `Warn`, `Error`, `Hint` (dimmed next-step guidance), `Title` (brand-red section bar), `Blank` (breathing room), `Notice` (blue-bar callout for trust/safety statements at the moment they matter — never dim these). Colors come from `internal/output/brand.go` and follow the terminal color standard: ANSI semantics carry meaning (green ok, amber warn, deep red errors — red text is danger, regardless of brand), RC violet is the single interaction accent (focus, selection, cursors), and brand red appears only at landmarks (section `Title` bars and card titles). Field labels and static text stay neutral. Voice: short, verb-first, say the outcome not the mechanism ("Saving to RevenueCat…" not "Uploading configuration to the v2 endpoint…"); next-step commands go in a `Hint`, not prose.
+- **OpenAPI adapters**: `make gen` generates typed CLI adapters from `codegen/bindings.txt` and the synced CLI spec. Keep arguments, flag metadata and consent in `internal/cli`. Reuse typed service methods for requests and pagination. Command paths, interaction and multi-step workflows stay handwritten. See CONTRIBUTING.md.
 - **Pagination**: every command that renders an API page takes `--limit`/`--cursor` via `addListFlags` and renders through `renderList`, which adds `pagination: {has_more, next_cursor}` to the `--json` envelope and the resume hint. Pickers fetch `Limit: api.MaxListLimit` (`pickerPage` degrades past it); correctness lookups (name→ID resolution, inspect/validate scans) use `All: true`. Never call generated `List*` methods from `internal/cli`, and never hand-roll limit/cursor flags. `TestListCommandsHavePaginationFlags` lists every page-rendering command.
 - **Output snapshots**: human-mode output of representative commands is locked in `internal/cli/testdata/snapshots/*.golden` (TestOutputSnapshots). Any layout/copy change fails CI until regenerated with `UPDATE_SNAPSHOTS=1 go test ./internal/cli/ -run TestOutputSnapshots`; run `make preview` to render the goldens as SVGs in docs/previews/ and review them before committing both. Add a scenario when introducing a new output shape.
 - **Guided commands** (multi-step, consequential flows — apple setup, signup, store sync): follow the five-phase pattern. (1) *State*: `Title("<Thing> — <name>")`, then one short `Lead` line saying what the flow does, then `Field(key, value, note)` lines showing what exists now — the note is a dim per-row annotation carrying the education ("validates App Store purchases"), so meaning sits next to each fact instead of in a paragraph nobody reads. (2) *Decisions*: per-item prompts under TTY (`tui.ConfirmDefault`; create defaults yes, replace defaults no); flags drive non-interactive runs. Every answered prompt is echoed with `Answer(key, value)` — forms erase themselves, so the receipt is the only durable record of what the user chose. (3) *Plan*: `Plan(steps)` — terse, state-aware, only what will happen this run; one privacy/impact `Hint` if needed, never repeated per step. Any branching choice (N options with side effects) goes through `decide(rt, title, presetFromFlag, choices)`, never a hand-rolled `tui.Select` — decide() owns the three modes (flag preset, TTY picker, `--no-input` error naming every flag) so a decision cannot ship reachable by humans but not agents. Entity pickers use `requireID`. Both are enforced by TestDesignSystemBoundaries.

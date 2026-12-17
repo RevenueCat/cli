@@ -17,7 +17,7 @@ import (
 
 func flagName(name string) string { return strings.ReplaceAll(name, "_", "-") }
 
-func addInputFlags(cmd *cobra.Command, fields []api.InputField) {
+func addInputFlags(cmd *cobra.Command, fields []inputField) {
 	for _, f := range fields {
 		name := flagName(f.Name)
 		help := strings.ReplaceAll(f.Help, "`", "")
@@ -42,7 +42,7 @@ func addInputFlags(cmd *cobra.Command, fields []api.InputField) {
 
 // Only supplied flags go on the wire. In particular, false and omission
 // must remain distinct for optional boolean query and request fields.
-func readInput[P any](cmd *cobra.Command, fields []api.InputField, requiredMessage string) (P, error) {
+func readInput[P any](cmd *cobra.Command, fields []inputField, requiredMessage string) (P, error) {
 	var input P
 	if len(fields) == 0 {
 		return input, nil
@@ -83,11 +83,6 @@ func readInput[P any](cmd *cobra.Command, fields []api.InputField, requiredMessa
 			}
 		}
 	}
-	if start, ok := values["start_date"].(string); ok {
-		if end, ok := values["end_date"].(string); ok && start > end {
-			return input, usageError{fmt.Errorf("--end-date must be on or after --start-date")}
-		}
-	}
 	if blank != "" {
 		if requiredMessage == "" {
 			requiredMessage = fmt.Sprintf("--%s cannot be blank", blank)
@@ -113,44 +108,33 @@ func resourcePicker(noun string, items pickerItems) idResolver {
 	}
 }
 
-type operationTarget struct {
-	*Runtime
-	client      *api.Client
-	project, id string
-}
-
 type apiAction[P, T any] struct {
-	*cobra.Command
+	Command   *cobra.Command
 	resolveID idResolver
 	argCount  int
-	Prepare   func(*Runtime, *P) error
 	Render    func(operationTarget, *T) error
 }
 
 type operationPolicy struct {
 	unconfirmedWrite bool
 	requiredMessage  string
-	manualRequired   []string // fields validated by a form or by the command itself
 	confirm          func(operationTarget) string
 	success          func(string) string
 }
 
-func apiRead[P, T any](verb string, op api.Operation[P, T]) *cobra.Command {
+func apiRead[P, T any](verb string, op actionBinding[P, T]) *cobra.Command {
 	if op.Method != "GET" {
 		panic("apiRead requires a GET operation: " + op.ID)
 	}
 	return apiCommand(verb, op, operationPolicy{})
 }
 
-// Existing show commands own their expansion policy, including package
-// product expansion. Keep that optional API field off their flag surface.
-func apiShow[P, T any](op api.Operation[P, T]) *apiAction[P, T] {
+func apiShow[P, T any](op actionBinding[P, T]) *apiAction[P, T] {
 	if op.Method != "GET" || len(op.Args) != 1 {
 		panic("show requires one resource ID and a GET: " + op.ID)
 	}
-	op.Fields = slices.DeleteFunc(slices.Clone(op.Fields), func(f api.InputField) bool { return f.Name == "expand" && !f.Required })
 	cmd := bindOperation("show", op, operationPolicy{})
-	cmd.Use = "show <id>"
+	cmd.Command.Use = "show <id>"
 	return cmd
 }
 
@@ -163,11 +147,11 @@ func (cmd *apiAction[P, T]) Browser(title string, item func(operationTarget, T) 
 	}
 }
 
-func apiCommand[P, T any](verb string, op api.Operation[P, T], policy operationPolicy) *cobra.Command {
+func apiCommand[P, T any](verb string, op actionBinding[P, T], policy operationPolicy) *cobra.Command {
 	return bindOperation(verb, op, policy).Command
 }
 
-func bindOperation[P, T any](verb string, op api.Operation[P, T], policy operationPolicy) *apiAction[P, T] {
+func bindOperation[P, T any](verb string, op actionBinding[P, T], policy operationPolicy) *apiAction[P, T] {
 	if op.Method == "DELETE" && policy.confirm == nil {
 		panic("missing delete confirmation: " + op.ID)
 	}
@@ -180,37 +164,21 @@ func bindOperation[P, T any](verb string, op api.Operation[P, T], policy operati
 			Annotations: map[string]string{operationAnnotation: op.ID}},
 	}
 	for _, name := range op.Args {
-		cmd.Use += " <" + flagName(name) + ">"
+		cmd.Command.Use += " <" + flagName(name) + ">"
 	}
 	if policy.confirm != nil {
-		cmd.Annotations[annotationRequiresConfirmation] = "true"
-	}
-	if len(policy.manualRequired) > 0 {
-		op.Fields = slices.Clone(op.Fields)
-		for i, field := range op.Fields {
-			if slices.Contains(policy.manualRequired, field.Name) {
-				op.Fields[i].Required = false
-			}
-		}
+		cmd.Command.Annotations[annotationRequiresConfirmation] = "true"
 	}
 	addInputFlags(cmd.Command, op.Fields)
-	cmd.RunE = func(c *cobra.Command, args []string) error {
+	cmd.Command.RunE = func(c *cobra.Command, args []string) error {
 		input, err := readInput[P](c, op.Fields, policy.requiredMessage)
 		if err != nil {
 			return err
 		}
 		rt := RuntimeFrom(c.Context())
-		var project string
-		if !op.Account {
-			project, err = requireProject(rt)
-			if err != nil {
-				return err
-			}
-		}
-		if cmd.Prepare != nil {
-			if err := cmd.Prepare(rt, &input); err != nil {
-				return err
-			}
+		project, err := requireProject(rt)
+		if err != nil {
+			return err
 		}
 		client, err := rt.API()
 		if err != nil {
@@ -230,7 +198,7 @@ func bindOperation[P, T any](verb string, op api.Operation[P, T], policy operati
 				return err
 			}
 		}
-		result, err := op.Call(c.Context(), client, project, args, input)
+		result, err := op.Call(target, args, input)
 		if err != nil {
 			return err
 		}
@@ -249,16 +217,16 @@ func bindOperation[P, T any](verb string, op api.Operation[P, T], policy operati
 // explicit so a binding cannot silently discard one.
 func (cmd *apiAction[P, T]) WithPicker(resolve idResolver) *apiAction[P, T] {
 	if cmd.argCount != 1 {
-		panic("picker requires one resource ID: " + cmd.Use)
+		panic("picker requires one resource ID: " + cmd.Command.Use)
 	}
 	cmd.resolveID = resolve
-	cmd.Args = cobra.MaximumNArgs(1)
-	cmd.Use = cmd.Name() + " [id]"
+	cmd.Command.Args = cobra.MaximumNArgs(1)
+	cmd.Command.Use = cmd.Command.Name() + " [id]"
 	return cmd
 }
 
 // catalogDelete retains the historical {ok, id} response and success message.
-func catalogDelete(op api.Operation[struct{}, api.DeletedObject], noun string, items pickerItems, question func(operationTarget) string) *cobra.Command {
+func catalogDelete(op actionBinding[struct{}, api.DeletedObject], noun string, items pickerItems, question func(operationTarget) string) *cobra.Command {
 	if question == nil {
 		question = func(t operationTarget) string { return fmt.Sprintf("Delete %s %q?", noun, t.id) }
 	}

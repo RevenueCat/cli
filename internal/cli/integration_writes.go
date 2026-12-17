@@ -156,7 +156,7 @@ func redactIntegrationSettings(message string, settings map[string]json.RawMessa
 func newIntegrationDeleteCmd() *cobra.Command {
 	return &cobra.Command{
 		Use: "delete [id]", Short: "Delete an integration and stop delivery", Args: cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "delete-integration"),
 		Example:     "  rc integrations delete intg_x --yes",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt, s, project, err := integrationTarget(cmd)

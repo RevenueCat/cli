@@ -14,15 +14,14 @@ type AdUnitListOptions struct {
 }
 
 func (s *AdsService) Units(ctx context.Context, projectID string, opts AdUnitListOptions) (*Page[AdUnit], error) {
-	return ListAdUnitsOperation.Fetch(ctx, s.c, projectID, "", opts.ListOptions, opts.Filters())
-}
-
-func (opts *AdUnitListOptions) Filters() ListAdUnitsParams {
-	return ListAdUnitsParams{
+	params := &ListAdUnitsParams{
 		DisplayName: optional(opts.Name),
 		AdFormat:    enumSlice[ListAdUnitsParamsAdFormat](opts.Format),
 		Mediator:    enumSlice[ListAdUnitsParamsMediator](opts.Mediator),
 	}
+	return listPages(ctx, opts.ListOptions, params, func(ctx context.Context, p *ListAdUnitsParams) (*Page[AdUnit], error) {
+		return s.c.ListAdUnits(ctx, projectID, p)
+	})
 }
 
 // RefreshUnits syncs ad units from the mediation platform.

@@ -89,11 +89,10 @@ func ensureAuthInteractive(cmd *cobra.Command) error {
 }
 
 func newPaywallsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListPaywallsOperation)
-	cmd.Short = "List Paywalls"
-	cmd.Example = `  rc paywalls list
+	cmd := fromAPI(ListPaywallsBinding)
+	cmd.Command.Short = "List Paywalls"
+	cmd.Command.Example = `  rc paywalls list
   rc paywalls list --json | jq '.data.items[].id'`
-	cmd.Args = nil
 	cmd.SetRows([]string{"ID", "OFFERING", "CREATED", "PUBLISHED"}, func(p api.Paywall) []string {
 		published := "—"
 		if p.PublishedAt != nil {
@@ -107,7 +106,7 @@ func newPaywallsListCmd() *cobra.Command {
 func newPaywallsPublishCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "publish [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "publish-paywall"),
 		Short:       "Publish the current Paywall draft",
 		Long: `Publishes the current draft and makes its components available to RevenueCat SDKs.
 
@@ -155,7 +154,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 func newPaywallsUnpublishCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "unpublish [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "unpublish-paywall"),
 		Short:       "Unpublish a Paywall",
 		Long: `Removes the published paywall so RevenueCat SDKs stop serving it to customers.
 
@@ -197,7 +196,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 func newPaywallsAttachCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "attach [paywall-id] [offering-id]",
-		Annotations: requiresConfirmationWhen("Only when the paywall is published."),
+		Annotations: withOperations(requiresConfirmationWhen("Only when the paywall is published."), "update-paywall"),
 		Short:       "Attach a Paywall to an Offering",
 		Long: `Attaches a paywall to an offering, or moves it from its current offering.
 
@@ -267,8 +266,9 @@ skip. Required under --no-input.`,
 
 func newPaywallsDetachCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "detach [paywall-id]",
-		Short: "Detach a Paywall from its Offering",
+		Annotations: withOperations(nil, "update-paywall"),
+		Use:         "detach [paywall-id]",
+		Short:       "Detach a Paywall from its Offering",
 		Long: `Detaches a paywall from its offering, leaving it as a standalone draft and
 freeing the offering for another paywall.
 
@@ -364,13 +364,13 @@ func formatPublishedAt(publishedAt *api.Millis) string {
 }
 
 func newPaywallsShowCmd() *cobra.Command {
-	cmd := apiShow(api.GetPaywallOperation).WithPicker(resourcePicker("paywall", paywallPickerItems))
-	cmd.Short = "Show a Paywall"
-	cmd.Long = `Prints paywall metadata: offering, timestamps, publish state.
+	cmd := apiShow(GetPaywallBinding).WithPicker(resourcePicker("paywall", paywallPickerItems))
+	cmd.Command.Short = "Show a Paywall"
+	cmd.Command.Long = `Prints paywall metadata: offering, timestamps, publish state.
 
 For design work, look at the session preview screenshot and the dashboard
 builder URL instead — show returns metadata, not visuals.`
-	cmd.Example = `  rc paywalls show pw_abc
+	cmd.Command.Example = `  rc paywalls show pw_abc
   rc paywalls show pw_abc --json`
 	return cmd.Command
 }
@@ -379,7 +379,7 @@ func newPaywallsDeleteCmd() *cobra.Command {
 	var force bool
 	cmd := &cobra.Command{
 		Use:         "delete [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "delete-paywall"),
 		Short:       "Delete a Paywall",
 		Long: `Permanently deletes a paywall.
 

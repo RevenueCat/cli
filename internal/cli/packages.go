@@ -16,9 +16,10 @@ import (
 
 func newPackagesCmd() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "packages",
-		Aliases: []string{"package", "pkg"},
-		Short:   "Manage Packages within Offerings",
+		Annotations: withOperations(nil, "list-offerings", "list-packages"),
+		Use:         "packages",
+		Aliases:     []string{"package", "pkg"},
+		Short:       "Manage Packages within Offerings",
 		Long: `A Package groups equivalent Products across platforms under one identifier
 (such as $rc_monthly or $rc_annual) so a paywall can offer the right Product on
 each store. Packages live inside an Offering. Run bare to list every Package in
@@ -43,8 +44,9 @@ the project.`,
 
 func newPackagesListCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "list",
-		Short: "List all Packages across all Offerings",
+		Annotations: withOperations(nil, "list-offerings", "list-packages"),
+		Use:         "list",
+		Short:       "List all Packages across all Offerings",
 		Long: `Lists every Package in the active project, grouped across all Offerings.
 Each row includes the Offering ID so you know where the Package lives.
 
@@ -133,17 +135,13 @@ func runPackagesList(cmd *cobra.Command, _ []string) error {
 }
 
 func newPackagesShowCmd() *cobra.Command {
-	cmd := apiShow(api.GetPackageOperation).WithPicker(resourcePicker("package", allPackagePickerItems))
-	cmd.Use = "show [package-id]"
-	cmd.Short = "Show a Package"
-	cmd.Long = `Shows a Package's lookup key, display name and position. Omit the ID in a terminal
+	cmd := apiShow(GetPackageBinding).WithPicker(resourcePicker("package", allPackagePickerItems))
+	cmd.Command.Use = "show [package-id]"
+	cmd.Command.Short = "Show a Package"
+	cmd.Command.Long = `Shows a Package's lookup key, display name and position. Omit the ID in a terminal
 to pick from a list.`
-	cmd.Example = `  rc packages show pkg_x
+	cmd.Command.Example = `  rc packages show pkg_x
   rc packages show          # pick interactively`
-	cmd.Prepare = func(_ *Runtime, p *api.GetPackageParams) error {
-		p.Expand = &[]api.GetPackageParamsExpand{api.GetPackageParamsExpandProduct}
-		return nil
-	}
 	return cmd.Command
 }
 
@@ -167,8 +165,9 @@ func newPackagesCreateCmd() *cobra.Command {
 	var lookupKey, displayName string
 	var position int
 	cmd := &cobra.Command{
-		Use:   "create [offering-id]",
-		Short: "Create a Package in an Offering",
+		Annotations: withOperations(nil, "create-packages"),
+		Use:         "create [offering-id]",
+		Short:       "Create a Package in an Offering",
 		Long: `Creates a Package inside an Offering. Use a standard lookup key such as
 $rc_monthly or $rc_annual so SDKs and paywalls resolve it automatically. Omit
 the Offering ID in a terminal to pick from a list. Attach Products afterward
@@ -222,9 +221,10 @@ func newPackagesUpdateCmd() *cobra.Command {
 	var displayName string
 	var position int
 	cmd := &cobra.Command{
-		Use:   "update [package-id]",
-		Short: "Update a Package",
-		Long:  `Changes the display name or moves a Package within its Offering. Omit the ID in a terminal to pick from a list.`,
+		Annotations: withOperations(nil, "update-package"),
+		Use:         "update [package-id]",
+		Short:       "Update a Package",
+		Long:        `Changes the display name or moves a Package within its Offering. Omit the ID in a terminal to pick from a list.`,
 		Example: `  rc packages update pkg_x --display-name "Monthly"
   rc packages update pkg_x --position 1`,
 		Args: cobra.MaximumNArgs(1),
@@ -266,7 +266,7 @@ func newPackagesUpdateCmd() *cobra.Command {
 }
 
 func newPackagesDeleteCmd() *cobra.Command {
-	cmd := catalogDelete(api.DeletePackageFromOfferingOperation, "package", allPackagePickerItems, nil)
+	cmd := catalogDelete(DeletePackageFromOfferingBinding, "package", allPackagePickerItems, nil)
 	cmd.Use = "delete [package-id]"
 	cmd.Short = "Delete a Package"
 	cmd.Long = `Permanently deletes a Package from its Offering. Omit the ID in a terminal
@@ -280,14 +280,14 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 }
 
 func newPackagesProductsCmd() *cobra.Command {
-	cmd := fromAPI(api.GetProductsFromPackageOperation)
-	cmd.Use = "products [package-id]"
-	cmd.Short = "List Products attached to a Package"
-	cmd.Long = `Lists the Products attached to a Package, with each store identifier and
+	cmd := fromAPI(GetProductsFromPackageBinding)
+	cmd.Command.Use = "products [package-id]"
+	cmd.Command.Short = "List Products attached to a Package"
+	cmd.Command.Long = `Lists the Products attached to a Package, with each store identifier and
 eligibility criteria. Omit the ID in a terminal to pick from a list.`
-	cmd.Example = `  rc packages products pkg_x
+	cmd.Command.Example = `  rc packages products pkg_x
   rc packages products pkg_x --json | jq '.data.items[].store_identifier'`
-	cmd.Args = cobra.MaximumNArgs(1)
+	cmd.Command.Args = cobra.MaximumNArgs(1)
 	cmd.ResolveID = resourcePicker("package", allPackagePickerItems)
 	cmd.SetRows([]string{"ID", "DISPLAY NAME", "STORE ID", "ELIGIBILITY"}, func(association api.PackageProductAssociation) []string {
 		p := association.Product
@@ -323,8 +323,9 @@ func allPackagePickerItems(ctx context.Context, client *api.Client, projectID st
 func newPackagesAttachCmd() *cobra.Command {
 	var eligibility []string
 	cmd := &cobra.Command{
-		Use:   "attach <package-id> <product-id> [product-id...]",
-		Short: "Attach Products to a Package",
+		Annotations: withOperations(nil, "attach-products-to-package"),
+		Use:         "attach <package-id> <product-id> [product-id...]",
+		Short:       "Attach Products to a Package",
 		Long: `Attaches one or more Products to a Package. Positional arguments are the
 Package ID followed by every Product ID to attach. Products default to the
 "all" eligibility criteria, which applies to every supported SDK version.
@@ -395,8 +396,9 @@ func packageProducts(ids, eligibility []string) ([]api.PackageProductIDAssociati
 
 func newPackagesDetachCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "detach <package-id> <product-id> [product-id...]",
-		Short: "Detach Products from a Package",
+		Annotations: withOperations(nil, "detach-products-from-package"),
+		Use:         "detach <package-id> <product-id> [product-id...]",
+		Short:       "Detach Products from a Package",
 		Long: `Detaches one or more Products from a Package. Positional arguments are the
 Package ID followed by every Product ID to detach.`,
 		Example: `  rc packages detach pkg_x prod_legacy --json --no-input`,

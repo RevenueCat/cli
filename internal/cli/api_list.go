@@ -16,9 +16,8 @@ const operationAnnotation = "rc:operation"
 // apiList keeps overrides local to one Cobra instance. A command may change
 // the Cobra fields directly, including RunE for a completely custom workflow.
 type apiList[T, P any] struct {
-	*cobra.Command
+	Command   *cobra.Command
 	ResolveID idResolver
-	Filters   func() P
 	Table     func([]T) (output.Table, error)
 	browse    func(operationTarget, []T) error
 }
@@ -48,30 +47,27 @@ func (cmd *apiList[T, P]) SetRows(columns []string, row func(T) []string) {
 
 // fromAPI opts a single generated read into the command tree. No catalog
 // decompression, reflection, or HTTP dispatch by operation name at runtime.
-func fromAPI[T, P any](op api.ListOperation[T, P]) *apiList[T, P] {
+func fromAPI[T, P any](op listBinding[T, P]) *apiList[T, P] {
 	cmd := &apiList[T, P]{Command: &cobra.Command{
-		Use: "list", Short: op.Summary, Args: cobra.NoArgs,
+		Use: "list", Short: op.Summary,
 		Annotations: map[string]string{operationAnnotation: op.ID},
 	}}
-	if op.Parameter != "" {
-		cmd.Use += " <" + strings.ReplaceAll(op.Parameter, "_", "-") + ">"
-		cmd.Args = cobra.ExactArgs(1)
+	if len(op.Args) == 1 {
+		cmd.Command.Use += " <" + strings.ReplaceAll(op.Args[0], "_", "-") + ">"
+		cmd.Command.Args = cobra.ExactArgs(1)
 	}
 	var opts api.ListOptions
 	addListFlags(cmd.Command, &opts)
 	addInputFlags(cmd.Command, op.Fields)
-	cmd.RunE = func(c *cobra.Command, args []string) error {
+	cmd.Command.RunE = func(c *cobra.Command, args []string) error {
 		params, err := readInput[P](c, op.Fields, "")
 		if err != nil {
 			return err
 		}
 		rt := RuntimeFrom(c.Context())
-		var project string
-		if !op.Account {
-			project, err = requireProject(rt)
-			if err != nil {
-				return err
-			}
+		project, err := requireProject(rt)
+		if err != nil {
+			return err
 		}
 		client, err := rt.API()
 		if err != nil {
@@ -85,15 +81,13 @@ func fromAPI[T, P any](op api.ListOperation[T, P]) *apiList[T, P] {
 			}
 		}
 
-		if cmd.Filters != nil {
-			params = cmd.Filters()
-		}
-		page, err := op.Fetch(c.Context(), client, project, id, opts, params)
+		target := operationTarget{Runtime: rt, client: client, project: project, id: id}
+		page, err := op.Fetch(target, opts, params)
 		if err != nil {
 			return err
 		}
 		if cmd.browse != nil && rt.CanPrompt() {
-			return cmd.browse(operationTarget{Runtime: rt, client: client, project: project, id: id}, page.Items)
+			return cmd.browse(target, page.Items)
 		}
 		var table output.Table
 		if !rt.Out.IsJSON() {
@@ -110,4 +104,14 @@ func fromAPI[T, P any](op api.ListOperation[T, P]) *apiList[T, P] {
 		return renderList(rt, page, table)
 	}
 	return cmd
+}
+
+// filteredList lets a command own all query flags without replacing generated input.
+func filteredList[T any](op binding, fetch func(operationTarget, api.ListOptions) (*api.Page[T], error)) *apiList[T, struct{}] {
+	if len(op.Fields) != 0 {
+		panic("custom filters conflict with generated flags: " + op.ID)
+	}
+	return fromAPI(listBinding[T, struct{}]{binding: op, Fetch: func(t operationTarget, o api.ListOptions, _ struct{}) (*api.Page[T], error) {
+		return fetch(t, o)
+	}})
 }

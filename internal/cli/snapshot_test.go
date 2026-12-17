@@ -171,6 +171,7 @@ func TestOutputSnapshots(t *testing.T) {
 		args []string
 	}{
 		{"version", []string{"version"}},
+		{"api-describe", []string{"api", "describe", "list-customer-events"}},
 		{"auth-status-logged-out", []string{"auth", "status", "--no-input"}},
 		{"offerings-show", []string{"offerings", "show", "ofrng_snap", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"offerings-duplicate-flow", []string{"offerings", "duplicate", "ofrng_snap", "--lookup-key", "default_v2", "--display-name", "Default v2", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},

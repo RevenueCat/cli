@@ -26,7 +26,8 @@ once with rc projects use so you don't pass --project-id every time.`,
 		Example: `  rc projects list
   rc projects use proj_x`,
 		// Bare `rc projects` runs `list` for convenience.
-		RunE: list.RunE,
+		Annotations: list.Annotations,
+		RunE:        list.RunE,
 	}
 	cmd.Flags().AddFlagSet(list.Flags())
 	cmd.AddCommand(
@@ -41,9 +42,10 @@ once with rc projects use so you don't pass --project-id every time.`,
 func newProjectsListCmd() *cobra.Command {
 	var opts api.ListOptions
 	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List projects",
-		Long:  `Lists the Projects on your account. The active Project is marked with an asterisk.`,
+		Annotations: withOperations(nil, "list-projects"),
+		Use:         "list",
+		Short:       "List projects",
+		Long:        `Lists the Projects on your account. The active Project is marked with an asterisk.`,
 		Example: `  rc projects list
   rc projects list --json | jq '.data.items[].id'`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -108,11 +110,12 @@ func newProjectsListCmd() *cobra.Command {
 
 func newProjectsShowCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:     "show [project-id]",
-		Short:   "Show a project's details",
-		Long:    `Shows a Project's details. Defaults to the active Project when no ID is given.`,
-		Example: "  rc projects show proj_x\n  rc projects show                 # active project",
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "list-projects"),
+		Use:         "show [project-id]",
+		Short:       "Show a project's details",
+		Long:        `Shows a Project's details. Defaults to the active Project when no ID is given.`,
+		Example:     "  rc projects show proj_x\n  rc projects show                 # active project",
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			client, err := rt.API()
@@ -144,8 +147,9 @@ func newProjectsCreateCmd() *cobra.Command {
 	var name string
 	var use bool
 	cmd := &cobra.Command{
-		Use:   "create",
-		Short: "Create a project",
+		Annotations: withOperations(nil, "create-project"),
+		Use:         "create",
+		Short:       "Create a project",
 		Long: `Creates a new RevenueCat project.
 
 Use --use to save the newly-created project as the active project for the
@@ -199,8 +203,9 @@ current profile.`,
 
 func newProjectsUseCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "use [project-id]",
-		Short: "Set the active project for this profile",
+		Annotations: withOperations(nil, "list-projects"),
+		Use:         "use [project-id]",
+		Short:       "Set the active project for this profile",
 		Long: `Sets the default project for the current profile so subsequent commands
 don't need --project-id.
 

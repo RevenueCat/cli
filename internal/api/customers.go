@@ -62,11 +62,15 @@ func (s *CustomersService) RevokeEntitlement(ctx context.Context, projectID, cus
 }
 
 func (s *CustomersService) Aliases(ctx context.Context, projectID, customerID string, opts ListOptions) (*Page[CustomerAlias], error) {
-	return ListCustomerAliasesOperation.Fetch(ctx, s.c, projectID, customerID, opts, ListCustomerAliasesParams{})
+	return listPages(ctx, opts, &ListCustomerAliasesParams{}, func(ctx context.Context, p *ListCustomerAliasesParams) (*Page[CustomerAlias], error) {
+		return s.c.ListCustomerAliases(ctx, projectID, customerID, p)
+	})
 }
 
 func (s *CustomersService) Attributes(ctx context.Context, projectID, customerID string, opts ListOptions) (*Page[CustomerAttribute], error) {
-	return ListCustomerAttributesOperation.Fetch(ctx, s.c, projectID, customerID, opts, ListCustomerAttributesParams{})
+	return listPages(ctx, opts, &ListCustomerAttributesParams{}, func(ctx context.Context, p *ListCustomerAttributesParams) (*Page[CustomerAttribute], error) {
+		return s.c.ListCustomerAttributes(ctx, projectID, customerID, p)
+	})
 }
 
 func (s *CustomersService) SetAttributes(ctx context.Context, projectID, customerID string, attrs map[string]string) error {
@@ -103,7 +107,9 @@ func (s *CustomersService) RestoreGooglePlay(ctx context.Context, projectID, cus
 }
 
 func (s *CustomersService) VirtualCurrencies(ctx context.Context, projectID, customerID string, opts ListOptions) (*Page[VirtualCurrencyBalance], error) {
-	return ListVirtualCurrenciesBalancesOperation.Fetch(ctx, s.c, projectID, customerID, opts, ListVirtualCurrenciesBalancesParams{})
+	return listPages(ctx, opts, &ListVirtualCurrenciesBalancesParams{}, func(ctx context.Context, p *ListVirtualCurrenciesBalancesParams) (*Page[VirtualCurrencyBalance], error) {
+		return s.c.ListVirtualCurrenciesBalances(ctx, projectID, customerID, p)
+	})
 }
 
 func (s *CustomersService) AdStats(ctx context.Context, projectID, customerID string, sandbox bool) (*CustomerAdStats, error) {
@@ -115,15 +121,13 @@ func (s *CustomersService) AdStats(ctx context.Context, projectID, customerID st
 }
 
 func (s *CustomersService) Events(ctx context.Context, projectID, customerID string, sandbox bool, opts ListOptions) (*Page[CustomerEvent], error) {
-	return ListCustomerEventsOperation.Fetch(ctx, s.c, projectID, customerID, opts, CustomerEventFilters(sandbox))
-}
-
-func CustomerEventFilters(sandbox bool) ListCustomerEventsParams {
 	env := ListCustomerEventsParamsEnvironmentProduction
 	if sandbox {
 		env = ListCustomerEventsParamsEnvironmentSandbox
 	}
-	return ListCustomerEventsParams{Environment: &env}
+	return listPages(ctx, opts, &ListCustomerEventsParams{Environment: &env}, func(ctx context.Context, p *ListCustomerEventsParams) (*Page[CustomerEvent], error) {
+		return s.c.ListCustomerEvents(ctx, projectID, customerID, p)
+	})
 }
 
 // AdRewardGrants returns the newest grants, expired ones included. The API

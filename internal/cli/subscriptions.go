@@ -34,10 +34,10 @@ subcommand.`,
 }
 
 func newSubsShowCmd() *cobra.Command {
-	cmd := apiShow(api.GetSubscriptionOperation)
-	cmd.Short = "Show a Subscription"
-	cmd.Long = `Shows a subscription's status, store, current period, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`
-	cmd.Example = "  rc subscriptions show sub_x\n  rc subscriptions show sub_x --json | jq '.data.status'"
+	cmd := apiShow(GetSubscriptionBinding)
+	cmd.Command.Short = "Show a Subscription"
+	cmd.Command.Long = `Shows a subscription's status, store, current period, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`
+	cmd.Command.Example = "  rc subscriptions show sub_x\n  rc subscriptions show sub_x --json | jq '.data.status'"
 	cmd.Browser("Subscription", func(t operationTarget, v api.Subscription) tui.BrowserItem {
 		return subscriptionToItem(t.Ctx, t.client, t.project, v.CustomerID, v)
 	})
@@ -45,11 +45,11 @@ func newSubsShowCmd() *cobra.Command {
 }
 
 func newSubsTransactionsCmd() *cobra.Command {
-	cmd := fromAPI(api.GetPlayStoreOrAppStoreSubscriptionTransactionsOperation)
-	cmd.Use = "transactions <id>"
-	cmd.Short = "List a Subscription's transactions"
-	cmd.Long = `Lists the transactions on a subscription — the initial purchase and each renewal — newest activity first.`
-	cmd.Example = "  rc subscriptions transactions sub_x\n  rc subscriptions transactions sub_x --json | jq '.data.items[].id'"
+	cmd := fromAPI(GetPlayStoreOrAppStoreSubscriptionTransactionsBinding)
+	cmd.Command.Use = "transactions <id>"
+	cmd.Command.Short = "List a Subscription's transactions"
+	cmd.Command.Long = `Lists the transactions on a subscription — the initial purchase and each renewal — newest activity first.`
+	cmd.Command.Example = "  rc subscriptions transactions sub_x\n  rc subscriptions transactions sub_x --json | jq '.data.items[].id'"
 	cmd.SetRows([]string{"ID", "PURCHASED AT"}, func(t api.SubscriptionTransaction) []string {
 		return []string{t.ID, formatMillis(t.PurchasedAt)}
 	})
@@ -57,11 +57,11 @@ func newSubsTransactionsCmd() *cobra.Command {
 }
 
 func newSubsEntitlementsCmd() *cobra.Command {
-	cmd := fromAPI(api.ListSubscriptionEntitlementsOperation)
-	cmd.Use = "entitlements <id>"
-	cmd.Short = "List Entitlements granted by a Subscription"
-	cmd.Long = `Lists the Entitlements this subscription grants the Customer while it is active.`
-	cmd.Example = "  rc subscriptions entitlements sub_x\n  rc subscriptions entitlements sub_x --json | jq '.data.items[].lookup_key'"
+	cmd := fromAPI(ListSubscriptionEntitlementsBinding)
+	cmd.Command.Use = "entitlements <id>"
+	cmd.Command.Short = "List Entitlements granted by a Subscription"
+	cmd.Command.Long = `Lists the Entitlements this subscription grants the Customer while it is active.`
+	cmd.Command.Example = "  rc subscriptions entitlements sub_x\n  rc subscriptions entitlements sub_x --json | jq '.data.items[].lookup_key'"
 	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME"}, func(e api.Entitlement) []string {
 		return []string{e.ID, e.LookupKey, e.DisplayName}
 	})
@@ -70,11 +70,12 @@ func newSubsEntitlementsCmd() *cobra.Command {
 
 func newSubsManagementURLCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:     "management-url <id>",
-		Short:   "Get a Subscription's store management URL",
-		Long:    `Returns the store-specific URL where the Customer manages this subscription (App Store, Play Store, or Web Billing). Send it to a Customer who wants to update or cancel on their own.`,
-		Example: "  rc subscriptions management-url sub_x\n  rc subscriptions management-url sub_x --json | jq -r '.data.management_url'",
-		Args:    cobra.ExactArgs(1),
+		Annotations: withOperations(nil, "get-authorized-subscription-management-url"),
+		Use:         "management-url <id>",
+		Short:       "Get a Subscription's store management URL",
+		Long:        `Returns the store-specific URL where the Customer manages this subscription (App Store, Play Store, or Web Billing). Send it to a Customer who wants to update or cancel on their own.`,
+		Example:     "  rc subscriptions management-url sub_x\n  rc subscriptions management-url sub_x --json | jq -r '.data.management_url'",
+		Args:        cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -97,7 +98,7 @@ func newSubsManagementURLCmd() *cobra.Command {
 func newSubsCancelCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "cancel <id>",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "cancel-subscription"),
 		Short:       "Cancel a Subscription",
 		Long: `Cancels a subscription so it stops renewing at the end of the current period.
 Web Billing only — App Store and Play Store subscriptions must be
@@ -135,8 +136,9 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 func newSubsExtendCmd() *cobra.Command {
 	var days int
 	cmd := &cobra.Command{
-		Use:   "extend <id> --days <n>",
-		Short: "Extend a Subscription's current period",
+		Annotations: withOperations(nil, "extend-subscription"),
+		Use:         "extend <id> --days <n>",
+		Short:       "Extend a Subscription's current period",
 		Long: `Extends a subscription's current period by a whole number of days, pushing
 back the next renewal. Used for support gestures — a free month after an
 outage, say. Entitlement access lasts through the new period end.`,
@@ -171,7 +173,7 @@ outage, say. Entitlement access lasts through the new period end.`,
 func newSubsRefundCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "refund <id>",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "refund-subscription"),
 		Short:       "Refund a Subscription's latest payment",
 		Long: `Refunds the most recent payment on a subscription and emits a CANCELLATION.
 Only Google Play and Web Billing purchases can be refunded directly;

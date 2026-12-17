@@ -56,8 +56,9 @@ func newAppsListCmd() *cobra.Command {
 	var allProjects bool
 	var opts api.ListOptions
 	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List apps",
+		Annotations: withOperations(nil, "list-apps"),
+		Use:         "list",
+		Short:       "List apps",
 		Long: `Lists the apps in the active Project with their platform type and store-credential
 status. App Store apps show whether Apple credentials are configured.
 
@@ -223,11 +224,12 @@ func filterAppsByStoreIdentifier(apps []api.App, bundleID, packageName string) [
 
 func newAppsShowCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:     "show [id]",
-		Short:   "Show an app",
-		Long:    `Shows an app's platform type, store configuration, and credential status. Omit the ID in a terminal to pick from a list.`,
-		Example: "  rc apps show app_x\n  rc apps show                 # pick interactively",
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "get-app"),
+		Use:         "show [id]",
+		Short:       "Show an app",
+		Long:        `Shows an app's platform type, store configuration, and credential status. Omit the ID in a terminal to pick from a list.`,
+		Example:     "  rc apps show app_x\n  rc apps show                 # pick interactively",
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -278,8 +280,9 @@ func newAppsCreateCmd() *cobra.Command {
 	var paddleAPIKey string
 	var paddleSandbox bool
 	cmd := &cobra.Command{
-		Use:   "create",
-		Short: "Create an app",
+		Annotations: withOperations(nil, "create-app"),
+		Use:         "create",
+		Short:       "Create an app",
 		Long: `Creates an app of a given platform type in the active Project. Prompts for the
 name, type, and the platform's required identifier (bundle ID, package name, or
 app name) when run interactively.
@@ -439,11 +442,12 @@ func validAppType(appType string) bool {
 func newAppsUpdateCmd() *cobra.Command {
 	var name string
 	cmd := &cobra.Command{
-		Use:     "update [id]",
-		Short:   "Update an app",
-		Long:    `Updates an app's name. Only the flags you pass change; omit the ID in a terminal to pick from a list.`,
-		Example: `  rc apps update app_x --name "Acme iOS (prod)"`,
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "update-app"),
+		Use:         "update [id]",
+		Short:       "Update an app",
+		Long:        `Updates an app's name. Only the flags you pass change; omit the ID in a terminal to pick from a list.`,
+		Example:     `  rc apps update app_x --name "Acme iOS (prod)"`,
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -487,7 +491,7 @@ func newAppsUpdateCmd() *cobra.Command {
 func newAppsDeleteCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "delete [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "delete-app"),
 		Short:       "Delete an app",
 		Long: `Permanently deletes an app from the project. Disconnects RevenueCat
 from the underlying store integration; existing customer data is retained
@@ -586,8 +590,9 @@ func appleSetupHintForApps(rt *Runtime, apps []api.App) {
 
 func newAppsKeysCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "keys [app-id]",
-		Short: "List public SDK API keys for an app",
+		Annotations: withOperations(nil, "list-app-public-api-keys"),
+		Use:         "keys [app-id]",
+		Short:       "List public SDK API keys for an app",
 		Long: `Lists the typed public API keys used to configure RevenueCat SDKs.
 These are client-side public keys, not secret RevenueCat API keys.`,
 		Example: `  rc apps keys app_abc
@@ -675,9 +680,10 @@ func publicSDKKeyType(key string) string {
 func newAppsStoreKitConfigCmd() *cobra.Command {
 	var outputPath string
 	cmd := &cobra.Command{
-		Use:     "storekit-config [app-id]",
-		Aliases: []string{"storekit"},
-		Short:   "Export an app's StoreKit configuration",
+		Annotations: withOperations(nil, "get-app-storekit-config"),
+		Use:         "storekit-config [app-id]",
+		Aliases:     []string{"storekit"},
+		Short:       "Export an app's StoreKit configuration",
 		Long: `Exports the StoreKit configuration file for an App Store app — the Products,
 prices, and subscription groups Xcode uses to run StoreKit testing without the
 sandbox. Prints JSON to stdout, or writes it with --output. Omit the app ID in a
