@@ -45,7 +45,7 @@ def map_list_envelopes_to_page(spec):
 def mark_project_lists(spec):
     # Project lists may have one extra string ID.
     # Other endpoints keep their ordinary generated client methods.
-    for path, item in spec["paths"].items():
+    for item in spec["paths"].values():
         op = item.get("get")
         if not op or "requestBody" in op:
             continue
@@ -80,8 +80,10 @@ def operations_for(spec):
     return operations
 
 
-def binding_fields(spec, op):
+def binding_fields(spec, op, *, filters=False):
     """Return flag metadata or explain why the typed adapter cannot bind this operation."""
+    if filters and "x-rc-page-item" not in op:
+        raise ValueError("filters require a cursor list")
     params = op.get("parameters", [])
     ids = [p for p in params if p.get("in") == "path"]
     if not ids or ids[0]["name"] != "project_id":
@@ -114,6 +116,11 @@ def binding_fields(spec, op):
             raise ValueError(f"expected a flat request body ({ref.split('/')[-1]})")
         for name, schema in body["properties"].items():
             fields.append((name, schema, dict(schema, required=name in body.get("required", []))))
+    elif "x-rc-page-item" not in op:
+        if any(meta.get("required") for _, _, meta in fields):
+            raise ValueError("required query parameter needs a handwritten command")
+        # Single-resource services own optional expansions. Never advertise flags for them.
+        return []
     inputs = []
     for name, schema, meta in fields:
         kind = schema.get("type")
@@ -125,8 +132,15 @@ def binding_fields(spec, op):
         if kind not in ("string", "strings", "boolean", "integer"):
             reason = kind or schema.get("$ref", "composite schema")
             raise ValueError(f"unsupported field {name} ({reason})")
-        if schema.get("format") == "date":
+        fmt = schema.get("format")
+        if fmt == "date" and kind == "string":
             kind = "date"
+        elif fmt in ("int32", "int64") and kind == "integer":
+            kind = fmt
+        elif fmt:
+            raise ValueError(f"unsupported format {name} ({fmt})")
+        if schema.get("enum") and kind not in ("string", "strings"):
+            raise ValueError(f"unsupported enum {name} ({kind})")
         inputs.append(dict(name=name, kind=kind, required=bool(meta.get("required")),
                            help=meta.get("description", ""), choices=schema.get("enum", [])))
     return inputs

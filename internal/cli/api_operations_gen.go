@@ -6,10 +6,39 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/revenuecat/cli/internal/api"
+	"github.com/spf13/cobra"
 )
 
 var CreateChartAnnotationBinding = actionBinding[api.CreateChartAnnotationRequest, api.ChartAnnotation]{
-	binding: binding{ID: "create-chart-annotation", Method: "POST", Summary: "Create a chart annotation", Args: []string{}, Fields: []inputField{{Name: "description", Kind: "string", Help: "Human-readable description of the event this annotation represents.", Required: true, Choices: []string{}}, {Name: "start_date", Kind: "date", Help: "The start date of the annotated period (ISO 8601 date format).", Required: true, Choices: []string{}}, {Name: "end_date", Kind: "date", Help: "The end date of the annotated period (ISO 8601 date format), or null for a single-day event.", Required: false, Choices: []string{}}}},
+	binding: binding{ID: "create-chart-annotation", Method: "POST", Summary: "Create a chart annotation", Args: []string{}},
+	Flags: func(cmd *cobra.Command) func() (api.CreateChartAnnotationRequest, error) {
+		flagDescription := cmd.Flags().String("description", "", "Human-readable description of the event this annotation represents.")
+		_ = cmd.MarkFlagRequired("description")
+		cmd.Flags().String("start-date", "", "The start date of the annotated period (ISO 8601 date format).")
+		_ = cmd.MarkFlagRequired("start-date")
+		cmd.Flags().String("end-date", "", "The end date of the annotated period (ISO 8601 date format), or null for a single-day event.")
+		return func() (api.CreateChartAnnotationRequest, error) {
+			var input api.CreateChartAnnotationRequest
+			if cmd.Flags().Changed("description") {
+				input.Description = *flagDescription
+			}
+			if cmd.Flags().Changed("start-date") {
+				value, err := parseDateFlag(cmd, "start-date")
+				if err != nil {
+					return input, err
+				}
+				input.StartDate = *value
+			}
+			if cmd.Flags().Changed("end-date") {
+				value, err := parseDateFlag(cmd, "end-date")
+				if err != nil {
+					return input, err
+				}
+				input.EndDate = value
+			}
+			return input, nil
+		}
+	},
 	Call: func(t operationTarget, args []string, input api.CreateChartAnnotationRequest) (*api.ChartAnnotation, error) {
 		return t.client.Charts.CreateAnnotation(t.Ctx, t.project, input)
 	},
@@ -17,6 +46,7 @@ var CreateChartAnnotationBinding = actionBinding[api.CreateChartAnnotationReques
 
 var DeleteChartAnnotationBinding = actionBinding[struct{}, api.DeletedObject]{
 	binding: binding{ID: "delete-chart-annotation", Method: "DELETE", Summary: "Delete a chart annotation", Args: []string{"annotation_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
 		return t.client.Charts.DeleteAnnotation(t.Ctx, t.project, args[0])
 	},
@@ -24,6 +54,7 @@ var DeleteChartAnnotationBinding = actionBinding[struct{}, api.DeletedObject]{
 
 var DeleteEntitlementBinding = actionBinding[struct{}, api.DeletedObject]{
 	binding: binding{ID: "delete-entitlement", Method: "DELETE", Summary: "Delete an entitlement", Args: []string{"entitlement_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
 		return nil, t.client.Entitlements.Delete(t.Ctx, t.project, args[0])
 	},
@@ -31,6 +62,7 @@ var DeleteEntitlementBinding = actionBinding[struct{}, api.DeletedObject]{
 
 var DeleteOfferingBinding = actionBinding[struct{}, api.DeletedObject]{
 	binding: binding{ID: "delete-offering", Method: "DELETE", Summary: "Delete an offering and its attached packages", Args: []string{"offering_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
 		return nil, t.client.Offerings.Delete(t.Ctx, t.project, args[0])
 	},
@@ -38,6 +70,7 @@ var DeleteOfferingBinding = actionBinding[struct{}, api.DeletedObject]{
 
 var DeletePackageFromOfferingBinding = actionBinding[struct{}, api.DeletedObject]{
 	binding: binding{ID: "delete-package-from-offering", Method: "DELETE", Summary: "Delete a package", Args: []string{"package_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
 		return nil, t.client.Packages.Delete(t.Ctx, t.project, args[0])
 	},
@@ -45,6 +78,7 @@ var DeletePackageFromOfferingBinding = actionBinding[struct{}, api.DeletedObject
 
 var DeleteProductBinding = actionBinding[struct{}, api.DeletedObject]{
 	binding: binding{ID: "delete-product", Method: "DELETE", Summary: "Delete a product", Args: []string{"product_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
 		return nil, t.client.Products.Delete(t.Ctx, t.project, args[0])
 	},
@@ -52,6 +86,7 @@ var DeleteProductBinding = actionBinding[struct{}, api.DeletedObject]{
 
 var DeleteWebhookIntegrationBinding = actionBinding[struct{}, api.DeletedObject]{
 	binding: binding{ID: "delete-webhook-integration", Method: "DELETE", Summary: "Delete a webhook integration", Args: []string{"webhook_integration_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
 		return nil, t.client.Webhooks.Delete(t.Ctx, t.project, args[0])
 	},
@@ -59,6 +94,7 @@ var DeleteWebhookIntegrationBinding = actionBinding[struct{}, api.DeletedObject]
 
 var GetDiscountBinding = actionBinding[struct{}, api.Discount]{
 	binding: binding{ID: "get-discount", Method: "GET", Summary: "Get a discount", Args: []string{"discount_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Discount, error) {
 		return t.client.Discounts.Get(t.Ctx, t.project, args[0])
 	},
@@ -66,6 +102,7 @@ var GetDiscountBinding = actionBinding[struct{}, api.Discount]{
 
 var GetEntitlementBinding = actionBinding[struct{}, api.Entitlement]{
 	binding: binding{ID: "get-entitlement", Method: "GET", Summary: "Get an entitlement", Args: []string{"entitlement_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Entitlement, error) {
 		return t.client.Entitlements.Get(t.Ctx, t.project, args[0])
 	},
@@ -73,6 +110,7 @@ var GetEntitlementBinding = actionBinding[struct{}, api.Entitlement]{
 
 var GetOfferingBinding = actionBinding[struct{}, api.Offering]{
 	binding: binding{ID: "get-offering", Method: "GET", Summary: "Get an offering", Args: []string{"offering_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Offering, error) {
 		return t.client.Offerings.Get(t.Ctx, t.project, args[0])
 	},
@@ -80,6 +118,7 @@ var GetOfferingBinding = actionBinding[struct{}, api.Offering]{
 
 var GetPackageBinding = actionBinding[struct{}, api.Package]{
 	binding: binding{ID: "get-package", Method: "GET", Summary: "Get a package", Args: []string{"package_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Package, error) {
 		return t.client.Packages.Get(t.Ctx, t.project, args[0])
 	},
@@ -87,6 +126,7 @@ var GetPackageBinding = actionBinding[struct{}, api.Package]{
 
 var GetPaywallBinding = actionBinding[struct{}, api.Paywall]{
 	binding: binding{ID: "get-paywall", Method: "GET", Summary: "Get a paywall", Args: []string{"paywall_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Paywall, error) {
 		return t.client.Paywalls.Get(t.Ctx, t.project, args[0])
 	},
@@ -94,6 +134,7 @@ var GetPaywallBinding = actionBinding[struct{}, api.Paywall]{
 
 var GetPlayStoreOrAppStoreSubscriptionTransactionsBinding = listBinding[api.SubscriptionTransaction, struct{}]{
 	binding: binding{ID: "get-play-store-or-app-store-subscription-transactions", Method: "GET", Summary: "Get a Play Store or App Store subscription's transactions", Args: []string{"subscription_id"}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.SubscriptionTransaction], error) {
 		return t.client.Subscriptions.Transactions(t.Ctx, t.project, t.id, opts)
 	},
@@ -101,6 +142,7 @@ var GetPlayStoreOrAppStoreSubscriptionTransactionsBinding = listBinding[api.Subs
 
 var GetProductStoreStateOperationBinding = actionBinding[struct{}, api.ProductStoreStateOperation]{
 	binding: binding{ID: "get-product-store-state-operation", Method: "GET", Summary: "Get a product store state operation", Args: []string{"product_id", "operation_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.ProductStoreStateOperation, error) {
 		id1, err := uuid.Parse(args[1])
 		if err != nil {
@@ -112,6 +154,7 @@ var GetProductStoreStateOperationBinding = actionBinding[struct{}, api.ProductSt
 
 var GetProductsFromEntitlementBinding = listBinding[api.Product, struct{}]{
 	binding: binding{ID: "get-products-from-entitlement", Method: "GET", Summary: "Get a list of products attached to a given entitlement", Args: []string{"entitlement_id"}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Product], error) {
 		return t.client.Entitlements.ListProducts(t.Ctx, t.project, t.id, opts)
 	},
@@ -119,6 +162,7 @@ var GetProductsFromEntitlementBinding = listBinding[api.Product, struct{}]{
 
 var GetProductsFromPackageBinding = listBinding[api.PackageProductAssociation, struct{}]{
 	binding: binding{ID: "get-products-from-package", Method: "GET", Summary: "Get a list of products attached to a given package of an offering", Args: []string{"package_id"}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.PackageProductAssociation], error) {
 		return t.client.Packages.ListProducts(t.Ctx, t.project, t.id, opts)
 	},
@@ -126,6 +170,7 @@ var GetProductsFromPackageBinding = listBinding[api.PackageProductAssociation, s
 
 var GetPurchaseBinding = actionBinding[struct{}, api.Purchase]{
 	binding: binding{ID: "get-purchase", Method: "GET", Summary: "Get a purchase", Args: []string{"purchase_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Purchase, error) {
 		return t.client.Purchases.Get(t.Ctx, t.project, args[0])
 	},
@@ -133,6 +178,7 @@ var GetPurchaseBinding = actionBinding[struct{}, api.Purchase]{
 
 var GetSubscriptionBinding = actionBinding[struct{}, api.Subscription]{
 	binding: binding{ID: "get-subscription", Method: "GET", Summary: "Get a subscription", Args: []string{"subscription_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Subscription, error) {
 		return t.client.Subscriptions.Get(t.Ctx, t.project, args[0])
 	},
@@ -140,6 +186,7 @@ var GetSubscriptionBinding = actionBinding[struct{}, api.Subscription]{
 
 var GetWebhookIntegrationBinding = actionBinding[struct{}, api.WebhookIntegration]{
 	binding: binding{ID: "get-webhook-integration", Method: "GET", Summary: "Get a webhook integration", Args: []string{"webhook_integration_id"}},
+
 	Call: func(t operationTarget, args []string, input struct{}) (*api.WebhookIntegration, error) {
 		return t.client.Webhooks.Get(t.Ctx, t.project, args[0])
 	},
@@ -148,7 +195,29 @@ var GetWebhookIntegrationBinding = actionBinding[struct{}, api.WebhookIntegratio
 var ListAdUnitsBinding = binding{ID: "list-ad-units", Method: "GET", Summary: "List ad units", Args: []string{}}
 
 var ListChartAnnotationsBinding = listBinding[api.ChartAnnotation, api.ListChartAnnotationsParams]{
-	binding: binding{ID: "list-chart-annotations", Method: "GET", Summary: "Get chart annotations", Args: []string{}, Fields: []inputField{{Name: "start_date", Kind: "date", Help: "Start date for the data range (ISO 8601 format)", Required: false, Choices: []string{}}, {Name: "end_date", Kind: "date", Help: "End date for the data range (ISO 8601 format)", Required: false, Choices: []string{}}}},
+	binding: binding{ID: "list-chart-annotations", Method: "GET", Summary: "Get chart annotations", Args: []string{}},
+	Flags: func(cmd *cobra.Command) func() (api.ListChartAnnotationsParams, error) {
+		cmd.Flags().String("start-date", "", "Start date for the data range (ISO 8601 format)")
+		cmd.Flags().String("end-date", "", "End date for the data range (ISO 8601 format)")
+		return func() (api.ListChartAnnotationsParams, error) {
+			var input api.ListChartAnnotationsParams
+			if cmd.Flags().Changed("start-date") {
+				value, err := parseDateFlag(cmd, "start-date")
+				if err != nil {
+					return input, err
+				}
+				input.StartDate = value
+			}
+			if cmd.Flags().Changed("end-date") {
+				value, err := parseDateFlag(cmd, "end-date")
+				if err != nil {
+					return input, err
+				}
+				input.EndDate = value
+			}
+			return input, nil
+		}
+	},
 	Fetch: func(t operationTarget, opts api.ListOptions, input api.ListChartAnnotationsParams) (*api.Page[api.ChartAnnotation], error) {
 		return t.client.Charts.Annotations(t.Ctx, t.project, opts, input)
 	},
@@ -156,6 +225,7 @@ var ListChartAnnotationsBinding = listBinding[api.ChartAnnotation, api.ListChart
 
 var ListCheckpointsBinding = listBinding[api.Checkpoint, struct{}]{
 	binding: binding{ID: "list-checkpoints", Method: "GET", Summary: "Get a list of Checkpoints", Args: []string{}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Checkpoint], error) {
 		return t.client.Checkpoints.List(t.Ctx, t.project, opts)
 	},
@@ -163,6 +233,7 @@ var ListCheckpointsBinding = listBinding[api.Checkpoint, struct{}]{
 
 var ListCustomerAliasesBinding = listBinding[api.CustomerAlias, struct{}]{
 	binding: binding{ID: "list-customer-aliases", Method: "GET", Summary: "Get a list of the customer's aliases", Args: []string{"customer_id"}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.CustomerAlias], error) {
 		return t.client.Customers.Aliases(t.Ctx, t.project, t.id, opts)
 	},
@@ -170,6 +241,7 @@ var ListCustomerAliasesBinding = listBinding[api.CustomerAlias, struct{}]{
 
 var ListCustomerAttributesBinding = listBinding[api.CustomerAttribute, struct{}]{
 	binding: binding{ID: "list-customer-attributes", Method: "GET", Summary: "Get a list of the customer's attributes", Args: []string{"customer_id"}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.CustomerAttribute], error) {
 		return t.client.Customers.Attributes(t.Ctx, t.project, t.id, opts)
 	},
@@ -179,6 +251,7 @@ var ListCustomerEventsBinding = binding{ID: "list-customer-events", Method: "GET
 
 var ListCustomerInvoicesBinding = listBinding[api.Invoice, struct{}]{
 	binding: binding{ID: "list-customer-invoices", Method: "GET", Summary: "Get a list of the customer's invoices", Args: []string{"customer_id"}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Invoice], error) {
 		return t.client.Invoices.ListForCustomer(t.Ctx, t.project, t.id, opts)
 	},
@@ -186,6 +259,7 @@ var ListCustomerInvoicesBinding = listBinding[api.Invoice, struct{}]{
 
 var ListDiscountCodesBinding = listBinding[api.DiscountCode, struct{}]{
 	binding: binding{ID: "list-discount-codes", Method: "GET", Summary: "List discount codes for a discount", Args: []string{"discount_id"}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.DiscountCode], error) {
 		return t.client.Discounts.ListCodes(t.Ctx, t.project, t.id, opts)
 	},
@@ -193,6 +267,7 @@ var ListDiscountCodesBinding = listBinding[api.DiscountCode, struct{}]{
 
 var ListDiscountsBinding = listBinding[api.Discount, struct{}]{
 	binding: binding{ID: "list-discounts", Method: "GET", Summary: "Get a list of discounts", Args: []string{}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Discount], error) {
 		return t.client.Discounts.List(t.Ctx, t.project, opts)
 	},
@@ -200,6 +275,7 @@ var ListDiscountsBinding = listBinding[api.Discount, struct{}]{
 
 var ListEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
 	binding: binding{ID: "list-entitlements", Method: "GET", Summary: "Get a list of entitlements", Args: []string{}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Entitlement], error) {
 		return t.client.Entitlements.List(t.Ctx, t.project, opts)
 	},
@@ -209,6 +285,7 @@ var ListFlowsBinding = binding{ID: "list-flows", Method: "GET", Summary: "Get a 
 
 var ListFontsBinding = listBinding[api.Font, struct{}]{
 	binding: binding{ID: "list-fonts", Method: "GET", Summary: "Get a list of fonts", Args: []string{}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Font], error) {
 		return t.client.Fonts.List(t.Ctx, t.project, opts)
 	},
@@ -216,6 +293,7 @@ var ListFontsBinding = listBinding[api.Font, struct{}]{
 
 var ListIntegrationVendorsBinding = listBinding[api.IntegrationVendor, struct{}]{
 	binding: binding{ID: "list-integration-vendors", Method: "GET", Summary: "List integration vendors", Args: []string{}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.IntegrationVendor], error) {
 		return t.client.Integrations.ListVendors(t.Ctx, t.project, opts)
 	},
@@ -225,6 +303,7 @@ var ListIntegrationsBinding = binding{ID: "list-integrations", Method: "GET", Su
 
 var ListMediaAssetsBinding = listBinding[api.MediaAsset, struct{}]{
 	binding: binding{ID: "list-media-assets", Method: "GET", Summary: "Get a list of media assets", Args: []string{}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.MediaAsset], error) {
 		return t.client.MediaAssets.List(t.Ctx, t.project, opts)
 	},
@@ -232,6 +311,7 @@ var ListMediaAssetsBinding = listBinding[api.MediaAsset, struct{}]{
 
 var ListOfferingsBinding = listBinding[api.Offering, struct{}]{
 	binding: binding{ID: "list-offerings", Method: "GET", Summary: "Get a list of offerings", Args: []string{}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Offering], error) {
 		return t.client.Offerings.List(t.Ctx, t.project, opts)
 	},
@@ -239,6 +319,7 @@ var ListOfferingsBinding = listBinding[api.Offering, struct{}]{
 
 var ListPackagesBinding = listBinding[api.Package, struct{}]{
 	binding: binding{ID: "list-packages", Method: "GET", Summary: "Get a list of packages in an offering", Args: []string{"offering_id"}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Package], error) {
 		return t.client.Packages.List(t.Ctx, t.project, t.id, opts)
 	},
@@ -246,6 +327,7 @@ var ListPackagesBinding = listBinding[api.Package, struct{}]{
 
 var ListPaywallsBinding = listBinding[api.Paywall, struct{}]{
 	binding: binding{ID: "list-paywalls", Method: "GET", Summary: "Get a list of paywalls", Args: []string{}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Paywall], error) {
 		return t.client.Paywalls.List(t.Ctx, t.project, opts)
 	},
@@ -255,6 +337,7 @@ var ListProductsBinding = binding{ID: "list-products", Method: "GET", Summary: "
 
 var ListPurchaseEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
 	binding: binding{ID: "list-purchase-entitlements", Method: "GET", Summary: "Get a list of entitlements associated with a purchase", Args: []string{"purchase_id"}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Entitlement], error) {
 		return t.client.Purchases.Entitlements(t.Ctx, t.project, t.id, opts)
 	},
@@ -262,6 +345,7 @@ var ListPurchaseEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
 
 var ListSubscriptionEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
 	binding: binding{ID: "list-subscription-entitlements", Method: "GET", Summary: "Get a list of entitlements associated with a subscription", Args: []string{"subscription_id"}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Entitlement], error) {
 		return t.client.Subscriptions.Entitlements(t.Ctx, t.project, t.id, opts)
 	},
@@ -269,6 +353,7 @@ var ListSubscriptionEntitlementsBinding = listBinding[api.Entitlement, struct{}]
 
 var ListVirtualCurrenciesBinding = listBinding[api.VirtualCurrency, struct{}]{
 	binding: binding{ID: "list-virtual-currencies", Method: "GET", Summary: "Get a list of in-app currencies (virtual currencies)", Args: []string{}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.VirtualCurrency], error) {
 		return t.client.Currencies.List(t.Ctx, t.project, opts)
 	},
@@ -276,6 +361,7 @@ var ListVirtualCurrenciesBinding = listBinding[api.VirtualCurrency, struct{}]{
 
 var ListVirtualCurrenciesBalancesBinding = listBinding[api.VirtualCurrencyBalance, struct{}]{
 	binding: binding{ID: "list-virtual-currencies-balances", Method: "GET", Summary: "Get a list of customer's in-app currency (virtual currency) balances", Args: []string{"customer_id"}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.VirtualCurrencyBalance], error) {
 		return t.client.Customers.VirtualCurrencies(t.Ctx, t.project, t.id, opts)
 	},
@@ -283,13 +369,42 @@ var ListVirtualCurrenciesBalancesBinding = listBinding[api.VirtualCurrencyBalanc
 
 var ListWebhookIntegrationsBinding = listBinding[api.WebhookIntegration, struct{}]{
 	binding: binding{ID: "list-webhook-integrations", Method: "GET", Summary: "List webhook integrations", Args: []string{}},
+
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.WebhookIntegration], error) {
 		return t.client.Webhooks.List(t.Ctx, t.project, opts)
 	},
 }
 
 var UpdateChartAnnotationBinding = actionBinding[api.UpdateChartAnnotationRequest, api.ChartAnnotation]{
-	binding: binding{ID: "update-chart-annotation", Method: "POST", Summary: "Update a chart annotation", Args: []string{"annotation_id"}, Fields: []inputField{{Name: "description", Kind: "string", Help: "Human-readable description of the event this annotation represents.", Required: true, Choices: []string{}}, {Name: "start_date", Kind: "date", Help: "The start date of the annotated period (ISO 8601 date format).", Required: true, Choices: []string{}}, {Name: "end_date", Kind: "date", Help: "The end date of the annotated period (ISO 8601 date format), or null for a single-day event.", Required: false, Choices: []string{}}}},
+	binding: binding{ID: "update-chart-annotation", Method: "POST", Summary: "Update a chart annotation", Args: []string{"annotation_id"}},
+	Flags: func(cmd *cobra.Command) func() (api.UpdateChartAnnotationRequest, error) {
+		flagDescription := cmd.Flags().String("description", "", "Human-readable description of the event this annotation represents.")
+		_ = cmd.MarkFlagRequired("description")
+		cmd.Flags().String("start-date", "", "The start date of the annotated period (ISO 8601 date format).")
+		_ = cmd.MarkFlagRequired("start-date")
+		cmd.Flags().String("end-date", "", "The end date of the annotated period (ISO 8601 date format), or null for a single-day event.")
+		return func() (api.UpdateChartAnnotationRequest, error) {
+			var input api.UpdateChartAnnotationRequest
+			if cmd.Flags().Changed("description") {
+				input.Description = *flagDescription
+			}
+			if cmd.Flags().Changed("start-date") {
+				value, err := parseDateFlag(cmd, "start-date")
+				if err != nil {
+					return input, err
+				}
+				input.StartDate = *value
+			}
+			if cmd.Flags().Changed("end-date") {
+				value, err := parseDateFlag(cmd, "end-date")
+				if err != nil {
+					return input, err
+				}
+				input.EndDate = value
+			}
+			return input, nil
+		}
+	},
 	Call: func(t operationTarget, args []string, input api.UpdateChartAnnotationRequest) (*api.ChartAnnotation, error) {
 		return t.client.Charts.UpdateAnnotation(t.Ctx, t.project, args[0], input)
 	},

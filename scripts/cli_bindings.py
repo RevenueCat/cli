@@ -1,4 +1,4 @@
-"""Generate CLI adapters to typed service methods. Never generate command paths."""
+"""Generate typed CLI adapters to existing services. Never generate command paths."""
 
 import json
 import re
@@ -16,34 +16,97 @@ def model(media):
     return "api." + go_type_name(ref.split("/")[-1])
 
 
-def adapter(spec, op, method, mode=""):
+# pflag constructor and default. The generated Go assignment checks the actual API type.
+FLAGS = {"string": ("String", '""'), "date": ("String", '""'), "strings": ("StringArray", "nil"),
+         "boolean": ("Bool", "false"), "integer": ("Int", "0"), "int32": ("Int32", "0"),
+         "int64": ("Int64", "0")}
+
+
+def input_flags(params, fields, imports):
+    if not fields:
+        return ""
+    imports.add("github.com/spf13/cobra")
+    setup, read = [], []
+    for field in fields:
+        name = field["name"].replace("_", "-")
+        key = json.dumps(name)
+        prop = go_type_name(field["name"])
+        kind, choices = field["kind"], field["choices"]
+        flag, default = FLAGS[kind]
+        help_text = field["help"].replace("`", "")
+        if choices:
+            help_text += " (" + ", ".join(choices) + ")"
+        var = "flag" + prop
+        prefix = "" if kind == "date" else f"{var} := "
+        setup.append(f'{prefix}cmd.Flags().{flag}({key},{default},{json.dumps(help_text)})')
+        if field["required"]:
+            setup.append(f"_ = cmd.MarkFlagRequired({key})")
+        read.append(f"if cmd.Flags().Changed({key}) {{")
+        value = var
+        if kind == "date":
+            value = "value"
+            read.extend([f"value,err := parseDateFlag(cmd,{key})", "if err!=nil{return input,err}"])
+        elif choices:
+            value = "value"
+            imports.update(("fmt", "slices"))
+            enum = params + prop
+            many = kind == "strings"
+            if many:
+                read.extend([f"values:=make([]{enum},0,len(*{var}))", f"for _,v:=range *{var} {{"])
+            else:
+                read.append(f"v:=*{var}")
+            message = json.dumps(f"--{name} must be one of " + ", ".join(choices))
+            read.append(f'if !slices.Contains({strings(choices)},v){{return input,usageError{{fmt.Errorf("%s",{message})}}}}')
+            if many:
+                read.extend([f"values=append(values,{enum}(v))", "}", "value:=&values"])
+            else:
+                read.extend([f"typed:={enum}(v)", "value:=&typed"])
+        read.append(f'input.{prop}={"*" if field["required"] else ""}{value}')
+        read.append("}")
+    setup_code, read_code = '\n'.join(setup), '\n'.join(read)
+    return f'''Flags:func(cmd *cobra.Command) func()({params},error){{
+        {setup_code}
+        return func()({params},error){{
+            var input {params}
+            {read_code}
+            return input,nil
+        }}
+    }},'''
+
+
+def adapter(spec, op, method="", mode="", *, imports):
     name = go_type_name(op["operationId"])
-    fields = [] if method == "custom" else binding_fields(spec, op)
+    item = op.get("x-rc-page-item")
     ids = [p for p in op["parameters"] if p["in"] == "path"][1:]
     meta = (f'binding{{ID:{json.dumps(op["operationId"])},Method:"{op["method"]}",'
-            f'Summary:{json.dumps(op.get("summary", ""))},Args:{strings(p["name"] for p in ids)},')
-    body = op.get("requestBody")
-    item = op.get("x-rc-page-item")
-    if body or mode == "filters":
-        meta += "Fields:[]inputField{"
-        for f in fields:
-            meta += (f'{{Name:{json.dumps(f["name"])},Kind:"{f["kind"]}",Help:{json.dumps(f["help"])},'
-                     f'Required:{json.dumps(f["required"])},Choices:{strings(f["choices"])} }},')
-        meta += "},"
-    elif method != "custom" and any(f["required"] for f in fields):
-        raise ValueError("required query parameter needs an explicit filter")
-    meta += "}"
+            f'Summary:{json.dumps(op.get("summary", ""))},Args:{strings(p["name"] for p in ids)}}}')
     decl = f"var {name}Binding = "
-    if method == "custom" and item:
+    if method == "custom" and item and not mode:
         return decl + meta
-    if not re.fullmatch(r"[A-Z]\w*(?:\.[A-Z]\w*)?", method) or mode not in ("", "error", "filters"):
-        raise ValueError("invalid service method or binding mode")
+
+    fields = binding_fields(spec, op, filters=mode == "filters")
+    if mode not in ("", "error", "filters") or (mode == "error" and op["method"] != "DELETE"):
+        raise ValueError("invalid binding mode")
+    if not method:
+        if item or any(p["in"] != "path" for p in op["parameters"]):
+            raise ValueError("lists and queries require a service method")
+        method = name  # Direct client calls are always derived from operationId.
+    elif not re.fullmatch(r"[A-Z]\w*\.[A-Z]\w*", method):
+        raise ValueError("expected a service method")
+    elif not item:
+        # Some reads and writes have identical Go signatures. A show must never call Publish.
+        verb = {"GET": "Get", "DELETE": "Delete"}.get(op["method"], go_type_name(op["operationId"].split("-")[0]))
+        if not re.match(verb + r"([A-Z]|$)", method.split(".")[1]):
+            raise ValueError(f"{op['method']} operation requires a {verb} service method")
+
+    imports.add("github.com/revenuecat/cli/internal/api")
     params = "struct{}"
     args = ["t.Ctx", "t.project"]
     setup = ""
     for i, param in enumerate(ids):
         value = "t.id" if item else f"args[{i}]"
         if param["schema"].get("format") == "uuid":
+            imports.update(("fmt", "github.com/google/uuid"))
             setup += f'''id{i}, err := uuid.Parse({value})
             if err != nil {{return nil,usageError{{fmt.Errorf("<{param["name"].replace("_","-")}> must be a valid UUID")}}}}
             '''
@@ -54,18 +117,21 @@ def adapter(spec, op, method, mode=""):
         if mode == "filters":
             params = f"api.{name}Params"
             args.append("input")
+        else:
+            fields = []
         kind = f"listBinding[api.{item},{params}]"
         callback = f"Fetch:func(t operationTarget,opts api.ListOptions,input {params})(*api.Page[api.{item}],error)"
     else:
         result = model(next(r for code, r in op["responses"].items() if str(code).startswith("2")))
-        if body:
-            params = model(body)
+        if "requestBody" in op:
+            params = model(op["requestBody"])
             args.append("input")
         kind = f"actionBinding[{params},{result}]"
         callback = f"Call:func(t operationTarget,args []string,input {params})(*{result},error)"
     prefix = "nil, " if mode == "error" else ""
     return f'''{decl}{kind}{{
     binding:{meta},
+    {input_flags(params, fields, imports)}
     {callback}{{
         {setup}return {prefix}t.client.{method}({", ".join(args)})
     }},
@@ -75,6 +141,7 @@ def adapter(spec, op, method, mode=""):
 def generate(spec, selected, target):
     ops = operations_for(spec)
     blocks = []
+    imports = set()
     seen = set()
     for line in selected.read_text().splitlines():
         parts = line.partition("#")[0].split()
@@ -85,12 +152,13 @@ def generate(spec, selected, target):
             raise ValueError(f"Unknown or duplicate binding: {key}")
         seen.add(key)
         try:
-            blocks.append(adapter(spec, ops[key], *options))
+            blocks.append(adapter(spec, ops[key], *options, imports=imports))
         except (ValueError, KeyError, TypeError) as error:
             raise ValueError(f"{key}: {error}") from error
-    imports = ['"github.com/revenuecat/cli/internal/api"']
-    if any("uuid.Parse(" in block for block in blocks):
-        imports = ['"fmt"', '', '"github.com/google/uuid"'] + imports
+    body = "\n\n".join(blocks)
+    standard = sorted(path for path in imports if "/" not in path)
+    external = sorted(imports.difference(standard))
+    lines = [json.dumps(path) for path in standard] + [""] + [json.dumps(path) for path in external]
     header = '// Code generated by scripts/cli_bindings.py. DO NOT EDIT.\npackage cli\nimport (\n'
-    source = header + "\n".join(imports) + "\n)\n\n" + "\n\n".join(blocks)
+    source = header + "\n".join(lines) + "\n)\n\n" + body
     target.write_bytes(subprocess.check_output(["gofmt"], input=source.encode()))
