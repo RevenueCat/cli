@@ -16,7 +16,9 @@ func (m *OfferingMetadata) UnmarshalJSON(data []byte) error {
 type OfferingsService struct{ c *Client }
 
 func (s *OfferingsService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[Offering], error) {
-	return ListOfferingsOperation.Fetch(ctx, s.c, projectID, "", opts, ListOfferingsParams{})
+	return listPages(ctx, opts, &ListOfferingsParams{}, func(ctx context.Context, p *ListOfferingsParams) (*Page[Offering], error) {
+		return s.c.ListOfferings(ctx, projectID, p)
+	})
 }
 
 func (s *OfferingsService) Get(ctx context.Context, projectID, id string) (*Offering, error) {

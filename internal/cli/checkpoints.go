@@ -22,12 +22,11 @@ where Checkpoint rules decide which Flow a customer sees.`,
 }
 
 func newCheckpointsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListCheckpointsOperation)
-	cmd.Short = "List Checkpoints"
-	cmd.Long = `Lists the project's Checkpoints with the identifier your app uses for each one.`
-	cmd.Example = `  rc checkpoints list
+	cmd := fromAPI(ListCheckpointsBinding)
+	cmd.Command.Short = "List Checkpoints"
+	cmd.Command.Long = `Lists the project's Checkpoints with the identifier your app uses for each one.`
+	cmd.Command.Example = `  rc checkpoints list
   rc checkpoints list --json | jq '.data.items[] | {id, identifier}'`
-	cmd.Args = nil
 	cmd.SetRows([]string{"ID", "IDENTIFIER", "CREATED VIA", "CREATED"}, func(c api.Checkpoint) []string {
 		return []string{c.ID, c.Identifier, nonEmpty(string(c.CreatedVia), "—"), formatMillis(c.CreatedAt)}
 	})

@@ -164,17 +164,18 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 }
 
 func newProductsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListProductsOperation)
-	cmd.Short = "List Products"
-	cmd.Long = `Lists the Products in the active project, with each store identifier, type, and state. Filter to one app with --app-id.`
-	cmd.Example = `  rc products list
+	var opts api.ProductListOptions
+	cmd := filteredList(ListProductsBinding, func(t operationTarget, o api.ListOptions) (*api.Page[api.Product], error) {
+		opts.ListOptions = o
+		return t.client.Products.List(t.Ctx, t.project, opts)
+	})
+	cmd.Command.Short = "List Products"
+	cmd.Command.Long = `Lists the Products in the active project, with each store identifier, type, and state. Filter to one app with --app-id.`
+	cmd.Command.Example = `  rc products list
   rc products list --app-id app_x
   rc products list --json | jq '.data.items[] | select(.type == "subscription")'`
-	cmd.Args = nil
 	cmd.Browser("Products", []string{"ID", "DISPLAY NAME", "TYPE", "STORE ID", "STATE"}, func(t operationTarget, p api.Product) tui.BrowserItem { return productToItem(p) })
-	var opts api.ProductListOptions
-	cmd.Filters = opts.Filters
-	cmd.Flags().StringVar(&opts.AppID, "app-id", "", "filter by app ID")
+	cmd.Command.Flags().StringVar(&opts.AppID, "app-id", "", "filter by app ID")
 	cmd.SetRows([]string{"ID", "DISPLAY NAME", "TYPE", "STORE ID", "DURATION", "STATE"}, func(p api.Product) []string {
 		dur := ""
 		if p.Subscription != nil && p.Subscription.Duration != nil {
@@ -615,7 +616,7 @@ func newProductsUpdateCmd() *cobra.Command {
 }
 
 func newProductsDeleteCmd() *cobra.Command {
-	cmd := catalogDelete(api.DeleteProductOperation, "product", productPickerItems, nil)
+	cmd := catalogDelete(DeleteProductBinding, "product", productPickerItems, nil)
 	cmd.Short = "Delete a Product"
 	cmd.Long = `Permanently deletes a Product from the project. Omit the ID in a terminal
 to pick from a list.

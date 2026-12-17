@@ -9,7 +9,9 @@ import (
 type WebhooksService struct{ c *Client }
 
 func (s *WebhooksService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[WebhookIntegration], error) {
-	return ListWebhookIntegrationsOperation.Fetch(ctx, s.c, projectID, "", opts, ListWebhookIntegrationsParams{})
+	return listPages(ctx, opts, &ListWebhookIntegrationsParams{}, func(ctx context.Context, p *ListWebhookIntegrationsParams) (*Page[WebhookIntegration], error) {
+		return s.c.ListWebhookIntegrations(ctx, projectID, p)
+	})
 }
 
 func (s *WebhooksService) Get(ctx context.Context, projectID, id string) (*WebhookIntegration, error) {

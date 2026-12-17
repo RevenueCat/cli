@@ -31,10 +31,10 @@ it grants, or refund it. For recurring subscriptions use 'rc subscriptions'.`,
 }
 
 func newPurchasesShowCmd() *cobra.Command {
-	cmd := apiShow(api.GetPurchaseOperation)
-	cmd.Short = "Show a Purchase"
-	cmd.Long = `Shows a Non-Subscription Purchase: its Product, store, purchase time, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`
-	cmd.Example = "  rc purchases show pur_abc\n  rc purchases show pur_abc --json | jq '.data.store'"
+	cmd := apiShow(GetPurchaseBinding)
+	cmd.Command.Short = "Show a Purchase"
+	cmd.Command.Long = `Shows a Non-Subscription Purchase: its Product, store, purchase time, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`
+	cmd.Command.Example = "  rc purchases show pur_abc\n  rc purchases show pur_abc --json | jq '.data.store'"
 	cmd.Browser("Purchase", func(t operationTarget, v api.Purchase) tui.BrowserItem {
 		return purchaseToItem(t.Ctx, t.client, t.project, v.CustomerID, v)
 	})
@@ -42,11 +42,11 @@ func newPurchasesShowCmd() *cobra.Command {
 }
 
 func newPurchasesEntitlementsCmd() *cobra.Command {
-	cmd := fromAPI(api.ListPurchaseEntitlementsOperation)
-	cmd.Use = "entitlements <id>"
-	cmd.Short = "List Entitlements granted by a Purchase"
-	cmd.Long = `Lists the Entitlements a Non-Subscription Purchase grants the Customer — lifetime access, for example.`
-	cmd.Example = "  rc purchases entitlements pur_abc\n  rc purchases entitlements pur_abc --json | jq '.data.items[].lookup_key'"
+	cmd := fromAPI(ListPurchaseEntitlementsBinding)
+	cmd.Command.Use = "entitlements <id>"
+	cmd.Command.Short = "List Entitlements granted by a Purchase"
+	cmd.Command.Long = `Lists the Entitlements a Non-Subscription Purchase grants the Customer — lifetime access, for example.`
+	cmd.Command.Example = "  rc purchases entitlements pur_abc\n  rc purchases entitlements pur_abc --json | jq '.data.items[].lookup_key'"
 	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME"}, func(e api.Entitlement) []string {
 		return []string{e.ID, e.LookupKey, e.DisplayName}
 	})

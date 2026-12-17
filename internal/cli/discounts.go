@@ -83,9 +83,10 @@ func summarizeDiscount(d api.Discount) (discountSummary, error) {
 }
 
 func newDiscountsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListDiscountsOperation)
-	cmd.Short = "List Web Billing discounts"
-	cmd.Example = "  rc discounts list --json"
+	cmd := fromAPI(ListDiscountsBinding)
+	cmd.Command.Args = cobra.NoArgs
+	cmd.Command.Short = "List Web Billing discounts"
+	cmd.Command.Example = "  rc discounts list --json"
 	cmd.Table = func(items []api.Discount) (output.Table, error) {
 		table := output.Table{Columns: []string{"ID", "IDENTIFIER", "NAME", "DISCOUNT", "STATUS"}}
 		for _, d := range items {
@@ -105,19 +106,19 @@ func resolveDiscountID(c *cobra.Command, rt *Runtime, client *api.Client, projec
 }
 
 func newDiscountsShowCmd() *cobra.Command {
-	cmd := apiShow(api.GetDiscountOperation).WithPicker(resolveDiscountID)
-	cmd.Use = "show [discount-id]"
-	cmd.Short = "Show a Web Billing discount"
-	cmd.Example = "  rc discounts show discnt123"
+	cmd := apiShow(GetDiscountBinding).WithPicker(resolveDiscountID)
+	cmd.Command.Use = "show [discount-id]"
+	cmd.Command.Short = "Show a Web Billing discount"
+	cmd.Command.Example = "  rc discounts show discnt123"
 	return cmd.Command
 }
 
 func newDiscountCodesListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListDiscountCodesOperation)
-	cmd.Use = "list [discount-id]"
-	cmd.Args = cobra.MaximumNArgs(1)
-	cmd.Short = "List redemption codes for a discount"
-	cmd.Example = "  rc discounts codes list discnt123 --limit 10"
+	cmd := fromAPI(ListDiscountCodesBinding)
+	cmd.Command.Use = "list [discount-id]"
+	cmd.Command.Args = cobra.MaximumNArgs(1)
+	cmd.Command.Short = "List redemption codes for a discount"
+	cmd.Command.Example = "  rc discounts codes list discnt123 --limit 10"
 	cmd.ResolveID = resolveDiscountID
 	cmd.Table = func(items []api.DiscountCode) (output.Table, error) {
 		table := output.Table{Columns: []string{"CODE", "CREATED"}}

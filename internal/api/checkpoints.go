@@ -9,5 +9,7 @@ import (
 type CheckpointsService struct{ c *Client }
 
 func (s *CheckpointsService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[Checkpoint], error) {
-	return ListCheckpointsOperation.Fetch(ctx, s.c, projectID, "", opts, ListCheckpointsParams{})
+	return listPages(ctx, opts, &ListCheckpointsParams{}, func(ctx context.Context, p *ListCheckpointsParams) (*Page[Checkpoint], error) {
+		return s.c.ListCheckpoints(ctx, projectID, p)
+	})
 }

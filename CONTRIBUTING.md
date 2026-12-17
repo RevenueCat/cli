@@ -31,10 +31,15 @@ go build -o /tmp/rc ./cmd/rc
 ## API discovery and command coverage
 
 `make gen` reads `docs/specs/openapi-cli.yaml` for both the Go client and
-the offline reference. Khepri's existing spec sync selects operations via
+CLI command adapters. Khepri's existing spec sync selects operations via
 `cli_operations.txt`. To include a missing operation, add its ID there and
-let the sync regenerate the CLI spec. The CLI's `codegen/bindings.txt` only
-selects which of those operations get typed command helpers.
+let the sync regenerate the CLI spec. The CLI's `codegen/bindings.txt` maps opted-in
+operation IDs to existing Go service methods. For example,
+`list-offerings Offerings.List` generates a typed list adapter. Use `custom`
+for a list with handwritten filters, `filters` for generated query flags,
+or `error` for a delete method returning only an error. Flat request bodies
+get flags automatically. Optional queries handled by a service stay there.
+Run `make gen` and review the adapter diff. Commands still opt in separately.
 
 Run `make api-quality` on either a spec change or a CLI change.
 `make api-quality FORMAT=json` emits one row per synced operation. Shape
@@ -45,19 +50,19 @@ PR summary. A missing default request example can still have named variants.
 Review response codes without a body and numeric precision with the API owner.
 
 For a project-scoped cursor list, register a generated binding explicitly.
-For example, `cmd := fromAPI(api.ListDiscountsOperation)` supplies project
+For example, `cmd := fromAPI(ListDiscountsBinding)` supplies project
 resolution, cursor flags, typed fetching and JSON pagination. Set Cobra help
-and examples on `cmd`, then return `cmd.Command`. Use `cmd.SetRows` to format one
+and examples on `cmd.Command`, then return `cmd.Command`. Use `cmd.SetRows` to format one
 row per item, as in `newCustomerAliasesCmd`. For a custom empty state or a
 renderer that can fail, set `cmd.Table` directly. The default human view
 prints a count. `cmd.Browser` supplies a separate interactive table for
-terminal users. Use `cmd.Filters` for typed query values
+terminal users. Use `filteredList` for typed query values
 and `cmd.ResolveID` for a picker. See `newCustomerEventsCmd` for a flag
 override. These commands register their operation ID automatically.
 
-For a flat operation already in the synced spec, add its operation ID to
+For a flat operation already in the synced spec, add its operation ID and service method to
 `codegen/bindings.txt` and run `make gen`. Register
-the binding explicitly, for example `apiRead("operation", api.GetProductStoreStateOperationOperation)`.
+the binding explicitly, for example `apiRead("operation", GetProductStoreStateOperationBinding)`.
 The CLI derives required flags,
 dates, enum choices and positional IDs from the generated binding.
 For writes, `apiCommand` takes an explicit consent policy. Deletes always
@@ -65,9 +70,8 @@ require a confirmation prompt. Add each gate to `consentGuardCases`.
 See `chart_annotations.go` for help overrides and write policies.
 
 For optional resource IDs, `bindOperation(...).WithPicker(...)` accepts a
-picker that can resolve an omitted ID. A typed `Prepare` callback can collect
-input before the request. A typed `Render` callback controls the response.
-See `entitlements.go` for all four actions. For deletes that return
+picker that can resolve an omitted ID. Use a handwritten action for interactive forms. A typed `Render` callback controls the response.
+See `entitlements.go` for a mix of bindings and handwritten actions. For deletes that return
 `{ok, id}`, use `catalogDelete` with the resource picker and an optional
 custom question. The default question includes the resolved ID.
 

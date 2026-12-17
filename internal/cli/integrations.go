@@ -82,12 +82,14 @@ func integrationID(cmd *cobra.Command, rt *Runtime, s *api.IntegrationsService, 
 }
 
 func newIntegrationsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListIntegrationsOperation)
-	cmd.Short = "List project integrations"
-	cmd.Example = "  rc integrations list --vendor adjust --json"
 	var vendor string
-	cmd.Filters = func() api.ListIntegrationsParams { return api.IntegrationFilters(vendor) }
-	cmd.Flags().StringVar(&vendor, "vendor", "", "filter by vendor ID from rc integrations vendors list")
+	cmd := filteredList(ListIntegrationsBinding, func(t operationTarget, o api.ListOptions) (*api.Page[api.Integration], error) {
+		return t.client.Integrations.List(t.Ctx, t.project, vendor, o)
+	})
+	cmd.Command.Args = cobra.NoArgs
+	cmd.Command.Short = "List project integrations"
+	cmd.Command.Example = "  rc integrations list --vendor adjust --json"
+	cmd.Command.Flags().StringVar(&vendor, "vendor", "", "filter by vendor ID from rc integrations vendors list")
 	cmd.Table = func(items []api.Integration) (output.Table, error) {
 		rows := make([][]string, 0, len(items))
 		for _, item := range items {
@@ -193,9 +195,10 @@ func renderIntegration(rt *Runtime, project string, i *api.Integration) error {
 }
 
 func newIntegrationVendorsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListIntegrationVendorsOperation)
-	cmd.Short = "List available integration vendors"
-	cmd.Example = "  rc integrations vendors list"
+	cmd := fromAPI(ListIntegrationVendorsBinding)
+	cmd.Command.Args = cobra.NoArgs
+	cmd.Command.Short = "List available integration vendors"
+	cmd.Command.Example = "  rc integrations vendors list"
 	cmd.SetRows([]string{"VENDOR", "NAME"}, func(v api.IntegrationVendor) []string {
 		return []string{string(v.Vendor), v.DisplayName}
 	})

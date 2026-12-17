@@ -59,11 +59,10 @@ func newMediaAssetsCmd() *cobra.Command {
 }
 
 func newMediaAssetsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListMediaAssetsOperation)
-	cmd.Short = "List media assets in the project Media Gallery"
-	cmd.Example = `  rc media-assets list
+	cmd := fromAPI(ListMediaAssetsBinding)
+	cmd.Command.Short = "List media assets in the project Media Gallery"
+	cmd.Command.Example = `  rc media-assets list
   rc media-assets list --json | jq '.data.items[].id'`
-	cmd.Args = nil
 	cmd.SetRows([]string{"ID", "NAME", "DIMENSIONS", "TYPE", "REFERENCE"}, func(a api.MediaAsset) []string {
 		dimensions := ""
 		if a.OriginalWidth != nil && a.OriginalHeight != nil {

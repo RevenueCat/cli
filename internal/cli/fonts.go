@@ -55,11 +55,10 @@ func newFontsCmd() *cobra.Command {
 }
 
 func newFontsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListFontsOperation)
-	cmd.Short = "List fonts uploaded to the project"
-	cmd.Example = `  rc fonts list
+	cmd := fromAPI(ListFontsBinding)
+	cmd.Command.Short = "List fonts uploaded to the project"
+	cmd.Command.Example = `  rc fonts list
   rc fonts list --json | jq '.data.items[].font_key'`
-	cmd.Args = nil
 	cmd.SetRows([]string{"ID", "NAME", "FAMILY", "STYLE", "WEIGHT", "FONT KEY"}, func(f api.Font) []string {
 		return []string{f.ID, f.Name, f.FamilyName, string(f.Style), strconv.Itoa(f.Weight), f.FontKey}
 	})

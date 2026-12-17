@@ -50,32 +50,6 @@ func (c *Client) {{$opid}}(ctx context.Context{{genParamArgs .PathParams}}{{if $
 	return c.do(ctx, {{.Method | httpMethodConstant}}, path, {{if $body}}body{{else}}nil{{end}}, nil)
 {{- end}}
 }
-{{- if and (index .Spec.Extensions "x-rc-binding") (not (index .Spec.Extensions "x-rc-page-item")) }}
-{{- $input := "struct{}" -}}
-{{- if $hasParams}}{{$input = printf "%sParams" $opid}}{{end -}}
-{{- if $body}}{{$input = $body}}{{end}}
-
-// {{$opid}}Operation connects the declared inputs to the typed client.
-var {{$opid}}Operation = Operation[{{$input}}, {{$out}}]{
-    ID: {{printf "%q" .SpecOperationId}}, Summary: {{printf "%q" .Spec.Summary}}, Method: {{printf "%q" .Method}},
-    {{if eq (len .PathParams) 0}}Account: true,{{end}}
-    Args: []string{ {{range .PathParams}}{{if ne .ParamName "project_id"}}{{printf "%q" .ParamName}},{{end}}{{end}} },
-    {{template "inputFields" .}}
-    Call: func(ctx context.Context, c *Client, project string, args []string, input {{$input}}) (*{{$out}}, error) {
-        {{- if .PathParams}}
-        {{- range $i, $p := slice .PathParams 1}}
-        {{- if eq .SchemaFormat "uuid"}}
-        var {{.GoVariableName}} openapi_types.UUID
-        if err := {{.GoVariableName}}.UnmarshalText([]byte(args[{{$i}}])); err != nil {return nil,err}
-        {{- else}}
-        {{.GoVariableName}} := args[{{$i}}]
-        {{- end}}
-        {{- end}}
-        {{- end}}
-        return c.{{$opid}}(ctx, {{if .PathParams}}project, {{range slice .PathParams 1}}{{.GoVariableName}}, {{end}}{{end}}{{if $hasParams}}&input,{{end}}{{if $body}}input,{{end}})
-    },
-}
-{{- end}}
 {{- $limit := "" -}}{{- $after := "" -}}
 {{- range .QueryParams}}{{if eq .ParamName "limit"}}{{$limit = .GoName}}{{end}}{{if eq .ParamName "starting_after"}}{{$after = .GoName}}{{end}}{{end}}
 {{- if and $limit $after}}
@@ -85,32 +59,6 @@ func (p *{{$opid}}Params) setPage(limit *int, startingAfter *string) {
 	p.{{$limit}} = limit
 	p.{{$after}} = startingAfter
 }
-{{- if index .Spec.Extensions "x-rc-page-item"}}
-{{- $item := index .Spec.Extensions "x-rc-page-item"}}
-
-// {{$opid}}Operation binds this list to the shared cursor reader.
-var {{$opid}}Operation = ListOperation[{{$item}}, {{$opid}}Params]{
-    ID: {{printf "%q" .SpecOperationId}}, Summary: {{printf "%q" .Spec.Summary}},
-    {{template "inputFields" .}}
-    {{if eq (len .PathParams) 2}}Parameter: {{printf "%q" (index .PathParams 1).ParamName}},{{end}}
-    {{if eq (len .PathParams) 0}}Account: true,{{end}}
-    Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params {{$opid}}Params) (*Page[{{$item}}], error) {
-        return listPages(ctx, opts, &params, func(ctx context.Context, p *{{$opid}}Params) (*Page[{{$item}}], error) {
-            return c.{{$opid}}(ctx, {{if .PathParams}}project, {{end}} {{if eq (len .PathParams) 2}}id, {{end}}p)
-        })
-    },
-}
-{{- end}}
 {{- end}}
 {{end}}
-{{- end}}
-
-{{- define "inputFields"}}
-{{- with index .Spec.Extensions "x-rc-fields"}}
-Fields: []InputField{
-{{- range .}}
-{Name: {{printf "%q" .name}}, Kind: {{printf "%q" .kind}}, Help: {{printf "%q" .help}}, Required: {{.required}}, {{with .choices}}Choices: []string{ {{range .}}{{printf "%q" .}},{{end}} },{{end}}},
-{{- end}}
-},
-{{- end}}
 {{- end}}

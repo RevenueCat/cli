@@ -89,11 +89,10 @@ func ensureAuthInteractive(cmd *cobra.Command) error {
 }
 
 func newPaywallsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListPaywallsOperation)
-	cmd.Short = "List Paywalls"
-	cmd.Example = `  rc paywalls list
+	cmd := fromAPI(ListPaywallsBinding)
+	cmd.Command.Short = "List Paywalls"
+	cmd.Command.Example = `  rc paywalls list
   rc paywalls list --json | jq '.data.items[].id'`
-	cmd.Args = nil
 	cmd.SetRows([]string{"ID", "OFFERING", "CREATED", "PUBLISHED"}, func(p api.Paywall) []string {
 		published := "—"
 		if p.PublishedAt != nil {
@@ -364,13 +363,13 @@ func formatPublishedAt(publishedAt *api.Millis) string {
 }
 
 func newPaywallsShowCmd() *cobra.Command {
-	cmd := apiShow(api.GetPaywallOperation).WithPicker(resourcePicker("paywall", paywallPickerItems))
-	cmd.Short = "Show a Paywall"
-	cmd.Long = `Prints paywall metadata: offering, timestamps, publish state.
+	cmd := apiShow(GetPaywallBinding).WithPicker(resourcePicker("paywall", paywallPickerItems))
+	cmd.Command.Short = "Show a Paywall"
+	cmd.Command.Long = `Prints paywall metadata: offering, timestamps, publish state.
 
 For design work, look at the session preview screenshot and the dashboard
 builder URL instead — show returns metadata, not visuals.`
-	cmd.Example = `  rc paywalls show pw_abc
+	cmd.Command.Example = `  rc paywalls show pw_abc
   rc paywalls show pw_abc --json`
 	return cmd.Command
 }
