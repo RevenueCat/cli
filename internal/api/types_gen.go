@@ -14188,6 +14188,36 @@ func (e WebhookIntegrationStatus) Valid() bool {
 	}
 }
 
+// Defines values for WebhookRetryObject.
+const (
+	WebhookRetryObjectWebhookRetry WebhookRetryObject = "webhook.retry"
+)
+
+// Valid indicates whether the value is a known member of the WebhookRetryObject enum.
+func (e WebhookRetryObject) Valid() bool {
+	switch e {
+	case WebhookRetryObjectWebhookRetry:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookTestResultObject.
+const (
+	WebhookTestResultObjectWebhookTest WebhookTestResultObject = "webhook.test"
+)
+
+// Valid indicates whether the value is a known member of the WebhookTestResultObject enum.
+func (e WebhookTestResultObject) Valid() bool {
+	switch e {
+	case WebhookTestResultObjectWebhookTest:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WebhooksIntegrationObject.
 const (
 	WebhooksIntegrationObjectIntegration WebhooksIntegrationObject = "integration"
@@ -35207,6 +35237,39 @@ type WebhookIntegrationObject string
 
 // WebhookIntegrationStatus Whether the webhook integration sends events. A disabled webhook integration keeps its settings but sends no events until it is set back to active.
 type WebhookIntegrationStatus string
+
+// WebhookRetry A retry request accepted for processing. Delivery is asynchronous.
+type WebhookRetry struct {
+	// EventID The ID of the event to retry.
+	EventID string `json:"event_id"`
+
+	// IntegrationID The ID of the webhook integration.
+	IntegrationID string `json:"integration_id"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object WebhookRetryObject `json:"object"`
+}
+
+// WebhookRetryObject String representing the object's type. Objects of the same type share the same value.
+type WebhookRetryObject string
+
+// WebhookTestResult Outcome of sending one sandbox TEST event to the configured webhook.
+type WebhookTestResult struct {
+	// IntegrationID The ID of the webhook integration.
+	IntegrationID string `json:"integration_id"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object WebhookTestResultObject `json:"object"`
+
+	// ResponseCode The HTTP status returned by the receiver, or null if no response was received.
+	ResponseCode *int `json:"response_code"`
+
+	// Successful Whether the receiver returned a 2xx response.
+	Successful bool `json:"successful"`
+}
+
+// WebhookTestResultObject String representing the object's type. Objects of the same type share the same value.
+type WebhookTestResultObject string
 
 // WebhooksIntegration An integration of a project with Webhooks. A project can have several, each with a name and limited to some of its apps.
 type WebhooksIntegration struct {

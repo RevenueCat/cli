@@ -6760,6 +6760,50 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>project_configuration:integrations:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/integrations/{integration_id}/actions/test:
+    post:
+      summary: Send a test event to a webhook
+      description: 'Sends a sandbox TEST event to the configured webhook with its
+        sandbox credentials and signing settings. Check the result for the receiver’s
+        HTTP status. This endpoint requires the following permission(s): <code>project_configuration:integrations:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: send-test-webhook
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:integrations:read_write
+      tags:
+      - Integration
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: integration_id
+        in: path
+        description: The ID of the integration
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        example: intgr1a2b3c4d5e
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookTestResult'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/integrations/{integration_id}/event_deliveries:
     get:
       summary: List the event deliveries of an integration
@@ -6920,6 +6964,60 @@ paths:
         <code>customer_information:customers:read</code>. This endpoint belongs to
         the <strong>Project Configuration</strong> domain, which has a default rate
         limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/integrations/{integration_id}/event_deliveries/{event_id}/actions/retry:
+    post:
+      summary: Retry a failed webhook delivery
+      description: 'Requests another attempt for the failed event. A pending retry
+        is brought forward. An attempt already in flight is left alone. Check delivery
+        history for the outcome. This endpoint requires the following permission(s):
+        <code>project_configuration:integrations:read_write</code>, <code>customer_information:customers:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: retry-webhook-delivery
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:integrations:read_write
+      - customer_information:customers:read_write
+      tags:
+      - Integration
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: integration_id
+        in: path
+        description: The ID of the integration
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        example: intgr1a2b3c4d5e
+      - name: event_id
+        description: The ID of the event
+        required: true
+        in: path
+        schema:
+          type: string
+          format: uuid
+          example: 5f2c9c1e-3b1a-4e0c-9d53-6a1f0b7c2a11
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookRetry'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/integrations/{integration_id}/secrets/{secret}:
     delete:
       summary: Delete a secret of an integration that RevenueCat generates
@@ -34491,6 +34589,55 @@ components:
           format: int64
           example: 1658399423658
       additionalProperties: false
+    WebhookRetry:
+      type: object
+      description: A retry request accepted for processing. Delivery is asynchronous.
+      required:
+      - object
+      - integration_id
+      - event_id
+      title: WebhookRetry
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - webhook.retry
+          type: string
+        integration_id:
+          description: The ID of the webhook integration.
+          type: string
+        event_id:
+          description: The ID of the event to retry.
+          type: string
+    WebhookTestResult:
+      type: object
+      description: Outcome of sending one sandbox TEST event to the configured webhook.
+      required:
+      - object
+      - integration_id
+      - successful
+      - response_code
+      title: WebhookTestResult
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - webhook.test
+          type: string
+        integration_id:
+          description: The ID of the webhook integration.
+          type: string
+        successful:
+          description: Whether the receiver returned a 2xx response.
+          type: boolean
+        response_code:
+          description: The HTTP status returned by the receiver, or null if no response
+            was received.
+          type:
+          - integer
+          - 'null'
     WebhooksIntegration:
       type: object
       description: An integration of a project with Webhooks. A project can have several,

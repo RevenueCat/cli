@@ -2907,6 +2907,26 @@ func (c *Client) UpdateIntegration(ctx context.Context, projectID string, integr
 	return &out, nil
 }
 
+// sendTestWebhookPath builds the POST /projects/{project_id}/integrations/{integration_id}/actions/test path.
+func sendTestWebhookPath(projectID string, integrationID string) (string, error) {
+	return buildPath("/projects/%s/integrations/%s/actions/test", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""})
+}
+
+// Send a test event to a webhook
+//
+// POST /projects/{project_id}/integrations/{integration_id}/actions/test
+func (c *Client) SendTestWebhook(ctx context.Context, projectID string, integrationID string) (*WebhookTestResult, error) {
+	path, err := sendTestWebhookPath(projectID, integrationID)
+	if err != nil {
+		return nil, err
+	}
+	var out WebhookTestResult
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listIntegrationEventDeliveriesPath builds the GET /projects/{project_id}/integrations/{integration_id}/event_deliveries path.
 func listIntegrationEventDeliveriesPath(projectID string, integrationID string) (string, error) {
 	return buildPath("/projects/%s/integrations/%s/event_deliveries", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""})
@@ -2961,6 +2981,26 @@ func (c *Client) GetIntegrationEventDeliveries(ctx context.Context, projectID st
 	}
 	var out ListIntegrationEventDeliveries
 	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// retryWebhookDeliveryPath builds the POST /projects/{project_id}/integrations/{integration_id}/event_deliveries/{event_id}/actions/retry path.
+func retryWebhookDeliveryPath(projectID string, integrationID string, eventID openapi_types.UUID) (string, error) {
+	return buildPath("/projects/%s/integrations/%s/event_deliveries/%s/actions/retry", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""}, pathParam{"event_id", eventID, "string", "uuid"})
+}
+
+// Retry a failed webhook delivery
+//
+// POST /projects/{project_id}/integrations/{integration_id}/event_deliveries/{event_id}/actions/retry
+func (c *Client) RetryWebhookDelivery(ctx context.Context, projectID string, integrationID string, eventID openapi_types.UUID) (*WebhookRetry, error) {
+	path, err := retryWebhookDeliveryPath(projectID, integrationID, eventID)
+	if err != nil {
+		return nil, err
+	}
+	var out WebhookRetry
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
