@@ -1,4 +1,4 @@
-"""Offline review of the public API contract and CLI binding candidates."""
+"""Offline review of the synced CLI spec and CLI binding candidates."""
 
 import argparse
 from collections import Counter
@@ -54,27 +54,18 @@ def review(op, schemas):
                     yield f"check numeric precision for {name}"
 
 
-def inspect(public, client):
-    # Documentation follows the public definition. The typed client uses the
-    # CLI subset when present, which can have intentionally simplified models.
-    for spec in (public, client):
-        map_list_envelopes_to_page(spec)
-        mark_project_lists(spec)
-    external, internal = operations_for(public), operations_for(client)
-    for key in sorted(external.keys() | internal.keys()):
-        doc = external.get(key) or internal[key]
-        schemas = (public if key in external else client)["components"]["schemas"]
-        op = internal.get(key) or doc
-        notes = list(review(doc, schemas))
-        if (op["method"], op["path"]) != (doc["method"], doc["path"]):
-            notes.append("public and CLI routes differ")
+def inspect(spec):
+    map_list_envelopes_to_page(spec)
+    mark_project_lists(spec)
+    for key, op in sorted(operations_for(spec).items()):
+        notes = list(review(op, spec["components"]["schemas"]))
         try:
-            binding_fields(client if key in internal else public, op)
+            binding_fields(spec, op)
             shape = "cursor list" if "x-rc-page-item" in op else "flat"
             reason = ""
         except ValueError as error:
             shape, reason = "custom", str(error)
-        yield dict(operationId=key, public=key in external, shape=shape, reason=reason, review=notes)
+        yield dict(operationId=key, shape=shape, reason=reason, review=notes)
 
 
 def main():
@@ -82,11 +73,8 @@ def main():
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
-    def load(name):
-        with Path(f"docs/specs/openapi-{name}.yaml").open() as f:
-            return yaml.load(f, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
-
-    rows = list(inspect(load("public"), load("cli")))
+    with Path("docs/specs/openapi-cli.yaml").open() as f:
+        rows = list(inspect(yaml.load(f, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))))
     if args.json:
         print(json.dumps(rows, indent=2))
         return
@@ -94,10 +82,8 @@ def main():
     print("## API v2 spec quality")
     print(f"{len(rows)} operations. {counts['cursor list']} cursor lists, {counts['flat']} flat shapes, "
           f"{counts['custom']} need custom handling. Shape alone does not establish safe CLI behavior.")
-    for title, field, public in [("Public spec review", "review", True),
-                                 ("CLI-only spec review", "review", False),
-                                 ("Adapter limitations", "reason", None)]:
-        group = [r for r in rows if r[field] and (public is None or r["public"] == public)]
+    for title, field in [("CLI spec review", "review"), ("Adapter limitations", "reason")]:
+        group = [r for r in rows if r[field]]
         print(f"\n<details><summary>{title} ({len(group)} operations)</summary>\n")
         for row in group:
             explanation = row["reason"] if field == "reason" else ", ".join(row["review"])
