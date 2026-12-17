@@ -280,13 +280,13 @@ func addAudiencePreview(card *output.Card, stats *api.AudiencePreviewStats, samp
 	if sample != nil {
 		section := output.CardSection{Heading: "Sample customers", Empty: "no matching customers"}
 		if len(*sample) > 0 {
-			tab := &output.CardTable{Columns: []string{"APP USER ID", "STATUS", "TOTAL SPENT", "LAST SEEN"}}
+			tab := &output.CardTable{Columns: []string{"APP USER ID", "STATUS", "TOTAL SPENT", "FIRST SEEN", "LAST SEEN", "LATEST PURCHASE"}}
 			for _, c := range *sample {
 				spent := "—"
 				if c.TotalSpent != nil {
 					spent = fmt.Sprintf("%.2f %s", *c.TotalSpent, c.Currency)
 				}
-				tab.Rows = append(tab.Rows, []string{c.AppUserID, c.Status, spent, formatMillisPtr(c.LastSeenAt)})
+				tab.Rows = append(tab.Rows, []string{c.AppUserID, c.Status, spent, formatMillisPtr(c.FirstSeenAt), formatMillisPtr(c.LastSeenAt), derefStr(c.LatestProductName)})
 			}
 			section.Table = tab
 		}
@@ -327,7 +327,7 @@ func newAudienceFiltersCmd() *cobra.Command {
 const audienceConfigExample = `{"name":"Germany","rules":{"groups":[{"conditions":[{"field":"country","operator":"is","value":"DE"}]}]}}`
 
 func newAudiencePreviewCmd() *cobra.Command {
-	var config string
+	var config, sortBy, sortDirection string
 	cmd := &cobra.Command{
 		Use:     "preview",
 		Short:   "Preview Audience stats and sample customers without saving",
@@ -335,6 +335,21 @@ func newAudiencePreviewCmd() *cobra.Command {
 		Example: "  echo '" + audienceConfigExample + "' | rc audiences preview --config -",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			var params api.PreviewAudienceParams
+			if cmd.Flags().Changed("sort-by") {
+				field := api.PreviewAudienceParamsSortBy(sortBy)
+				if !field.Valid() {
+					return usageError{fmt.Errorf("invalid --sort-by %q", sortBy)}
+				}
+				params.SortBy = &field
+			}
+			if cmd.Flags().Changed("sort-direction") {
+				direction := api.PreviewAudienceParamsSortDirection(sortDirection)
+				if !direction.Valid() {
+					return usageError{fmt.Errorf("--sort-direction must be asc or desc")}
+				}
+				params.SortDirection = &direction
+			}
 			var input api.UpdateAudienceRequest
 			if err := readJSONConfigForRequest(config, &input, maxConfigBytes); err != nil {
 				return err
@@ -346,7 +361,7 @@ func newAudiencePreviewCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			preview, err := client.Audiences.Preview(cmd.Context(), project, *input.Rules)
+			preview, err := client.Audiences.Preview(cmd.Context(), project, *input.Rules, &params)
 			if err != nil {
 				return err
 			}
@@ -356,6 +371,8 @@ func newAudiencePreviewCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&config, "config", "", "JSON file with rules, or - for stdin")
+	cmd.Flags().StringVar(&sortBy, "sort-by", "", "customer sample field (first_seen_at, last_seen_at, latest_auto_renew_intent, status, total_spent)")
+	cmd.Flags().StringVar(&sortDirection, "sort-direction", "", "customer sample sort direction (asc or desc)")
 	_ = cmd.MarkFlagRequired("config")
 	return cmd
 }

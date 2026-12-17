@@ -150,7 +150,7 @@ rc customers ads <id> [--sandbox]                         # composite: lifetime 
 # {"name":"Germany","rules":{"groups":[{"conditions":[{"field":"country","operator":"is","value":"DE"}]}]}}
 rc audiences list
 rc audiences filters <field>...                          # option IDs for fields such as mediaSource or customAttribute:plan
-rc audiences preview --config <path|->                   # stats and a customer sample for unsaved rules
+rc audiences preview --config <path|-> [--sort-by <field>] [--sort-direction asc|desc]  # stats and a customer sample for unsaved rules
 rc audiences create --config <path|->                    # name and rules
 rc audiences update [id] --config <path|-> [--yes]       # name or replacement rules, confirms
 rc audiences show [id] [--stats] [--sample] [--usage]     # membership rules; flags expand size/revenue, a customer sample, and what uses it

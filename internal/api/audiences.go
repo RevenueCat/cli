@@ -36,12 +36,12 @@ func (s *AudiencesService) FilterOptions(ctx context.Context, projectID string, 
 	return s.c.GetAudienceFilterOptions(ctx, projectID, &GetAudienceFilterOptionsParams{Fields: fields})
 }
 
-func (s *AudiencesService) Preview(ctx context.Context, projectID string, rules AudienceRules) (*AudiencePreview, error) {
+func (s *AudiencesService) Preview(ctx context.Context, projectID string, rules AudienceRules, params *PreviewAudienceParams) (*AudiencePreview, error) {
 	var body PreviewAudienceRequest
 	if err := body.FromAudiencePreviewByRules(AudiencePreviewByRules{Rules: rules}); err != nil {
 		return nil, err
 	}
-	return s.c.PreviewAudience(ctx, projectID, nil, body)
+	return s.c.PreviewAudience(ctx, projectID, params, body)
 }
 
 func (s *AudiencesService) Create(ctx context.Context, projectID string, body CreateAudienceRequest) (*Audience, error) {
