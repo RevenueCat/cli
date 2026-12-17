@@ -271,7 +271,35 @@ rc schema <cmd>          # flags, args, and examples for any command
 
 Commands marked `"requires_confirmation": true` ask before acting. Under `--no-input` or `--json` they refuse unless you pass `--yes`, so get approval first.
 
-Hit any API endpoint not yet in the CLI surface:
+Explore the API v2 operations and models bundled with this CLI version offline.
+These commands work without an API key. Use `--json` for structured output.
+
+```bash
+rc api list --tag Customer
+rc api list --unmapped
+rc api search audience
+rc api search "metrics revenue"  # includes the matching CLI command
+rc api describe list-customer-events
+rc api models
+rc api model CustomerEvent
+rc api example create-audience
+rc api example preview-audience --variant AudiencePreviewById
+```
+
+`rc api describe <operation-id> --json` includes the OpenAPI operation, method
+and path, plus related CLI commands. Follow a schema reference like `#/components/schemas/CustomerEvent`
+with `rc api model CustomerEvent`. Model and example commands print plain JSON
+by default. With `--json` the result is under `data`.
+
+`rc api example` uses the first named request example alphabetically when
+several exist. Otherwise it uses a documented example or builds a body from
+examples for required fields. It fails if the spec lacks enough information.
+Review example values before using them.
+
+The catalog combines the public API v2 spec with the operations in the CLI
+client spec. A listed command may cover only part of the operation. Use
+`rc api list --unmapped` to find operations without a registered command.
+Raw requests work with any v2 path, including paths outside the catalog.
 
 ```bash
 rc api GET /projects/proj_abc/customers

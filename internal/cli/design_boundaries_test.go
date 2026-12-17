@@ -106,6 +106,7 @@ func TestDesignSystemBoundaries(t *testing.T) {
 				"products.go":        "prices of one product",
 				"products_store.go":  "result of one store-state plan",
 				"profiles.go":        "local profiles, no API",
+				"api_docs.go":        "offline spec indexes, no API",
 			},
 			useThis: "render API list pages with renderList so --limit/--cursor and pagination apply",
 		},

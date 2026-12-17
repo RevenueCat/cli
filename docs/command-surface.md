@@ -103,6 +103,7 @@ their interactive tables under a TTY. Related lists retain ID pickers.
 Flow, ad unit and integration filters retain their existing flag names and
 repeat behavior. The combined `packages list` workflow remains handwritten.
 
+API search matches all words, including words in mapped command names.
 Both `rc schema` and `rc commands --schemas` mark flags required by Cobra
 with `required: true`. Optional flags omit the field. Store ID searches
 preserve explicit JSON nulls from the API.
@@ -129,6 +130,15 @@ rc open [section] [id]                                   # open the dashboard de
 rc version
 rc update [--check] [--yes] [--json]                      # check the current install channel; upgrade Homebrew or global npm with consent
 rc completion <shell>
+
+# API v2
+rc api <method> <path> [--body <json|@file|@->]          # raw request, including paths outside the bundled spec
+rc api list [--tag <tag>] [--unmapped]                  # offline operation index and command mappings
+rc api search <term>                                    # search operation IDs, paths, tags, summaries and CLI commands
+rc api describe <operation-id>                          # parameters, permissions, request and response models
+rc api models                                           # offline component schema index
+rc api model <name>                                     # full OpenAPI component schema
+rc api example <operation-id> [--variant <name>]        # JSON request example or named request variant
 
 # Account and project access
 rc billing show                                          # account billing summary

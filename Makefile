@@ -68,3 +68,7 @@ api-quality: spec-deps ## Show documentation gaps and binding limitations (FORMA
 
 preview: ## Render output snapshots to SVGs in docs/previews (brew install charmbracelet/tap/freeze)
 	./scripts/preview.sh
+
+.PHONY: api-coverage
+api-coverage: ## Compare generated API contracts to BASE (default HEAD) and list missing commands
+	@go run ./cmd/rc api list --json | python3 scripts/api_coverage.py

@@ -15,8 +15,11 @@ func newAPICmd() *cobra.Command {
 	var bodyFlag string
 	cmd := &cobra.Command{
 		Use:   "api <method> <path>",
-		Short: "Make a raw API request to RevenueCat v2",
-		Long: `Send a raw HTTP request to the RevenueCat v2 API. Auth headers are set
+		Short: "Explore the bundled API v2 reference or make a raw request",
+		Long: `Browse the bundled API v2 spec offline with list, search, describe, models,
+model and example. Raw requests also work for paths outside the bundled spec.
+
+Send a raw HTTP request to the RevenueCat v2 API. Auth headers are set
 automatically from your active profile.
 
 <method> is the HTTP verb: GET, POST, PUT, DELETE, PATCH.
@@ -91,5 +94,6 @@ Exit code reflects the HTTP status: non-2xx responses exit non-zero.`,
 		},
 	}
 	cmd.Flags().StringVar(&bodyFlag, "body", "", `request body: JSON string, @file, or @- for stdin`)
+	addAPIDocs(cmd)
 	return cmd
 }

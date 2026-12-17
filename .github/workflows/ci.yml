@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
@@ -34,9 +36,11 @@ jobs:
       - name: Test API spec tooling
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
-      - name: Report API v2 spec quality
+      - name: Report API v2 command coverage
         if: github.event_name == 'pull_request'
-        run: make api-quality >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          make api-coverage BASE=HEAD^ >> "$GITHUB_STEP_SUMMARY"
+          make api-quality >> "$GITHUB_STEP_SUMMARY"
 
       - name: gofmt
         run: |

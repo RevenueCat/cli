@@ -36,6 +36,15 @@ also combines that spec with `docs/specs/openapi-public.yaml` for the offline
 reference. The public definition wins for shared operations and components.
 Both files come from the API spec sync. Never vendor the full development spec.
 
+Run `make api-coverage` after regeneration to see unmapped operations and
+contract changes since HEAD. Use `make api-coverage BASE=origin/main` for
+a branch comparison. The PR summary compares against the first parent of the
+PR merge commit. The first run on a base without a catalog reports coverage
+only. Later comparisons follow referenced schemas, including changes to
+fields named `description` or `example`, and skip documentation-only edits. An unmapped operation is a review candidate.
+A mapping means a command uses the operation, possibly inside a workflow.
+It does not guarantee that every request variant or option is available.
+
 Run `make api-quality` on either a spec change or a CLI change.
 `make api-quality FORMAT=json` emits one row per operation. The public
 contract drives the documentation checks when available. The actual client
@@ -72,6 +81,11 @@ input before the request. A typed `Render` callback controls the response.
 See `entitlements.go` for all four actions. For deletes that return
 `{ok, id}`, use `catalogDelete` with the resource picker and an optional
 custom question. The default question includes the resolved ID.
+
+Keep complex requests and workflows in ordinary Cobra commands. Record
+their primary operation IDs in `internal/cli/api_bindings.go`, with a coverage note for
+known limits. Tests check command paths and operation IDs. Add an HTTP fixture
+test to verify the actual request and output.
 
 ## Running against the real API
 
