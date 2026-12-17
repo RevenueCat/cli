@@ -331,7 +331,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			}
 			flow, err := client.Flows.Unpublish(cmd.Context(), projectID, flowID)
 			if err != nil {
-				return withFlowUnpublishHint(err)
+				return withFlowInUseHint(err)
 			}
 			rt.Out.Success(fmt.Sprintf("Unpublished %s", flow.ID))
 			return rt.Out.Render(flow)
@@ -339,7 +339,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 	}
 }
 
-func withFlowUnpublishHint(err error) error {
+func withFlowInUseHint(err error) error {
 	var apiErr *api.APIError
 	if errors.As(err, &apiErr) && apiErr.Status == 422 {
 		return WithHint(err, "Remove the Flow from its Checkpoint rules or experiments first, then retry.")
