@@ -59,7 +59,7 @@ URL, get the user's approval, then rc paywalls publish.`,
 		},
 	}
 	cmd.AddCommand(
-		newPaywallsListCmd(), newPaywallVersionsCmd(),
+		newPaywallsListCmd(),
 		newPaywallsShowCmd(),
 		newPaywallsGenerateCmd(),
 		newPaywallsEditCmd(),
@@ -458,12 +458,4 @@ func wrapPaywallActionGateError(err error, action string) error {
 		return fmt.Errorf("%w\n%s is currently gated to beta API access — %s this paywall from the RevenueCat dashboard (Paywalls -> open the draft -> %s), or ask for v2 beta API access", err, action, action, action)
 	}
 	return err
-}
-
-func newPaywallVersionsCmd() *cobra.Command {
-	cmd := &cobra.Command{Use: "versions", Short: "Save and inspect named Paywall snapshots"}
-	create := apiCommand("create", api.CreatePaywallVersionOperation, operationPolicy{unconfirmedWrite: true})
-	create.Example = `  rc paywalls versions create pw_abc --name "Before redesign"`
-	cmd.AddCommand(create, apiRead("show", api.GetPaywallVersionOperation))
-	return cmd
 }

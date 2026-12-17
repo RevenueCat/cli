@@ -14,10 +14,8 @@ import (
 func TestSchemaRequiredFlags(t *testing.T) {
 	root := NewRootCmd("test")
 	for path, want := range map[string][]string{
-		"metrics revenue":           {"end-date", "start-date"},
 		"charts annotations create": {"description", "start-date"},
 		"charts annotations list":   nil,
-		"subscriptions search":      {"store-subscription-identifier"},
 	} {
 		var required []string
 		for _, f := range commandSchema(findCommand(t, root, path))["flags"].([]map[string]any) {

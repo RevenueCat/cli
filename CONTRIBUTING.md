@@ -57,8 +57,8 @@ override. These commands register their operation ID automatically.
 
 For a flat operation already in the synced spec, add its operation ID to
 `codegen/bindings.txt` and run `make gen`. Register
-the binding explicitly, for example `apiRead("settings", api.GetIamSettingsOperation)`.
-Use `apiTable` for custom human output. The CLI derives required flags,
+the binding explicitly, for example `apiRead("operation", api.GetProductStoreStateOperationOperation)`.
+The CLI derives required flags,
 dates, enum choices and positional IDs from the generated binding.
 For writes, `apiCommand` takes an explicit consent policy. Deletes always
 require a confirmation prompt. Add each gate to `consentGuardCases`.
