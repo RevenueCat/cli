@@ -2463,6 +2463,26 @@ func (c *Client) CreateFlow(ctx context.Context, projectID string, body CreateFl
 	return &out, nil
 }
 
+// deleteFlowPath builds the DELETE /projects/{project_id}/flows/{flow_id} path.
+func deleteFlowPath(projectID string, flowID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
+}
+
+// Delete a Flow
+//
+// DELETE /projects/{project_id}/flows/{flow_id}
+func (c *Client) DeleteFlow(ctx context.Context, projectID string, flowID string) (*DeletedFlow, error) {
+	path, err := deleteFlowPath(projectID, flowID)
+	if err != nil {
+		return nil, err
+	}
+	var out DeletedFlow
+	if err := c.do(ctx, http.MethodDelete, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // getFlowPath builds the GET /projects/{project_id}/flows/{flow_id} path.
 func getFlowPath(projectID string, flowID string) (string, error) {
 	return buildPath("/projects/%s/flows/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})

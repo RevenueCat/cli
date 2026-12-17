@@ -5449,6 +5449,21 @@ func (e CustomerioIntegrationSettingsInputTimestampFormat) Valid() bool {
 	}
 }
 
+// Defines values for DeletedFlowObject.
+const (
+	DeletedFlowObjectFlow DeletedFlowObject = "flow"
+)
+
+// Valid indicates whether the value is a known member of the DeletedFlowObject enum.
+func (e DeletedFlowObject) Valid() bool {
+	switch e {
+	case DeletedFlowObjectFlow:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DeletedObjectObject.
 const (
 	DeletedObjectObjectApp                     DeletedObjectObject = "app"
@@ -23739,6 +23754,21 @@ type CustomerioIntegrationSettingsInputEventsUncancellationEvent struct {
 	// Name The name the event is sent under.
 	Name *string `json:"name,omitempty"`
 }
+
+// DeletedFlow defines model for DeletedFlow.
+type DeletedFlow struct {
+	// DeletedAt The date when the Flow was deleted in ms since epoch.
+	DeletedAt int64 `json:"deleted_at"`
+
+	// ID The ID of the deleted Flow.
+	ID string `json:"id"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object DeletedFlowObject `json:"object"`
+}
+
+// DeletedFlowObject String representing the object's type. Objects of the same type share the same value.
+type DeletedFlowObject string
 
 // DeletedObject defines model for DeletedObject.
 type DeletedObject struct {

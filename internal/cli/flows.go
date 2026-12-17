@@ -26,7 +26,7 @@ func newFlowsCmd() *cobra.Command {
 	}
 	cmd.AddCommand(newFlowsListCmd())
 	cmd.AddCommand(newFlowsShowCmd(), newFlowsExportCmd(), newFlowsUpdateCmd(),
-		newFlowsCreateCmd(), newFlowsDuplicateCmd(), newFlowsValidateCmd(), newFlowsPublishCmd(), newFlowsUnpublishCmd(), newFlowsEditCmd())
+		newFlowsCreateCmd(), newFlowsDuplicateCmd(), newFlowsValidateCmd(), newFlowsPublishCmd(), newFlowsUnpublishCmd(), newFlowsDeleteCmd(), newFlowsEditCmd())
 	return cmd
 }
 

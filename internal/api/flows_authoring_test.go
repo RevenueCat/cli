@@ -51,6 +51,9 @@ func TestFlowAuthoringRoutes(t *testing.T) {
 			_, err := c.Flows.Unpublish(context.Background(), "proj", "wf_1")
 			return err
 		}},
+		{"delete", "DELETE", "", "", func(c *api.Client) error {
+			return c.Flows.Delete(context.Background(), "proj", "wf_1")
+		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

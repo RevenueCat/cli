@@ -5880,6 +5880,55 @@ paths:
         to the <strong>Project Configuration</strong> domain, which has a default
         rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/flows/{flow_id}:
+    delete:
+      summary: Delete a Flow
+      description: 'Deletes a Flow. A published Flow is deleted along with its published
+        version, and the paywalls only this Flow uses are deleted too. Experiments
+        that run on the Flow are stopped. Deleting is refused while the Flow is used
+        by an active or scheduled Checkpoint rule, or is the target of an experiment
+        variant in a published Flow. Deleting cannot be undone. This endpoint requires
+        the following permission(s): <code>project_configuration:workflows:read_write</code>,
+        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: delete-flow
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:workflows:read_write
+      - project_configuration:offerings:read_write
+      - project_configuration:experiments:read_write
+      tags:
+      - Flow
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: flow_id
+        description: ID of the Flow
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: wf1a2b3c4d5e6f7g8
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletedFlow'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
     get:
       summary: Get a Flow
       operationId: get-flow
@@ -18698,6 +18747,29 @@ components:
           description: 'How the dates in the attributes of an event are written: as
             ISO 8601 text or as seconds since the Unix epoch. `"iso"` on create unless
             sent.'
+    DeletedFlow:
+      type: object
+      required:
+      - object
+      - id
+      - deleted_at
+      title: DeletedFlow
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - flow
+          type: string
+        id:
+          description: The ID of the deleted Flow.
+          type: string
+          example: wf1a2b3c4d5e6f7g8
+        deleted_at:
+          description: The date when the Flow was deleted in ms since epoch.
+          type: integer
+          format: int64
+          example: 1658399423658
     DeletedObject:
       type: object
       required:

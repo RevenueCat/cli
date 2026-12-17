@@ -339,6 +339,58 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 	}
 }
 
+func newFlowsDeleteCmd() *cobra.Command {
+	var force bool
+	cmd := &cobra.Command{
+		Use: "delete [id]", Short: "Delete a Flow", Args: cobra.MaximumNArgs(1),
+		Annotations: requiresConfirmation(),
+		Long: `Permanently deletes a Flow, including its draft and published versions.
+Experiments running on the Flow are stopped.
+
+Reversibility: irreversible. Recreate the Flow if it is deleted.
+
+A published Flow refuses to delete unless --force is passed — --yes alone is not
+enough. It may be serving customers; get explicit consent from the user first.
+The published check is made just before deleting, not atomically, so a Flow
+published in between is still deleted.
+Deleting is also refused while an active or scheduled Checkpoint rule uses the
+Flow, or it is the target of an experiment variant in a published Flow.
+
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
+		Example: `  rc flows delete wf_old --yes
+  rc flows delete wf_live --force --yes`,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
+			if err != nil {
+				return err
+			}
+			flow, err := client.Flows.Get(cmd.Context(), projectID, flowID)
+			if err != nil {
+				return err
+			}
+			if flow.PublishedAt != nil {
+				if !force {
+					return WithHint(
+						fmt.Errorf("flow %s is published — customers may be seeing it", flowID),
+						"Deletion is irreversible. Unpublish it first (rc flows unpublish "+flowID+"), or re-run with --force after the user explicitly confirms this flow should be destroyed.",
+					)
+				}
+				rt.Out.Warn("This flow is published — customers may be seeing it.")
+			}
+			if err := confirmOrAbort(rt, fmt.Sprintf("Permanently delete flow %q?", flowID)); err != nil {
+				return err
+			}
+			if err := client.Flows.Delete(cmd.Context(), projectID, flowID); err != nil {
+				return withFlowInUseHint(err)
+			}
+			rt.Out.Success(fmt.Sprintf("Deleted %s", flowID))
+			return rt.Out.Render(map[string]any{"ok": true, "id": flowID})
+		},
+	}
+	cmd.Flags().BoolVar(&force, "force", false, "delete even when the flow is published")
+	return cmd
+}
+
 func withFlowInUseHint(err error) error {
 	var apiErr *api.APIError
 	if errors.As(err, &apiErr) && apiErr.Status == 422 {

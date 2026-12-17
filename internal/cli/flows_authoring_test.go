@@ -343,3 +343,63 @@ func TestFlowsUnpublish(t *testing.T) {
 		})
 	}
 }
+
+func TestFlowsDelete(t *testing.T) {
+	const published = `{"id":"wf_1","object":"flow","revision":2,"type":"paywall","display_name":"Live","published_at":1700000000000,"has_unpublished_changes":false}`
+	const draft = `{"id":"wf_1","object":"flow","revision":1,"type":"general","display_name":"Draft","published_at":null,"has_unpublished_changes":true}`
+	const inUse = `{"type":"unprocessable_entity_error","message":"Cannot delete flow wf_1 because it's used by an active or scheduled checkpoint rule","retryable":false}`
+	for _, tc := range []struct {
+		name        string
+		flow        string
+		deleteCode  int
+		deleteBody  string
+		args        []string
+		wantDeletes int
+		wantErr     string
+		wantHint    string
+	}{
+		{"draft deletes without --force", draft, http.StatusOK, `{"object":"flow","id":"wf_1","deleted_at":1700000000001}`, nil, 1, "", ""},
+		{"published refuses without --force", published, http.StatusOK, "", nil, 0, "published", "--force"},
+		{"published deletes with --force", published, http.StatusOK, `{"object":"flow","id":"wf_1","deleted_at":1700000000001}`, []string{"--force"}, 1, "", ""},
+		{"hints when a rule or experiment uses the flow", draft, http.StatusUnprocessableEntity, inUse, nil, 1, "checkpoint rule", "Checkpoint rules or experiments"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var deletes int
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path != "/projects/proj/flows/wf_1" {
+					t.Errorf("path = %s", r.URL.Path)
+				}
+				switch r.Method {
+				case http.MethodGet:
+					_, _ = io.WriteString(w, tc.flow)
+				case http.MethodDelete:
+					deletes++
+					w.WriteHeader(tc.deleteCode)
+					_, _ = io.WriteString(w, tc.deleteBody)
+				default:
+					t.Errorf("method = %s", r.Method)
+				}
+			}))
+			defer server.Close()
+
+			args := append([]string{"flows", "delete", "wf_1", "--yes", "--no-input", "--json"}, tc.args...)
+			_, _, err := runProjectSetupCommand(t, server.URL, args...)
+			if deletes != tc.wantDeletes {
+				t.Fatalf("deletes = %d, want %d", deletes, tc.wantDeletes)
+			}
+			if tc.wantErr == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+				t.Fatalf("err = %v, want it to contain %q", err, tc.wantErr)
+			}
+			var hinted interface{ Hint() string }
+			if !errors.As(err, &hinted) || !strings.Contains(hinted.Hint(), tc.wantHint) {
+				t.Fatalf("err = %v, want a hint containing %q", err, tc.wantHint)
+			}
+		})
+	}
+}
