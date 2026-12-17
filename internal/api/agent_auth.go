@@ -36,13 +36,6 @@ type AgentIdentity struct {
 	RequiresClaimFor []string `json:"requires_claim_for"`
 }
 
-type AgentToken struct {
-	AccessToken string `json:"access_token"`
-	TokenType   string `json:"token_type"`
-	ExpiresIn   int    `json:"expires_in"` // seconds
-	Scope       string `json:"scope"`
-}
-
 type ClaimAttempt struct {
 	UserCode                string `json:"user_code"`
 	VerificationURI         string `json:"verification_uri"`
@@ -69,16 +62,14 @@ func (s *OAuthService) CreateIdentity(ctx context.Context, req AgentIdentityRequ
 	return &out, nil
 }
 
-// ExchangeAssertion swaps the identity assertion for a short-lived access token.
-func (s *OAuthService) ExchangeAssertion(ctx context.Context, assertion string) (*AgentToken, error) {
-	var out AgentToken
-	if err := s.postForm(ctx, url.Values{
+// ExchangeAssertion swaps the identity assertion for a short-lived access
+// token. It is the jwt-bearer counterpart of Refresh: no refresh token comes
+// back, so the assertion is exchanged again when the token runs out.
+func (s *OAuthService) ExchangeAssertion(ctx context.Context, assertion string) (*TokenResponse, error) {
+	return s.postToken(ctx, url.Values{
 		"grant_type": {GrantTypeJWTBearer},
 		"assertion":  {assertion},
-	}, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+	})
 }
 
 // StartClaim opens a claim attempt a human finishes in the dashboard.

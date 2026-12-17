@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg width="1824.00" height="101.00" xmlns="http://www.w3.org/2000/svg">
+<svg width="2440.67" height="101.00" xmlns="http://www.w3.org/2000/svg">
 <style>
 @font-face {
 	font-family: &apos;JetBrains Mono&apos;;
@@ -8,11 +8,11 @@
 	font-weight: normal;
 	font-style: normal;
 }
-</style><rect width="1824.00" height="101.00" fill="#282a36" x="0.00px" y="0.00px"/>
+</style><rect width="2440.67" height="101.00" fill="#282a36" x="0.00px" y="0.00px"/>
 <g font-family="JetBrains Mono" font-size="14.00px" fill="#f8f8f2" clip-path="url(#terminalMask)">
 <text x="12.00px" y="43.80px" xml:space="preserve">$ rc auth claim --wait --json
-</text><text x="12.00px" y="60.60px" xml:space="preserve">{&quot;data&quot;:{&quot;expires_at&quot;:&quot;2099-01-01T00:00:00Z&quot;,&quot;project_id&quot;:&quot;projclaim1&quot;,&quot;status&quot;:&quot;pending&quot;,&quot;user_code&quot;:&quot;482913&quot;,&quot;verification_uri_complete&quot;:&quot;https://app.example.com/claim?attempt=ca_projclaim1.x&quot;},&quot;schema_version&quot;:1}
-</text><text x="12.00px" y="77.40px" xml:space="preserve">{&quot;data&quot;:{&quot;next&quot;:&quot;rc auth login --oauth&quot;,&quot;project_id&quot;:&quot;projclaim1&quot;,&quot;status&quot;:&quot;claimed&quot;},&quot;schema_version&quot;:1}
+</text><text x="12.00px" y="60.60px" xml:space="preserve">{&quot;data&quot;:{&quot;status&quot;:&quot;pending&quot;,&quot;project_id&quot;:&quot;projclaim1&quot;,&quot;project_expires_at&quot;:&quot;2099-01-03T00:00:00Z&quot;,&quot;user_code&quot;:&quot;482913&quot;,&quot;verification_uri_complete&quot;:&quot;https://app.example.com/claim?attempt=ca_projclaim1.x&quot;,&quot;expires_at&quot;:&quot;2099-01-01T00:00:00Z&quot;,&quot;next&quot;:&quot;rc auth claim --wait&quot;},&quot;schema_version&quot;:1}
+</text><text x="12.00px" y="77.40px" xml:space="preserve">{&quot;data&quot;:{&quot;status&quot;:&quot;claimed&quot;,&quot;project_id&quot;:&quot;projclaim1&quot;,&quot;next&quot;:&quot;rc auth login --oauth&quot;},&quot;schema_version&quot;:1}
 </text>
 </g>
 <svg x="0.00px" y="0.00px"><circle cx="13.50" cy="12.00" r="5.50" fill="#FF5A54"/><circle cx="32.50" cy="12.00" r="5.50" fill="#E6BF29"/><circle cx="51.50" cy="12.00" r="5.50" fill="#52C12B"/></svg></svg>

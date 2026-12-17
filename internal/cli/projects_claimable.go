@@ -34,7 +34,8 @@ func claimRequirementsText(values []string) string {
 
 // createClaimableProject creates a Test Store project with no account behind
 // it (rc projects create --claimable), stores its identity in the profile and
-// makes it the active project.
+// makes it the active project. Its access token goes in the OAuth slot, marked
+// AuthOriginClaimable, so every command uses and renews it like a login.
 func createClaimableProject(rt *Runtime, name string) error {
 	if present := rt.Config.PresentCredentialSources(); len(present) > 0 {
 		return WithHint(
@@ -50,20 +51,21 @@ func createClaimableProject(rt *Runtime, name string) error {
 	expiresAt, _ := time.Parse(time.RFC3339, identity.ExpiresAt)
 	rt.Config.Claimable = &config.ClaimableIdentity{
 		ProjectID:          identity.ProjectID,
-		ProjectName:        name,
-		Status:             config.ClaimStatusUnclaimed,
 		ExpiresAt:          expiresAt,
 		TestStorePublicKey: identity.TestStorePublicKey,
 		IdentityAssertion:  identity.IdentityAssertion,
 		ClaimToken:         identity.ClaimToken,
-		RequiresClaimFor:   identity.RequiresClaimFor,
 	}
+	rt.Config.ClaimedProjectID = ""
+	rt.Config.SetOAuthTokens("", "", time.Time{})
+	rt.Config.AuthSource = config.AuthOriginClaimable
 	rt.Config.UseProjectID(identity.ProjectID)
-	// Save before the first exchange so the identity survives a failure.
+	// Save before the first exchange so the identity survives a failure; the
+	// next command retries it.
 	if err := config.Save(rt.Globals.Profile, rt.Config); err != nil {
 		return err
 	}
-	if err := rt.refreshClaimableToken(); err != nil {
+	if err := rt.refreshToken(); err != nil {
 		return fmt.Errorf("project %s was created, but getting its first access token failed: %w", identity.ProjectID, err)
 	}
 
@@ -72,7 +74,7 @@ func createClaimableProject(rt *Runtime, name string) error {
 		out := map[string]any{
 			"project_id":            identity.ProjectID,
 			"project_name":          name,
-			"status":                config.ClaimStatusUnclaimed,
+			"status":                claimUnclaimed,
 			"expires_at":            identity.ExpiresAt,
 			"test_store_public_key": identity.TestStorePublicKey,
 			"profile":               profileName,
@@ -102,7 +104,7 @@ func createClaimableProject(rt *Runtime, name string) error {
 	}
 	rt.Out.Notice(notice...)
 	rt.Out.Hint("Build with the usual commands:  rc products create, rc entitlements create, rc offerings create")
-	rt.Out.Hint("Try a Test Store purchase:  rc customers simulate-purchase --app-id <test store app> --product <product> --app-user-id <user> --yes")
+	rt.Out.Hint("Try a Test Store purchase:  rc customers simulate-purchase --app-id <test store app> --product <product> --app-user-id <user> --public-api-key " + identity.TestStorePublicKey + " --yes")
 	rt.Out.Hint("When your human is ready:  rc auth claim")
 	if identity.TermsURL != "" {
 		rt.Out.Hint("Terms: " + identity.TermsURL)

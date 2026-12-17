@@ -140,7 +140,9 @@ To add e.g. `offerings`:
   Flags override env. OAuth fields (`access_token`, `refresh_token`,
   `token_expires_at`) live alongside `api_key` in the same file; `BearerToken()`
   picks the right one. Tokens are silently refreshed by `Runtime.API()` when
-  within 5 minutes of expiry.
+  within 5 minutes of expiry. An unclaimed project (`rc projects create
+  --claimable`) keeps its token in the same OAuth slot (`auth_source`
+  `claimable`) and renews it by exchanging its identity assertion instead.
 - **Time**: store API timestamps as `string` (ISO 8601) in structs. Parse to
   `time.Time` only when needed for display. Avoids JSON round-trip lossiness.
 - **No globals.** State flows through `cli.Runtime` on `cmd.Context()`.

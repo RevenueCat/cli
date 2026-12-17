@@ -24,7 +24,7 @@ func TestSave_FallsBackToFileWhenKeyringUnavailable(t *testing.T) {
 	t.Setenv("RC_API_KEY", "")
 
 	in := &config.Config{APIKey: "sk_secret", AccessToken: "atk_secret", ProjectID: "proj_x", Claimable: &config.ClaimableIdentity{
-		ProjectID: "proj_x", Status: config.ClaimStatusUnclaimed, IdentityAssertion: "assertion_secret", ClaimToken: "claim_secret",
+		ProjectID: "proj_x", IdentityAssertion: "assertion_secret", ClaimToken: "claim_secret",
 	}}
 	if err := config.Save("default", in); err != nil {
 		t.Fatal(err)

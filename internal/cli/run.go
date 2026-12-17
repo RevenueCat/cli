@@ -9,10 +9,8 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/huh"
-	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/config"
 	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/update"
 )
@@ -48,7 +46,6 @@ func Run(version string) int {
 		}
 		return 130
 	}
-	noteProjectClaimed(cmd, err)
 	jsonMode, _ := root.PersistentFlags().GetBool("json")
 	if jsonMode {
 		var advisory *output.UpdateAdvisory
@@ -65,19 +62,6 @@ func Run(version string) int {
 		}
 	}
 	return ExitCodeFor(err)
-}
-
-// noteProjectClaimed drops the profile's pre-claim identity when any command
-// learns, through a 401 project_claimed, that a human claimed the project.
-func noteProjectClaimed(cmd *cobra.Command, err error) {
-	if cmd == nil || cmd.Context() == nil || !api.IsProjectClaimed(err) {
-		return
-	}
-	if rt := RuntimeFrom(cmd.Context()); rt != nil {
-		if _, src := rt.Config.Credential(); src == config.SourceClaimable {
-			rt.markClaimed()
-		}
-	}
 }
 
 type hintError struct {

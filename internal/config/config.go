@@ -41,11 +41,14 @@ type Config struct {
 	ProjectID string `json:"project_id,omitempty"`
 	BaseURL   string `json:"base_url,omitempty"`
 
-	// Claimable holds a project started without an account (rc projects
-	// create --claimable). Its secrets (identity assertion, claim token,
-	// access token) go to the keyring with the other credentials; the rest
-	// stays in the profile file.
+	// Claimable holds an unclaimed project started without an account (rc
+	// projects create --claimable). Its identity assertion and claim token go
+	// to the keyring with the other credentials; the rest stays in the file.
 	Claimable *ClaimableIdentity `json:"claimable,omitempty"`
+	// ClaimedProjectID is that project once a human claimed it. The profile's
+	// access ended at the claim; the login that follows keeps the project
+	// active (see clearProjectBinding).
+	ClaimedProjectID string `json:"claimed_project_id,omitempty"`
 
 	// Provenance of env-var overrides applied at Load. Unexported (never
 	// serialized) and comparable (Config stays usable with ==). RC_API_KEY /
@@ -83,16 +86,16 @@ const (
 	SourceOAuth   CredentialSource = "oauth"
 	SourceEnv     CredentialSource = "env"
 	SourceProfile CredentialSource = "profile"
-	// SourceClaimable is a short-lived token exchanged from a claimable
-	// project's identity assertion.
-	SourceClaimable CredentialSource = "claimable"
-	SourceNone      CredentialSource = "none"
+	SourceNone    CredentialSource = "none"
 )
 
 const (
 	AuthOriginOAuthLogin = "oauth_login" // also set on signup
 	AuthOriginAPIKey     = "api_key"
 	AuthOriginMCPImport  = "mcp_import"
+	// AuthOriginClaimable is the access token of an unclaimed project, renewed
+	// by exchanging its identity assertion instead of a refresh token.
+	AuthOriginClaimable = "claimable"
 )
 
 // Describe returns a human-readable phrase naming the source.
@@ -106,8 +109,6 @@ func (s CredentialSource) Describe() string {
 		return "the RC_API_KEY environment variable"
 	case SourceProfile:
 		return "the API key stored in this profile"
-	case SourceClaimable:
-		return "the unclaimed project identity in this profile"
 	default:
 		return "no credential"
 	}
@@ -128,11 +129,9 @@ func (c *Config) BearerToken() string {
 }
 
 // Credential resolves the active credential. Precedence (highest first):
-// --api-key flag > RC_API_KEY env > unclaimed project identity > OAuth login >
-// stored key — so a CI job or a one-off `RC_API_KEY=... rc ...` always acts on
-// the account it names, even on a machine with a logged-in profile. Login and
-// signup refuse while an unclaimed identity is present, so in practice it is
-// the only stored credential when it applies.
+// --api-key flag > RC_API_KEY env > OAuth login > stored key — so a CI job or
+// a one-off `RC_API_KEY=... rc ...` always acts on the account it names, even
+// on a machine with a logged-in profile.
 func (c *Config) Credential() (token string, source CredentialSource) {
 	if c.flagAPIKey != "" {
 		return c.flagAPIKey, SourceFlag
@@ -140,12 +139,7 @@ func (c *Config) Credential() (token string, source CredentialSource) {
 	if c.envAPIKey.set && c.envAPIKey.env != "" {
 		return c.envAPIKey.env, SourceEnv
 	}
-	// The token may still be empty here: Runtime.API exchanges the assertion
-	// for one before building a client.
-	if c.HasClaimableIdentity() {
-		return c.Claimable.AccessToken, SourceClaimable
-	}
-	if c.TokenType == "oauth" && c.AccessToken != "" {
+	if c.hasOAuth() {
 		return c.AccessToken, SourceOAuth
 	}
 	if k := c.storedAPIKey(); k != "" {
@@ -171,6 +165,9 @@ func (c *Config) DescribeSource(source CredentialSource) string {
 		case SourceProfile:
 			return "an MCP-imported API key"
 		}
+	}
+	if c.AuthSource == AuthOriginClaimable && source == SourceOAuth {
+		return "the access token of the unclaimed project in this profile"
 	}
 	return source.Describe()
 }
@@ -200,8 +197,19 @@ func (c *Config) TokenStatus() string {
 }
 
 // CanAutoRefresh is false for borrowed MCP tokens, which carry no refresh token.
+// An unclaimed project renews by exchanging its identity assertion instead.
 func (c *Config) CanAutoRefresh() bool {
+	if c.AuthSource == AuthOriginClaimable {
+		return c.IsOAuth()
+	}
 	return c.IsOAuth() && c.RefreshToken != ""
+}
+
+// hasOAuth reports an OAuth access token, or one the profile can get: an
+// unclaimed project is saved before its first exchange, so it survives a
+// failed one.
+func (c *Config) hasOAuth() bool {
+	return c.IsOAuth() && (c.AccessToken != "" || c.CanAutoRefresh())
 }
 
 // storedAPIKey is the API key on disk, ignoring any RC_API_KEY override.
@@ -221,10 +229,7 @@ func (c *Config) PresentCredentialSources() []CredentialSource {
 	if c.envAPIKey.set && c.envAPIKey.env != "" {
 		s = append(s, SourceEnv)
 	}
-	if c.HasClaimableIdentity() {
-		s = append(s, SourceClaimable)
-	}
-	if c.TokenType == "oauth" && c.AccessToken != "" {
+	if c.hasOAuth() {
 		s = append(s, SourceOAuth)
 	}
 	if c.storedAPIKey() != "" {
@@ -238,7 +243,6 @@ func (c *Config) SetFlagAPIKey(key string) { c.flagAPIKey = key }
 // SetAPIKey sets an explicit stored API key, clearing any flag or env override.
 func (c *Config) SetAPIKey(key string) {
 	c.APIKey = key
-	c.dropUnclaimedIdentity()
 	c.flagAPIKey = ""
 	c.envAPIKey = envOverride{}
 }
@@ -253,7 +257,6 @@ func (c *Config) SetOAuthTokens(accessToken, refreshToken string, expiresAt time
 	c.RefreshToken = refreshToken
 	c.TokenExpiresAt = expiresAt
 	c.APIKey = ""
-	c.dropUnclaimedIdentity()
 	c.flagAPIKey = ""
 	c.envAPIKey = envOverride{}
 }
@@ -263,11 +266,14 @@ func (c *Config) IsOAuth() bool {
 	return c.TokenType == "oauth"
 }
 
-// NeedsRefresh reports whether the OAuth access token is expired or within
-// 5 minutes of expiry and a refresh token is available.
+// NeedsRefresh reports whether the OAuth access token is missing, expired or
+// within 5 minutes of expiry, and the profile can renew it.
 func (c *Config) NeedsRefresh() bool {
-	if !c.IsOAuth() || c.RefreshToken == "" {
+	if !c.CanAutoRefresh() {
 		return false
+	}
+	if c.AccessToken == "" {
+		return true
 	}
 	if c.TokenExpiresAt.IsZero() {
 		return false
@@ -655,7 +661,7 @@ func Save(profile string, cfg *Config) error {
 		redacted.APIKey, redacted.AccessToken, redacted.RefreshToken = "", "", ""
 		if out.Claimable != nil {
 			ci := *out.Claimable
-			ci.IdentityAssertion, ci.ClaimToken, ci.AccessToken = "", "", ""
+			ci.IdentityAssertion, ci.ClaimToken = "", ""
 			redacted.Claimable = &ci
 		}
 		toWrite = &redacted

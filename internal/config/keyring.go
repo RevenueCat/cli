@@ -38,7 +38,6 @@ type storedSecrets struct {
 	// An unclaimed project's identity (rc projects create --claimable).
 	ClaimableIdentityAssertion string `json:"claimable_identity_assertion,omitempty"`
 	ClaimableClaimToken        string `json:"claimable_claim_token,omitempty"`
-	ClaimableAccessToken       string `json:"claimable_access_token,omitempty"`
 }
 
 // storeSecrets writes the config's credentials to the OS keyring under the
@@ -51,7 +50,6 @@ func storeSecrets(profile string, cfg *Config) bool {
 	if ci := cfg.Claimable; ci != nil {
 		s.ClaimableIdentityAssertion = ci.IdentityAssertion
 		s.ClaimableClaimToken = ci.ClaimToken
-		s.ClaimableAccessToken = ci.AccessToken
 	}
 	if s == (storedSecrets{}) {
 		// Nothing to store (e.g. after logout) — clear any prior entry.
@@ -96,9 +94,6 @@ func loadSecrets(profile string, cfg *Config) {
 		}
 		if s.ClaimableClaimToken != "" {
 			ci.ClaimToken = s.ClaimableClaimToken
-		}
-		if s.ClaimableAccessToken != "" {
-			ci.AccessToken = s.ClaimableAccessToken
 		}
 	}
 }

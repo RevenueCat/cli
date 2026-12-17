@@ -161,6 +161,10 @@ func setupAutonomyAndScope(cmd *cobra.Command) (autonomy, scope string, err erro
 
 func runSetup(cmd *cobra.Command) error {
 	rt := RuntimeFrom(cmd.Context())
+	// A claim since the last command ended this profile's access. Learn it
+	// now so setup signs in, keeping the claimed project, instead of failing
+	// later.
+	_ = rt.resolveClaim()
 	if !rt.CanPrompt() {
 		return runSetupAgentPrompt(cmd, rt)
 	}

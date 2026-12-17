@@ -59,10 +59,8 @@ func TestSave_KeepsClaimableSecretsOutOfFile(t *testing.T) {
 	t.Setenv("RC_CONFIG_DIR", dir)
 	t.Setenv("RC_API_KEY", "")
 
-	in := &config.Config{ProjectID: "proj_x", Claimable: &config.ClaimableIdentity{
-		ProjectID: "proj_x", Status: config.ClaimStatusUnclaimed,
-		IdentityAssertion: "assertion_secret", ClaimToken: "claim_secret", AccessToken: "claimable_at_secret",
-	}}
+	in := &config.Config{ProjectID: "proj_x", TokenType: "oauth", AccessToken: "claimable_at_secret", AuthSource: config.AuthOriginClaimable,
+		Claimable: &config.ClaimableIdentity{ProjectID: "proj_x", IdentityAssertion: "assertion_secret", ClaimToken: "claim_secret"}}
 	if err := config.Save("default", in); err != nil {
 		t.Fatal(err)
 	}
@@ -79,7 +77,7 @@ func TestSave_KeepsClaimableSecretsOutOfFile(t *testing.T) {
 			t.Errorf("secret %q must not be written to the plaintext profile file", secret)
 		}
 	}
-	if !strings.Contains(string(raw), `"status": "unclaimed"`) {
+	if !strings.Contains(string(raw), `"claimable": {`) || !strings.Contains(string(raw), `"auth_source": "claimable"`) {
 		t.Errorf("non-secret identity fields should still be in the file:\n%s", raw)
 	}
 
@@ -88,11 +86,8 @@ func TestSave_KeepsClaimableSecretsOutOfFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	ci := out.Claimable
-	if ci == nil || ci.IdentityAssertion != "assertion_secret" || ci.ClaimToken != "claim_secret" || ci.AccessToken != "claimable_at_secret" {
-		t.Fatalf("identity secrets should round-trip via the keyring: %+v", ci)
-	}
-	if !out.HasClaimableIdentity() {
-		t.Error("loaded profile should hold a usable unclaimed identity")
+	if ci == nil || ci.IdentityAssertion != "assertion_secret" || ci.ClaimToken != "claim_secret" || out.AccessToken != "claimable_at_secret" {
+		t.Fatalf("identity secrets should round-trip via the keyring: %+v %+v", ci, out)
 	}
 
 	// Dropping the identity from the profile must not resurrect it from the

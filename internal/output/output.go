@@ -162,16 +162,7 @@ func (r *Renderer) Render(v any) error {
 
 func (r *Renderer) render(v any, page *Pagination) error {
 	if r.json {
-		env := map[string]any{
-			"data":           v,
-			"schema_version": 1,
-		}
-		if page != nil {
-			env["pagination"] = page
-		}
-		if r.update != nil {
-			env["update"] = r.update
-		}
+		env := r.envelope(v, page)
 		if r.format != "" {
 			return r.renderJSONFiltered(env)
 		}
@@ -184,16 +175,32 @@ func (r *Renderer) render(v any, page *Pagination) error {
 	return r.renderHuman(v)
 }
 
-// Event writes one JSON envelope ({data, schema_version}) compacted onto a
-// single stdout line. It is for commands that report a sequence of states
-// under --json (rc auth claim: pending, then claimed or expired), so an agent
-// can act on each line as it arrives instead of waiting for one final
-// envelope. --format is not applied to events.
+// envelope is the --json document around v: {data, schema_version}, plus
+// pagination and the update advisory when they apply.
+func (r *Renderer) envelope(v any, page *Pagination) map[string]any {
+	env := map[string]any{
+		"data":           v,
+		"schema_version": 1,
+	}
+	if page != nil {
+		env["pagination"] = page
+	}
+	if r.update != nil {
+		env["update"] = r.update
+	}
+	return env
+}
+
+// Event writes the same envelope as Render, compacted onto a single stdout
+// line. It is for commands that report a sequence of states under --json (rc
+// auth claim: pending, then claimed or expired), so an agent can act on each
+// line as it arrives instead of waiting for one final envelope. --format is
+// not applied to events.
 func (r *Renderer) Event(v any) error {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
-	if err := enc.Encode(map[string]any{"data": v, "schema_version": 1}); err != nil {
+	if err := enc.Encode(r.envelope(v, nil)); err != nil {
 		return err
 	}
 	_, err := r.stdout.Write(EscapeJSON(buf.Bytes()))

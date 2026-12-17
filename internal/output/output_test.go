@@ -62,6 +62,17 @@ func TestEvent_OneEnvelopePerLine(t *testing.T) {
 	}
 }
 
+func TestEvent_CarriesUpdateAdvisoryLikeRender(t *testing.T) {
+	r, out, _ := newR(true)
+	r.SetUpdateAdvisory(&output.UpdateAdvisory{InstalledVersion: "1.0.0", LatestVersion: "1.1.0"})
+	if err := r.Event(map[string]any{"status": "pending"}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), `"update":{"installed_version":"1.0.0","latest_version":"1.1.0"`) {
+		t.Errorf("event dropped the update advisory: %s", out.String())
+	}
+}
+
 func TestRender_PrettyMode_WritesToStdoutOnly(t *testing.T) {
 	r, out, errb := newR(false)
 	if err := r.Render(map[string]string{"k": "v"}); err != nil {

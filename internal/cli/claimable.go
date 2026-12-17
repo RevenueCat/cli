@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/config"
 )
 
@@ -13,37 +12,130 @@ import (
 // identity this profile held no longer works.
 var ErrProjectClaimed = errors.New("project was claimed")
 
-const claimedHint = "To keep working on it, run `rc auth login --oauth` (the owner approves in the browser), or `rc auth login --api-key <key>` with a secret key from them."
+// afterClaimLogin is how the agent regains access once its human owns the
+// project: browser login runs without prompts and waits for their approval.
+const afterClaimLogin = "rc auth login --oauth"
+
+const claimedHint = "To keep working on it, run `" + afterClaimLogin + "` (the owner approves in the browser), or `rc auth login --api-key <key>` with a secret key from them."
 
 func errClaimedNoCredential(projectID string) error {
 	return WithHint(fmt.Errorf("%w: %s now belongs to its owner and this profile's access has ended", ErrProjectClaimed, projectID), claimedHint)
 }
 
-// refreshClaimableToken swaps the stored identity assertion for a fresh
-// access token and saves it. A project_claimed answer means the human claimed
-// the project, so the profile drops its pre-claim secrets.
-func (r *Runtime) refreshClaimableToken() error {
-	ci := r.Config.Claimable
-	tok, err := r.oauthService().ExchangeAssertion(r.Ctx, ci.IdentityAssertion)
-	if err != nil {
-		if api.IsProjectClaimed(err) {
-			r.markClaimed()
-		}
-		return err
+// resolveClaim asks RevenueCat whether a human has claimed this profile's
+// unclaimed project since the last command, by exchanging its identity
+// assertion once (refreshToken switches the profile to claimed on a
+// project_claimed answer). Commands that act on the claim state call it
+// first: login and signup, setup, and auth status.
+func (r *Runtime) resolveClaim() error {
+	if r.Config.Claimable == nil {
+		return nil
 	}
-	ci.AccessToken = tok.AccessToken
-	ci.AccessTokenExpiresAt = time.Now().Add(time.Duration(tok.ExpiresIn) * time.Second)
-	r.client = nil
-	return config.Save(r.Globals.Profile, r.Config)
+	return r.refreshToken()
 }
 
-func (r *Runtime) markClaimed() {
-	if !r.Config.HasClaimableIdentity() {
-		return
-	}
-	r.Config.Claimable.MarkClaimed()
+// markClaimed switches the profile to claimed. The identity and its token
+// stop working at the claim, so only the project ID is kept, for the login
+// that follows (clearProjectBinding).
+func (r *Runtime) markClaimed() error {
+	c := r.Config
+	c.ClaimedProjectID = c.Claimable.ProjectID
+	c.Claimable = nil
+	c.TokenType, c.AccessToken, c.RefreshToken, c.TokenExpiresAt, c.AuthSource = "", "", "", time.Time{}, ""
 	r.client = nil
-	_ = config.Save(r.Globals.Profile, r.Config)
+	return config.Save(r.Globals.Profile, c)
+}
+
+// Claim states, as rc auth claim streams them and rc auth status nests the
+// current one under "claim".
+const (
+	claimUnclaimed = "unclaimed"
+	claimPending   = "pending"
+	claimClaimed   = "claimed"
+	claimExpired   = "expired"
+)
+
+// claimReport is one state of a project started without an account.
+type claimReport struct {
+	Status             string `json:"status"`
+	ProjectID          string `json:"project_id"`
+	TestStorePublicKey string `json:"test_store_public_key,omitempty"`
+	// ProjectExpiresAt is when an unclaimed project is deleted.
+	ProjectExpiresAt time.Time `json:"project_expires_at,omitzero"`
+	// The claim code a human enters, while pending.
+	UserCode                string    `json:"user_code,omitempty"`
+	VerificationURIComplete string    `json:"verification_uri_complete,omitempty"`
+	ExpiresAt               time.Time `json:"expires_at,omitzero"`
+	// Next is the command to run from here.
+	Next string `json:"next,omitempty"`
+}
+
+// currentClaim reports where the profile's claim stands; ok is false when the
+// profile holds no project started without an account.
+func currentClaim(cfg *config.Config) (report claimReport, ok bool) {
+	if id := cfg.ClaimedProjectID; id != "" {
+		return claimReport{Status: claimClaimed, ProjectID: id, Next: afterClaimLogin}, true
+	}
+	ci := cfg.Claimable
+	if ci == nil {
+		return claimReport{}, false
+	}
+	report = claimReport{
+		Status:             claimUnclaimed,
+		ProjectID:          ci.ProjectID,
+		TestStorePublicKey: ci.TestStorePublicKey,
+		ProjectExpiresAt:   jsonTime(ci.ExpiresAt),
+		Next:               "rc auth claim",
+	}
+	if p := ci.PendingClaim; p != nil && time.Now().Before(p.ExpiresAt) {
+		report.Status = claimPending
+		report.UserCode = p.UserCode
+		report.VerificationURIComplete = p.VerificationURIComplete
+		report.ExpiresAt = jsonTime(p.ExpiresAt)
+		report.Next = "rc auth claim --wait"
+	}
+	return report, true
+}
+
+// jsonTime drops what RFC 3339 output should not carry (sub-seconds, the
+// local zone), so "2099-01-01T00:00:00Z" stays exactly that.
+func jsonTime(t time.Time) time.Time {
+	if t.IsZero() {
+		return t
+	}
+	return t.UTC().Truncate(time.Second)
+}
+
+// writeClaim renders a claim state for a human.
+func writeClaim(rt *Runtime, r claimReport) {
+	switch r.Status {
+	case claimUnclaimed, claimPending:
+		deletion := "unclaimed"
+		if !r.ProjectExpiresAt.IsZero() {
+			deletion += ", deleted in " + untilText(r.ProjectExpiresAt) + " unless claimed"
+		}
+		rt.Out.Field("Project", r.ProjectID, deletion)
+		if r.TestStorePublicKey != "" {
+			rt.Out.Field("Test Store public key", r.TestStorePublicKey, "for the SDK")
+		}
+		if r.Status == claimPending {
+			rt.Out.Field("Claim", "open "+r.VerificationURIComplete+" and enter "+r.UserCode,
+				"valid "+untilText(r.ExpiresAt)+"; if it expires, run `rc auth claim` again")
+			return
+		}
+		rt.Out.Hint("When your human is ready:  rc auth claim")
+	case claimClaimed:
+		rt.Out.Success(fmt.Sprintf("Project %s was claimed.", r.ProjectID))
+		rt.Out.Notice(
+			"The project is now owned by your human, and this profile's access has ended.",
+			"To keep working on it, run `"+afterClaimLogin+"`: it opens their browser to approve,",
+			"and this project stays active in this profile.",
+		)
+		rt.Out.Hint("Or, with a secret API key from them:  rc auth login --api-key <key>")
+	case claimExpired:
+		rt.Out.Error("The claim code expired before the project was claimed.")
+		rt.Out.Hint("Start a new one:  " + r.Next)
+	}
 }
 
 // untilText renders the time left before t, e.g. "71 hours" or "10 minutes".
@@ -61,63 +153,4 @@ func untilText(t time.Time) string {
 	default:
 		return "1 minute"
 	}
-}
-
-// claimableStatus reports a project started with `rc projects create --claimable`. It
-// exchanges the assertion once so a claim made since the last command shows up
-// as claimed (the server answers project_claimed).
-func claimableStatus(rt *Runtime, profileName string) error {
-	ci := rt.Config.Claimable
-	confirmed := true
-	if rt.Config.HasClaimableIdentity() {
-		if err := rt.refreshClaimableToken(); err != nil && !api.IsProjectClaimed(err) {
-			confirmed = false
-		}
-	}
-	unclaimed := ci.Status == config.ClaimStatusUnclaimed
-
-	if rt.Out.IsJSON() {
-		out := map[string]any{
-			"profile":           profileName,
-			"authenticated":     unclaimed,
-			"method":            "claimable",
-			"credential_source": string(config.SourceNone),
-			"project_id":        ci.ProjectID,
-			"claim_status":      ci.Status,
-			"status_confirmed":  confirmed,
-		}
-		if unclaimed {
-			out["credential_source"] = string(config.SourceClaimable)
-			if !ci.ExpiresAt.IsZero() {
-				out["expires_at"] = ci.ExpiresAt.UTC().Format(time.RFC3339)
-				out["expires_in_seconds"] = max(0, int(time.Until(ci.ExpiresAt).Seconds()))
-			}
-			out["claim_pending"] = ci.PendingClaim != nil && time.Now().Before(ci.PendingClaim.ExpiresAt)
-		}
-		return rt.Out.Render(out)
-	}
-
-	if !unclaimed {
-		rt.Out.Success(fmt.Sprintf("Project %s: claimed", ci.ProjectID))
-		rt.Out.Field("Profile", profileName)
-		rt.Out.Info("This profile's access ended at the claim.")
-		rt.Out.Hint(claimedHint)
-		return nil
-	}
-	if ci.ExpiresAt.IsZero() {
-		rt.Out.Success(fmt.Sprintf("Project %s: unclaimed", ci.ProjectID))
-	} else if time.Until(ci.ExpiresAt) > 0 {
-		rt.Out.Success(fmt.Sprintf("Project %s: unclaimed, deleted in %s unless claimed", ci.ProjectID, untilText(ci.ExpiresAt)))
-	} else {
-		rt.Out.Warn(fmt.Sprintf("Project %s: unclaimed and past its deletion time", ci.ProjectID))
-	}
-	rt.Out.Field("Profile", profileName)
-	if p := ci.PendingClaim; p != nil && time.Now().Before(p.ExpiresAt) {
-		rt.Out.Field("Claim", "open "+p.VerificationURIComplete+" and enter "+p.UserCode, "valid "+untilText(p.ExpiresAt))
-	}
-	if !confirmed {
-		rt.Out.Info("Could not reach RevenueCat to confirm the claim status.")
-	}
-	rt.Out.Hint("When your human is ready:  rc auth claim")
-	return nil
 }
