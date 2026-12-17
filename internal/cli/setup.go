@@ -82,7 +82,7 @@ var agentClients = []agentClient{
 		}
 	}},
 	{"Cursor", "cursor-agent", "cursor", func(p, autonomy string) []string {
-		if autonomy == autonomyAuto || autonomy == autonomyTrusted || autonomy == autonomyFull {
+		if autonomy == autonomyFull {
 			return []string{"--force", p}
 		}
 		return []string{p}
