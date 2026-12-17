@@ -25,8 +25,8 @@ type agentClient struct {
 	LaunchArgs func(prompt, autonomy string) []string
 }
 
-// Autonomy levels for the launched agent. "auto" maps to each agent's own
-// auto-approval mode; "trusted" pre-approves the tools the setup journey
+// Autonomy levels for the launched agent. "auto" maps to the agent's own
+// auto-approval mode where it has one short of disabling approvals; "trusted" pre-approves the tools the setup journey
 // actually uses (rc, file edits, builds) so the human isn't asked to approve
 // every step of a run they already consented to; "full" removes approvals
 // entirely; "manual" is the agent's default.
