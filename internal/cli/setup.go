@@ -161,6 +161,10 @@ func setupAutonomyAndScope(cmd *cobra.Command) (autonomy, scope string, err erro
 
 func runSetup(cmd *cobra.Command) error {
 	rt := RuntimeFrom(cmd.Context())
+	// A claim since the last command ended this profile's access. Learn it
+	// now so setup signs in, keeping the claimed project, instead of failing
+	// later.
+	_ = rt.resolveClaim()
 	if !rt.CanPrompt() {
 		return runSetupAgentPrompt(cmd, rt)
 	}
@@ -682,6 +686,9 @@ func setupToolingNote(rt *Runtime) string {
 // browser login and signup are human actions, and doing them mid-agent-run
 // means fighting the agent for the terminal.
 func setupAuthenticate(cmd *cobra.Command, rt *Runtime, fl *tui.Flow) error {
+	if err := refuseWhileUnclaimed(rt, false, ""); err != nil {
+		return err
+	}
 	fl.Step("Sign in")
 	choice, err := fl.Select("You're not logged in — how would you like to sign in?",
 		[]tui.Option{

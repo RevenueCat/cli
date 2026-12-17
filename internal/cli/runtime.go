@@ -92,20 +92,28 @@ func RuntimeFrom(ctx context.Context) *Runtime {
 }
 
 // API returns a lazily-initialized API client built from the active config.
-// If the active credential is a near-expiry OAuth token, a silent refresh is
-// attempted first; when a flag or RC_API_KEY override is in charge the profile
-// isn't touched (or re-saved).
+// If the active credential is a near-expiry OAuth token, it is refreshed
+// first; when a flag or RC_API_KEY override is in charge the profile isn't
+// touched (or re-saved).
 func (r *Runtime) API() (*api.Client, error) {
 	if r.client != nil {
 		return r.client, nil
 	}
 
 	if _, source := r.Config.Credential(); source == config.SourceOAuth && r.Config.NeedsRefresh() {
-		r.silentRefresh()
+		// A failed login refresh is left to the request, whose 401 points at
+		// rc login. An unclaimed project has no other way in, so its failed
+		// exchange is the error.
+		if err := r.refreshToken(); err != nil && r.Config.Claimable != nil {
+			return nil, err
+		}
 	}
 
 	token, source := r.Config.Credential()
 	if token == "" {
+		if id := r.Config.ClaimedProjectID; id != "" {
+			return nil, errClaimedNoCredential(id)
+		}
 		return nil, ErrNotAuthenticated
 	}
 	r.warnCredentialConflict(source)
@@ -169,22 +177,33 @@ func customHeaders() http.Header {
 	return httpx.ParseHeaders(os.Getenv("RC_HEADERS"))
 }
 
-// silentRefresh attempts to refresh the OAuth token without surfacing errors —
-// if the refresh fails the caller will get a 401 on the next request, which
-// maps to exit 4 and prompts the user to re-login.
+// refreshToken renews the profile's OAuth access token with the grant its
+// origin allows: a login's refresh token, or an unclaimed project's identity
+// assertion. The server answers that exchange with project_claimed once a human
+// has claimed the project, which switches the profile to claimed.
 //
 // Not goroutine-safe: the CLI is single-threaded by design; do not call from
 // concurrent goroutines without adding a mutex to Runtime.
-func (r *Runtime) silentRefresh() {
+func (r *Runtime) refreshToken() error {
 	svc := r.oauthService()
-	tr, err := svc.Refresh(r.Ctx, r.Config.RefreshToken)
+	var tr *api.TokenResponse
+	var err error
+	if r.Config.AuthSource == config.AuthOriginClaimable {
+		tr, err = svc.ExchangeAssertion(r.Ctx, r.Config.Claimable.IdentityAssertion)
+		if api.IsProjectClaimed(err) {
+			return r.markClaimed()
+		}
+	} else {
+		tr, err = svc.Refresh(r.Ctx, r.Config.RefreshToken)
+	}
 	if err != nil {
-		return
+		return err
 	}
 	r.Config.AccessToken = tr.AccessToken
 	r.Config.RefreshToken = tr.RefreshToken
 	r.Config.TokenExpiresAt = time.Now().Add(time.Duration(tr.ExpiresIn) * time.Second)
-	_ = config.Save(r.Globals.Profile, r.Config)
+	r.client = nil
+	return config.Save(r.Globals.Profile, r.Config)
 }
 
 func (r *Runtime) oauthService() *api.OAuthService {
@@ -250,7 +269,7 @@ func ExitCodeFor(err error) int {
 	case api.IsRateLimited(err):
 		return 6
 	}
-	if errors.Is(err, ErrNotAuthenticated) {
+	if errors.Is(err, ErrNotAuthenticated) || errors.Is(err, ErrProjectClaimed) {
 		return 4
 	}
 	return 1

@@ -28,6 +28,7 @@ import (
 type APIError struct {
 	Status            int    `json:"-"`
 	Type              string `json:"type"`
+	Code              string `json:"code,omitempty"`
 	Message           string `json:"message"`
 	DocURL            string `json:"doc_url,omitempty"`
 	Param             string `json:"param,omitempty"`
@@ -58,7 +59,10 @@ func (e *APIError) Error() string {
 func parseError(resp *http.Response) error {
 	body, _ := io.ReadAll(resp.Body)
 	e := &APIError{Status: resp.StatusCode, RequestID: resp.Header.Get("X-Request-Id")}
-	if json.Unmarshal(body, e) != nil || (e.Type == "" && e.Message == "") {
+	if json.Unmarshal(body, e) == nil {
+		applyOAuthErrorFields(body, e)
+	}
+	if e.Type == "" && e.Message == "" && e.Code == "" {
 		e.Message = fmt.Sprintf("upstream returned a non-JSON response (%s)", http.StatusText(resp.StatusCode))
 	}
 	if e.Type == "" {
@@ -83,9 +87,37 @@ func parseError(resp *http.Response) error {
 	return e
 }
 
+// applyOAuthErrorFields fills Code and Message from an OAuth-style body
+// ({"error": "...", "error_description": "..."}), which /oauth2/token returns
+// instead of the v2 envelope.
+func applyOAuthErrorFields(body []byte, e *APIError) {
+	var o struct {
+		Error            string `json:"error"`
+		ErrorDescription string `json:"error_description"`
+	}
+	if json.Unmarshal(body, &o) != nil {
+		return
+	}
+	if e.Code == "" {
+		e.Code = o.Error
+	}
+	if e.Message == "" {
+		e.Message = o.ErrorDescription
+	}
+	if e.Message == "" {
+		e.Message = e.Code
+	}
+}
+
 // Hint returns an actionable next step for the user, given the error type +
 // status. Returns empty when nothing useful can be said.
 func (e *APIError) Hint() string {
+	switch e.Code {
+	case ErrorCodeRequiresClaim:
+		return "Run `rc auth claim` and give your human the link and code it prints, then retry once the project is claimed."
+	case ErrorCodeProjectClaimed:
+		return "The project now belongs to its owner. To keep working on it, run `rc auth login --oauth` (they approve in the browser)."
+	}
 	if scope := MissingScope(e.Message); scope != "" {
 		return e.scopeHint(scope)
 	}

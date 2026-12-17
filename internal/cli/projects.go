@@ -143,6 +143,7 @@ func newProjectsShowCmd() *cobra.Command {
 func newProjectsCreateCmd() *cobra.Command {
 	var name string
 	var use bool
+	var claimable bool
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a project",
@@ -158,6 +159,9 @@ current profile.`,
 				Field(huh.NewInput().Title("Project name").Value(&name).Validate(tui.Required("name"))).
 				Run(); err != nil {
 				return err
+			}
+			if claimable {
+				return createClaimableProject(rt, name)
 			}
 			client, err := rt.API()
 			if err != nil {
@@ -194,6 +198,9 @@ current profile.`,
 	}
 	cmd.Flags().StringVar(&name, "name", "", "project name (required)")
 	cmd.Flags().BoolVar(&use, "use", false, "set the new project as active for this profile")
+	cmd.Flags().BoolVar(&claimable, "claimable", false, "experimental: create a Test Store project with no account (no login needed); a human claims it later with `rc auth claim`")
+	// Experimental until the server side ships, like `rc auth claim`.
+	_ = cmd.Flags().MarkHidden("claimable")
 	return cmd
 }
 

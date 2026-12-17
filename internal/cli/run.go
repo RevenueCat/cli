@@ -113,6 +113,7 @@ func hintFor(err error) string {
 //   - param: the request field the API refused, when it names one
 type errorEnvelope struct {
 	Type              string `json:"type"`
+	Code              string `json:"code,omitempty"`
 	Message           string `json:"message"`
 	ExitCode          int    `json:"exit_code"`
 	HTTPStatus        int    `json:"http_status,omitempty"`
@@ -133,6 +134,7 @@ func writeJSONError(w io.Writer, err error, advisory ...*output.UpdateAdvisory) 
 	var apiErr *api.APIError
 	if errors.As(err, &apiErr) {
 		env.Type = apiErr.Type
+		env.Code = apiErr.Code
 		env.Message = apiErr.Message
 		env.HTTPStatus = apiErr.Status
 		env.Param = apiErr.Param

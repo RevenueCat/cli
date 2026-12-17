@@ -38,6 +38,7 @@ func newAuthCmd() *cobra.Command {
 		newAuthSignupCmd(),
 		newAuthLogoutCmd(),
 		newAuthStatusCmd(),
+		newAuthClaimCmd(),
 	)
 	return cmd
 }
@@ -50,6 +51,7 @@ func newAuthSignupCmd() *cobra.Command {
 	var password string
 	var generatePassword bool
 	var savePassword bool
+	var force bool
 
 	cmd := &cobra.Command{
 		Use:   "signup",
@@ -76,6 +78,9 @@ You must accept the RevenueCat Terms of Service and Privacy Policy:
     --generate-password --save-password --accept-terms --no-input --json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
+			if err := refuseWhileUnclaimed(rt, force, "rc auth signup"); err != nil {
+				return err
+			}
 			email = strings.TrimSpace(email)
 			name = strings.TrimSpace(name)
 			if password == "" {
@@ -197,12 +202,14 @@ You must accept the RevenueCat Terms of Service and Privacy Policy:
 	cmd.Flags().BoolVar(&savePassword, "save-password", false, "save the website password in the local macOS login Keychain; does not sync to Apple Passwords/iCloud")
 	cmd.Flags().BoolVar(&acceptTerms, "accept-terms", false, "accept the RevenueCat Terms of Service and Privacy Policy")
 	cmd.Flags().BoolVar(&marketingEmails, "marketing-emails", false, "receive RevenueCat product and marketing emails")
+	cmd.Flags().BoolVar(&force, "force", false, "sign up even though it drops this profile's unclaimed project")
 	return cmd
 }
 
 func newAuthLoginCmd() *cobra.Command {
 	var apiKey string
 	var useOAuth bool
+	var force bool
 
 	cmd := &cobra.Command{
 		Use:   "login",
@@ -233,6 +240,9 @@ anything on disk; while set, it overrides the stored login.`,
   RC_API_KEY=sk_... rc customers list`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
+			if err := refuseWhileUnclaimed(rt, force, "rc auth login"); err != nil {
+				return err
+			}
 
 			if apiKey != "" {
 				return loginWithAPIKey(cmd.Context(), rt, apiKey)
@@ -288,6 +298,7 @@ anything on disk; while set, it overrides the stored login.`,
 
 	cmd.Flags().StringVar(&apiKey, "api-key", "", "RevenueCat API key (or set RC_API_KEY)")
 	cmd.Flags().BoolVar(&useOAuth, "oauth", false, "log in via browser OAuth flow")
+	cmd.Flags().BoolVar(&force, "force", false, "log in even though it drops this profile's unclaimed project")
 	return cmd
 }
 
@@ -304,6 +315,11 @@ To remove the profile entirely, use: rc profiles delete <name>`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
 
+			if ci := rt.Config.Claimable; ci != nil {
+				rt.Out.Warn(fmt.Sprintf("Dropped the identity for unclaimed project %s; it can no longer be claimed from this profile.", ci.ProjectID))
+			}
+			rt.Config.Claimable = nil
+			rt.Config.ClaimedProjectID = ""
 			rt.Config.APIKey = ""
 			rt.Config.AccessToken = ""
 			rt.Config.RefreshToken = ""
@@ -338,7 +354,9 @@ func newAuthStatusCmd() *cobra.Command {
 		Short:   "Show the current authentication state",
 		Long: `Displays the active profile, cached account identity when known, auth method, and project context. If a project is configured, validates that it is still accessible.
 
-Shows which credential is in control — precedence is the --api-key flag, then the RC_API_KEY env var, then the OAuth login, then a stored key — and warns when more than one is present. Pass --scopes to surface the active credential's scopes before attempting writes.`,
+Shows which credential is in control — precedence is the --api-key flag, then the RC_API_KEY env var, then the OAuth login (or the token of an unclaimed project started without an account), then a stored key — and warns when more than one is present. Pass --scopes to surface the active credential's scopes before attempting writes.
+
+For a project started without an account, it first asks RevenueCat whether a human has claimed it, and reports the claim state (--json: a "claim" object).`,
 		Example: `  rc auth status
   rc auth status --json
   rc auth status --scopes --json`,
@@ -346,6 +364,8 @@ Shows which credential is in control — precedence is the --api-key flag, then 
 			rt := RuntimeFrom(cmd.Context())
 
 			profileName := config.ProfileName(rt.Globals.Profile)
+			claimErr := rt.resolveClaim()
+			claim, hasClaim := currentClaim(rt.Config)
 			token, credSource := rt.Config.Credential()
 			authenticated := token != ""
 			projectStatus := "not_configured"
@@ -443,6 +463,12 @@ Shows which credential is in control — precedence is the --api-key flag, then 
 			} else if projectStatus == "unavailable" {
 				rt.Out.Info(fmt.Sprintf("Could not validate configured project %s", rt.Config.ProjectID))
 			}
+			if hasClaim {
+				writeClaim(rt, claim)
+				if claimErr != nil {
+					rt.Out.Info("Could not reach RevenueCat to confirm the claim status.")
+				}
+			}
 
 			if !rt.Out.IsJSON() {
 				return nil
@@ -477,6 +503,9 @@ Shows which credential is in control — precedence is the --api-key flag, then 
 			}
 			if conflict != nil {
 				out["credential_conflict"] = conflict
+			}
+			if hasClaim {
+				out["claim"] = claim
 			}
 			if showScopes {
 				if scopesKnown {
@@ -853,15 +882,51 @@ func signupAuthenticationError(err error) error {
 	return fmt.Errorf("account was created, but OAuth setup failed: %w; use password reset at https://app.revenuecat.com if you need to recover the account", err)
 }
 
+// refuseWhileUnclaimed stops a login or signup that would drop this profile's
+// unclaimed project: once dropped, nobody can claim it, and it is deleted when
+// it expires. It checks with RevenueCat first (resolveClaim), so the login
+// that follows a claim goes through and keeps the claimed project. command is
+// the command to repeat with --force; empty when the caller has no override.
+func refuseWhileUnclaimed(rt *Runtime, force bool, command string) error {
+	// When RevenueCat can't be reached the project stays unclaimed here and
+	// the login is refused, which loses nothing.
+	_ = rt.resolveClaim()
+	if rt.Config.Claimable == nil {
+		return nil
+	}
+	id := rt.Config.Claimable.ProjectID
+	if force {
+		rt.Out.Warn(fmt.Sprintf("Dropping unclaimed project %s from this profile; it can no longer be claimed.", id))
+		return nil
+	}
+	hint := "Hand it to your human first:  rc auth claim  (they can create their account there), then log in."
+	if command != "" {
+		hint += " To drop it anyway:  " + command + " --force"
+	}
+	return WithHint(fmt.Errorf("this profile holds unclaimed project %s; signing in now would drop it, and it could no longer be claimed", id), hint)
+}
+
 // clearProjectBinding drops the profile's saved project when credentials
 // change: the new account may not own it, and a stale binding surfaces as
 // confusing authorization errors on every project-scoped command. An explicit
 // --project-id / RC_PROJECT_ID passed alongside the login is kept.
+//
+// The exception is a project this profile started with `rc projects create
+// --claimable` and a human has since claimed: the login that follows the claim
+// is how the agent keeps working on it, so that project stays active.
 func clearProjectBinding(rt *Runtime) {
+	claimed := rt.Config.ClaimedProjectID
+	rt.Config.Claimable = nil
+	rt.Config.ClaimedProjectID = ""
 	if rt.Globals.ProjectID != "" {
 		// Login is the one path that adopts an explicit --project-id as the new
 		// default; promote it from a transient override to a persisted choice.
 		rt.Config.UseProjectID(rt.Globals.ProjectID)
+		return
+	}
+	if claimed != "" && claimed == rt.Config.StoredProjectID() {
+		rt.Config.UseProjectID(claimed)
+		rt.Out.Info("Kept project " + claimed + " (claimed from this profile) as the active project.")
 		return
 	}
 	if stored := rt.Config.StoredProjectID(); stored != "" {

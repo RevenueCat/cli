@@ -60,6 +60,10 @@ Every command must support both:
 - Every interactive prompt MUST also be a flag and SHOULD also be an env var.
 - stdout is data. stderr is chatter (spinners, hints, success messages).
 - Never auto-switch output mode based on pipe detection. `--json` is opt-in.
+- One envelope per command, with one exception: a command that waits on
+  someone else and reports each state change (`rc auth claim`) writes one
+  compact envelope per line through `Renderer.Event`. Every line is still a
+  full `{data, schema_version}` envelope.
 - Confirmations under `--no-input` or non-TTY must fail with a clear "pass
   `--yes`" message, never silently proceed.
 - Exit codes are stable and documented in README. Don't invent new ones without
@@ -136,7 +140,9 @@ To add e.g. `offerings`:
   Flags override env. OAuth fields (`access_token`, `refresh_token`,
   `token_expires_at`) live alongside `api_key` in the same file; `BearerToken()`
   picks the right one. Tokens are silently refreshed by `Runtime.API()` when
-  within 5 minutes of expiry.
+  within 5 minutes of expiry. An unclaimed project (`rc projects create
+  --claimable`) keeps its token in the same OAuth slot (`auth_source`
+  `claimable`) and renews it by exchanging its identity assertion instead.
 - **Time**: store API timestamps as `string` (ISO 8601) in structs. Parse to
   `time.Time` only when needed for display. Avoids JSON round-trip lossiness.
 - **No globals.** State flows through `cli.Runtime` on `cmd.Context()`.
