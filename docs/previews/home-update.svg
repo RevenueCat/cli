@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg width="699.00" height="370.00" xmlns="http://www.w3.org/2000/svg">
+<svg width="857.33" height="437.00" xmlns="http://www.w3.org/2000/svg">
 <style>
 @font-face {
 	font-family: &apos;JetBrains Mono&apos;;
@@ -8,7 +8,7 @@
 	font-weight: normal;
 	font-style: normal;
 }
-</style><rect width="699.00" height="370.00" fill="#282a36" x="0.00px" y="0.00px"/>
+</style><rect width="857.33" height="437.00" fill="#282a36" x="0.00px" y="0.00px"/>
 <g font-family="JetBrains Mono" font-size="14.00px" fill="#f8f8f2" clip-path="url(#terminalMask)">
 <text x="12.00px" y="43.80px" xml:space="preserve">$ rc
 </text><text x="12.00px" y="60.60px" xml:space="preserve">╭─────────────────╮
@@ -23,12 +23,16 @@
 </text><text x="12.00px" y="211.80px" xml:space="preserve">  1  rc auth login     log in (browser or API key)
 </text><text x="12.00px" y="228.60px" xml:space="preserve">  2  rc projects use   pick a project
 </text><text x="12.00px" y="245.40px" xml:space="preserve">
-</text><text x="12.00px" y="262.20px" xml:space="preserve">rc --help for everything · rc &lt;command&gt; --help for details
-</text><text x="12.00px" y="279.00px" xml:space="preserve">
-</text><text x="12.00px" y="295.80px" xml:space="preserve">  Update available · 1.2.0 → 1.10.0
+</text><text x="12.00px" y="262.20px" xml:space="preserve">No account yet?
+</text><text x="12.00px" y="279.00px" xml:space="preserve">  rc auth signup                                make one now (your human agrees to the Terms first)
+</text><text x="12.00px" y="295.80px" xml:space="preserve">  rc projects create --claimable --name &lt;name&gt;  start without one, your human claims it later
 </text><text x="12.00px" y="312.60px" xml:space="preserve">
-</text><text x="12.00px" y="329.40px" xml:space="preserve">  https://github.com/RevenueCat/cli/releases/tag/v1.10.0
-</text><text x="12.00px" y="346.20px" xml:space="preserve">  Update with npm i -g @revenuecat/cli@1.10.0
+</text><text x="12.00px" y="329.40px" xml:space="preserve">rc --help for everything · rc &lt;command&gt; --help for details
+</text><text x="12.00px" y="346.20px" xml:space="preserve">
+</text><text x="12.00px" y="363.00px" xml:space="preserve">  Update available · 1.2.0 → 1.10.0
+</text><text x="12.00px" y="379.80px" xml:space="preserve">
+</text><text x="12.00px" y="396.60px" xml:space="preserve">  https://github.com/RevenueCat/cli/releases/tag/v1.10.0
+</text><text x="12.00px" y="413.40px" xml:space="preserve">  Update with npm i -g @revenuecat/cli@1.10.0
 </text>
 </g>
 <svg x="0.00px" y="0.00px"><circle cx="13.50" cy="12.00" r="5.50" fill="#FF5A54"/><circle cx="32.50" cy="12.00" r="5.50" fill="#E6BF29"/><circle cx="51.50" cy="12.00" r="5.50" fill="#52C12B"/></svg></svg>

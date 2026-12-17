@@ -11,6 +11,10 @@ Prefer to wire it up yourself?
   1  rc auth login     log in (browser or API key)
   2  rc projects use   pick a project
 
+No account yet?
+  rc auth signup                                make one now (your human agrees to the Terms first)
+  rc projects create --claimable --name <name>  start without one, your human claims it later
+
 rc --help for everything · rc <command> --help for details
 
   Update available · 1.2.0 → 1.10.0
