@@ -30,15 +30,6 @@ def mark_bindings(spec, selected):
                 inputs = binding_fields(spec, op)
             except ValueError as error:
                 raise ValueError(f"{key}: {error}") from error
-            # Single-response store searches retain the wire JSON, including
-            # nulls. Cursor lists still use the shared, mergeable Page type.
-            if key in {"search-purchases", "search-subscriptions"}:
-                response = op["responses"]["200"]["content"]["application/json"]
-                ref = response["schema"]["$ref"].split("/")[-1]
-                page = spec["components"]["schemas"][ref]["x-go-type"]
-                if not page.startswith("Page["):
-                    raise ValueError(f"{key}: expected a list response")
-                response["schema"] = {"x-go-type": "SearchResults" + page[4:]}
             op["x-rc-binding"] = True
             op["x-rc-fields"] = inputs
 
@@ -78,10 +69,6 @@ def main():
         write_catalog(operations, spec["components"], Path(sys.argv[3]))
 
     map_list_envelopes_to_page(spec)
-    # The revenue endpoint returns decimal currency values. Keep cents on large totals.
-    revenue = spec["components"]["schemas"].get("RevenueMetric", {}).get("properties", {}).get("value", {})
-    if revenue.get("type") == "number":
-        revenue.setdefault("format", "double")
     mark_project_lists(spec)
     mark_bindings(spec, selected)
 
