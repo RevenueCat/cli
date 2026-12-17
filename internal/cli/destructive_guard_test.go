@@ -46,6 +46,7 @@ var consentGuardCases = []struct {
 	{args: []string{"integrations", "update", "intg_x"}, config: `{"vendor":"adjust","status":"disabled"}`},
 	{args: []string{"integrations", "delete", "intg_x"}},
 	{args: []string{"webhooks", "delete", "wh_x"}},
+	{args: []string{"webhooks", "signing", "disable", "wh_x"}},
 	{args: []string{"webhooks", "update", "wh_x", "--status", "disabled"}},
 	{args: []string{"webhooks", "update", "wh_x", "--status", "active"}},
 	{args: []string{"ads", "rewards", "delete", "adrwent_x"}},
@@ -78,6 +79,7 @@ var consentGuardCases = []struct {
 // screenshot make several writes once approved; their own tests cover refusing
 // before the first.
 var consentGatedWithoutGuardCase = []string{
+	"webhooks signing rotate", // Needs a fresh private output path. See TestWebhookSigning.
 	"customers simulate-purchase",
 	"offerings set-current",
 	"paywalls attach",

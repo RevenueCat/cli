@@ -64,3 +64,16 @@ func (s *WebhooksService) Delete(ctx context.Context, projectID, id string) erro
 	_, err := s.c.DeleteWebhookIntegration(ctx, projectID, id)
 	return err
 }
+
+// Signing uses the generic integration resource. Only rotation returns the value.
+func (s *WebhooksService) RotateSigningSecret(ctx context.Context, projectID, id string) (string, error) {
+	result, err := s.c.RotateIntegrationSecret(ctx, projectID, id, "signing_secret")
+	if err != nil {
+		return "", err
+	}
+	return result.Value, nil
+}
+
+func (s *WebhooksService) DisableSigning(ctx context.Context, projectID, id string) error {
+	return s.c.DeleteIntegrationSecret(ctx, projectID, id, "signing_secret")
+}
