@@ -55,19 +55,20 @@ type mcpResult struct {
 	warn string
 }
 
-// configureAgentMCP registers the RevenueCat MCP server for the chosen agent.
-// The CLI's credential is never passed to the agent's command, because
-// command line arguments are readable by every local user through
-// /proc/<pid>/cmdline and ps. Each agent authenticates the server itself
-// through OAuth.
+// configureAgentMCP registers the RevenueCat MCP server for the chosen agent
+// and leaves authentication to the agent's own OAuth, so no credential ever
+// lands on a command line other local users can read.
 func configureAgentMCP(cmd *cobra.Command, agent *agentClient) mcpResult {
 	switch agent.Binary {
 	case "claude":
-		// If OUR server entry exists (matched by URL), remove and re-add it,
-		// which also drops a Bearer header written by older rc versions. An
-		// entry with a different URL is the user's own config; leave it alone.
+		// An entry with our URL is kept, unless older rc versions wrote an
+		// Authorization header into it: Claude Code skips OAuth while one is set.
+		// An entry with a different URL is the user's own config; leave it alone.
 		existing, _ := exec.CommandContext(cmd.Context(), "claude", "mcp", "get", "RevenueCat").CombinedOutput()
 		if strings.Contains(string(existing), "mcp.revenuecat.ai") {
+			if !strings.Contains(string(existing), "Authorization") {
+				return mcpResult{note: "already registered", hint: "if it isn't authenticated yet, run inside Claude Code:  /mcp"}
+			}
 			_ = exec.CommandContext(cmd.Context(), "claude", "mcp", "remove", "--scope", "user", "RevenueCat").Run()
 		} else if strings.Contains(string(existing), "http") {
 			return mcpResult{note: "left your custom entry untouched"}
