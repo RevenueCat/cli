@@ -23,6 +23,7 @@ create a plan, inspect its plan ID in a later process, then apply or discard
 that exact plan. Files are optional; pass --file - to read CSV or JSON stdin.`,
 	}
 	cmd.AddCommand(
+		apiRead("operation", api.GetProductStoreStateOperationOperation),
 		newProductsStoreSyncCmd(),
 		newProductsStorePlanCmd(),
 		newProductsStoreShowCmd(),

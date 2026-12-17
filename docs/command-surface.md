@@ -103,6 +103,10 @@ their interactive tables under a TTY. Related lists retain ID pickers.
 Flow, ad unit and integration filters retain their existing flag names and
 repeat behavior. The combined `packages list` workflow remains handwritten.
 
+Both `rc schema` and `rc commands --schemas` mark flags required by Cobra
+with `required: true`. Optional flags omit the field. Store ID searches
+preserve explicit JSON nulls from the API.
+
 ## The tree
 
 ```
@@ -125,6 +129,15 @@ rc open [section] [id]                                   # open the dashboard de
 rc version
 rc update [--check] [--yes] [--json]                      # check the current install channel; upgrade Homebrew or global npm with consent
 rc completion <shell>
+
+# Account and project access
+rc billing show                                          # account billing summary
+rc billing invoices                                      # billed invoices, --cursor/--limit
+rc collaborators list                                    # project collaborators, --cursor/--limit
+rc api-keys list                                         # secret key metadata only, --cursor/--limit
+rc api-keys show <secret-api-key-id>                      # key metadata and permissions
+rc iam settings                                          # identity settings
+rc iam permissions                                       # customer attribute permissions
 
 # Project / workspace
 rc projects                                              # alias: list
@@ -244,6 +257,7 @@ rc products store show <plan-id>                         # inspect the exact per
 rc products store apply <plan-id>                        # apply that same reviewed plan; requires confirmation/--yes
 rc products store discard <plan-id>                      # discard without applying; requires confirmation/--yes
 rc products store screenshot <product-id>                # attach an App Review screenshot through a store plan; requires confirmation/--yes
+rc products store operation <product-id> <operation-id>  # async operation status
 
 # Checkpoints (points in the app where Checkpoint rules choose which Flow to show)
 rc checkpoints list                                      # experimental (hidden from --help until Checkpoint rules roll out)
@@ -252,6 +266,8 @@ rc checkpoints list                                      # experimental (hidden 
 rc paywalls                                              # help; under npx a TTY shows a generate/edit picker (npm launcher sets RC_GUIDED — paywalls-only for now)
 rc paywalls list
 rc paywalls show <id>
+rc paywalls versions show <paywall-id> <version-id>
+rc paywalls versions create <paywall-id> --name <name>   # save a named snapshot
 rc paywalls generate [--offering-id <id>] --prompt "..." # create a paywall; standalone unless --offering-id attaches it to an offering
 rc paywalls edit [paywall-id] [--session <file>] --prompt  # AI-edit a paywall's draft; one editor session per paywall in the CLI data dir; --session resumes an existing session file (the paywall comes from the file)
 rc paywalls rewind --session <file>                      # undo the last editor action
@@ -306,6 +322,7 @@ fields or position.
 
 # Subscriptions
 rc subscriptions show <id>
+rc subscriptions search --store-subscription-identifier <id> [--include-scheduled] [--expand items.redemption]
 rc subscriptions cancel <id>                             # Web Billing only
 rc subscriptions extend <id> --days <n>
 rc subscriptions refund <id>                             # Web Billing only
@@ -315,6 +332,7 @@ rc subscriptions management-url <id>
 
 # Purchases
 rc purchases show <id>
+rc purchases search --store-purchase-identifier <id> [--expand items.redemption]
 rc purchases entitlements <id>
 rc purchases refund <id>                                 # Web Billing only
 
@@ -324,6 +342,7 @@ rc invoices for <customer-id>                            # list a customer's inv
 
 # Customer Center (one configuration document per project)
 rc customer-center show [--locale <l>...]               # the configuration; strings in the default locale unless --locale lists others
+rc customer-center preview <customer-id> [--platform <store>] [--locale <locale>]
 rc customer-center update --config <path|->             # send changed sections; each replaces the stored one, strings merge by key and locale; fields rc doesn't know are rejected; confirmation/--yes
 
 # Media Assets
@@ -354,6 +373,7 @@ rc discounts create --config <file|->                  # percentage or fixed amo
 rc discounts update [discount-id] --config <file|-> [--yes]
 rc discounts enable [discount-id] [--yes]
 rc discounts disable [discount-id] [--yes]
+rc discounts delete <discount-id> [--yes]                # irreversible, requires confirmation
 rc discounts codes list [discount-id]
 rc discounts codes create [discount-id] (--code <value> ... | --config <file|->) [--yes]
 rc discounts codes delete <discount-id> <code> [--yes]
@@ -370,6 +390,8 @@ rc webhooks delete <id>
 
 # Charts & metrics
 rc metrics                                               # overview (project-wide KPIs)
+rc metrics revenue --start-date YYYY-MM-DD --end-date YYYY-MM-DD [--currency USD] [--revenue-type revenue]
+rc metrics benchmarks [--app-id <id>] [--comparison-category <category>]
 rc charts list                                           # static enum, prints the chart names
 rc charts show <name> [--filter k=v --segment ...]      # interactive TUI in TTY; --json for raw data
 rc charts options <name>                                # GET /charts/{name}/options

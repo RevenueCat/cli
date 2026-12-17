@@ -11,6 +11,26 @@ import (
 	"github.com/revenuecat/cli/internal/api"
 )
 
+func TestSchemaRequiredFlags(t *testing.T) {
+	root := NewRootCmd("test")
+	for path, want := range map[string][]string{
+		"metrics revenue":           {"end-date", "start-date"},
+		"charts annotations create": {"description", "start-date"},
+		"charts annotations list":   nil,
+		"subscriptions search":      {"store-subscription-identifier"},
+	} {
+		var required []string
+		for _, f := range commandSchema(findCommand(t, root, path))["flags"].([]map[string]any) {
+			if f["required"] == true {
+				required = append(required, f["name"].(string))
+			}
+		}
+		if !slices.Equal(required, want) {
+			t.Errorf("%s required flags %v, want %v", path, required, want)
+		}
+	}
+}
+
 func TestExperimentConfigSchemaExplainsNestedFields(t *testing.T) {
 	root := NewRootCmd("test")
 	for _, path := range []string{"experiments create", "experiments update"} {

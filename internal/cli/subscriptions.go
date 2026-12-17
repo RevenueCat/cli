@@ -6,6 +6,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
+	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
 )
 
@@ -22,6 +23,13 @@ subcommand.`,
   rc subscriptions cancel sub_x --yes`,
 	}
 	cmd.AddCommand(
+		apiTable("search", api.SearchSubscriptionsOperation, func(page *api.SearchResults[api.Subscription]) output.CardTable {
+			t := output.CardTable{Columns: []string{"ID", "CUSTOMER", "PRODUCT", "STORE", "STATUS"}}
+			for _, item := range page.Items {
+				t.Rows = append(t.Rows, []string{item.ID, item.CustomerID, derefStr(item.ProductID), string(item.Store), string(item.Status)})
+			}
+			return t
+		}),
 		newSubsShowCmd(),
 		newSubsTransactionsCmd(),
 		newSubsEntitlementsCmd(),

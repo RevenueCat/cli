@@ -31,6 +31,9 @@ var listCases = []struct {
 }{
 	{"ads units list", []string{"--name", "level", "--ad-format", "rewarded"}, url.Values{"display_name": {"level"}, "ad_format": {"rewarded"}}},
 	{"apps list", nil, nil},
+	{"api-keys list", nil, nil},
+	{"billing invoices", nil, nil},
+	{"collaborators list", nil, nil},
 	{"audit", []string{"--start-date", "2026-01-01", "--end-date", "2026-01-31"}, url.Values{"start_date": {"2026-01-01"}, "end_date": {"2026-01-31"}}},
 	{"charts annotations list", []string{"--start-date", "2026-01-01", "--end-date", "2026-01-31"}, url.Values{"start_date": {"2026-01-01"}, "end_date": {"2026-01-31"}}},
 	{"checkpoints list", nil, nil},
@@ -175,7 +178,11 @@ func newPagedServerWithIDs(t *testing.T, total int, id func(int) string) (*paged
 		end := min(start+limit, total)
 		items := make([]string, 0, end-start)
 		for i := start + 1; i <= end; i++ {
-			items = append(items, fmt.Sprintf(`{"id":%q}`, id(i)))
+			if strings.HasSuffix(r.URL.Path, "/collaborators") {
+				items = append(items, fmt.Sprintf(`{"id":%q,"email":"member@example.com"}`, id(i)))
+			} else {
+				items = append(items, fmt.Sprintf(`{"id":%q}`, id(i)))
+			}
 		}
 		next := "null"
 		if end < total {

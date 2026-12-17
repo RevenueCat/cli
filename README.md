@@ -278,6 +278,22 @@ rc api GET /projects/proj_abc/customers
 rc api POST /projects/proj_abc/offerings --body '{"lookup_key":"sale"}'
 ```
 
+### API-backed commands
+
+```bash
+rc collaborators list --json
+rc metrics revenue --start-date 2026-01-01 --end-date 2026-01-31
+rc purchases search --store-purchase-identifier txn_123
+rc subscriptions search --store-subscription-identifier txn_123 --include-scheduled
+rc customer-center preview cus_abc --locale en
+rc paywalls versions show pw_abc ver_123
+```
+
+`rc billing show` and `rc billing invoices` use the credential's account.
+They require OAuth or a developer API key. `rc api-keys list` and
+`rc api-keys show` return key metadata only and require a secret or developer
+API key with explicit `project_configuration:api_keys:read` permission.
+
 ## AI Toolkit
 
 RevenueCat's official [AI Toolkit](https://www.revenuecat.com/docs/tools/overview)
