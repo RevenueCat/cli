@@ -57,13 +57,14 @@ type FlowListOptions struct {
 }
 
 func (s *FlowsService) List(ctx context.Context, projectID string, opts FlowListOptions) (*Page[Flow], error) {
-	params := &ListFlowsParams{
+	return ListFlowsOperation.Fetch(ctx, s.c, projectID, "", opts.ListOptions, opts.Filters())
+}
+
+func (opts *FlowListOptions) Filters() ListFlowsParams {
+	return ListFlowsParams{
 		Type:        enumSlice[ListFlowsParamsType](opts.Type),
 		ExcludeType: enumSlice[ListFlowsParamsExcludeType](opts.ExcludeType),
 	}
-	return listPages(ctx, opts.ListOptions, params, func(ctx context.Context, p *ListFlowsParams) (*Page[Flow], error) {
-		return s.c.ListFlows(ctx, projectID, p)
-	})
 }
 
 // FlowExpand names the optional sections get-flow can embed.

@@ -7,9 +7,7 @@ import (
 type PackagesService struct{ c *Client }
 
 func (s *PackagesService) List(ctx context.Context, projectID, offeringID string, opts ListOptions) (*Page[Package], error) {
-	return listPages(ctx, opts, &ListPackagesParams{}, func(ctx context.Context, p *ListPackagesParams) (*Page[Package], error) {
-		return s.c.ListPackages(ctx, projectID, offeringID, p)
-	})
+	return ListPackagesOperation.Fetch(ctx, s.c, projectID, offeringID, opts, ListPackagesParams{})
 }
 
 func (s *PackagesService) Get(ctx context.Context, projectID, id string) (*Package, error) {
@@ -30,9 +28,7 @@ func (s *PackagesService) Update(ctx context.Context, projectID, id string, body
 }
 
 func (s *PackagesService) ListProducts(ctx context.Context, projectID, id string, opts ListOptions) (*ProductsFromPackage, error) {
-	return listPages(ctx, opts, &GetProductsFromPackageParams{}, func(ctx context.Context, p *GetProductsFromPackageParams) (*ProductsFromPackage, error) {
-		return s.c.GetProductsFromPackage(ctx, projectID, id, p)
-	})
+	return GetProductsFromPackageOperation.Fetch(ctx, s.c, projectID, id, opts, GetProductsFromPackageParams{})
 }
 
 func (s *PackagesService) AttachProducts(ctx context.Context, projectID, id string, products []PackageProductIDAssociation) error {

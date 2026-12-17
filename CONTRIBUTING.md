@@ -28,6 +28,23 @@ go build -o /tmp/rc ./cmd/rc
 /tmp/rc --version
 ```
 
+## API discovery and command coverage
+
+`make gen` uses `docs/specs/openapi-cli.yaml` plus any public operations
+selected in `codegen/operations.txt` for Go client generation. It
+also combines that spec with `docs/specs/openapi-public.yaml` for the offline
+reference. The public definition wins for shared operations and components.
+Both files come from the API spec sync. Never vendor the full development spec.
+
+Run `make api-quality` on either a spec change or a CLI change.
+`make api-quality FORMAT=json` emits one row per operation. The public
+contract drives the documentation checks when available. The actual client
+input drives the shape checks, using the same field rules as the generator.
+A flat shape can still need handwritten validation, consent or orchestration.
+A custom shape is an adapter limitation. Findings are advisory in the CLI
+PR summary. A missing default request example can still have named variants.
+Review response codes without a body and numeric precision with the API owner.
+
 ## Running against the real API
 
 Use env vars and an isolated config dir so dev runs don't touch your real profile:

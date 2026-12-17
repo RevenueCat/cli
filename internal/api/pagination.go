@@ -156,3 +156,12 @@ func completeNested[T any](ctx context.Context, nested *Page[T], list func(ctx c
 	nested.NextPage = rest.NextPage
 	return nested, nil
 }
+
+// ListOperation describes a project-scoped, paginated GET. Parameter is the
+// optional second path parameter. Each Fetch owns its copy of the filters.
+type ListOperation[T, P any] struct {
+	Fields                 []InputField
+	Account                bool
+	ID, Summary, Parameter string
+	Fetch                  func(context.Context, *Client, string, string, ListOptions, P) (*Page[T], error)
+}

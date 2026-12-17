@@ -11,9 +11,7 @@ func (s *PurchasesService) Get(ctx context.Context, projectID, id string) (*Purc
 }
 
 func (s *PurchasesService) Entitlements(ctx context.Context, projectID, id string, opts ListOptions) (*Page[Entitlement], error) {
-	return listPages(ctx, opts, &ListPurchaseEntitlementsParams{}, func(ctx context.Context, p *ListPurchaseEntitlementsParams) (*Page[Entitlement], error) {
-		return s.c.ListPurchaseEntitlements(ctx, projectID, id, p)
-	})
+	return ListPurchaseEntitlementsOperation.Fetch(ctx, s.c, projectID, id, opts, ListPurchaseEntitlementsParams{})
 }
 
 // Refund is Web Billing only.

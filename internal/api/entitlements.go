@@ -7,9 +7,7 @@ import (
 type EntitlementsService struct{ c *Client }
 
 func (s *EntitlementsService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[Entitlement], error) {
-	return listPages(ctx, opts, &ListEntitlementsParams{}, func(ctx context.Context, p *ListEntitlementsParams) (*Page[Entitlement], error) {
-		return s.c.ListEntitlements(ctx, projectID, p)
-	})
+	return ListEntitlementsOperation.Fetch(ctx, s.c, projectID, "", opts, ListEntitlementsParams{})
 }
 
 func (s *EntitlementsService) Get(ctx context.Context, projectID, id string) (*Entitlement, error) {
@@ -38,9 +36,7 @@ func (s *EntitlementsService) Restore(ctx context.Context, projectID, id string)
 }
 
 func (s *EntitlementsService) ListProducts(ctx context.Context, projectID, id string, opts ListOptions) (*Page[Product], error) {
-	return listPages(ctx, opts, &GetProductsFromEntitlementParams{}, func(ctx context.Context, p *GetProductsFromEntitlementParams) (*Page[Product], error) {
-		return s.c.GetProductsFromEntitlement(ctx, projectID, id, p)
-	})
+	return GetProductsFromEntitlementOperation.Fetch(ctx, s.c, projectID, id, opts, GetProductsFromEntitlementParams{})
 }
 
 func (s *EntitlementsService) AttachProducts(ctx context.Context, projectID, id string, productIDs []string) error {

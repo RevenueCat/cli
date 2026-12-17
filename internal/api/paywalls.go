@@ -51,9 +51,7 @@ type PaywallDraftUpdate struct {
 }
 
 func (s *PaywallsService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[Paywall], error) {
-	return listPages(ctx, opts, &ListPaywallsParams{}, func(ctx context.Context, p *ListPaywallsParams) (*Page[Paywall], error) {
-		return s.c.ListPaywalls(ctx, projectID, p)
-	})
+	return ListPaywallsOperation.Fetch(ctx, s.c, projectID, "", opts, ListPaywallsParams{})
 }
 
 func (s *PaywallsService) Get(ctx context.Context, projectID, id string) (*Paywall, error) {
