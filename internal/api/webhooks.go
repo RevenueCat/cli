@@ -80,10 +80,10 @@ func (s *WebhooksService) DisableSigning(ctx context.Context, projectID, id stri
 	return s.c.DeleteIntegrationSecret(ctx, projectID, id, "signing_secret")
 }
 
-func (s *WebhooksService) SendTest(ctx context.Context, projectID, id string) (*WebhookTestResult, error) {
-	return s.c.SendTestWebhook(ctx, projectID, id)
+func (s *WebhooksService) SendTest(ctx context.Context, projectID, id string) (*IntegrationTestResult, error) {
+	return s.c.TestIntegration(ctx, projectID, id)
 }
 
-func (s *WebhooksService) Retry(ctx context.Context, projectID, id string, eventID uuid.UUID) (*WebhookRetry, error) {
-	return s.c.RetryWebhookDelivery(ctx, projectID, id, eventID)
+func (s *WebhooksService) Retry(ctx context.Context, projectID, id string, eventID uuid.UUID) (*IntegrationEventDeliveryRetry, error) {
+	return s.c.RetryIntegrationEventDelivery(ctx, projectID, id, eventID)
 }

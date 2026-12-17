@@ -7054,6 +7054,21 @@ func (e IntegrationEventDeliveryAttemptStatus) Valid() bool {
 	}
 }
 
+// Defines values for IntegrationEventDeliveryRetryObject.
+const (
+	IntegrationEventDeliveryRetryObjectIntegrationEventDeliveryRetry IntegrationEventDeliveryRetryObject = "integration.event_delivery_retry"
+)
+
+// Valid indicates whether the value is a known member of the IntegrationEventDeliveryRetryObject enum.
+func (e IntegrationEventDeliveryRetryObject) Valid() bool {
+	switch e {
+	case IntegrationEventDeliveryRetryObjectIntegrationEventDeliveryRetry:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for IntegrationStatus.
 const (
 	IntegrationStatusActive   IntegrationStatus = "active"
@@ -7084,6 +7099,21 @@ func (e IntegrationStatusInput) Valid() bool {
 	case IntegrationStatusInputActive:
 		return true
 	case IntegrationStatusInputDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IntegrationTestResultObject.
+const (
+	IntegrationTestResultObjectIntegrationTest IntegrationTestResultObject = "integration.test"
+)
+
+// Valid indicates whether the value is a known member of the IntegrationTestResultObject enum.
+func (e IntegrationTestResultObject) Valid() bool {
+	switch e {
+	case IntegrationTestResultObjectIntegrationTest:
 		return true
 	default:
 		return false
@@ -14182,36 +14212,6 @@ func (e WebhookIntegrationStatus) Valid() bool {
 	case WebhookIntegrationStatusActive:
 		return true
 	case WebhookIntegrationStatusDisabled:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for WebhookRetryObject.
-const (
-	WebhookRetryObjectWebhookRetry WebhookRetryObject = "webhook.retry"
-)
-
-// Valid indicates whether the value is a known member of the WebhookRetryObject enum.
-func (e WebhookRetryObject) Valid() bool {
-	switch e {
-	case WebhookRetryObjectWebhookRetry:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for WebhookTestResultObject.
-const (
-	WebhookTestResultObjectWebhookTest WebhookTestResultObject = "webhook.test"
-)
-
-// Valid indicates whether the value is a known member of the WebhookTestResultObject enum.
-func (e WebhookTestResultObject) Valid() bool {
-	switch e {
-	case WebhookTestResultObjectWebhookTest:
 		return true
 	default:
 		return false
@@ -25104,11 +25104,56 @@ type IntegrationEventDeliveryAttemptRequestBody2 = string
 // IntegrationEventDeliveryAttemptStatus How this attempt ended. `succeeded`: the vendor took the event. `retrying`: it failed and another attempt was scheduled. `failed`: it failed and no other attempt was made. `skipped`: the event was not sent.
 type IntegrationEventDeliveryAttemptStatus string
 
+// IntegrationEventDeliveryRetry A retry request accepted for processing. Delivery is asynchronous.
+type IntegrationEventDeliveryRetry struct {
+	// EventID The ID of the event to retry.
+	EventID string `json:"event_id"`
+
+	// IntegrationID The ID of the webhook integration.
+	IntegrationID string `json:"integration_id"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object IntegrationEventDeliveryRetryObject `json:"object"`
+}
+
+// IntegrationEventDeliveryRetryObject String representing the object's type. Objects of the same type share the same value.
+type IntegrationEventDeliveryRetryObject string
+
 // IntegrationStatus Whether the integration sends events. A disabled integration keeps its settings but nothing is sent to it until it is set back to active. An integration needs its credentials to be active, so one that is still waiting for them is disabled.
 type IntegrationStatus string
 
 // IntegrationStatusInput Whether the integration sends events. On create it is `active` unless sent. An integration can be created `disabled` without its credentials, to be completed later; setting it to `active` is refused while a credential it needs is missing, or while no event would be sent.
 type IntegrationStatusInput string
+
+// IntegrationTestResult Outcome of sending one sandbox TEST event to the configured webhook.
+type IntegrationTestResult struct {
+	// ConnectionError An explanation when no HTTP response was received. Null for any HTTP response, including errors.
+	ConnectionError *string `json:"connection_error"`
+
+	// IntegrationID The ID of the webhook integration.
+	IntegrationID string `json:"integration_id"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object IntegrationTestResultObject `json:"object"`
+
+	// RequestBody The synthetic sandbox payload prepared for this test. Request headers are excluded.
+	RequestBody map[string]interface{} `json:"request_body"`
+
+	// ResponseBody Up to 1,024 characters of receiver text after masking known JSON credential fields. Treat this as untrusted data. Null for an empty or missing response.
+	ResponseBody *string `json:"response_body"`
+
+	// ResponseCode The HTTP status returned by the receiver, or null if no response was received.
+	ResponseCode *int `json:"response_code"`
+
+	// ResponseHeaders Receiver headers with known credential headers masked. Null if no response was received.
+	ResponseHeaders *map[string]string `json:"response_headers"`
+
+	// Successful Whether the receiver returned a 2xx response.
+	Successful bool `json:"successful"`
+}
+
+// IntegrationTestResultObject String representing the object's type. Objects of the same type share the same value.
+type IntegrationTestResultObject string
 
 // IntegrationVendor A vendor an integration can be created with: a third party RevenueCat can send events to.
 type IntegrationVendor struct {
@@ -35237,51 +35282,6 @@ type WebhookIntegrationObject string
 
 // WebhookIntegrationStatus Whether the webhook integration sends events. A disabled webhook integration keeps its settings but sends no events until it is set back to active.
 type WebhookIntegrationStatus string
-
-// WebhookRetry A retry request accepted for processing. Delivery is asynchronous.
-type WebhookRetry struct {
-	// EventID The ID of the event to retry.
-	EventID string `json:"event_id"`
-
-	// IntegrationID The ID of the webhook integration.
-	IntegrationID string `json:"integration_id"`
-
-	// Object String representing the object's type. Objects of the same type share the same value.
-	Object WebhookRetryObject `json:"object"`
-}
-
-// WebhookRetryObject String representing the object's type. Objects of the same type share the same value.
-type WebhookRetryObject string
-
-// WebhookTestResult Outcome of sending one sandbox TEST event to the configured webhook.
-type WebhookTestResult struct {
-	// ConnectionError An explanation when no HTTP response was received. Null for any HTTP response, including errors.
-	ConnectionError *string `json:"connection_error"`
-
-	// IntegrationID The ID of the webhook integration.
-	IntegrationID string `json:"integration_id"`
-
-	// Object String representing the object's type. Objects of the same type share the same value.
-	Object WebhookTestResultObject `json:"object"`
-
-	// RequestBody The synthetic sandbox payload prepared for this test. Request headers are excluded.
-	RequestBody map[string]interface{} `json:"request_body"`
-
-	// ResponseBody Up to 1,024 characters of receiver text after masking known JSON credential fields. Treat this as untrusted data. Null for an empty or missing response.
-	ResponseBody *string `json:"response_body"`
-
-	// ResponseCode The HTTP status returned by the receiver, or null if no response was received.
-	ResponseCode *int `json:"response_code"`
-
-	// ResponseHeaders Receiver headers with known credential headers masked. Null if no response was received.
-	ResponseHeaders *map[string]string `json:"response_headers"`
-
-	// Successful Whether the receiver returned a 2xx response.
-	Successful bool `json:"successful"`
-}
-
-// WebhookTestResultObject String representing the object's type. Objects of the same type share the same value.
-type WebhookTestResultObject string
 
 // WebhooksIntegration An integration of a project with Webhooks. A project can have several, each with a name and limited to some of its apps.
 type WebhooksIntegration struct {

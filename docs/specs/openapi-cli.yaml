@@ -6762,14 +6762,14 @@ paths:
         which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/integrations/{integration_id}/actions/test:
     post:
-      summary: Send a test event to a webhook
-      description: 'Send up to 10 sandbox TEST events per minute per project to the
-        configured webhook with its sandbox credentials and signing settings. Check
-        the result for the receiver’s HTTP status. This endpoint requires the following
-        permission(s): <code>project_configuration:integrations:read_write</code>.
+      summary: Test an integration
+      description: 'Currently supported for webhooks only. Send up to 10 sandbox TEST
+        events per minute per project to the configured webhook with its sandbox credentials
+        and signing settings. Check the result for the receiver’s HTTP status. This
+        endpoint requires the following permission(s): <code>project_configuration:integrations:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
-      operationId: send-test-webhook
+      operationId: test-integration
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
       - project_configuration:integrations:read_write
@@ -6799,7 +6799,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WebhookTestResult'
+                $ref: '#/components/schemas/IntegrationTestResult'
           headers:
             RevenueCat-Rate-Limit-Current-Usage:
               $ref: '#/components/headers/RateLimitCurrentUsage'
@@ -6967,7 +6967,7 @@ paths:
         limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/integrations/{integration_id}/event_deliveries/{event_id}/actions/retry:
     post:
-      summary: Retry a failed webhook delivery
+      summary: Retry a failed integration event delivery
       description: 'Retries the standard webhook delivery for the event. Qualified
         trial deliveries are excluded. A pending retry is brought forward. An attempt
         already in flight is left alone. Check delivery history for the outcome. This
@@ -6975,7 +6975,7 @@ paths:
         <code>customer_information:customers:read_write</code>. This endpoint belongs
         to the <strong>Project Configuration</strong> domain, which has a default
         rate limit of <strong>60 requests per minute</strong>.'
-      operationId: retry-webhook-delivery
+      operationId: retry-integration-event-delivery
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
       - project_configuration:integrations:read_write
@@ -7014,7 +7014,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WebhookRetry'
+                $ref: '#/components/schemas/IntegrationEventDeliveryRetry'
           headers:
             RevenueCat-Rate-Limit-Current-Usage:
               $ref: '#/components/headers/RateLimitCurrentUsage'
@@ -22334,6 +22334,29 @@ components:
           - 'null'
           example:
           - token_not_set
+    IntegrationEventDeliveryRetry:
+      type: object
+      description: A retry request accepted for processing. Delivery is asynchronous.
+      required:
+      - object
+      - integration_id
+      - event_id
+      title: IntegrationEventDeliveryRetry
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - integration.event_delivery_retry
+          type: string
+        integration_id:
+          description: The ID of the webhook integration.
+          type: string
+          example: whintgr0123456789abcdef0123456789abcdef
+        event_id:
+          description: The ID of the event to retry.
+          type: string
+          example: 1d075904-4656-4f45-a733-f3563c583841
     IntegrationStatus:
       type: string
       description: Whether the integration sends events. A disabled integration keeps
@@ -22354,6 +22377,77 @@ components:
       - active
       - disabled
       example: disabled
+    IntegrationTestResult:
+      type: object
+      description: Outcome of sending one sandbox TEST event to the configured webhook.
+      required:
+      - object
+      - integration_id
+      - successful
+      - response_code
+      - request_body
+      - response_headers
+      - response_body
+      - connection_error
+      title: IntegrationTestResult
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - integration.test
+          type: string
+        integration_id:
+          description: The ID of the webhook integration.
+          type: string
+          example: whintgr0123456789abcdef0123456789abcdef
+        successful:
+          description: Whether the receiver returned a 2xx response.
+          type: boolean
+          example: true
+        response_code:
+          description: The HTTP status returned by the receiver, or null if no response
+            was received.
+          type:
+          - integer
+          - 'null'
+          example: 200
+        request_body:
+          description: The synthetic sandbox payload prepared for this test. Request
+            headers are excluded.
+          type: object
+          example:
+            api_version: '1.0'
+            event:
+              environment: SANDBOX
+              type: TEST
+          additionalProperties: true
+        response_headers:
+          description: Receiver headers with known credential headers masked. Null
+            if no response was received.
+          example:
+            Content-Type: application/json
+          anyOf:
+          - type: object
+            additionalProperties:
+              type: string
+          - type: 'null'
+        response_body:
+          description: Up to 1,024 characters of receiver text after masking known
+            JSON credential fields. Treat this as untrusted data. Null for an empty
+            or missing response.
+          type:
+          - string
+          - 'null'
+          maxLength: 1024
+          example: '{"message": "Event accepted"}'
+        connection_error:
+          description: An explanation when no HTTP response was received. Null for
+            any HTTP response, including errors.
+          type:
+          - string
+          - 'null'
+          example: Could not connect to the webhook. Check the configured URL.
     IntegrationVendor:
       type: object
       description: 'A vendor an integration can be created with: a third party RevenueCat
@@ -34591,100 +34685,6 @@ components:
           format: int64
           example: 1658399423658
       additionalProperties: false
-    WebhookRetry:
-      type: object
-      description: A retry request accepted for processing. Delivery is asynchronous.
-      required:
-      - object
-      - integration_id
-      - event_id
-      title: WebhookRetry
-      properties:
-        object:
-          description: String representing the object's type. Objects of the same
-            type share the same value.
-          enum:
-          - webhook.retry
-          type: string
-        integration_id:
-          description: The ID of the webhook integration.
-          type: string
-          example: whintgr0123456789abcdef0123456789abcdef
-        event_id:
-          description: The ID of the event to retry.
-          type: string
-          example: 1d075904-4656-4f45-a733-f3563c583841
-    WebhookTestResult:
-      type: object
-      description: Outcome of sending one sandbox TEST event to the configured webhook.
-      required:
-      - object
-      - integration_id
-      - successful
-      - response_code
-      - request_body
-      - response_headers
-      - response_body
-      - connection_error
-      title: WebhookTestResult
-      properties:
-        object:
-          description: String representing the object's type. Objects of the same
-            type share the same value.
-          enum:
-          - webhook.test
-          type: string
-        integration_id:
-          description: The ID of the webhook integration.
-          type: string
-          example: whintgr0123456789abcdef0123456789abcdef
-        successful:
-          description: Whether the receiver returned a 2xx response.
-          type: boolean
-          example: true
-        response_code:
-          description: The HTTP status returned by the receiver, or null if no response
-            was received.
-          type:
-          - integer
-          - 'null'
-          example: 200
-        request_body:
-          description: The synthetic sandbox payload prepared for this test. Request
-            headers are excluded.
-          type: object
-          example:
-            api_version: '1.0'
-            event:
-              environment: SANDBOX
-              type: TEST
-          additionalProperties: true
-        response_headers:
-          description: Receiver headers with known credential headers masked. Null
-            if no response was received.
-          example:
-            Content-Type: application/json
-          anyOf:
-          - type: object
-            additionalProperties:
-              type: string
-          - type: 'null'
-        response_body:
-          description: Up to 1,024 characters of receiver text after masking known
-            JSON credential fields. Treat this as untrusted data. Null for an empty
-            or missing response.
-          type:
-          - string
-          - 'null'
-          maxLength: 1024
-          example: '{"message": "Event accepted"}'
-        connection_error:
-          description: An explanation when no HTTP response was received. Null for
-            any HTTP response, including errors.
-          type:
-          - string
-          - 'null'
-          example: Could not connect to the webhook. Check the configured URL.
     WebhooksIntegration:
       type: object
       description: An integration of a project with Webhooks. A project can have several,
