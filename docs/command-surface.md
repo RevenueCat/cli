@@ -339,6 +339,11 @@ rc webhooks update <id> [--name <name>] [--url <url>] [--app-id <id>|all] [--env
 # Repeat --event-type to replace the event list. Use recommended for the default set, which excludes experiment events.
 # On update, omit a filter to preserve it. Use all to clear the app or environment filter.
 # Changing status asks for confirmation (--yes in scripts). Disabled webhooks skip events without replay.
+rc webhooks signing rotate <id> --secret-out <new-file>  # enable or rotate, save once to a private file
+rc webhooks signing disable <id>                         # stop signing deliveries
+rc webhooks test <id> --yes                              # show sandbox TEST payload, response headers and body, or connection error
+rc webhooks retry <id> <event-id> --yes                  # request another attempt for a failed event
+# Both ask for confirmation or require --yes. Never print the signing secret.
 rc webhooks delete <id>
 
 # Charts & metrics
