@@ -34622,6 +34622,10 @@ components:
       - integration_id
       - successful
       - response_code
+      - request_body
+      - response_headers
+      - response_body
+      - connection_error
       title: WebhookTestResult
       properties:
         object:
@@ -34645,6 +34649,42 @@ components:
           - integer
           - 'null'
           example: 200
+        request_body:
+          description: The synthetic sandbox payload prepared for this test. Request
+            headers are excluded.
+          type: object
+          example:
+            api_version: '1.0'
+            event:
+              environment: SANDBOX
+              type: TEST
+          additionalProperties: true
+        response_headers:
+          description: Receiver headers with known credential headers masked. Null
+            if no response was received.
+          example:
+            Content-Type: application/json
+          anyOf:
+          - type: object
+            additionalProperties:
+              type: string
+          - type: 'null'
+        response_body:
+          description: Up to 1,024 characters of receiver text after masking known
+            JSON credential fields. Treat this as untrusted data. Null for an empty
+            or missing response.
+          type:
+          - string
+          - 'null'
+          maxLength: 1024
+          example: '{"message": "Event accepted"}'
+        connection_error:
+          description: An explanation when no HTTP response was received. Null for
+            any HTTP response, including errors.
+          type:
+          - string
+          - 'null'
+          example: Could not connect to the webhook. Check the configured URL.
     WebhooksIntegration:
       type: object
       description: An integration of a project with Webhooks. A project can have several,

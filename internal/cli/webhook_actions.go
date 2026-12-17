@@ -12,6 +12,7 @@ func newWebhookTestCmd() *cobra.Command {
 	annotations[annotationSurface] = surfaceExperimental
 	return &cobra.Command{
 		Use: "test <webhook-id>", Short: "Send a sandbox TEST event to the configured webhook",
+		Long:    "Send a sandbox TEST event and show its payload, HTTP status, response headers and up to 1,024 characters of response text. Receiver output may contain sensitive data. Exits nonzero on failed delivery.",
 		Example: "  rc webhooks test wh_abc --yes",
 		Args:    cobra.ExactArgs(1), Annotations: annotations,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -32,7 +33,7 @@ func newWebhookTestCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if err := rt.Out.Render(result); err != nil {
+			if err := rt.Out.RenderJSON(result); err != nil {
 				return err
 			}
 			if !result.Successful {

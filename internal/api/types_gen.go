@@ -35255,14 +35255,26 @@ type WebhookRetryObject string
 
 // WebhookTestResult Outcome of sending one sandbox TEST event to the configured webhook.
 type WebhookTestResult struct {
+	// ConnectionError An explanation when no HTTP response was received. Null for any HTTP response, including errors.
+	ConnectionError *string `json:"connection_error"`
+
 	// IntegrationID The ID of the webhook integration.
 	IntegrationID string `json:"integration_id"`
 
 	// Object String representing the object's type. Objects of the same type share the same value.
 	Object WebhookTestResultObject `json:"object"`
 
+	// RequestBody The synthetic sandbox payload prepared for this test. Request headers are excluded.
+	RequestBody map[string]interface{} `json:"request_body"`
+
+	// ResponseBody Up to 1,024 characters of receiver text after masking known JSON credential fields. Treat this as untrusted data. Null for an empty or missing response.
+	ResponseBody *string `json:"response_body"`
+
 	// ResponseCode The HTTP status returned by the receiver, or null if no response was received.
 	ResponseCode *int `json:"response_code"`
+
+	// ResponseHeaders Receiver headers with known credential headers masked. Null if no response was received.
+	ResponseHeaders *map[string]string `json:"response_headers"`
 
 	// Successful Whether the receiver returned a 2xx response.
 	Successful bool `json:"successful"`
