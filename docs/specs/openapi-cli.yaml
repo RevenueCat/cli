@@ -5323,7 +5323,10 @@ paths:
       description: 'If you send placements, any two variants must differ in at least
         one fallback or placement offering. Without placements, variants can share
         an offering while the experiment is a draft, but need different offerings
-        to start. This endpoint requires the following permission(s): <code>project_configuration:experiments:read_write</code>.
+        to start. The variants of a started experiment cannot change here. If the
+        experiment has an `iteration`, start a new iteration to change them: `POST
+        /v2/projects/{project_id}/experiments/{experiment_id}/iterations`. This endpoint
+        requires the following permission(s): <code>project_configuration:experiments:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
       operationId: update-experiment
@@ -5663,12 +5666,15 @@ paths:
       - name: exposure_status
         in: query
         description: Filter experiment results by paywall view status. Use "exposed"
-          for customers who viewed a paywall and "not_exposed" for customers who did
-          not view a paywall. Omit this parameter to include all enrolled customers.
+          for customers who viewed a paywall, "not_exposed" for customers who did
+          not view a paywall and "enrolled" for every enrolled customer. Defaults
+          to "exposed" for experiments that enroll existing customers, otherwise to
+          "enrolled".
         required: false
         schema:
           type: string
           enum:
+          - enrolled
           - exposed
           - not_exposed
           example: exposed
@@ -9174,11 +9180,13 @@ paths:
         `common.pricing.territory_prices[<region>].start_date`.\n\nFor RC Billing
         (`rc_billing`) and Test Store (`test_store`), pricing is\ncurrency-keyed under
         `common.pricing.currency_prices` and offers live under\n`store_state.offer`
-        (trial / intro_price). New currencies and offer phases\ncan be added, but
-        updating or removing existing offer phases is rejected.\nTest Store updates
-        the price of an existing currency in place, while RC\nBilling rejects it.
-        Test Store products only support USD prices.\n This endpoint requires the
-        following permission(s): <code>project_configuration:products:read_write</code>.
+        (trial / intro_price). Currency maps\n(`common.pricing.currency_prices` and\n`store_state.offer.intro_price.currency_prices`)
+        only add or update: an\nomitted currency keeps its price, and currencies cannot
+        be removed. New\noffer phases can be added, but removing the offer or an offer
+        phase is\nrejected. Test Store updates an existing currency price, trial duration\nand
+        intro phase in place, while RC Billing rejects these updates. Test\nStore
+        products only support USD prices, and USD is required.\n This endpoint requires
+        the following permission(s): <code>project_configuration:products:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>."
       operationId: set-product-store-state
@@ -11449,6 +11457,7 @@ components:
       - status
       - created_at
       - vendor
+      - connection
       - settings
       properties:
         object:
@@ -11468,7 +11477,7 @@ components:
           type: string
           example: proj1ab2c3d4
         status:
-          $ref: '#/components/schemas/ConnectedIntegrationStatus'
+          $ref: '#/components/schemas/IntegrationStatus'
         created_at:
           description: The date when the integration was created in ms since epoch
           type:
@@ -11482,15 +11491,17 @@ components:
           enum:
           - admob
           example: admob
+        connection:
+          $ref: '#/components/schemas/IntegrationConnection'
         settings:
           $ref: '#/components/schemas/AdmobIntegrationSettings'
       additionalProperties: false
     AdmobIntegrationSettings:
       description: 'The settings of an integration with Google AdMob. RevenueCat sends
         it no events: it reads the ad units and the ad revenue of the AdMob account.
-        It does nothing until a person connects the account from the dashboard: until
-        then it reads `not_connected`. Deleting it also deletes the ad units read
-        from the account. Its status cannot be set to `disabled`. It has no settings.'
+        It does nothing until a person connects the account from the dashboard: `connection`
+        says whether that was done. Deleting it also deletes the ad units read from
+        the account. Its status cannot be set to `disabled`. It has no settings.'
       type: object
       additionalProperties: true
       required: []
@@ -11499,7 +11510,7 @@ components:
       description: 'The settings of an integration with Google AdMob that can be written.
         RevenueCat sends it no events: it reads the ad units and the ad revenue of
         the AdMob account. It does nothing until a person connects the account from
-        the dashboard: until then it reads `not_connected`. Deleting it also deletes
+        the dashboard: `connection` says whether that was done. Deleting it also deletes
         the ad units read from the account. Its status cannot be set to `disabled`.
         It has no settings.'
       type: object
@@ -12364,6 +12375,7 @@ components:
       - status
       - created_at
       - vendor
+      - connection
       - settings
       properties:
         object:
@@ -12383,7 +12395,7 @@ components:
           type: string
           example: proj1ab2c3d4
         status:
-          $ref: '#/components/schemas/ConnectedIntegrationStatus'
+          $ref: '#/components/schemas/IntegrationStatus'
         created_at:
           description: The date when the integration was created in ms since epoch
           type:
@@ -12397,6 +12409,8 @@ components:
           enum:
           - apple_search_ads
           example: apple_search_ads
+        connection:
+          $ref: '#/components/schemas/IntegrationConnection'
         settings:
           $ref: '#/components/schemas/AppleSearchAdsIntegrationSettings'
       additionalProperties: false
@@ -12405,35 +12419,19 @@ components:
         sends it no events: it reads from Apple which campaign an install came from.
         With no settings and no connection it records the IDs of the campaign, the
         ad group and the keyword. To also record their names, a person connects it
-        from the dashboard, or a person creates an Apple Search Ads API user, uploads
-        `public_key` to Apple for it and the three IDs Apple gives the user are set.
-        A connected integration does not use the three IDs. Its status cannot be set
-        to `disabled`. It has no setting per event.'
+        from the dashboard: `connection` says whether that was done. Some projects
+        set it up with an Apple Search Ads API user instead: a person uploads `public_key`
+        to Apple for the user and the `client_id`, `team_id` and `key_id` Apple gives
+        it are set. A connected integration does not use them. Its status cannot be
+        set to `disabled`. It has no setting per event. A project can have settings
+        that are not listed here. Read the settings of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.'
       type: object
-      additionalProperties: true
+      additionalProperties:
+        description: A setting of the project that is not listed here.
       required:
-      - client_id
-      - key_id
-      - team_id
       - public_key
       properties:
-        client_id:
-          type:
-          - string
-          - 'null'
-          description: The client ID Apple gives the Apple Search Ads API user. The
-            names of campaigns are read with it only when `team_id` and `key_id` are
-            set too.
-        key_id:
-          type:
-          - string
-          - 'null'
-          description: The key ID Apple gives the Apple Search Ads API user.
-        team_id:
-          type:
-          - string
-          - 'null'
-          description: The team ID Apple gives the Apple Search Ads API user.
         public_key:
           type:
           - string
@@ -12449,35 +12447,19 @@ components:
         be written. RevenueCat sends it no events: it reads from Apple which campaign
         an install came from. With no settings and no connection it records the IDs
         of the campaign, the ad group and the keyword. To also record their names,
-        a person connects it from the dashboard, or a person creates an Apple Search
-        Ads API user, uploads `public_key` to Apple for it and the three IDs Apple
-        gives the user are set. A connected integration does not use the three IDs.
-        Its status cannot be set to `disabled`. On update, a setting that is not sent
-        keeps its value, and a secret sent as `null` is cleared. It has no setting
-        per event.'
+        a person connects it from the dashboard: `connection` says whether that was
+        done. Some projects set it up with an Apple Search Ads API user instead: a
+        person uploads `public_key` to Apple for the user and the `client_id`, `team_id`
+        and `key_id` Apple gives it are set. A connected integration does not use
+        them. Its status cannot be set to `disabled`. On update, a setting that is
+        not sent keeps its value, and a secret sent as `null` is cleared. It has no
+        setting per event. A project can have settings that are not listed here. Read
+        the settings of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.'
       type: object
-      additionalProperties: false
-      properties:
-        client_id:
-          type:
-          - string
-          - 'null'
-          pattern: \S
-          description: The client ID Apple gives the Apple Search Ads API user. The
-            names of campaigns are read with it only when `team_id` and `key_id` are
-            set too.
-        key_id:
-          type:
-          - string
-          - 'null'
-          pattern: \S
-          description: The key ID Apple gives the Apple Search Ads API user.
-        team_id:
-          type:
-          - string
-          - 'null'
-          pattern: \S
-          description: The team ID Apple gives the Apple Search Ads API user.
+      additionalProperties:
+        description: A setting of the project that is not listed here.
+      properties: {}
     ApplyProductStoreStatePlanRequest:
       type: object
       additionalProperties: false
@@ -14858,21 +14840,6 @@ components:
           description: The passcode sandbox events are sent with. Without it they
             are not sent.
           format: password
-    ConnectedIntegrationStatus:
-      type: string
-      description: 'The status of an integration that a person connects to the vendor
-        from the RevenueCat dashboard, by authorizing RevenueCat in the account of
-        the vendor. That cannot be done through the API. `active` and `disabled` are
-        as for any integration. The others are only read: an integration that is not
-        disabled reads `not_connected` while nobody has connected it and the vendor
-        needs it, and `connection_revoked` when the authorization was withdrawn or
-        stopped working: a person has to connect it again.'
-      enum:
-      - active
-      - disabled
-      - not_connected
-      - connection_revoked
-      example: active
     Country:
       type:
       - string
@@ -15730,10 +15697,10 @@ components:
           example: entla1b2c3d4
         duration_seconds:
           description: How long the customer has access to the entitlement, in seconds.
-            At least 30 minutes.
+            At least 30 minutes and at most 50 years.
           type: integer
           minimum: 1800
-          maximum: 2147483647
+          maximum: 1576800000
           example: 3600
       additionalProperties: false
     CreateEntitlementRequest:
@@ -19477,7 +19444,24 @@ components:
             selects. The variants, targeting, audience, enrollment percentage and
             placements belong to this iteration. `null` before the experiment starts,
             or when the experiment does not support iterations.'
-          $ref: '#/components/schemas/ExperimentIteration'
+          anyOf:
+          - $ref: '#/components/schemas/ExperimentIteration'
+          - type: 'null'
+        next_variant_keys:
+          description: 'The keys for the variants that a new iteration adds. A new
+            iteration that adds N variants must use the first N keys. The key of a
+            removed variant is not used again. Empty when all the keys are used. `null`
+            when the experiment cannot start a new iteration: before the start, after
+            the stop, or when it does not support iterations.'
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+          example:
+          - c
+          - d
+          - e
         offering_a:
           description: 'Legacy field. Offering of the variant with key `a` (the control).
             Omitted when not set. Use `variants`: it has all the variants, also those
@@ -19721,9 +19705,7 @@ components:
           example: a
       additionalProperties: false
     ExperimentIteration:
-      type:
-      - object
-      - 'null'
+      type: object
       description: An iteration of an experiment. A new iteration starts when the
         variants or the audience of a started experiment change. Results of different
         iterations are not comparable.
@@ -19734,15 +19716,14 @@ components:
       - started_at
       - ended_at
       - is_current
-      additionalProperties: true
+      title: ExperimentIteration
       properties:
         object:
           description: String representing the object's type. Objects of the same
             type share the same value.
-          type: string
           enum:
           - experiment_iteration
-          example: experiment_iteration
+          type: string
         id:
           description: ID of the iteration
           type: string
@@ -19971,6 +19952,7 @@ components:
       - verdict
       - predicted_ltv
       - iteration
+      - filters
       properties:
         object:
           description: String representing the object's type. Objects of the same
@@ -20043,6 +20025,7 @@ components:
             - recommendation
             - recommended_variant
             - conflicting_variant
+            - low_exposure
             - metrics
             properties:
               object:
@@ -20088,6 +20071,16 @@ components:
                 - string
                 - 'null'
                 example: null
+              low_exposure:
+                description: '`true` when fewer than 10% of the enrolled customers
+                  saw a paywall (rounded to the nearest percent), which makes the
+                  results unreliable. Counts every enrolled customer of the experiment,
+                  whatever the platform, country and exposure filters. `null` when
+                  it can''t be told, for example when no customer has enrolled yet.'
+                type:
+                - boolean
+                - 'null'
+                example: false
               metrics:
                 description: One entry per rate metric in `statistics`.
                 type: array
@@ -20150,7 +20143,11 @@ components:
         iteration:
           description: 'The iteration that the results cover: the one that `iteration_id`
             selects, or the current iteration. `null` for an experiment without iterations.'
-          $ref: '#/components/schemas/ExperimentIteration'
+          anyOf:
+          - $ref: '#/components/schemas/ExperimentIteration'
+          - type: 'null'
+        filters:
+          $ref: '#/components/schemas/ExperimentResultsFilters'
       additionalProperties: false
     ExperimentResultsCredibleInterval:
       type:
@@ -21905,6 +21902,21 @@ components:
           telemetrydeck: '#/components/schemas/TelemetrydeckIntegration'
           tenjin: '#/components/schemas/TenjinIntegration'
           webhooks: '#/components/schemas/WebhooksIntegration'
+    IntegrationConnection:
+      type: string
+      description: 'Whether a person has connected the integration to the account
+        of the vendor from the RevenueCat dashboard, by authorizing RevenueCat in
+        that account. That cannot be done through the API, and this is only read.
+        `connected`: it was connected and the authorization works. `not_connected`:
+        nobody has connected it. `revoked`: the authorization was withdrawn or stopped
+        working, and a person has to connect it again. It does not depend on the `status`:
+        an `active` integration that is not connected does only what its vendor can
+        do with no connection.'
+      enum:
+      - connected
+      - not_connected
+      - revoked
+      example: connected
     IntegrationEventDelivery:
       type: object
       description: 'One event sent to one integration through one of its templates.
@@ -22204,6 +22216,7 @@ components:
       - status
       - created_at
       - vendor
+      - connection
       - settings
       properties:
         object:
@@ -22223,7 +22236,7 @@ components:
           type: string
           example: proj1ab2c3d4
         status:
-          $ref: '#/components/schemas/ConnectedIntegrationStatus'
+          $ref: '#/components/schemas/IntegrationStatus'
         created_at:
           description: The date when the integration was created in ms since epoch
           type:
@@ -22237,15 +22250,17 @@ components:
           enum:
           - intercom
           example: intercom
+        connection:
+          $ref: '#/components/schemas/IntegrationConnection'
         settings:
           $ref: '#/components/schemas/IntercomIntegrationSettings'
       additionalProperties: false
     IntercomIntegrationSettings:
       description: 'The settings of an integration with Intercom. Only events that
         have a price are sent, and only once a person has connected the integration
-        from the dashboard: until then nothing is sent, and an integration that is
-        not disabled reads `not_connected`. A sandbox event is sent only with `sandbox_enabled`.
-        Every event the vendor can send is under `events`, whether it is on or off.'
+        from the dashboard: until then nothing is sent, and `connection` says whether
+        that was done. A sandbox event is sent only with `sandbox_enabled`. Every
+        event the vendor can send is under `events`, whether it is on or off.'
       type: object
       additionalProperties: true
       required:
@@ -22260,13 +22275,13 @@ components:
     IntercomIntegrationSettingsInput:
       description: 'The settings of an integration with Intercom that can be written.
         Only events that have a price are sent, and only once a person has connected
-        the integration from the dashboard: until then nothing is sent, and an integration
-        that is not disabled reads `not_connected`. A sandbox event is sent only with
-        `sandbox_enabled`. On update, a setting that is not sent keeps its value,
-        and a secret sent as `null` is cleared. Under `events`, an enabled event needs
-        a name. On create an event that is not sent is off, and one that is sent is
-        enabled unless it says otherwise. On update an event that is not sent keeps
-        its value, and so does each attribute that is not sent.'
+        the integration from the dashboard: until then nothing is sent, and `connection`
+        says whether that was done. A sandbox event is sent only with `sandbox_enabled`.
+        On update, a setting that is not sent keeps its value, and a secret sent as
+        `null` is cleared. Under `events`, an enabled event needs a name. On create
+        an event that is not sent is off, and one that is sent is enabled unless it
+        says otherwise. On update an event that is not sent keeps its value, and so
+        does each attribute that is not sent.'
       type: object
       additionalProperties: false
       properties:
@@ -32953,10 +32968,10 @@ components:
           example: entla1b2c3d4
         duration_seconds:
           description: How long the customer has access to the entitlement, in seconds.
-            At least 30 minutes.
+            At least 30 minutes and at most 50 years.
           type: integer
           minimum: 1800
-          maximum: 2147483647
+          maximum: 1576800000
           example: 3600
       additionalProperties: false
     UpdateEntitlementRequest:
@@ -33052,9 +33067,10 @@ components:
           - 'null'
           example: audcf1a2b3c4d5
         placements:
-          description: 'Placement configuration for the experiment. Only for draft
-            experiments: the placements of a started experiment cannot change, so
-            leave this field out when you update one.'
+          description: Placement configuration for the experiment. The placements
+            you send replace all the placements of the draft. Leave this field out,
+            or send null, to keep them. The placements of a started experiment cannot
+            change.
           $ref: '#/components/schemas/ExperimentPlacementInput'
         notes:
           description: Notes about the experiment
@@ -36221,8 +36237,13 @@ components:
           description: Whether the event is sent.
     SolarengineIntegrationSettingsInputEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: false
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       properties:
         initial_purchase_event:
           $ref: '#/components/schemas/SolarengineIntegrationSettingsInputEventsInitialPurchaseEvent'
@@ -36418,8 +36439,13 @@ components:
           description: Whether the event is sent.
     SolarengineIntegrationSettingsEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: true
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       required:
       - initial_purchase_event
       - trial_started_event
@@ -37181,7 +37207,8 @@ components:
           description: Price amount per ISO currency code. Used by currency-priced
             stores (`rc_billing`, `test_store`) instead of territory-keyed `territory_prices`.
             Test Store updates an existing currency's price in place; RC Billing rejects
-            updating an existing currency.
+            updating an existing currency. An omitted currency keeps its current price;
+            currencies cannot be removed.
           type: object
           additionalProperties:
             $ref: '#/components/schemas/SetProductStoreStateRequestCommonPricingCurrencyPricesValue'
@@ -38382,9 +38409,11 @@ components:
           example: 4990000
       additionalProperties: false
     ProductStoreStateTestStoreStateOffer:
-      description: 'New-customer offer for the subscription (one per product). Includes
+      description: New-customer offer for the subscription (one per product). Includes
         optional free trial and paid intro-price phases. Omitted or null when no offer
-        phases exist. Create-only: updating or removing an existing offer is rejected.'
+        phases exist. An existing trial's duration and an existing intro phase are
+        updated in place. Removing the offer or a phase, changing eligibility, and
+        adding a trial to an existing offer are rejected.
       type:
       - object
       - 'null'
@@ -38488,7 +38517,8 @@ components:
           example: P1W
         currency_prices:
           description: Intro amounts keyed by ISO 4217 currency code. Each currency
-            must also have a base price.
+            must also have a base price. When updating an existing intro, currencies
+            left out keep their current amount.
           type: object
           additionalProperties:
             $ref: '#/components/schemas/ProductStoreStateTestStoreStateOfferIntroPriceCurrencyPricesValue'
@@ -42002,8 +42032,13 @@ components:
       additionalProperties: false
     KochavaIntegrationSettingsInputEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: false
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       properties:
         initial_purchase_event:
           $ref: '#/components/schemas/KochavaIntegrationSettingsInputEventsInitialPurchaseEvent'
@@ -42167,8 +42202,13 @@ components:
           description: Whether the event is sent.
     KochavaIntegrationSettingsEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: true
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       required:
       - initial_purchase_event
       - trial_started_event
@@ -43355,6 +43395,37 @@ components:
           type:
           - string
           - 'null'
+      additionalProperties: false
+    ExperimentResultsFilters:
+      description: The filters the results were computed with, including the defaults
+        the API applied when the request did not set them. A filter that doesn't apply
+        is left out.
+      type: object
+      properties:
+        platform:
+          type: string
+          example: ios
+        country:
+          type: string
+          example: US
+        exposure_status:
+          description: Which enrolled customers the results count. Defaults to `exposed`
+            for experiments that enroll existing customers, otherwise to `enrolled`
+            (every enrolled customer).
+          type: string
+          enum:
+          - enrolled
+          - exposed
+          - not_exposed
+          example: exposed
+        product_filter:
+          description: Which products the results count. Defaults to `all`.
+          type: string
+          enum:
+          - all
+          - in_experiment
+          - not_in_experiment
+          example: all
       additionalProperties: false
     ExperimentPlacementInputPlacementOfferingsItem:
       type: object
@@ -45411,8 +45482,13 @@ components:
             $ref: '#/components/schemas/AudienceRuleCondition'
     AsaptyIntegrationSettingsInputEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: false
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       properties:
         initial_purchase_event:
           $ref: '#/components/schemas/AsaptyIntegrationSettingsInputEventsInitialPurchaseEvent'
@@ -45608,8 +45684,13 @@ components:
           description: Whether the event is sent.
     AsaptyIntegrationSettingsEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: true
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       required:
       - initial_purchase_event
       - trial_started_event
@@ -47682,8 +47763,13 @@ components:
           description: Whether the event is sent.
     AdjustIntegrationSettingsInputEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: false
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       properties:
         ios_initial_purchase_event_token:
           $ref: '#/components/schemas/AdjustIntegrationSettingsInputEventsIosInitialPurchaseEventToken'
@@ -48183,8 +48269,13 @@ components:
           description: Whether the event is sent.
     AdjustIntegrationSettingsEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: true
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       required:
       - ios_initial_purchase_event_token
       - ios_trial_started_event_token

@@ -2215,30 +2215,6 @@ func (e ClevertapIntegrationSettingsInputRevenueReportingMode) Valid() bool {
 	}
 }
 
-// Defines values for ConnectedIntegrationStatus.
-const (
-	ConnectedIntegrationStatusActive            ConnectedIntegrationStatus = "active"
-	ConnectedIntegrationStatusConnectionRevoked ConnectedIntegrationStatus = "connection_revoked"
-	ConnectedIntegrationStatusDisabled          ConnectedIntegrationStatus = "disabled"
-	ConnectedIntegrationStatusNotConnected      ConnectedIntegrationStatus = "not_connected"
-)
-
-// Valid indicates whether the value is a known member of the ConnectedIntegrationStatus enum.
-func (e ConnectedIntegrationStatus) Valid() bool {
-	switch e {
-	case ConnectedIntegrationStatusActive:
-		return true
-	case ConnectedIntegrationStatusConnectionRevoked:
-		return true
-	case ConnectedIntegrationStatusDisabled:
-		return true
-	case ConnectedIntegrationStatusNotConnected:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for Country.
 const (
 	CountryAD          Country = "AD"
@@ -6028,6 +6004,48 @@ func (e ExperimentResultsCredibleIntervalObject) Valid() bool {
 	}
 }
 
+// Defines values for ExperimentResultsFiltersExposureStatus.
+const (
+	ExperimentResultsFiltersExposureStatusEnrolled   ExperimentResultsFiltersExposureStatus = "enrolled"
+	ExperimentResultsFiltersExposureStatusExposed    ExperimentResultsFiltersExposureStatus = "exposed"
+	ExperimentResultsFiltersExposureStatusNotExposed ExperimentResultsFiltersExposureStatus = "not_exposed"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentResultsFiltersExposureStatus enum.
+func (e ExperimentResultsFiltersExposureStatus) Valid() bool {
+	switch e {
+	case ExperimentResultsFiltersExposureStatusEnrolled:
+		return true
+	case ExperimentResultsFiltersExposureStatusExposed:
+		return true
+	case ExperimentResultsFiltersExposureStatusNotExposed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExperimentResultsFiltersProductFilter.
+const (
+	ExperimentResultsFiltersProductFilterAll             ExperimentResultsFiltersProductFilter = "all"
+	ExperimentResultsFiltersProductFilterInExperiment    ExperimentResultsFiltersProductFilter = "in_experiment"
+	ExperimentResultsFiltersProductFilterNotInExperiment ExperimentResultsFiltersProductFilter = "not_in_experiment"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentResultsFiltersProductFilter enum.
+func (e ExperimentResultsFiltersProductFilter) Valid() bool {
+	switch e {
+	case ExperimentResultsFiltersProductFilterAll:
+		return true
+	case ExperimentResultsFiltersProductFilterInExperiment:
+		return true
+	case ExperimentResultsFiltersProductFilterNotInExperiment:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExperimentResultsSegmentObject.
 const (
 	ExperimentResultsSegmentObjectExperimentResultsSegment ExperimentResultsSegmentObject = "experiment_results_segment"
@@ -6955,6 +6973,27 @@ const (
 func (e IndicativePriceObject) Valid() bool {
 	switch e {
 	case IndicativePriceObjectIndicativePrice:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IntegrationConnection.
+const (
+	IntegrationConnectionConnected    IntegrationConnection = "connected"
+	IntegrationConnectionNotConnected IntegrationConnection = "not_connected"
+	IntegrationConnectionRevoked      IntegrationConnection = "revoked"
+)
+
+// Valid indicates whether the value is a known member of the IntegrationConnection enum.
+func (e IntegrationConnection) Valid() bool {
+	switch e {
+	case IntegrationConnectionConnected:
+		return true
+	case IntegrationConnectionNotConnected:
+		return true
+	case IntegrationConnectionRevoked:
 		return true
 	default:
 		return false
@@ -15828,6 +15867,7 @@ func (e GetExperimentParamsExpand) Valid() bool {
 
 // Defines values for GetExperimentResultsParamsExposureStatus.
 const (
+	GetExperimentResultsParamsExposureStatusEnrolled   GetExperimentResultsParamsExposureStatus = "enrolled"
 	GetExperimentResultsParamsExposureStatusExposed    GetExperimentResultsParamsExposureStatus = "exposed"
 	GetExperimentResultsParamsExposureStatusNotExposed GetExperimentResultsParamsExposureStatus = "not_exposed"
 )
@@ -15835,6 +15875,8 @@ const (
 // Valid indicates whether the value is a known member of the GetExperimentResultsParamsExposureStatus enum.
 func (e GetExperimentResultsParamsExposureStatus) Valid() bool {
 	switch e {
+	case GetExperimentResultsParamsExposureStatusEnrolled:
+		return true
 	case GetExperimentResultsParamsExposureStatusExposed:
 		return true
 	case GetExperimentResultsParamsExposureStatusNotExposed:
@@ -16631,7 +16673,7 @@ type AdjustIntegrationVendor string
 
 // AdjustIntegrationSettings The settings of an integration with Adjust. Only events that have a price are sent, for a customer that has an Adjust ID. An App Store event is sent to the iOS app and a Play Store event to the Android app, each with the app token and the event tokens of its platform. A purchase from one of `web_store_types` is sent to the web app when `web_app_token` is set, for the projects RevenueCat has turned web purchases on for. Each event is under `events` once per platform, with the token Adjust gives it as its `name`. An integration limited to some apps is sent events only for the projects RevenueCat has turned that on for. A secret is never returned: `has_<secret>` says whether it is set. Every event the vendor can send is under `events`, whether it is on or off.
 type AdjustIntegrationSettings struct {
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events AdjustIntegrationSettingsEvents `json:"events"`
 
 	// HasAndroidAppToken Whether `android_app_token` is set.
@@ -16678,7 +16720,7 @@ type AdjustIntegrationSettingsRevenueReportingMode string
 // AdjustIntegrationSettingsWebStoreTypes defines model for AdjustIntegrationSettings.WebStoreTypes.
 type AdjustIntegrationSettingsWebStoreTypes string
 
-// AdjustIntegrationSettingsEvents The events this integration can send, each with its own settings.
+// AdjustIntegrationSettingsEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type AdjustIntegrationSettingsEvents struct {
 	// AndroidCancellationEventToken A cancellation of a paid subscription. Sent to the Android app.
 	AndroidCancellationEventToken AdjustIntegrationSettingsEventsAndroidCancellationEventToken `json:"android_cancellation_event_token"`
@@ -16760,7 +16802,7 @@ type AdjustIntegrationSettingsEvents struct {
 
 	// WebTrialStartedEventToken A first purchase of a subscription that starts a free trial. Sent to the web app.
 	WebTrialStartedEventToken AdjustIntegrationSettingsEventsWebTrialStartedEventToken `json:"web_trial_started_event_token"`
-	AdditionalProperties      map[string]interface{}                                   `json:"-"`
+	AdditionalProperties      map[string]map[string]interface{}                        `json:"-"`
 }
 
 // AdjustIntegrationSettingsEventsAndroidCancellationEventToken A cancellation of a paid subscription. Sent to the Android app.
@@ -17041,7 +17083,7 @@ type AdjustIntegrationSettingsInput struct {
 	// AndroidOauthToken The OAuth token Android events authenticate with, for an app with its own. When not set, they use `oauth_token`.
 	AndroidOauthToken *string `json:"android_oauth_token,omitempty"`
 
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events *AdjustIntegrationSettingsInputEvents `json:"events,omitempty"`
 
 	// IosAppToken The token of the iOS app in Adjust. Events of that platform are sent with it, and without it they are not sent. An active integration needs the app token of at least one platform.
@@ -17081,7 +17123,7 @@ type AdjustIntegrationSettingsInputRevenueReportingMode string
 // AdjustIntegrationSettingsInputWebStoreTypes defines model for AdjustIntegrationSettingsInput.WebStoreTypes.
 type AdjustIntegrationSettingsInputWebStoreTypes string
 
-// AdjustIntegrationSettingsInputEvents The events this integration can send, each with its own settings.
+// AdjustIntegrationSettingsInputEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type AdjustIntegrationSettingsInputEvents struct {
 	// AndroidCancellationEventToken A cancellation of a paid subscription. Sent to the Android app.
 	AndroidCancellationEventToken *AdjustIntegrationSettingsInputEventsAndroidCancellationEventToken `json:"android_cancellation_event_token,omitempty"`
@@ -17163,6 +17205,7 @@ type AdjustIntegrationSettingsInputEvents struct {
 
 	// WebTrialStartedEventToken A first purchase of a subscription that starts a free trial. Sent to the web app.
 	WebTrialStartedEventToken *AdjustIntegrationSettingsInputEventsWebTrialStartedEventToken `json:"web_trial_started_event_token,omitempty"`
+	AdditionalProperties      map[string]map[string]interface{}                              `json:"-"`
 }
 
 // AdjustIntegrationSettingsInputEventsAndroidCancellationEventToken A cancellation of a paid subscription. Sent to the Android app.
@@ -17410,6 +17453,9 @@ type AdjustIntegrationSettingsInputEventsWebTrialStartedEventToken struct {
 
 // AdmobIntegration An integration of a project with Google AdMob.
 type AdmobIntegration struct {
+	// Connection Whether a person has connected the integration to the account of the vendor from the RevenueCat dashboard, by authorizing RevenueCat in that account. That cannot be done through the API, and this is only read. `connected`: it was connected and the authorization works. `not_connected`: nobody has connected it. `revoked`: the authorization was withdrawn or stopped working, and a person has to connect it again. It does not depend on the `status`: an `active` integration that is not connected does only what its vendor can do with no connection.
+	Connection IntegrationConnection `json:"connection"`
+
 	// CreatedAt The date when the integration was created in ms since epoch
 	CreatedAt *int64 `json:"created_at"`
 
@@ -17422,11 +17468,11 @@ type AdmobIntegration struct {
 	// ProjectID ID of the project to which the integration belongs
 	ProjectID string `json:"project_id"`
 
-	// Settings The settings of an integration with Google AdMob. RevenueCat sends it no events: it reads the ad units and the ad revenue of the AdMob account. It does nothing until a person connects the account from the dashboard: until then it reads `not_connected`. Deleting it also deletes the ad units read from the account. Its status cannot be set to `disabled`. It has no settings.
+	// Settings The settings of an integration with Google AdMob. RevenueCat sends it no events: it reads the ad units and the ad revenue of the AdMob account. It does nothing until a person connects the account from the dashboard: `connection` says whether that was done. Deleting it also deletes the ad units read from the account. Its status cannot be set to `disabled`. It has no settings.
 	Settings AdmobIntegrationSettings `json:"settings"`
 
-	// Status The status of an integration that a person connects to the vendor from the RevenueCat dashboard, by authorizing RevenueCat in the account of the vendor. That cannot be done through the API. `active` and `disabled` are as for any integration. The others are only read: an integration that is not disabled reads `not_connected` while nobody has connected it and the vendor needs it, and `connection_revoked` when the authorization was withdrawn or stopped working: a person has to connect it again.
-	Status ConnectedIntegrationStatus `json:"status"`
+	// Status Whether the integration sends events. A disabled integration keeps its settings but nothing is sent to it until it is set back to active. An integration needs its credentials to be active, so one that is still waiting for them is disabled.
+	Status IntegrationStatus `json:"status"`
 
 	// Vendor The vendor the integration sends events to.
 	Vendor AdmobIntegrationVendor `json:"vendor"`
@@ -17438,10 +17484,10 @@ type AdmobIntegrationObject string
 // AdmobIntegrationVendor The vendor the integration sends events to.
 type AdmobIntegrationVendor string
 
-// AdmobIntegrationSettings The settings of an integration with Google AdMob. RevenueCat sends it no events: it reads the ad units and the ad revenue of the AdMob account. It does nothing until a person connects the account from the dashboard: until then it reads `not_connected`. Deleting it also deletes the ad units read from the account. Its status cannot be set to `disabled`. It has no settings.
+// AdmobIntegrationSettings The settings of an integration with Google AdMob. RevenueCat sends it no events: it reads the ad units and the ad revenue of the AdMob account. It does nothing until a person connects the account from the dashboard: `connection` says whether that was done. Deleting it also deletes the ad units read from the account. Its status cannot be set to `disabled`. It has no settings.
 type AdmobIntegrationSettings map[string]interface{}
 
-// AdmobIntegrationSettingsInput The settings of an integration with Google AdMob that can be written. RevenueCat sends it no events: it reads the ad units and the ad revenue of the AdMob account. It does nothing until a person connects the account from the dashboard: until then it reads `not_connected`. Deleting it also deletes the ad units read from the account. Its status cannot be set to `disabled`. It has no settings.
+// AdmobIntegrationSettingsInput The settings of an integration with Google AdMob that can be written. RevenueCat sends it no events: it reads the ad units and the ad revenue of the AdMob account. It does nothing until a person connects the account from the dashboard: `connection` says whether that was done. Deleting it also deletes the ad units read from the account. Its status cannot be set to `disabled`. It has no settings.
 type AdmobIntegrationSettingsInput = map[string]interface{}
 
 // AdsOnboardingApp Where a mobile app is in the RevenueCat dashboard's Ads setup flow.
@@ -18893,6 +18939,9 @@ type AppStoreAppCreateAppStore struct {
 
 // AppleSearchAdsIntegration An integration of a project with Apple Search Ads.
 type AppleSearchAdsIntegration struct {
+	// Connection Whether a person has connected the integration to the account of the vendor from the RevenueCat dashboard, by authorizing RevenueCat in that account. That cannot be done through the API, and this is only read. `connected`: it was connected and the authorization works. `not_connected`: nobody has connected it. `revoked`: the authorization was withdrawn or stopped working, and a person has to connect it again. It does not depend on the `status`: an `active` integration that is not connected does only what its vendor can do with no connection.
+	Connection IntegrationConnection `json:"connection"`
+
 	// CreatedAt The date when the integration was created in ms since epoch
 	CreatedAt *int64 `json:"created_at"`
 
@@ -18905,11 +18954,11 @@ type AppleSearchAdsIntegration struct {
 	// ProjectID ID of the project to which the integration belongs
 	ProjectID string `json:"project_id"`
 
-	// Settings The settings of an integration with Apple Search Ads. RevenueCat sends it no events: it reads from Apple which campaign an install came from. With no settings and no connection it records the IDs of the campaign, the ad group and the keyword. To also record their names, a person connects it from the dashboard, or a person creates an Apple Search Ads API user, uploads `public_key` to Apple for it and the three IDs Apple gives the user are set. A connected integration does not use the three IDs. Its status cannot be set to `disabled`. It has no setting per event.
+	// Settings The settings of an integration with Apple Search Ads. RevenueCat sends it no events: it reads from Apple which campaign an install came from. With no settings and no connection it records the IDs of the campaign, the ad group and the keyword. To also record their names, a person connects it from the dashboard: `connection` says whether that was done. Some projects set it up with an Apple Search Ads API user instead: a person uploads `public_key` to Apple for the user and the `client_id`, `team_id` and `key_id` Apple gives it are set. A connected integration does not use them. Its status cannot be set to `disabled`. It has no setting per event. A project can have settings that are not listed here. Read the settings of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Settings AppleSearchAdsIntegrationSettings `json:"settings"`
 
-	// Status The status of an integration that a person connects to the vendor from the RevenueCat dashboard, by authorizing RevenueCat in the account of the vendor. That cannot be done through the API. `active` and `disabled` are as for any integration. The others are only read: an integration that is not disabled reads `not_connected` while nobody has connected it and the vendor needs it, and `connection_revoked` when the authorization was withdrawn or stopped working: a person has to connect it again.
-	Status ConnectedIntegrationStatus `json:"status"`
+	// Status Whether the integration sends events. A disabled integration keeps its settings but nothing is sent to it until it is set back to active. An integration needs its credentials to be active, so one that is still waiting for them is disabled.
+	Status IntegrationStatus `json:"status"`
 
 	// Vendor The vendor the integration sends events to.
 	Vendor AppleSearchAdsIntegrationVendor `json:"vendor"`
@@ -18921,33 +18970,15 @@ type AppleSearchAdsIntegrationObject string
 // AppleSearchAdsIntegrationVendor The vendor the integration sends events to.
 type AppleSearchAdsIntegrationVendor string
 
-// AppleSearchAdsIntegrationSettings The settings of an integration with Apple Search Ads. RevenueCat sends it no events: it reads from Apple which campaign an install came from. With no settings and no connection it records the IDs of the campaign, the ad group and the keyword. To also record their names, a person connects it from the dashboard, or a person creates an Apple Search Ads API user, uploads `public_key` to Apple for it and the three IDs Apple gives the user are set. A connected integration does not use the three IDs. Its status cannot be set to `disabled`. It has no setting per event.
+// AppleSearchAdsIntegrationSettings The settings of an integration with Apple Search Ads. RevenueCat sends it no events: it reads from Apple which campaign an install came from. With no settings and no connection it records the IDs of the campaign, the ad group and the keyword. To also record their names, a person connects it from the dashboard: `connection` says whether that was done. Some projects set it up with an Apple Search Ads API user instead: a person uploads `public_key` to Apple for the user and the `client_id`, `team_id` and `key_id` Apple gives it are set. A connected integration does not use them. Its status cannot be set to `disabled`. It has no setting per event. A project can have settings that are not listed here. Read the settings of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type AppleSearchAdsIntegrationSettings struct {
-	// ClientID The client ID Apple gives the Apple Search Ads API user. The names of campaigns are read with it only when `team_id` and `key_id` are set too.
-	ClientID *string `json:"client_id"`
-
-	// KeyID The key ID Apple gives the Apple Search Ads API user.
-	KeyID *string `json:"key_id"`
-
 	// PublicKey The public key to upload to Apple for the Apple Search Ads API user, in PEM format. Apple then gives the user the client ID, the team ID and the key ID to set here. RevenueCat keeps the private key and signs its requests to Apple with it. It is the same for every project of the owner of this one.
-	PublicKey *string `json:"public_key"`
-
-	// TeamID The team ID Apple gives the Apple Search Ads API user.
-	TeamID               *string                `json:"team_id"`
+	PublicKey            *string                `json:"public_key"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
-// AppleSearchAdsIntegrationSettingsInput The settings of an integration with Apple Search Ads that can be written. RevenueCat sends it no events: it reads from Apple which campaign an install came from. With no settings and no connection it records the IDs of the campaign, the ad group and the keyword. To also record their names, a person connects it from the dashboard, or a person creates an Apple Search Ads API user, uploads `public_key` to Apple for it and the three IDs Apple gives the user are set. A connected integration does not use the three IDs. Its status cannot be set to `disabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. It has no setting per event.
-type AppleSearchAdsIntegrationSettingsInput struct {
-	// ClientID The client ID Apple gives the Apple Search Ads API user. The names of campaigns are read with it only when `team_id` and `key_id` are set too.
-	ClientID *string `json:"client_id,omitempty"`
-
-	// KeyID The key ID Apple gives the Apple Search Ads API user.
-	KeyID *string `json:"key_id,omitempty"`
-
-	// TeamID The team ID Apple gives the Apple Search Ads API user.
-	TeamID *string `json:"team_id,omitempty"`
-}
+// AppleSearchAdsIntegrationSettingsInput The settings of an integration with Apple Search Ads that can be written. RevenueCat sends it no events: it reads from Apple which campaign an install came from. With no settings and no connection it records the IDs of the campaign, the ad group and the keyword. To also record their names, a person connects it from the dashboard: `connection` says whether that was done. Some projects set it up with an Apple Search Ads API user instead: a person uploads `public_key` to Apple for the user and the `client_id`, `team_id` and `key_id` Apple gives it are set. A connected integration does not use them. Its status cannot be set to `disabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. It has no setting per event. A project can have settings that are not listed here. Read the settings of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
+type AppleSearchAdsIntegrationSettingsInput map[string]interface{}
 
 // ApplyProductStoreStatePlanRequest defines model for ApplyProductStoreStatePlanRequest.
 type ApplyProductStoreStatePlanRequest = map[string]interface{}
@@ -19484,7 +19515,7 @@ type AsaptyIntegrationVendor string
 
 // AsaptyIntegrationSettings The settings of an integration with Asapty. Only production App Store events of customers attributed to Apple Search Ads are sent. A secret is never returned: `has_<secret>` says whether it is set. Every event the vendor can send is under `events`, whether it is on or off.
 type AsaptyIntegrationSettings struct {
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events AsaptyIntegrationSettingsEvents `json:"events"`
 
 	// HasAsaptyID Whether `asapty_id` is set.
@@ -19498,7 +19529,7 @@ type AsaptyIntegrationSettings struct {
 // AsaptyIntegrationSettingsRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type AsaptyIntegrationSettingsRevenueReportingMode string
 
-// AsaptyIntegrationSettingsEvents The events this integration can send, each with its own settings.
+// AsaptyIntegrationSettingsEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type AsaptyIntegrationSettingsEvents struct {
 	// BillingIssueEvent A failed attempt to charge the customer.
 	BillingIssueEvent AsaptyIntegrationSettingsEventsBillingIssueEvent `json:"billing_issue_event"`
@@ -19535,7 +19566,7 @@ type AsaptyIntegrationSettingsEvents struct {
 
 	// UncancellationEvent A cancelled subscription set to renew again.
 	UncancellationEvent  AsaptyIntegrationSettingsEventsUncancellationEvent `json:"uncancellation_event"`
-	AdditionalProperties map[string]interface{}                             `json:"-"`
+	AdditionalProperties map[string]map[string]interface{}                  `json:"-"`
 }
 
 // AsaptyIntegrationSettingsEventsBillingIssueEvent A failed attempt to charge the customer.
@@ -19663,7 +19694,7 @@ type AsaptyIntegrationSettingsInput struct {
 	// AsaptyID The ID of the Asapty account events are sent to. An active integration needs it.
 	AsaptyID *string `json:"asapty_id,omitempty"`
 
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events *AsaptyIntegrationSettingsInputEvents `json:"events,omitempty"`
 
 	// RevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
@@ -19673,7 +19704,7 @@ type AsaptyIntegrationSettingsInput struct {
 // AsaptyIntegrationSettingsInputRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type AsaptyIntegrationSettingsInputRevenueReportingMode string
 
-// AsaptyIntegrationSettingsInputEvents The events this integration can send, each with its own settings.
+// AsaptyIntegrationSettingsInputEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type AsaptyIntegrationSettingsInputEvents struct {
 	// BillingIssueEvent A failed attempt to charge the customer.
 	BillingIssueEvent *AsaptyIntegrationSettingsInputEventsBillingIssueEvent `json:"billing_issue_event,omitempty"`
@@ -19709,7 +19740,8 @@ type AsaptyIntegrationSettingsInputEvents struct {
 	TrialStartedEvent *AsaptyIntegrationSettingsInputEventsTrialStartedEvent `json:"trial_started_event,omitempty"`
 
 	// UncancellationEvent A cancelled subscription set to renew again.
-	UncancellationEvent *AsaptyIntegrationSettingsInputEventsUncancellationEvent `json:"uncancellation_event,omitempty"`
+	UncancellationEvent  *AsaptyIntegrationSettingsInputEventsUncancellationEvent `json:"uncancellation_event,omitempty"`
+	AdditionalProperties map[string]map[string]interface{}                        `json:"-"`
 }
 
 // AsaptyIntegrationSettingsInputEventsBillingIssueEvent A failed attempt to charge the customer.
@@ -21486,9 +21518,6 @@ type ClevertapIntegrationSettingsInputEventsUncancellationEvent struct {
 	Name *string `json:"name,omitempty"`
 }
 
-// ConnectedIntegrationStatus The status of an integration that a person connects to the vendor from the RevenueCat dashboard, by authorizing RevenueCat in the account of the vendor. That cannot be done through the API. `active` and `disabled` are as for any integration. The others are only read: an integration that is not disabled reads `not_connected` while nobody has connected it and the vendor needs it, and `connection_revoked` when the authorization was withdrawn or stopped working: a person has to connect it again.
-type ConnectedIntegrationStatus string
-
 // Country The country that the object is associated with, in ISO alpha 2 code
 type Country string
 
@@ -21515,7 +21544,7 @@ type CreateAdjustIntegrationRequestVendor string
 
 // CreateAdmobIntegrationRequest defines model for CreateAdmobIntegrationRequest.
 type CreateAdmobIntegrationRequest struct {
-	// Settings The settings of an integration with Google AdMob that can be written. RevenueCat sends it no events: it reads the ad units and the ad revenue of the AdMob account. It does nothing until a person connects the account from the dashboard: until then it reads `not_connected`. Deleting it also deletes the ad units read from the account. Its status cannot be set to `disabled`. It has no settings.
+	// Settings The settings of an integration with Google AdMob that can be written. RevenueCat sends it no events: it reads the ad units and the ad revenue of the AdMob account. It does nothing until a person connects the account from the dashboard: `connection` says whether that was done. Deleting it also deletes the ad units read from the account. Its status cannot be set to `disabled`. It has no settings.
 	Settings AdmobIntegrationSettingsInput `json:"settings"`
 
 	// Status The status of an integration that cannot be disabled: `active` is the only one that can be written. Delete the integration to stop it.
@@ -21599,7 +21628,7 @@ type CreateAppStoreConnectSubscriptionInputDuration string
 
 // CreateAppleSearchAdsIntegrationRequest defines model for CreateAppleSearchAdsIntegrationRequest.
 type CreateAppleSearchAdsIntegrationRequest struct {
-	// Settings The settings of an integration with Apple Search Ads that can be written. RevenueCat sends it no events: it reads from Apple which campaign an install came from. With no settings and no connection it records the IDs of the campaign, the ad group and the keyword. To also record their names, a person connects it from the dashboard, or a person creates an Apple Search Ads API user, uploads `public_key` to Apple for it and the three IDs Apple gives the user are set. A connected integration does not use the three IDs. Its status cannot be set to `disabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. It has no setting per event.
+	// Settings The settings of an integration with Apple Search Ads that can be written. RevenueCat sends it no events: it reads from Apple which campaign an install came from. With no settings and no connection it records the IDs of the campaign, the ad group and the keyword. To also record their names, a person connects it from the dashboard: `connection` says whether that was done. Some projects set it up with an Apple Search Ads API user instead: a person uploads `public_key` to Apple for the user and the `client_id`, `team_id` and `key_id` Apple gives it are set. A connected integration does not use them. Its status cannot be set to `disabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. It has no setting per event. A project can have settings that are not listed here. Read the settings of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Settings AppleSearchAdsIntegrationSettingsInput `json:"settings"`
 
 	// Status The status of an integration that cannot be disabled: `active` is the only one that can be written. Delete the integration to stop it.
@@ -21896,7 +21925,7 @@ type CreateEntitlementAdRewardRequest struct {
 	// AdUnitID The ID of a rewarded or rewarded interstitial ad unit synced to the project. Use the `id` of an ad unit from the list ad units endpoint.
 	AdUnitID string `json:"ad_unit_id"`
 
-	// DurationSeconds How long the customer has access to the entitlement, in seconds. At least 30 minutes.
+	// DurationSeconds How long the customer has access to the entitlement, in seconds. At least 30 minutes and at most 50 years.
 	DurationSeconds int `json:"duration_seconds"`
 
 	// EntitlementID The ID or lookup key of an entitlement of the project.
@@ -22052,7 +22081,7 @@ type CreateIntegrationRequest struct {
 
 // CreateIntercomIntegrationRequest defines model for CreateIntercomIntegrationRequest.
 type CreateIntercomIntegrationRequest struct {
-	// Settings The settings of an integration with Intercom that can be written. Only events that have a price are sent, and only once a person has connected the integration from the dashboard: until then nothing is sent, and an integration that is not disabled reads `not_connected`. A sandbox event is sent only with `sandbox_enabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
+	// Settings The settings of an integration with Intercom that can be written. Only events that have a price are sent, and only once a person has connected the integration from the dashboard: until then nothing is sent, and `connection` says whether that was done. A sandbox event is sent only with `sandbox_enabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
 	Settings IntercomIntegrationSettingsInput `json:"settings"`
 
 	// Status Whether the integration sends events. On create it is `active` unless sent. An integration can be created `disabled` without its credentials, to be completed later; setting it to `active` is refused while a credential it needs is missing, or while no event would be sent.
@@ -24175,6 +24204,24 @@ type ExperimentResultsCredibleInterval struct {
 // ExperimentResultsCredibleIntervalObject String representing the object's type. Objects of the same type share the same value.
 type ExperimentResultsCredibleIntervalObject string
 
+// ExperimentResultsFilters The filters the results were computed with, including the defaults the API applied when the request did not set them. A filter that doesn't apply is left out.
+type ExperimentResultsFilters struct {
+	Country *string `json:"country,omitempty"`
+
+	// ExposureStatus Which enrolled customers the results count. Defaults to `exposed` for experiments that enroll existing customers, otherwise to `enrolled` (every enrolled customer).
+	ExposureStatus *ExperimentResultsFiltersExposureStatus `json:"exposure_status,omitempty"`
+	Platform       *string                                 `json:"platform,omitempty"`
+
+	// ProductFilter Which products the results count. Defaults to `all`.
+	ProductFilter *ExperimentResultsFiltersProductFilter `json:"product_filter,omitempty"`
+}
+
+// ExperimentResultsFiltersExposureStatus Which enrolled customers the results count. Defaults to `exposed` for experiments that enroll existing customers, otherwise to `enrolled` (every enrolled customer).
+type ExperimentResultsFiltersExposureStatus string
+
+// ExperimentResultsFiltersProductFilter Which products the results count. Defaults to `all`.
+type ExperimentResultsFiltersProductFilter string
+
 // ExperimentResultsSectionMetricsItem defines model for ExperimentResultsSectionMetricsItem.
 type ExperimentResultsSectionMetricsItem struct {
 	Effect *string `json:"effect,omitempty"`
@@ -24948,6 +24995,9 @@ type Integration struct {
 	union json.RawMessage
 }
 
+// IntegrationConnection Whether a person has connected the integration to the account of the vendor from the RevenueCat dashboard, by authorizing RevenueCat in that account. That cannot be done through the API, and this is only read. `connected`: it was connected and the authorization works. `not_connected`: nobody has connected it. `revoked`: the authorization was withdrawn or stopped working, and a person has to connect it again. It does not depend on the `status`: an `active` integration that is not connected does only what its vendor can do with no connection.
+type IntegrationConnection string
+
 // IntegrationEventDelivery One event sent to one integration through one of its templates. A vendor that
 // is sent an event in more than one way has one delivery of it for each.
 type IntegrationEventDelivery struct {
@@ -25069,6 +25119,9 @@ type IntegrationVendorName string
 
 // IntercomIntegration An integration of a project with Intercom.
 type IntercomIntegration struct {
+	// Connection Whether a person has connected the integration to the account of the vendor from the RevenueCat dashboard, by authorizing RevenueCat in that account. That cannot be done through the API, and this is only read. `connected`: it was connected and the authorization works. `not_connected`: nobody has connected it. `revoked`: the authorization was withdrawn or stopped working, and a person has to connect it again. It does not depend on the `status`: an `active` integration that is not connected does only what its vendor can do with no connection.
+	Connection IntegrationConnection `json:"connection"`
+
 	// CreatedAt The date when the integration was created in ms since epoch
 	CreatedAt *int64 `json:"created_at"`
 
@@ -25081,11 +25134,11 @@ type IntercomIntegration struct {
 	// ProjectID ID of the project to which the integration belongs
 	ProjectID string `json:"project_id"`
 
-	// Settings The settings of an integration with Intercom. Only events that have a price are sent, and only once a person has connected the integration from the dashboard: until then nothing is sent, and an integration that is not disabled reads `not_connected`. A sandbox event is sent only with `sandbox_enabled`. Every event the vendor can send is under `events`, whether it is on or off.
+	// Settings The settings of an integration with Intercom. Only events that have a price are sent, and only once a person has connected the integration from the dashboard: until then nothing is sent, and `connection` says whether that was done. A sandbox event is sent only with `sandbox_enabled`. Every event the vendor can send is under `events`, whether it is on or off.
 	Settings IntercomIntegrationSettings `json:"settings"`
 
-	// Status The status of an integration that a person connects to the vendor from the RevenueCat dashboard, by authorizing RevenueCat in the account of the vendor. That cannot be done through the API. `active` and `disabled` are as for any integration. The others are only read: an integration that is not disabled reads `not_connected` while nobody has connected it and the vendor needs it, and `connection_revoked` when the authorization was withdrawn or stopped working: a person has to connect it again.
-	Status ConnectedIntegrationStatus `json:"status"`
+	// Status Whether the integration sends events. A disabled integration keeps its settings but nothing is sent to it until it is set back to active. An integration needs its credentials to be active, so one that is still waiting for them is disabled.
+	Status IntegrationStatus `json:"status"`
 
 	// Vendor The vendor the integration sends events to.
 	Vendor IntercomIntegrationVendor `json:"vendor"`
@@ -25097,7 +25150,7 @@ type IntercomIntegrationObject string
 // IntercomIntegrationVendor The vendor the integration sends events to.
 type IntercomIntegrationVendor string
 
-// IntercomIntegrationSettings The settings of an integration with Intercom. Only events that have a price are sent, and only once a person has connected the integration from the dashboard: until then nothing is sent, and an integration that is not disabled reads `not_connected`. A sandbox event is sent only with `sandbox_enabled`. Every event the vendor can send is under `events`, whether it is on or off.
+// IntercomIntegrationSettings The settings of an integration with Intercom. Only events that have a price are sent, and only once a person has connected the integration from the dashboard: until then nothing is sent, and `connection` says whether that was done. A sandbox event is sent only with `sandbox_enabled`. Every event the vendor can send is under `events`, whether it is on or off.
 type IntercomIntegrationSettings struct {
 	// Events The events this integration can send, each with its own settings.
 	Events IntercomIntegrationSettingsEvents `json:"events"`
@@ -25267,7 +25320,7 @@ type IntercomIntegrationSettingsEventsUncancellationEvent struct {
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
-// IntercomIntegrationSettingsInput The settings of an integration with Intercom that can be written. Only events that have a price are sent, and only once a person has connected the integration from the dashboard: until then nothing is sent, and an integration that is not disabled reads `not_connected`. A sandbox event is sent only with `sandbox_enabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
+// IntercomIntegrationSettingsInput The settings of an integration with Intercom that can be written. Only events that have a price are sent, and only once a person has connected the integration from the dashboard: until then nothing is sent, and `connection` says whether that was done. A sandbox event is sent only with `sandbox_enabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
 type IntercomIntegrationSettingsInput struct {
 	// Events The events this integration can send, each with its own settings.
 	Events *IntercomIntegrationSettingsInputEvents `json:"events,omitempty"`
@@ -25906,7 +25959,7 @@ type KochavaIntegrationSettings struct {
 	// AndroidTestAppID The Kochava app GUID sandbox Play Store and Amazon Appstore events are sent to. Without it they are not sent.
 	AndroidTestAppID *string `json:"android_test_app_id"`
 
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events KochavaIntegrationSettingsEvents `json:"events"`
 
 	// HasAppKey Whether `app_key` is set.
@@ -25929,7 +25982,7 @@ type KochavaIntegrationSettings struct {
 // KochavaIntegrationSettingsRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type KochavaIntegrationSettingsRevenueReportingMode string
 
-// KochavaIntegrationSettingsEvents The events this integration can send, each with its own settings.
+// KochavaIntegrationSettingsEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type KochavaIntegrationSettingsEvents struct {
 	// BillingIssueEvent A failed attempt to charge the customer.
 	BillingIssueEvent KochavaIntegrationSettingsEventsBillingIssueEvent `json:"billing_issue_event"`
@@ -25960,7 +26013,7 @@ type KochavaIntegrationSettingsEvents struct {
 
 	// TrialStartedEvent A first purchase of a subscription that starts a free trial.
 	TrialStartedEvent    KochavaIntegrationSettingsEventsTrialStartedEvent `json:"trial_started_event"`
-	AdditionalProperties map[string]interface{}                            `json:"-"`
+	AdditionalProperties map[string]map[string]interface{}                 `json:"-"`
 }
 
 // KochavaIntegrationSettingsEventsBillingIssueEvent A failed attempt to charge the customer.
@@ -26077,7 +26130,7 @@ type KochavaIntegrationSettingsInput struct {
 	// AppSecret The Kochava secret key each request is signed with. Only an account with strict authentication turned on in Kochava needs it.
 	AppSecret *string `json:"app_secret,omitempty"`
 
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events *KochavaIntegrationSettingsInputEvents `json:"events,omitempty"`
 
 	// IosAppID The Kochava app GUID of the iOS app. Production App Store events are sent to it; without it they are not sent. An active integration needs at least one of the four app GUIDs.
@@ -26093,7 +26146,7 @@ type KochavaIntegrationSettingsInput struct {
 // KochavaIntegrationSettingsInputRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type KochavaIntegrationSettingsInputRevenueReportingMode string
 
-// KochavaIntegrationSettingsInputEvents The events this integration can send, each with its own settings.
+// KochavaIntegrationSettingsInputEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type KochavaIntegrationSettingsInputEvents struct {
 	// BillingIssueEvent A failed attempt to charge the customer.
 	BillingIssueEvent *KochavaIntegrationSettingsInputEventsBillingIssueEvent `json:"billing_issue_event,omitempty"`
@@ -26123,7 +26176,8 @@ type KochavaIntegrationSettingsInputEvents struct {
 	TrialConvertedEvent *KochavaIntegrationSettingsInputEventsTrialConvertedEvent `json:"trial_converted_event,omitempty"`
 
 	// TrialStartedEvent A first purchase of a subscription that starts a free trial.
-	TrialStartedEvent *KochavaIntegrationSettingsInputEventsTrialStartedEvent `json:"trial_started_event,omitempty"`
+	TrialStartedEvent    *KochavaIntegrationSettingsInputEventsTrialStartedEvent `json:"trial_started_event,omitempty"`
+	AdditionalProperties map[string]map[string]interface{}                       `json:"-"`
 }
 
 // KochavaIntegrationSettingsInputEventsBillingIssueEvent A failed attempt to charge the customer.
@@ -30702,11 +30756,11 @@ type ProductStoreStateScreenshotUploadUploadOperationsItemRequestHeadersItem str
 
 // ProductStoreStateTestStoreState Test Store specific desired state. Currency-keyed pricing lives in `common.pricing.currency_prices` and only supports USD. Free trial / intro structure is product-level via `offer`.
 type ProductStoreStateTestStoreState struct {
-	// Offer New-customer offer for the subscription (one per product). Includes optional free trial and paid intro-price phases. Omitted or null when no offer phases exist. Create-only: updating or removing an existing offer is rejected.
+	// Offer New-customer offer for the subscription (one per product). Includes optional free trial and paid intro-price phases. Omitted or null when no offer phases exist. An existing trial's duration and an existing intro phase are updated in place. Removing the offer or a phase, changing eligibility, and adding a trial to an existing offer are rejected.
 	Offer *ProductStoreStateTestStoreStateOffer `json:"offer,omitempty"`
 }
 
-// ProductStoreStateTestStoreStateOffer New-customer offer for the subscription (one per product). Includes optional free trial and paid intro-price phases. Omitted or null when no offer phases exist. Create-only: updating or removing an existing offer is rejected.
+// ProductStoreStateTestStoreStateOffer New-customer offer for the subscription (one per product). Includes optional free trial and paid intro-price phases. Omitted or null when no offer phases exist. An existing trial's duration and an existing intro phase are updated in place. Removing the offer or a phase, changing eligibility, and adding a trial to an existing offer are rejected.
 type ProductStoreStateTestStoreStateOffer struct {
 	// Eligibility Which customers are eligible for this offer. Set on create with `trial` and/or `intro_price`; defaults to `everyone` when omitted. Updating or removing eligibility on an existing offer is rejected.
 	Eligibility *ProductStoreStateTestStoreStateOfferEligibility `json:"eligibility,omitempty"`
@@ -30726,7 +30780,7 @@ type ProductStoreStateTestStoreStateOfferIntroPrice struct {
 	// BillingInterval How often the intro price is billed during the intro phase.
 	BillingInterval ProductStoreStateTestStoreStateOfferIntroPriceBillingInterval `json:"billing_interval"`
 
-	// CurrencyPrices Intro amounts keyed by ISO 4217 currency code. Each currency must also have a base price.
+	// CurrencyPrices Intro amounts keyed by ISO 4217 currency code. Each currency must also have a base price. When updating an existing intro, currencies left out keep their current amount.
 	CurrencyPrices map[string]ProductStoreStateTestStoreStateOfferIntroPriceCurrencyPricesValue `json:"currency_prices"`
 
 	// Duration Intro-price phase duration as an ISO-8601 period from the supported Test Store / Web Billing set.
@@ -31905,7 +31959,7 @@ type SetProductStoreStateRequestCommonAvailability struct {
 
 // SetProductStoreStateRequestCommonPricing defines model for SetProductStoreStateRequestCommonPricing.
 type SetProductStoreStateRequestCommonPricing struct {
-	// CurrencyPrices Price amount per ISO currency code. Used by currency-priced stores (`rc_billing`, `test_store`) instead of territory-keyed `territory_prices`. Test Store updates an existing currency's price in place; RC Billing rejects updating an existing currency.
+	// CurrencyPrices Price amount per ISO currency code. Used by currency-priced stores (`rc_billing`, `test_store`) instead of territory-keyed `territory_prices`. Test Store updates an existing currency's price in place; RC Billing rejects updating an existing currency. An omitted currency keeps its current price; currencies cannot be removed.
 	CurrencyPrices  *map[string]SetProductStoreStateRequestCommonPricingCurrencyPricesValue  `json:"currency_prices,omitempty"`
 	TerritoryPrices *map[string]SetProductStoreStateRequestCommonPricingTerritoryPricesValue `json:"territory_prices,omitempty"`
 }
@@ -32408,7 +32462,7 @@ type SolarengineIntegrationVendor string
 
 // SolarengineIntegrationSettings The settings of an integration with SolarEngine. Only App Store, Play Store and Galaxy Store events are sent, each with the app key of its platform. An initial purchase that starts no trial, a renewal, a trial conversion and a non-subscription purchase are sent as the `_appPur` event of SolarEngine, with their name in its `rc_event_name` property. A secret is never returned: `has_<secret>` says whether it is set. Every event the vendor can send is under `events`, whether it is on or off.
 type SolarengineIntegrationSettings struct {
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events SolarengineIntegrationSettingsEvents `json:"events"`
 
 	// HasAndroidAppKey Whether `android_app_key` is set.
@@ -32428,7 +32482,7 @@ type SolarengineIntegrationSettings struct {
 // SolarengineIntegrationSettingsRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type SolarengineIntegrationSettingsRevenueReportingMode string
 
-// SolarengineIntegrationSettingsEvents The events this integration can send, each with its own settings.
+// SolarengineIntegrationSettingsEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type SolarengineIntegrationSettingsEvents struct {
 	// BillingIssueEvent A failed attempt to charge the customer.
 	BillingIssueEvent SolarengineIntegrationSettingsEventsBillingIssueEvent `json:"billing_issue_event"`
@@ -32465,7 +32519,7 @@ type SolarengineIntegrationSettingsEvents struct {
 
 	// UncancellationEvent A cancelled subscription set to renew again.
 	UncancellationEvent  SolarengineIntegrationSettingsEventsUncancellationEvent `json:"uncancellation_event"`
-	AdditionalProperties map[string]interface{}                                  `json:"-"`
+	AdditionalProperties map[string]map[string]interface{}                       `json:"-"`
 }
 
 // SolarengineIntegrationSettingsEventsBillingIssueEvent A failed attempt to charge the customer.
@@ -32593,7 +32647,7 @@ type SolarengineIntegrationSettingsInput struct {
 	// AndroidAppKey The app key of the Android app in SolarEngine. Play Store and Galaxy Store events are sent with it; without it they are not sent. An active integration needs the app key of at least one platform.
 	AndroidAppKey *string `json:"android_app_key,omitempty"`
 
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events *SolarengineIntegrationSettingsInputEvents `json:"events,omitempty"`
 
 	// IosAppKey The app key of the iOS app in SolarEngine. App Store events are sent with it; without it they are not sent.
@@ -32609,7 +32663,7 @@ type SolarengineIntegrationSettingsInput struct {
 // SolarengineIntegrationSettingsInputRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type SolarengineIntegrationSettingsInputRevenueReportingMode string
 
-// SolarengineIntegrationSettingsInputEvents The events this integration can send, each with its own settings.
+// SolarengineIntegrationSettingsInputEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type SolarengineIntegrationSettingsInputEvents struct {
 	// BillingIssueEvent A failed attempt to charge the customer.
 	BillingIssueEvent *SolarengineIntegrationSettingsInputEventsBillingIssueEvent `json:"billing_issue_event,omitempty"`
@@ -32645,7 +32699,8 @@ type SolarengineIntegrationSettingsInputEvents struct {
 	TrialStartedEvent *SolarengineIntegrationSettingsInputEventsTrialStartedEvent `json:"trial_started_event,omitempty"`
 
 	// UncancellationEvent A cancelled subscription set to renew again.
-	UncancellationEvent *SolarengineIntegrationSettingsInputEventsUncancellationEvent `json:"uncancellation_event,omitempty"`
+	UncancellationEvent  *SolarengineIntegrationSettingsInputEventsUncancellationEvent `json:"uncancellation_event,omitempty"`
+	AdditionalProperties map[string]map[string]interface{}                             `json:"-"`
 }
 
 // SolarengineIntegrationSettingsInputEventsBillingIssueEvent A failed attempt to charge the customer.
@@ -34002,7 +34057,7 @@ type UpdateAdjustIntegrationRequestVendor string
 
 // UpdateAdmobIntegrationRequest defines model for UpdateAdmobIntegrationRequest.
 type UpdateAdmobIntegrationRequest struct {
-	// Settings The settings of an integration with Google AdMob that can be written. RevenueCat sends it no events: it reads the ad units and the ad revenue of the AdMob account. It does nothing until a person connects the account from the dashboard: until then it reads `not_connected`. Deleting it also deletes the ad units read from the account. Its status cannot be set to `disabled`. It has no settings.
+	// Settings The settings of an integration with Google AdMob that can be written. RevenueCat sends it no events: it reads the ad units and the ad revenue of the AdMob account. It does nothing until a person connects the account from the dashboard: `connection` says whether that was done. Deleting it also deletes the ad units read from the account. Its status cannot be set to `disabled`. It has no settings.
 	Settings *AdmobIntegrationSettingsInput `json:"settings,omitempty"`
 
 	// Status The status of an integration that cannot be disabled: `active` is the only one that can be written. Delete the integration to stop it.
@@ -34203,7 +34258,7 @@ type UpdateAppRequestStripe struct {
 
 // UpdateAppleSearchAdsIntegrationRequest defines model for UpdateAppleSearchAdsIntegrationRequest.
 type UpdateAppleSearchAdsIntegrationRequest struct {
-	// Settings The settings of an integration with Apple Search Ads that can be written. RevenueCat sends it no events: it reads from Apple which campaign an install came from. With no settings and no connection it records the IDs of the campaign, the ad group and the keyword. To also record their names, a person connects it from the dashboard, or a person creates an Apple Search Ads API user, uploads `public_key` to Apple for it and the three IDs Apple gives the user are set. A connected integration does not use the three IDs. Its status cannot be set to `disabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. It has no setting per event.
+	// Settings The settings of an integration with Apple Search Ads that can be written. RevenueCat sends it no events: it reads from Apple which campaign an install came from. With no settings and no connection it records the IDs of the campaign, the ad group and the keyword. To also record their names, a person connects it from the dashboard: `connection` says whether that was done. Some projects set it up with an Apple Search Ads API user instead: a person uploads `public_key` to Apple for the user and the `client_id`, `team_id` and `key_id` Apple gives it are set. A connected integration does not use them. Its status cannot be set to `disabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. It has no setting per event. A project can have settings that are not listed here. Read the settings of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Settings *AppleSearchAdsIntegrationSettingsInput `json:"settings,omitempty"`
 
 	// Status The status of an integration that cannot be disabled: `active` is the only one that can be written. Delete the integration to stop it.
@@ -34401,7 +34456,7 @@ type UpdateDiscountOfferRequestFixedAmountsValue struct {
 
 // UpdateEntitlementAdRewardRequest defines model for UpdateEntitlementAdRewardRequest.
 type UpdateEntitlementAdRewardRequest struct {
-	// DurationSeconds How long the customer has access to the entitlement, in seconds. At least 30 minutes.
+	// DurationSeconds How long the customer has access to the entitlement, in seconds. At least 30 minutes and at most 50 years.
 	DurationSeconds int `json:"duration_seconds"`
 
 	// EntitlementID The ID or lookup key of an entitlement of the project.
@@ -34449,7 +34504,7 @@ type UpdateExperimentRequest struct {
 	// OfferingDId ID of the treatment D offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one. Needs a variant C: set `offering_c_id`, or keep the saved variant C (also one whose offering was deleted).
 	OfferingDId *string `json:"offering_d_id,omitempty"`
 
-	// Placements Placement configuration for the experiment. Only for draft experiments: the placements of a started experiment cannot change, so leave this field out when you update one.
+	// Placements Placement configuration for the experiment. The placements you send replace all the placements of the draft. Leave this field out, or send null, to keep them. The placements of a started experiment cannot change.
 	Placements *ExperimentPlacementInput `json:"placements,omitempty"`
 
 	// PrimaryMetric Primary metric for the experiment. It cannot be cleared.
@@ -34533,7 +34588,7 @@ type UpdateIntegrationRequest struct {
 
 // UpdateIntercomIntegrationRequest defines model for UpdateIntercomIntegrationRequest.
 type UpdateIntercomIntegrationRequest struct {
-	// Settings The settings of an integration with Intercom that can be written. Only events that have a price are sent, and only once a person has connected the integration from the dashboard: until then nothing is sent, and an integration that is not disabled reads `not_connected`. A sandbox event is sent only with `sandbox_enabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
+	// Settings The settings of an integration with Intercom that can be written. Only events that have a price are sent, and only once a person has connected the integration from the dashboard: until then nothing is sent, and `connection` says whether that was done. A sandbox event is sent only with `sandbox_enabled`. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
 	Settings *IntercomIntegrationSettingsInput `json:"settings,omitempty"`
 
 	// Status Whether the integration sends events. On create it is `active` unless sent. An integration can be created `disabled` without its credentials, to be completed later; setting it to `active` is refused while a credential it needs is missing, or while no event would be sent.
@@ -36436,7 +36491,7 @@ type GetExperimentResultsParams struct {
 	// Country Filter results by country (ISO 3166-1 alpha-2 code, uppercase, e.g. US)
 	Country *Country `form:"country,omitempty" json:"country,omitempty"`
 
-	// ExposureStatus Filter experiment results by paywall view status. Use "exposed" for customers who viewed a paywall and "not_exposed" for customers who did not view a paywall. Omit this parameter to include all enrolled customers.
+	// ExposureStatus Filter experiment results by paywall view status. Use "exposed" for customers who viewed a paywall, "not_exposed" for customers who did not view a paywall and "enrolled" for every enrolled customer. Defaults to "exposed" for experiments that enroll existing customers, otherwise to "enrolled".
 	ExposureStatus *GetExperimentResultsParamsExposureStatus `form:"exposure_status,omitempty" json:"exposure_status,omitempty"`
 
 	// Currency The currency to return metrics data in
@@ -37728,7 +37783,7 @@ func (a AdjustIntegrationSettings) MarshalJSON() ([]byte, error) {
 
 // Getter for additional properties for AdjustIntegrationSettingsEvents. Returns the specified
 // element and whether it was found
-func (a AdjustIntegrationSettingsEvents) Get(fieldName string) (value interface{}, found bool) {
+func (a AdjustIntegrationSettingsEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
@@ -37736,9 +37791,9 @@ func (a AdjustIntegrationSettingsEvents) Get(fieldName string) (value interface{
 }
 
 // Setter for additional properties for AdjustIntegrationSettingsEvents
-func (a *AdjustIntegrationSettingsEvents) Set(fieldName string, value interface{}) {
+func (a *AdjustIntegrationSettingsEvents) Set(fieldName string, value map[string]interface{}) {
 	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 	}
 	a.AdditionalProperties[fieldName] = value
 }
@@ -37968,9 +38023,9 @@ func (a *AdjustIntegrationSettingsEvents) UnmarshalJSON(b []byte) error {
 	}
 
 	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
+			var fieldVal map[string]interface{}
 			err := json.Unmarshal(fieldBuf, &fieldVal)
 			if err != nil {
 				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
@@ -40252,6 +40307,464 @@ func (a AdjustIntegrationSettingsEventsWebTrialStartedEventToken) MarshalJSON() 
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for AdjustIntegrationSettingsInputEvents. Returns the specified
+// element and whether it was found
+func (a AdjustIntegrationSettingsInputEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AdjustIntegrationSettingsInputEvents
+func (a *AdjustIntegrationSettingsInputEvents) Set(fieldName string, value map[string]interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AdjustIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a *AdjustIntegrationSettingsInputEvents) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["android_cancellation_event_token"]; found {
+		err = json.Unmarshal(raw, &a.AndroidCancellationEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'android_cancellation_event_token': %w", err)
+		}
+		delete(object, "android_cancellation_event_token")
+	}
+
+	if raw, found := object["android_expiration_event_token"]; found {
+		err = json.Unmarshal(raw, &a.AndroidExpirationEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'android_expiration_event_token': %w", err)
+		}
+		delete(object, "android_expiration_event_token")
+	}
+
+	if raw, found := object["android_initial_purchase_event_token"]; found {
+		err = json.Unmarshal(raw, &a.AndroidInitialPurchaseEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'android_initial_purchase_event_token': %w", err)
+		}
+		delete(object, "android_initial_purchase_event_token")
+	}
+
+	if raw, found := object["android_non_renewing_purchase_event_token"]; found {
+		err = json.Unmarshal(raw, &a.AndroidNonRenewingPurchaseEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'android_non_renewing_purchase_event_token': %w", err)
+		}
+		delete(object, "android_non_renewing_purchase_event_token")
+	}
+
+	if raw, found := object["android_product_change_event_token"]; found {
+		err = json.Unmarshal(raw, &a.AndroidProductChangeEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'android_product_change_event_token': %w", err)
+		}
+		delete(object, "android_product_change_event_token")
+	}
+
+	if raw, found := object["android_renewal_event_token"]; found {
+		err = json.Unmarshal(raw, &a.AndroidRenewalEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'android_renewal_event_token': %w", err)
+		}
+		delete(object, "android_renewal_event_token")
+	}
+
+	if raw, found := object["android_trial_cancelled_event_token"]; found {
+		err = json.Unmarshal(raw, &a.AndroidTrialCancelledEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'android_trial_cancelled_event_token': %w", err)
+		}
+		delete(object, "android_trial_cancelled_event_token")
+	}
+
+	if raw, found := object["android_trial_converted_event_token"]; found {
+		err = json.Unmarshal(raw, &a.AndroidTrialConvertedEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'android_trial_converted_event_token': %w", err)
+		}
+		delete(object, "android_trial_converted_event_token")
+	}
+
+	if raw, found := object["android_trial_started_event_token"]; found {
+		err = json.Unmarshal(raw, &a.AndroidTrialStartedEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'android_trial_started_event_token': %w", err)
+		}
+		delete(object, "android_trial_started_event_token")
+	}
+
+	if raw, found := object["ios_cancellation_event_token"]; found {
+		err = json.Unmarshal(raw, &a.IosCancellationEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'ios_cancellation_event_token': %w", err)
+		}
+		delete(object, "ios_cancellation_event_token")
+	}
+
+	if raw, found := object["ios_expiration_event_token"]; found {
+		err = json.Unmarshal(raw, &a.IosExpirationEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'ios_expiration_event_token': %w", err)
+		}
+		delete(object, "ios_expiration_event_token")
+	}
+
+	if raw, found := object["ios_initial_purchase_event_token"]; found {
+		err = json.Unmarshal(raw, &a.IosInitialPurchaseEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'ios_initial_purchase_event_token': %w", err)
+		}
+		delete(object, "ios_initial_purchase_event_token")
+	}
+
+	if raw, found := object["ios_non_renewing_purchase_event_token"]; found {
+		err = json.Unmarshal(raw, &a.IosNonRenewingPurchaseEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'ios_non_renewing_purchase_event_token': %w", err)
+		}
+		delete(object, "ios_non_renewing_purchase_event_token")
+	}
+
+	if raw, found := object["ios_product_change_event_token"]; found {
+		err = json.Unmarshal(raw, &a.IosProductChangeEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'ios_product_change_event_token': %w", err)
+		}
+		delete(object, "ios_product_change_event_token")
+	}
+
+	if raw, found := object["ios_renewal_event_token"]; found {
+		err = json.Unmarshal(raw, &a.IosRenewalEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'ios_renewal_event_token': %w", err)
+		}
+		delete(object, "ios_renewal_event_token")
+	}
+
+	if raw, found := object["ios_trial_cancelled_event_token"]; found {
+		err = json.Unmarshal(raw, &a.IosTrialCancelledEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'ios_trial_cancelled_event_token': %w", err)
+		}
+		delete(object, "ios_trial_cancelled_event_token")
+	}
+
+	if raw, found := object["ios_trial_converted_event_token"]; found {
+		err = json.Unmarshal(raw, &a.IosTrialConvertedEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'ios_trial_converted_event_token': %w", err)
+		}
+		delete(object, "ios_trial_converted_event_token")
+	}
+
+	if raw, found := object["ios_trial_started_event_token"]; found {
+		err = json.Unmarshal(raw, &a.IosTrialStartedEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'ios_trial_started_event_token': %w", err)
+		}
+		delete(object, "ios_trial_started_event_token")
+	}
+
+	if raw, found := object["web_cancellation_event_token"]; found {
+		err = json.Unmarshal(raw, &a.WebCancellationEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'web_cancellation_event_token': %w", err)
+		}
+		delete(object, "web_cancellation_event_token")
+	}
+
+	if raw, found := object["web_expiration_event_token"]; found {
+		err = json.Unmarshal(raw, &a.WebExpirationEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'web_expiration_event_token': %w", err)
+		}
+		delete(object, "web_expiration_event_token")
+	}
+
+	if raw, found := object["web_initial_purchase_event_token"]; found {
+		err = json.Unmarshal(raw, &a.WebInitialPurchaseEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'web_initial_purchase_event_token': %w", err)
+		}
+		delete(object, "web_initial_purchase_event_token")
+	}
+
+	if raw, found := object["web_non_renewing_purchase_event_token"]; found {
+		err = json.Unmarshal(raw, &a.WebNonRenewingPurchaseEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'web_non_renewing_purchase_event_token': %w", err)
+		}
+		delete(object, "web_non_renewing_purchase_event_token")
+	}
+
+	if raw, found := object["web_product_change_event_token"]; found {
+		err = json.Unmarshal(raw, &a.WebProductChangeEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'web_product_change_event_token': %w", err)
+		}
+		delete(object, "web_product_change_event_token")
+	}
+
+	if raw, found := object["web_renewal_event_token"]; found {
+		err = json.Unmarshal(raw, &a.WebRenewalEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'web_renewal_event_token': %w", err)
+		}
+		delete(object, "web_renewal_event_token")
+	}
+
+	if raw, found := object["web_trial_cancelled_event_token"]; found {
+		err = json.Unmarshal(raw, &a.WebTrialCancelledEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'web_trial_cancelled_event_token': %w", err)
+		}
+		delete(object, "web_trial_cancelled_event_token")
+	}
+
+	if raw, found := object["web_trial_converted_event_token"]; found {
+		err = json.Unmarshal(raw, &a.WebTrialConvertedEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'web_trial_converted_event_token': %w", err)
+		}
+		delete(object, "web_trial_converted_event_token")
+	}
+
+	if raw, found := object["web_trial_started_event_token"]; found {
+		err = json.Unmarshal(raw, &a.WebTrialStartedEventToken)
+		if err != nil {
+			return fmt.Errorf("error reading 'web_trial_started_event_token': %w", err)
+		}
+		delete(object, "web_trial_started_event_token")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal map[string]interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AdjustIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a AdjustIntegrationSettingsInputEvents) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.AndroidCancellationEventToken != nil {
+		object["android_cancellation_event_token"], err = json.Marshal(a.AndroidCancellationEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'android_cancellation_event_token': %w", err)
+		}
+	}
+
+	if a.AndroidExpirationEventToken != nil {
+		object["android_expiration_event_token"], err = json.Marshal(a.AndroidExpirationEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'android_expiration_event_token': %w", err)
+		}
+	}
+
+	if a.AndroidInitialPurchaseEventToken != nil {
+		object["android_initial_purchase_event_token"], err = json.Marshal(a.AndroidInitialPurchaseEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'android_initial_purchase_event_token': %w", err)
+		}
+	}
+
+	if a.AndroidNonRenewingPurchaseEventToken != nil {
+		object["android_non_renewing_purchase_event_token"], err = json.Marshal(a.AndroidNonRenewingPurchaseEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'android_non_renewing_purchase_event_token': %w", err)
+		}
+	}
+
+	if a.AndroidProductChangeEventToken != nil {
+		object["android_product_change_event_token"], err = json.Marshal(a.AndroidProductChangeEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'android_product_change_event_token': %w", err)
+		}
+	}
+
+	if a.AndroidRenewalEventToken != nil {
+		object["android_renewal_event_token"], err = json.Marshal(a.AndroidRenewalEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'android_renewal_event_token': %w", err)
+		}
+	}
+
+	if a.AndroidTrialCancelledEventToken != nil {
+		object["android_trial_cancelled_event_token"], err = json.Marshal(a.AndroidTrialCancelledEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'android_trial_cancelled_event_token': %w", err)
+		}
+	}
+
+	if a.AndroidTrialConvertedEventToken != nil {
+		object["android_trial_converted_event_token"], err = json.Marshal(a.AndroidTrialConvertedEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'android_trial_converted_event_token': %w", err)
+		}
+	}
+
+	if a.AndroidTrialStartedEventToken != nil {
+		object["android_trial_started_event_token"], err = json.Marshal(a.AndroidTrialStartedEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'android_trial_started_event_token': %w", err)
+		}
+	}
+
+	if a.IosCancellationEventToken != nil {
+		object["ios_cancellation_event_token"], err = json.Marshal(a.IosCancellationEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ios_cancellation_event_token': %w", err)
+		}
+	}
+
+	if a.IosExpirationEventToken != nil {
+		object["ios_expiration_event_token"], err = json.Marshal(a.IosExpirationEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ios_expiration_event_token': %w", err)
+		}
+	}
+
+	if a.IosInitialPurchaseEventToken != nil {
+		object["ios_initial_purchase_event_token"], err = json.Marshal(a.IosInitialPurchaseEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ios_initial_purchase_event_token': %w", err)
+		}
+	}
+
+	if a.IosNonRenewingPurchaseEventToken != nil {
+		object["ios_non_renewing_purchase_event_token"], err = json.Marshal(a.IosNonRenewingPurchaseEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ios_non_renewing_purchase_event_token': %w", err)
+		}
+	}
+
+	if a.IosProductChangeEventToken != nil {
+		object["ios_product_change_event_token"], err = json.Marshal(a.IosProductChangeEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ios_product_change_event_token': %w", err)
+		}
+	}
+
+	if a.IosRenewalEventToken != nil {
+		object["ios_renewal_event_token"], err = json.Marshal(a.IosRenewalEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ios_renewal_event_token': %w", err)
+		}
+	}
+
+	if a.IosTrialCancelledEventToken != nil {
+		object["ios_trial_cancelled_event_token"], err = json.Marshal(a.IosTrialCancelledEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ios_trial_cancelled_event_token': %w", err)
+		}
+	}
+
+	if a.IosTrialConvertedEventToken != nil {
+		object["ios_trial_converted_event_token"], err = json.Marshal(a.IosTrialConvertedEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ios_trial_converted_event_token': %w", err)
+		}
+	}
+
+	if a.IosTrialStartedEventToken != nil {
+		object["ios_trial_started_event_token"], err = json.Marshal(a.IosTrialStartedEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ios_trial_started_event_token': %w", err)
+		}
+	}
+
+	if a.WebCancellationEventToken != nil {
+		object["web_cancellation_event_token"], err = json.Marshal(a.WebCancellationEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'web_cancellation_event_token': %w", err)
+		}
+	}
+
+	if a.WebExpirationEventToken != nil {
+		object["web_expiration_event_token"], err = json.Marshal(a.WebExpirationEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'web_expiration_event_token': %w", err)
+		}
+	}
+
+	if a.WebInitialPurchaseEventToken != nil {
+		object["web_initial_purchase_event_token"], err = json.Marshal(a.WebInitialPurchaseEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'web_initial_purchase_event_token': %w", err)
+		}
+	}
+
+	if a.WebNonRenewingPurchaseEventToken != nil {
+		object["web_non_renewing_purchase_event_token"], err = json.Marshal(a.WebNonRenewingPurchaseEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'web_non_renewing_purchase_event_token': %w", err)
+		}
+	}
+
+	if a.WebProductChangeEventToken != nil {
+		object["web_product_change_event_token"], err = json.Marshal(a.WebProductChangeEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'web_product_change_event_token': %w", err)
+		}
+	}
+
+	if a.WebRenewalEventToken != nil {
+		object["web_renewal_event_token"], err = json.Marshal(a.WebRenewalEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'web_renewal_event_token': %w", err)
+		}
+	}
+
+	if a.WebTrialCancelledEventToken != nil {
+		object["web_trial_cancelled_event_token"], err = json.Marshal(a.WebTrialCancelledEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'web_trial_cancelled_event_token': %w", err)
+		}
+	}
+
+	if a.WebTrialConvertedEventToken != nil {
+		object["web_trial_converted_event_token"], err = json.Marshal(a.WebTrialConvertedEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'web_trial_converted_event_token': %w", err)
+		}
+	}
+
+	if a.WebTrialStartedEventToken != nil {
+		object["web_trial_started_event_token"], err = json.Marshal(a.WebTrialStartedEventToken)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'web_trial_started_event_token': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -44994,36 +45507,12 @@ func (a *AppleSearchAdsIntegrationSettings) UnmarshalJSON(b []byte) error {
 		return err
 	}
 
-	if raw, found := object["client_id"]; found {
-		err = json.Unmarshal(raw, &a.ClientID)
-		if err != nil {
-			return fmt.Errorf("error reading 'client_id': %w", err)
-		}
-		delete(object, "client_id")
-	}
-
-	if raw, found := object["key_id"]; found {
-		err = json.Unmarshal(raw, &a.KeyID)
-		if err != nil {
-			return fmt.Errorf("error reading 'key_id': %w", err)
-		}
-		delete(object, "key_id")
-	}
-
 	if raw, found := object["public_key"]; found {
 		err = json.Unmarshal(raw, &a.PublicKey)
 		if err != nil {
 			return fmt.Errorf("error reading 'public_key': %w", err)
 		}
 		delete(object, "public_key")
-	}
-
-	if raw, found := object["team_id"]; found {
-		err = json.Unmarshal(raw, &a.TeamID)
-		if err != nil {
-			return fmt.Errorf("error reading 'team_id': %w", err)
-		}
-		delete(object, "team_id")
 	}
 
 	if len(object) != 0 {
@@ -45045,24 +45534,9 @@ func (a AppleSearchAdsIntegrationSettings) MarshalJSON() ([]byte, error) {
 	var err error
 	object := make(map[string]json.RawMessage)
 
-	object["client_id"], err = json.Marshal(a.ClientID)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'client_id': %w", err)
-	}
-
-	object["key_id"], err = json.Marshal(a.KeyID)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'key_id': %w", err)
-	}
-
 	object["public_key"], err = json.Marshal(a.PublicKey)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'public_key': %w", err)
-	}
-
-	object["team_id"], err = json.Marshal(a.TeamID)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'team_id': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -46788,7 +47262,7 @@ func (a AsaptyIntegrationSettings) MarshalJSON() ([]byte, error) {
 
 // Getter for additional properties for AsaptyIntegrationSettingsEvents. Returns the specified
 // element and whether it was found
-func (a AsaptyIntegrationSettingsEvents) Get(fieldName string) (value interface{}, found bool) {
+func (a AsaptyIntegrationSettingsEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
@@ -46796,9 +47270,9 @@ func (a AsaptyIntegrationSettingsEvents) Get(fieldName string) (value interface{
 }
 
 // Setter for additional properties for AsaptyIntegrationSettingsEvents
-func (a *AsaptyIntegrationSettingsEvents) Set(fieldName string, value interface{}) {
+func (a *AsaptyIntegrationSettingsEvents) Set(fieldName string, value map[string]interface{}) {
 	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 	}
 	a.AdditionalProperties[fieldName] = value
 }
@@ -46908,9 +47382,9 @@ func (a *AsaptyIntegrationSettingsEvents) UnmarshalJSON(b []byte) error {
 	}
 
 	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
+			var fieldVal map[string]interface{}
 			err := json.Unmarshal(fieldBuf, &fieldVal)
 			if err != nil {
 				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
@@ -47932,6 +48406,239 @@ func (a AsaptyIntegrationSettingsEventsUncancellationEvent) MarshalJSON() ([]byt
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for AsaptyIntegrationSettingsInputEvents. Returns the specified
+// element and whether it was found
+func (a AsaptyIntegrationSettingsInputEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AsaptyIntegrationSettingsInputEvents
+func (a *AsaptyIntegrationSettingsInputEvents) Set(fieldName string, value map[string]interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AsaptyIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a *AsaptyIntegrationSettingsInputEvents) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["billing_issue_event"]; found {
+		err = json.Unmarshal(raw, &a.BillingIssueEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'billing_issue_event': %w", err)
+		}
+		delete(object, "billing_issue_event")
+	}
+
+	if raw, found := object["cancellation_event"]; found {
+		err = json.Unmarshal(raw, &a.CancellationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'cancellation_event': %w", err)
+		}
+		delete(object, "cancellation_event")
+	}
+
+	if raw, found := object["expiration_event"]; found {
+		err = json.Unmarshal(raw, &a.ExpirationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'expiration_event': %w", err)
+		}
+		delete(object, "expiration_event")
+	}
+
+	if raw, found := object["initial_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.InitialPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'initial_purchase_event': %w", err)
+		}
+		delete(object, "initial_purchase_event")
+	}
+
+	if raw, found := object["non_renewing_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'non_renewing_purchase_event': %w", err)
+		}
+		delete(object, "non_renewing_purchase_event")
+	}
+
+	if raw, found := object["product_change_event"]; found {
+		err = json.Unmarshal(raw, &a.ProductChangeEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'product_change_event': %w", err)
+		}
+		delete(object, "product_change_event")
+	}
+
+	if raw, found := object["renewal_event"]; found {
+		err = json.Unmarshal(raw, &a.RenewalEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'renewal_event': %w", err)
+		}
+		delete(object, "renewal_event")
+	}
+
+	if raw, found := object["subscription_paused_event"]; found {
+		err = json.Unmarshal(raw, &a.SubscriptionPausedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'subscription_paused_event': %w", err)
+		}
+		delete(object, "subscription_paused_event")
+	}
+
+	if raw, found := object["trial_cancelled_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialCancelledEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_cancelled_event': %w", err)
+		}
+		delete(object, "trial_cancelled_event")
+	}
+
+	if raw, found := object["trial_converted_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialConvertedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_converted_event': %w", err)
+		}
+		delete(object, "trial_converted_event")
+	}
+
+	if raw, found := object["trial_started_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialStartedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_started_event': %w", err)
+		}
+		delete(object, "trial_started_event")
+	}
+
+	if raw, found := object["uncancellation_event"]; found {
+		err = json.Unmarshal(raw, &a.UncancellationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'uncancellation_event': %w", err)
+		}
+		delete(object, "uncancellation_event")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal map[string]interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AsaptyIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a AsaptyIntegrationSettingsInputEvents) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BillingIssueEvent != nil {
+		object["billing_issue_event"], err = json.Marshal(a.BillingIssueEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'billing_issue_event': %w", err)
+		}
+	}
+
+	if a.CancellationEvent != nil {
+		object["cancellation_event"], err = json.Marshal(a.CancellationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'cancellation_event': %w", err)
+		}
+	}
+
+	if a.ExpirationEvent != nil {
+		object["expiration_event"], err = json.Marshal(a.ExpirationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'expiration_event': %w", err)
+		}
+	}
+
+	if a.InitialPurchaseEvent != nil {
+		object["initial_purchase_event"], err = json.Marshal(a.InitialPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'initial_purchase_event': %w", err)
+		}
+	}
+
+	if a.NonRenewingPurchaseEvent != nil {
+		object["non_renewing_purchase_event"], err = json.Marshal(a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'non_renewing_purchase_event': %w", err)
+		}
+	}
+
+	if a.ProductChangeEvent != nil {
+		object["product_change_event"], err = json.Marshal(a.ProductChangeEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'product_change_event': %w", err)
+		}
+	}
+
+	if a.RenewalEvent != nil {
+		object["renewal_event"], err = json.Marshal(a.RenewalEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'renewal_event': %w", err)
+		}
+	}
+
+	if a.SubscriptionPausedEvent != nil {
+		object["subscription_paused_event"], err = json.Marshal(a.SubscriptionPausedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'subscription_paused_event': %w", err)
+		}
+	}
+
+	if a.TrialCancelledEvent != nil {
+		object["trial_cancelled_event"], err = json.Marshal(a.TrialCancelledEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_cancelled_event': %w", err)
+		}
+	}
+
+	if a.TrialConvertedEvent != nil {
+		object["trial_converted_event"], err = json.Marshal(a.TrialConvertedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_converted_event': %w", err)
+		}
+	}
+
+	if a.TrialStartedEvent != nil {
+		object["trial_started_event"], err = json.Marshal(a.TrialStartedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_started_event': %w", err)
+		}
+	}
+
+	if a.UncancellationEvent != nil {
+		object["uncancellation_event"], err = json.Marshal(a.UncancellationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'uncancellation_event': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -59604,7 +60311,7 @@ func (a KochavaIntegrationSettings) MarshalJSON() ([]byte, error) {
 
 // Getter for additional properties for KochavaIntegrationSettingsEvents. Returns the specified
 // element and whether it was found
-func (a KochavaIntegrationSettingsEvents) Get(fieldName string) (value interface{}, found bool) {
+func (a KochavaIntegrationSettingsEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
@@ -59612,9 +60319,9 @@ func (a KochavaIntegrationSettingsEvents) Get(fieldName string) (value interface
 }
 
 // Setter for additional properties for KochavaIntegrationSettingsEvents
-func (a *KochavaIntegrationSettingsEvents) Set(fieldName string, value interface{}) {
+func (a *KochavaIntegrationSettingsEvents) Set(fieldName string, value map[string]interface{}) {
 	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 	}
 	a.AdditionalProperties[fieldName] = value
 }
@@ -59708,9 +60415,9 @@ func (a *KochavaIntegrationSettingsEvents) UnmarshalJSON(b []byte) error {
 	}
 
 	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
+			var fieldVal map[string]interface{}
 			err := json.Unmarshal(fieldBuf, &fieldVal)
 			if err != nil {
 				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
@@ -60564,6 +61271,209 @@ func (a KochavaIntegrationSettingsEventsTrialStartedEvent) MarshalJSON() ([]byte
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for KochavaIntegrationSettingsInputEvents. Returns the specified
+// element and whether it was found
+func (a KochavaIntegrationSettingsInputEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for KochavaIntegrationSettingsInputEvents
+func (a *KochavaIntegrationSettingsInputEvents) Set(fieldName string, value map[string]interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for KochavaIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a *KochavaIntegrationSettingsInputEvents) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["billing_issue_event"]; found {
+		err = json.Unmarshal(raw, &a.BillingIssueEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'billing_issue_event': %w", err)
+		}
+		delete(object, "billing_issue_event")
+	}
+
+	if raw, found := object["cancellation_event"]; found {
+		err = json.Unmarshal(raw, &a.CancellationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'cancellation_event': %w", err)
+		}
+		delete(object, "cancellation_event")
+	}
+
+	if raw, found := object["expiration_event"]; found {
+		err = json.Unmarshal(raw, &a.ExpirationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'expiration_event': %w", err)
+		}
+		delete(object, "expiration_event")
+	}
+
+	if raw, found := object["initial_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.InitialPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'initial_purchase_event': %w", err)
+		}
+		delete(object, "initial_purchase_event")
+	}
+
+	if raw, found := object["non_renewing_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'non_renewing_purchase_event': %w", err)
+		}
+		delete(object, "non_renewing_purchase_event")
+	}
+
+	if raw, found := object["product_change_event"]; found {
+		err = json.Unmarshal(raw, &a.ProductChangeEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'product_change_event': %w", err)
+		}
+		delete(object, "product_change_event")
+	}
+
+	if raw, found := object["renewal_event"]; found {
+		err = json.Unmarshal(raw, &a.RenewalEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'renewal_event': %w", err)
+		}
+		delete(object, "renewal_event")
+	}
+
+	if raw, found := object["trial_cancelled_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialCancelledEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_cancelled_event': %w", err)
+		}
+		delete(object, "trial_cancelled_event")
+	}
+
+	if raw, found := object["trial_converted_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialConvertedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_converted_event': %w", err)
+		}
+		delete(object, "trial_converted_event")
+	}
+
+	if raw, found := object["trial_started_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialStartedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_started_event': %w", err)
+		}
+		delete(object, "trial_started_event")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal map[string]interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for KochavaIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a KochavaIntegrationSettingsInputEvents) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BillingIssueEvent != nil {
+		object["billing_issue_event"], err = json.Marshal(a.BillingIssueEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'billing_issue_event': %w", err)
+		}
+	}
+
+	if a.CancellationEvent != nil {
+		object["cancellation_event"], err = json.Marshal(a.CancellationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'cancellation_event': %w", err)
+		}
+	}
+
+	if a.ExpirationEvent != nil {
+		object["expiration_event"], err = json.Marshal(a.ExpirationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'expiration_event': %w", err)
+		}
+	}
+
+	if a.InitialPurchaseEvent != nil {
+		object["initial_purchase_event"], err = json.Marshal(a.InitialPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'initial_purchase_event': %w", err)
+		}
+	}
+
+	if a.NonRenewingPurchaseEvent != nil {
+		object["non_renewing_purchase_event"], err = json.Marshal(a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'non_renewing_purchase_event': %w", err)
+		}
+	}
+
+	if a.ProductChangeEvent != nil {
+		object["product_change_event"], err = json.Marshal(a.ProductChangeEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'product_change_event': %w", err)
+		}
+	}
+
+	if a.RenewalEvent != nil {
+		object["renewal_event"], err = json.Marshal(a.RenewalEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'renewal_event': %w", err)
+		}
+	}
+
+	if a.TrialCancelledEvent != nil {
+		object["trial_cancelled_event"], err = json.Marshal(a.TrialCancelledEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_cancelled_event': %w", err)
+		}
+	}
+
+	if a.TrialConvertedEvent != nil {
+		object["trial_converted_event"], err = json.Marshal(a.TrialConvertedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_converted_event': %w", err)
+		}
+	}
+
+	if a.TrialStartedEvent != nil {
+		object["trial_started_event"], err = json.Marshal(a.TrialStartedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_started_event': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -73023,7 +73933,7 @@ func (a SolarengineIntegrationSettings) MarshalJSON() ([]byte, error) {
 
 // Getter for additional properties for SolarengineIntegrationSettingsEvents. Returns the specified
 // element and whether it was found
-func (a SolarengineIntegrationSettingsEvents) Get(fieldName string) (value interface{}, found bool) {
+func (a SolarengineIntegrationSettingsEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
@@ -73031,9 +73941,9 @@ func (a SolarengineIntegrationSettingsEvents) Get(fieldName string) (value inter
 }
 
 // Setter for additional properties for SolarengineIntegrationSettingsEvents
-func (a *SolarengineIntegrationSettingsEvents) Set(fieldName string, value interface{}) {
+func (a *SolarengineIntegrationSettingsEvents) Set(fieldName string, value map[string]interface{}) {
 	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 	}
 	a.AdditionalProperties[fieldName] = value
 }
@@ -73143,9 +74053,9 @@ func (a *SolarengineIntegrationSettingsEvents) UnmarshalJSON(b []byte) error {
 	}
 
 	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
+			var fieldVal map[string]interface{}
 			err := json.Unmarshal(fieldBuf, &fieldVal)
 			if err != nil {
 				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
@@ -74167,6 +75077,239 @@ func (a SolarengineIntegrationSettingsEventsUncancellationEvent) MarshalJSON() (
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for SolarengineIntegrationSettingsInputEvents. Returns the specified
+// element and whether it was found
+func (a SolarengineIntegrationSettingsInputEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for SolarengineIntegrationSettingsInputEvents
+func (a *SolarengineIntegrationSettingsInputEvents) Set(fieldName string, value map[string]interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for SolarengineIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a *SolarengineIntegrationSettingsInputEvents) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["billing_issue_event"]; found {
+		err = json.Unmarshal(raw, &a.BillingIssueEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'billing_issue_event': %w", err)
+		}
+		delete(object, "billing_issue_event")
+	}
+
+	if raw, found := object["cancellation_event"]; found {
+		err = json.Unmarshal(raw, &a.CancellationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'cancellation_event': %w", err)
+		}
+		delete(object, "cancellation_event")
+	}
+
+	if raw, found := object["expiration_event"]; found {
+		err = json.Unmarshal(raw, &a.ExpirationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'expiration_event': %w", err)
+		}
+		delete(object, "expiration_event")
+	}
+
+	if raw, found := object["initial_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.InitialPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'initial_purchase_event': %w", err)
+		}
+		delete(object, "initial_purchase_event")
+	}
+
+	if raw, found := object["non_renewing_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'non_renewing_purchase_event': %w", err)
+		}
+		delete(object, "non_renewing_purchase_event")
+	}
+
+	if raw, found := object["product_change_event"]; found {
+		err = json.Unmarshal(raw, &a.ProductChangeEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'product_change_event': %w", err)
+		}
+		delete(object, "product_change_event")
+	}
+
+	if raw, found := object["renewal_event"]; found {
+		err = json.Unmarshal(raw, &a.RenewalEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'renewal_event': %w", err)
+		}
+		delete(object, "renewal_event")
+	}
+
+	if raw, found := object["subscription_paused_event"]; found {
+		err = json.Unmarshal(raw, &a.SubscriptionPausedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'subscription_paused_event': %w", err)
+		}
+		delete(object, "subscription_paused_event")
+	}
+
+	if raw, found := object["trial_cancelled_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialCancelledEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_cancelled_event': %w", err)
+		}
+		delete(object, "trial_cancelled_event")
+	}
+
+	if raw, found := object["trial_converted_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialConvertedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_converted_event': %w", err)
+		}
+		delete(object, "trial_converted_event")
+	}
+
+	if raw, found := object["trial_started_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialStartedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_started_event': %w", err)
+		}
+		delete(object, "trial_started_event")
+	}
+
+	if raw, found := object["uncancellation_event"]; found {
+		err = json.Unmarshal(raw, &a.UncancellationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'uncancellation_event': %w", err)
+		}
+		delete(object, "uncancellation_event")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal map[string]interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for SolarengineIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a SolarengineIntegrationSettingsInputEvents) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BillingIssueEvent != nil {
+		object["billing_issue_event"], err = json.Marshal(a.BillingIssueEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'billing_issue_event': %w", err)
+		}
+	}
+
+	if a.CancellationEvent != nil {
+		object["cancellation_event"], err = json.Marshal(a.CancellationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'cancellation_event': %w", err)
+		}
+	}
+
+	if a.ExpirationEvent != nil {
+		object["expiration_event"], err = json.Marshal(a.ExpirationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'expiration_event': %w", err)
+		}
+	}
+
+	if a.InitialPurchaseEvent != nil {
+		object["initial_purchase_event"], err = json.Marshal(a.InitialPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'initial_purchase_event': %w", err)
+		}
+	}
+
+	if a.NonRenewingPurchaseEvent != nil {
+		object["non_renewing_purchase_event"], err = json.Marshal(a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'non_renewing_purchase_event': %w", err)
+		}
+	}
+
+	if a.ProductChangeEvent != nil {
+		object["product_change_event"], err = json.Marshal(a.ProductChangeEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'product_change_event': %w", err)
+		}
+	}
+
+	if a.RenewalEvent != nil {
+		object["renewal_event"], err = json.Marshal(a.RenewalEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'renewal_event': %w", err)
+		}
+	}
+
+	if a.SubscriptionPausedEvent != nil {
+		object["subscription_paused_event"], err = json.Marshal(a.SubscriptionPausedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'subscription_paused_event': %w", err)
+		}
+	}
+
+	if a.TrialCancelledEvent != nil {
+		object["trial_cancelled_event"], err = json.Marshal(a.TrialCancelledEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_cancelled_event': %w", err)
+		}
+	}
+
+	if a.TrialConvertedEvent != nil {
+		object["trial_converted_event"], err = json.Marshal(a.TrialConvertedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_converted_event': %w", err)
+		}
+	}
+
+	if a.TrialStartedEvent != nil {
+		object["trial_started_event"], err = json.Marshal(a.TrialStartedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_started_event': %w", err)
+		}
+	}
+
+	if a.UncancellationEvent != nil {
+		object["uncancellation_event"], err = json.Marshal(a.UncancellationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'uncancellation_event': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
