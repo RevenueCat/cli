@@ -32,15 +32,6 @@ func claimRequirementsText(values []string) string {
 	return strings.Join(labels, ", ")
 }
 
-// notLoggedInHint is what every logged-out failure suggests, so an agent with
-// no account sees both ways in and when each fits.
-const notLoggedInHint = "Have an account? Run `rc auth login` or set RC_API_KEY. No account yet? `rc auth signup` makes one now (your human agrees to the Terms first), or `rc projects create --claimable --name <name>` starts without one and your human claims it later."
-
-// noAccountHelp is the same choice for help screens and the home screen.
-const noAccountHelp = `No account yet?
-  rc auth signup                                 make one now (your human agrees to the Terms first)
-  rc projects create --claimable --name <name>   start without one, your human claims it later`
-
 // createClaimableProject creates a Test Store project with no account behind
 // it (rc projects create --claimable), stores its identity in the profile and
 // makes it the active project. Its access token goes in the OAuth slot, marked

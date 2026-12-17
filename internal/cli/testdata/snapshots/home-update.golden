@@ -12,8 +12,8 @@ Prefer to wire it up yourself?
   2  rc projects use   pick a project
 
 No account yet?
-  rc auth signup                                 make one now (your human agrees to the Terms first)
-  rc projects create --claimable --name <name>   start without one, your human claims it later
+  rc auth signup                                make one now (your human agrees to the Terms first)
+  rc projects create --claimable --name <name>  start without one, your human claims it later
 
 rc --help for everything · rc <command> --help for details
 

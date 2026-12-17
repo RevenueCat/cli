@@ -285,7 +285,7 @@ name, type, and the platform's required identifier (bundle ID, package name, or
 app name) when run interactively.
 
 App Store and Play Store apps need a claimed project: in a project started
-with ` + "`rc projects create --claimable`" + `, run ` + "`rc auth claim`" + ` first.
+with ` + "`" + claimableCommand + "`" + `, run ` + "`" + claimCommand + "`" + ` first.
 
 App Store apps still need Apple credentials before purchases validate — finish
 with rc setup apple.`,

@@ -93,7 +93,7 @@ func hintFor(err error) string {
 		return apiErr.Hint()
 	}
 	if errors.Is(err, ErrNotAuthenticated) {
-		return notLoggedInHint
+		return notLoggedInHint()
 	}
 	msg := err.Error()
 	if strings.Contains(msg, "Additional properties are not allowed") &&

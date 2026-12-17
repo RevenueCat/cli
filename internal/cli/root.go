@@ -49,7 +49,7 @@ Getting started:
   rc projects use        choose a default project
   rc <command> --help    explore any command group
 
-` + noAccountHelp + `
+` + noAccountHelp() + `
 
 Designed for humans and AI agents alike: every interactive prompt is also
 available as a flag or environment variable, and every command supports

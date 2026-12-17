@@ -752,10 +752,10 @@ func TestHelp_PointsAgentsAtClaimableProjects(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"--help"}, "rc projects create --claimable --name <name>   start without one, your human claims it later"},
-		{[]string{"--no-color"}, "rc projects create --claimable --name <name>   start without one, your human claims it later"},
-		{[]string{"--no-color"}, "rc auth signup                                 make one now"},
-		{[]string{"auth", "--help"}, "rc projects create --claimable --name <name>   start without one"},
+		{[]string{"--help"}, "rc projects create --claimable --name <name>  start without one, your human claims it later"},
+		{[]string{"--no-color"}, "rc projects create --claimable --name <name>  start without one, your human claims it later"},
+		{[]string{"--no-color"}, "rc auth signup                                make one now"},
+		{[]string{"auth", "--help"}, "rc projects create --claimable --name <name>  start without one"},
 		{[]string{"auth", "signup", "--help"}, "Not ready to make an account"},
 		{[]string{"apps", "create", "--help"}, "run `rc auth claim` first"},
 	}
