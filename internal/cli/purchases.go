@@ -6,7 +6,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
 )
 
@@ -24,13 +23,6 @@ it grants, or refund it. For recurring subscriptions use 'rc subscriptions'.`,
   rc purchases refund pur_abc --yes`,
 	}
 	cmd.AddCommand(
-		apiTable("search", api.SearchPurchasesOperation, func(page *api.SearchResults[api.Purchase]) output.CardTable {
-			t := output.CardTable{Columns: []string{"ID", "CUSTOMER", "PRODUCT", "STORE", "STATUS"}}
-			for _, item := range page.Items {
-				t.Rows = append(t.Rows, []string{item.ID, item.CustomerID, item.ProductID, string(item.Store), string(item.Status)})
-			}
-			return t
-		}),
 		newPurchasesShowCmd(),
 		newPurchasesEntitlementsCmd(),
 		newPurchasesRefundCmd(),

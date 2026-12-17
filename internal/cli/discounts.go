@@ -21,7 +21,7 @@ func newDiscountsCmd() *cobra.Command {
 	}
 	codes.AddCommand(newDiscountCodesListCmd(), newDiscountCodesCreateCmd(), newDiscountCodesDeleteCmd())
 	cmd.AddCommand(newDiscountsListCmd(), newDiscountsShowCmd(),
-		newDiscountsCreateCmd(), newDiscountsUpdateCmd(), newDiscountDeleteCmd(),
+		newDiscountsCreateCmd(), newDiscountsUpdateCmd(),
 		newDiscountStatusCmd(true), newDiscountStatusCmd(false), codes)
 	return cmd
 }
@@ -268,15 +268,4 @@ func newDiscountStatusCmd(enable bool) *cobra.Command {
 			return rt.Out.Render(d)
 		},
 	}
-}
-
-func newDiscountDeleteCmd() *cobra.Command {
-	cmd := apiCommand("delete", api.DeleteDiscountOperation, operationPolicy{
-		confirm: func(t operationTarget) string { return fmt.Sprintf("Delete Web Billing discount %q?", t.id) },
-		success: func(id string) string { return "Deleted Web Billing discount " + id },
-	})
-	cmd.Short = "Delete a Web Billing discount"
-	cmd.Long = "Delete a Web Billing discount. To stop new redemptions temporarily, use rc discounts disable. Pass --yes to confirm when running non-interactively."
-	cmd.Example = "  rc discounts delete discnt123 --yes"
-	return cmd
 }

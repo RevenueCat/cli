@@ -10,83 +10,6 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
-// getAccountBillingPath builds the GET /account/billing path.
-func getAccountBillingPath() (string, error) {
-	return buildPath("/account/billing")
-}
-
-// Get account billing
-//
-// GET /account/billing
-func (c *Client) GetAccountBilling(ctx context.Context) (*AccountBilling, error) {
-	path, err := getAccountBillingPath()
-	if err != nil {
-		return nil, err
-	}
-	var out AccountBilling
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetAccountBillingOperation connects the declared inputs to the typed client.
-var GetAccountBillingOperation = Operation[struct{}, AccountBilling]{
-	ID: "get-account-billing", Summary: "Get account billing", Method: "GET",
-	Account: true,
-	Args:    []string{},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*AccountBilling, error) {
-		return c.GetAccountBilling(ctx)
-	},
-}
-
-// listAccountBillingInvoicesPath builds the GET /account/billing/invoices path.
-func listAccountBillingInvoicesPath() (string, error) {
-	return buildPath("/account/billing/invoices")
-}
-
-// List account billing invoices
-//
-// GET /account/billing/invoices
-func (c *Client) ListAccountBillingInvoices(ctx context.Context, params *ListAccountBillingInvoicesParams) (*ListAccountBillingInvoices, error) {
-	path, err := listAccountBillingInvoicesPath()
-	if err != nil {
-		return nil, err
-	}
-	if params != nil {
-		var q queryBuilder
-		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
-		q.add("form", true, "limit", params.Limit, "integer", "")
-		if path, err = q.appendTo(path); err != nil {
-			return nil, err
-		}
-	}
-	var out ListAccountBillingInvoices
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// setPage sets the cursor-pagination params so listPages can drive this operation.
-func (p *ListAccountBillingInvoicesParams) setPage(limit *int, startingAfter *string) {
-	p.Limit = limit
-	p.StartingAfter = startingAfter
-}
-
-// ListAccountBillingInvoicesOperation binds this list to the shared cursor reader.
-var ListAccountBillingInvoicesOperation = ListOperation[AccountBillingInvoice, ListAccountBillingInvoicesParams]{
-	ID: "list-account-billing-invoices", Summary: "List account billing invoices",
-
-	Account: true,
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListAccountBillingInvoicesParams) (*Page[AccountBillingInvoice], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListAccountBillingInvoicesParams) (*Page[AccountBillingInvoice], error) {
-			return c.ListAccountBillingInvoices(ctx, p)
-		})
-	},
-}
-
 // listProjectsPath builds the GET /projects path.
 func listProjectsPath() (string, error) {
 	return buildPath("/projects")
@@ -1077,49 +1000,6 @@ var ListAuditLogsOperation = ListOperation[AuditLog, ListAuditLogsParams]{
 	},
 }
 
-// getBenchmarksPath builds the GET /projects/{project_id}/benchmarks path.
-func getBenchmarksPath(projectID string) (string, error) {
-	return buildPath("/projects/%s/benchmarks", pathParam{"project_id", projectID, "string", ""})
-}
-
-// Get industry benchmarks for a project
-//
-// GET /projects/{project_id}/benchmarks
-func (c *Client) GetBenchmarks(ctx context.Context, projectID string, params *GetBenchmarksParams) (*Benchmarks, error) {
-	path, err := getBenchmarksPath(projectID)
-	if err != nil {
-		return nil, err
-	}
-	if params != nil {
-		var q queryBuilder
-		q.add("form", true, "app_id", params.AppID, "string", "")
-		q.add("form", true, "comparison_category", params.ComparisonCategory, "string", "")
-		if path, err = q.appendTo(path); err != nil {
-			return nil, err
-		}
-	}
-	var out Benchmarks
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetBenchmarksOperation connects the declared inputs to the typed client.
-var GetBenchmarksOperation = Operation[GetBenchmarksParams, Benchmarks]{
-	ID: "get-benchmarks", Summary: "Get industry benchmarks for a project", Method: "GET",
-
-	Args: []string{},
-
-	Fields: []InputField{
-		{Name: "app_id", Kind: "string", Help: "Optional filter that restricts the response to benchmarks for a single app within the project. When omitted, benchmarks for every app in the project are returned.", Required: false},
-		{Name: "comparison_category", Kind: "string", Help: "Overrides the default peer group used to compute the benchmark percentiles. When omitted, each app is compared against its own store category.", Required: false, Choices: []string{"business", "education", "gaming", "health_and_fitness", "media_and_entertainment", "photo_and_video", "productivity", "shopping", "social_and_lifestyle", "travel", "utilities"}},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input GetBenchmarksParams) (*Benchmarks, error) {
-		return c.GetBenchmarks(ctx, project, &input)
-	},
-}
-
 // getChartDataPath builds the GET /projects/{project_id}/charts/{chart_name} path.
 func getChartDataPath(projectID string, chartName GetChartDataParamsChartName) (string, error) {
 	return buildPath("/projects/%s/charts/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"chart_name", chartName, "string", ""})
@@ -1266,51 +1146,6 @@ var ListCheckpointsOperation = ListOperation[Checkpoint, ListCheckpointsParams]{
 	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListCheckpointsParams) (*Page[Checkpoint], error) {
 		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListCheckpointsParams) (*Page[Checkpoint], error) {
 			return c.ListCheckpoints(ctx, project, p)
-		})
-	},
-}
-
-// listCollaboratorsPath builds the GET /projects/{project_id}/collaborators path.
-func listCollaboratorsPath(projectID string) (string, error) {
-	return buildPath("/projects/%s/collaborators", pathParam{"project_id", projectID, "string", ""})
-}
-
-// Get a list of collaborators
-//
-// GET /projects/{project_id}/collaborators
-func (c *Client) ListCollaborators(ctx context.Context, projectID string, params *ListCollaboratorsParams) (*ListCollaborators, error) {
-	path, err := listCollaboratorsPath(projectID)
-	if err != nil {
-		return nil, err
-	}
-	if params != nil {
-		var q queryBuilder
-		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
-		q.add("form", true, "limit", params.Limit, "integer", "")
-		if path, err = q.appendTo(path); err != nil {
-			return nil, err
-		}
-	}
-	var out ListCollaborators
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// setPage sets the cursor-pagination params so listPages can drive this operation.
-func (p *ListCollaboratorsParams) setPage(limit *int, startingAfter *string) {
-	p.Limit = limit
-	p.StartingAfter = startingAfter
-}
-
-// ListCollaboratorsOperation binds this list to the shared cursor reader.
-var ListCollaboratorsOperation = ListOperation[Collaborator, ListCollaboratorsParams]{
-	ID: "list-collaborators", Summary: "Get a list of collaborators",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListCollaboratorsParams) (*Page[Collaborator], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListCollaboratorsParams) (*Page[Collaborator], error) {
-			return c.ListCollaborators(ctx, project, p)
 		})
 	},
 }
@@ -1805,50 +1640,6 @@ func (c *Client) SetCustomerAttributes(ctx context.Context, projectID string, cu
 	return &out, nil
 }
 
-// getCustomerCenterConfigPath builds the GET /projects/{project_id}/customers/{customer_id}/customer_center path.
-func getCustomerCenterConfigPath(projectID string, customerID string) (string, error) {
-	return buildPath("/projects/%s/customers/%s/customer_center", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
-}
-
-// Get customer center configuration
-//
-// GET /projects/{project_id}/customers/{customer_id}/customer_center
-func (c *Client) GetCustomerCenterConfig(ctx context.Context, projectID string, customerID string, params *GetCustomerCenterConfigParams) (*CustomerCenterConfig, error) {
-	path, err := getCustomerCenterConfigPath(projectID, customerID)
-	if err != nil {
-		return nil, err
-	}
-	if params != nil {
-		var q queryBuilder
-		q.add("form", true, "platform", params.Platform, "string", "")
-		q.add("form", true, "locale", params.Locale, "string", "")
-		if path, err = q.appendTo(path); err != nil {
-			return nil, err
-		}
-	}
-	var out CustomerCenterConfig
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetCustomerCenterConfigOperation connects the declared inputs to the typed client.
-var GetCustomerCenterConfigOperation = Operation[GetCustomerCenterConfigParams, CustomerCenterConfig]{
-	ID: "get-customer-center-config", Summary: "Get customer center configuration", Method: "GET",
-
-	Args: []string{"customer_id"},
-
-	Fields: []InputField{
-		{Name: "platform", Kind: "string", Help: "The platform to process the Customer Center configuration for. When provided, returns the locale-selected, platform-filtered configuration the customer would see. When omitted, returns the full unprocessed configuration for all platforms. Must match a store configured on this project.\n", Required: false, Choices: []string{"app_store", "play_store", "mac_app_store", "stripe", "amazon"}},
-		{Name: "locale", Kind: "string", Help: "BCP 47 locale string (e.g. en_US) used to select the appropriate localization when platform is provided. When omitted, the configuration's default locale is used. Has no effect if platform is not provided.\n", Required: false},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input GetCustomerCenterConfigParams) (*CustomerCenterConfig, error) {
-		customerID := args[0]
-		return c.GetCustomerCenterConfig(ctx, project, customerID, &input)
-	},
-}
-
 // listCustomerEventsPath builds the GET /projects/{project_id}/customers/{customer_id}/events path.
 func listCustomerEventsPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/events", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -2207,38 +1998,6 @@ func (c *Client) CreateDiscount(ctx context.Context, projectID string, body Crea
 		return nil, err
 	}
 	return &out, nil
-}
-
-// deleteDiscountPath builds the DELETE /projects/{project_id}/discounts/{discount_id} path.
-func deleteDiscountPath(projectID string, discountID string) (string, error) {
-	return buildPath("/projects/%s/discounts/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"discount_id", discountID, "string", ""})
-}
-
-// Delete a discount
-//
-// DELETE /projects/{project_id}/discounts/{discount_id}
-func (c *Client) DeleteDiscount(ctx context.Context, projectID string, discountID string) (*DeletedObject, error) {
-	path, err := deleteDiscountPath(projectID, discountID)
-	if err != nil {
-		return nil, err
-	}
-	var out DeletedObject
-	if err := c.do(ctx, http.MethodDelete, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// DeleteDiscountOperation connects the declared inputs to the typed client.
-var DeleteDiscountOperation = Operation[struct{}, DeletedObject]{
-	ID: "delete-discount", Summary: "Delete a discount", Method: "DELETE",
-
-	Args: []string{"discount_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*DeletedObject, error) {
-		discountID := args[0]
-		return c.DeleteDiscount(ctx, project, discountID)
-	},
 }
 
 // getDiscountPath builds the GET /projects/{project_id}/discounts/{discount_id} path.
@@ -3310,68 +3069,6 @@ func (c *Client) CreateFont(ctx context.Context, projectID string, body CreateFo
 	return &out, nil
 }
 
-// getIamAttributePermissionsPath builds the GET /projects/{project_id}/iam/attribute_permissions path.
-func getIamAttributePermissionsPath(projectID string) (string, error) {
-	return buildPath("/projects/%s/iam/attribute_permissions", pathParam{"project_id", projectID, "string", ""})
-}
-
-// Get the customer attribute permissions of a project
-//
-// GET /projects/{project_id}/iam/attribute_permissions
-func (c *Client) GetIamAttributePermissions(ctx context.Context, projectID string) (*IAMAttributePermissions, error) {
-	path, err := getIamAttributePermissionsPath(projectID)
-	if err != nil {
-		return nil, err
-	}
-	var out IAMAttributePermissions
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetIamAttributePermissionsOperation connects the declared inputs to the typed client.
-var GetIamAttributePermissionsOperation = Operation[struct{}, IAMAttributePermissions]{
-	ID: "get-iam-attribute-permissions", Summary: "Get the customer attribute permissions of a project", Method: "GET",
-
-	Args: []string{},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*IAMAttributePermissions, error) {
-		return c.GetIamAttributePermissions(ctx, project)
-	},
-}
-
-// getIamSettingsPath builds the GET /projects/{project_id}/iam/settings path.
-func getIamSettingsPath(projectID string) (string, error) {
-	return buildPath("/projects/%s/iam/settings", pathParam{"project_id", projectID, "string", ""})
-}
-
-// Get the IAM settings of a project
-//
-// GET /projects/{project_id}/iam/settings
-func (c *Client) GetIamSettings(ctx context.Context, projectID string) (*IAMSettings, error) {
-	path, err := getIamSettingsPath(projectID)
-	if err != nil {
-		return nil, err
-	}
-	var out IAMSettings
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetIamSettingsOperation connects the declared inputs to the typed client.
-var GetIamSettingsOperation = Operation[struct{}, IAMSettings]{
-	ID: "get-iam-settings", Summary: "Get the IAM settings of a project", Method: "GET",
-
-	Args: []string{},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*IAMSettings, error) {
-		return c.GetIamSettings(ctx, project)
-	},
-}
-
 // listIntegrationsPath builds the GET /projects/{project_id}/integrations path.
 func listIntegrationsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/integrations", pathParam{"project_id", projectID, "string", ""})
@@ -3874,53 +3571,6 @@ func (c *Client) GetOverviewMetrics(ctx context.Context, projectID string, param
 		return nil, err
 	}
 	return &out, nil
-}
-
-// getRevenueMetricPath builds the GET /projects/{project_id}/metrics/revenue path.
-func getRevenueMetricPath(projectID string) (string, error) {
-	return buildPath("/projects/%s/metrics/revenue", pathParam{"project_id", projectID, "string", ""})
-}
-
-// Get revenue for a project
-//
-// GET /projects/{project_id}/metrics/revenue
-func (c *Client) GetRevenueMetric(ctx context.Context, projectID string, params *GetRevenueMetricParams) (*RevenueMetric, error) {
-	path, err := getRevenueMetricPath(projectID)
-	if err != nil {
-		return nil, err
-	}
-	if params != nil {
-		var q queryBuilder
-		q.add("form", true, "start_date", params.StartDate, "string", "date")
-		q.add("form", true, "end_date", params.EndDate, "string", "date")
-		q.add("form", true, "currency", params.Currency, "string", "")
-		q.add("form", true, "revenue_type", params.RevenueType, "string", "")
-		if path, err = q.appendTo(path); err != nil {
-			return nil, err
-		}
-	}
-	var out RevenueMetric
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetRevenueMetricOperation connects the declared inputs to the typed client.
-var GetRevenueMetricOperation = Operation[GetRevenueMetricParams, RevenueMetric]{
-	ID: "get-revenue-metric", Summary: "Get revenue for a project", Method: "GET",
-
-	Args: []string{},
-
-	Fields: []InputField{
-		{Name: "start_date", Kind: "date", Help: "Start date for the data range (ISO 8601 format)", Required: true},
-		{Name: "end_date", Kind: "date", Help: "End date for the data range (ISO 8601 format)", Required: true},
-		{Name: "currency", Kind: "string", Help: "The currency to return metrics data in", Required: false, Choices: []string{"USD", "EUR", "GBP", "AUD", "CAD", "JPY", "BRL", "KRW", "CNY", "MXN", "SEK", "PLN", "NZD", "CHF", "DKK", "HKD", "IDR", "INR", "KES", "MYR", "NOK", "PKR", "SGD", "TRY", "TWD", "ZAR"}},
-		{Name: "revenue_type", Kind: "string", Help: "Which revenue definition to return as the metric value:\n- `revenue`: gross revenue.\n- `revenue_net_of_taxes`: revenue with taxes subtracted.\n- `proceeds`: revenue net of both taxes and store commission (the amount the\n  developer keeps).\n", Required: false, Choices: []string{"revenue", "revenue_net_of_taxes", "proceeds"}},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input GetRevenueMetricParams) (*RevenueMetric, error) {
-		return c.GetRevenueMetric(ctx, project, &input)
-	},
 }
 
 // listOfferingsPath builds the GET /projects/{project_id}/offerings path.
@@ -4580,74 +4230,6 @@ func (c *Client) UnpublishPaywall(ctx context.Context, projectID string, paywall
 	return &out, nil
 }
 
-// createPaywallVersionPath builds the POST /projects/{project_id}/paywalls/{paywall_id}/versions path.
-func createPaywallVersionPath(projectID string, paywallID string) (string, error) {
-	return buildPath("/projects/%s/paywalls/%s/versions", pathParam{"project_id", projectID, "string", ""}, pathParam{"paywall_id", paywallID, "string", ""})
-}
-
-// Create a paywall version
-//
-// POST /projects/{project_id}/paywalls/{paywall_id}/versions
-func (c *Client) CreatePaywallVersion(ctx context.Context, projectID string, paywallID string, body CreatePaywallVersionJSONRequestBody) (*PaywallVersion, error) {
-	path, err := createPaywallVersionPath(projectID, paywallID)
-	if err != nil {
-		return nil, err
-	}
-	var out PaywallVersion
-	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// CreatePaywallVersionOperation connects the declared inputs to the typed client.
-var CreatePaywallVersionOperation = Operation[CreatePaywallVersionJSONRequestBody, PaywallVersion]{
-	ID: "create-paywall-version", Summary: "Create a paywall version", Method: "POST",
-
-	Args: []string{"paywall_id"},
-
-	Fields: []InputField{
-		{Name: "name", Kind: "string", Help: "A human-readable name for the paywall version snapshot.", Required: true},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input CreatePaywallVersionJSONRequestBody) (*PaywallVersion, error) {
-		paywallID := args[0]
-		return c.CreatePaywallVersion(ctx, project, paywallID, input)
-	},
-}
-
-// getPaywallVersionPath builds the GET /projects/{project_id}/paywalls/{paywall_id}/versions/{version_id} path.
-func getPaywallVersionPath(projectID string, paywallID string, versionID string) (string, error) {
-	return buildPath("/projects/%s/paywalls/%s/versions/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"paywall_id", paywallID, "string", ""}, pathParam{"version_id", versionID, "string", ""})
-}
-
-// Get a paywall version
-//
-// GET /projects/{project_id}/paywalls/{paywall_id}/versions/{version_id}
-func (c *Client) GetPaywallVersion(ctx context.Context, projectID string, paywallID string, versionID string) (*PaywallVersion, error) {
-	path, err := getPaywallVersionPath(projectID, paywallID, versionID)
-	if err != nil {
-		return nil, err
-	}
-	var out PaywallVersion
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetPaywallVersionOperation connects the declared inputs to the typed client.
-var GetPaywallVersionOperation = Operation[struct{}, PaywallVersion]{
-	ID: "get-paywall-version", Summary: "Get a paywall version", Method: "GET",
-
-	Args: []string{"paywall_id", "version_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*PaywallVersion, error) {
-		paywallID := args[0]
-		versionID := args[1]
-		return c.GetPaywallVersion(ctx, project, paywallID, versionID)
-	},
-}
-
 // listProductsPath builds the GET /projects/{project_id}/products path.
 func listProductsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/products", pathParam{"project_id", projectID, "string", ""})
@@ -5024,49 +4606,6 @@ func (c *Client) CreateProductPrices(ctx context.Context, projectID string, prod
 	return &out, nil
 }
 
-// searchPurchasesPath builds the GET /projects/{project_id}/purchases path.
-func searchPurchasesPath(projectID string) (string, error) {
-	return buildPath("/projects/%s/purchases", pathParam{"project_id", projectID, "string", ""})
-}
-
-// Search one-time purchases by store purchase identifier
-//
-// GET /projects/{project_id}/purchases
-func (c *Client) SearchPurchases(ctx context.Context, projectID string, params *SearchPurchasesParams) (*SearchResults[Purchase], error) {
-	path, err := searchPurchasesPath(projectID)
-	if err != nil {
-		return nil, err
-	}
-	if params != nil {
-		var q queryBuilder
-		q.add("form", true, "store_purchase_identifier", params.StorePurchaseIdentifier, "string", "")
-		q.add("form", true, "expand", params.Expand, "array", "")
-		if path, err = q.appendTo(path); err != nil {
-			return nil, err
-		}
-	}
-	var out SearchResults[Purchase]
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SearchPurchasesOperation connects the declared inputs to the typed client.
-var SearchPurchasesOperation = Operation[SearchPurchasesParams, SearchResults[Purchase]]{
-	ID: "search-purchases", Summary: "Search one-time purchases by store purchase identifier", Method: "GET",
-
-	Args: []string{},
-
-	Fields: []InputField{
-		{Name: "store_purchase_identifier", Kind: "string", Help: "Store ID associated with the one-time purchase.", Required: true},
-		{Name: "expand", Kind: "strings", Help: "Specifies which fields in the response should be expanded.\n Accepted values are: `items.redemption` (requires `customer_information:purchases:read` permission).", Required: false, Choices: []string{"items.redemption"}},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input SearchPurchasesParams) (*SearchResults[Purchase], error) {
-		return c.SearchPurchases(ctx, project, &input)
-	},
-}
-
 // getPurchasePath builds the GET /projects/{project_id}/purchases/{purchase_id} path.
 func getPurchasePath(projectID string, purchaseID string) (string, error) {
 	return buildPath("/projects/%s/purchases/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"purchase_id", purchaseID, "string", ""})
@@ -5173,83 +4712,6 @@ var ListPurchaseEntitlementsOperation = ListOperation[Entitlement, ListPurchaseE
 		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListPurchaseEntitlementsParams) (*Page[Entitlement], error) {
 			return c.ListPurchaseEntitlements(ctx, project, id, p)
 		})
-	},
-}
-
-// listSecretAPIKeysPath builds the GET /projects/{project_id}/secret_api_keys path.
-func listSecretAPIKeysPath(projectID string) (string, error) {
-	return buildPath("/projects/%s/secret_api_keys", pathParam{"project_id", projectID, "string", ""})
-}
-
-// List the secret API keys of a project
-//
-// GET /projects/{project_id}/secret_api_keys
-func (c *Client) ListSecretAPIKeys(ctx context.Context, projectID string, params *ListSecretAPIKeysParams) (*ListSecretAPIKeys, error) {
-	path, err := listSecretAPIKeysPath(projectID)
-	if err != nil {
-		return nil, err
-	}
-	if params != nil {
-		var q queryBuilder
-		q.add("form", true, "limit", params.Limit, "integer", "")
-		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
-		if path, err = q.appendTo(path); err != nil {
-			return nil, err
-		}
-	}
-	var out ListSecretAPIKeys
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// setPage sets the cursor-pagination params so listPages can drive this operation.
-func (p *ListSecretAPIKeysParams) setPage(limit *int, startingAfter *string) {
-	p.Limit = limit
-	p.StartingAfter = startingAfter
-}
-
-// ListSecretAPIKeysOperation binds this list to the shared cursor reader.
-var ListSecretAPIKeysOperation = ListOperation[SecretAPIKey, ListSecretAPIKeysParams]{
-	ID: "list-secret-api-keys", Summary: "List the secret API keys of a project",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListSecretAPIKeysParams) (*Page[SecretAPIKey], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListSecretAPIKeysParams) (*Page[SecretAPIKey], error) {
-			return c.ListSecretAPIKeys(ctx, project, p)
-		})
-	},
-}
-
-// getSecretAPIKeyPath builds the GET /projects/{project_id}/secret_api_keys/{secret_api_key_id} path.
-func getSecretAPIKeyPath(projectID string, secretAPIKeyID string) (string, error) {
-	return buildPath("/projects/%s/secret_api_keys/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"secret_api_key_id", secretAPIKeyID, "string", ""})
-}
-
-// Get a secret API key
-//
-// GET /projects/{project_id}/secret_api_keys/{secret_api_key_id}
-func (c *Client) GetSecretAPIKey(ctx context.Context, projectID string, secretAPIKeyID string) (*SecretAPIKey, error) {
-	path, err := getSecretAPIKeyPath(projectID, secretAPIKeyID)
-	if err != nil {
-		return nil, err
-	}
-	var out SecretAPIKey
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetSecretAPIKeyOperation connects the declared inputs to the typed client.
-var GetSecretAPIKeyOperation = Operation[struct{}, SecretAPIKey]{
-	ID: "get-secret-api-key", Summary: "Get a secret API key", Method: "GET",
-
-	Args: []string{"secret_api_key_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*SecretAPIKey, error) {
-		secretAPIKeyID := args[0]
-		return c.GetSecretAPIKey(ctx, project, secretAPIKeyID)
 	},
 }
 
@@ -5397,51 +4859,6 @@ func (c *Client) PlanProductStoreStatePlan(ctx context.Context, projectID string
 		return nil, err
 	}
 	return &out, nil
-}
-
-// searchSubscriptionsPath builds the GET /projects/{project_id}/subscriptions path.
-func searchSubscriptionsPath(projectID string) (string, error) {
-	return buildPath("/projects/%s/subscriptions", pathParam{"project_id", projectID, "string", ""})
-}
-
-// Search subscriptions by store subscription identifier
-//
-// GET /projects/{project_id}/subscriptions
-func (c *Client) SearchSubscriptions(ctx context.Context, projectID string, params *SearchSubscriptionsParams) (*SearchResults[Subscription], error) {
-	path, err := searchSubscriptionsPath(projectID)
-	if err != nil {
-		return nil, err
-	}
-	if params != nil {
-		var q queryBuilder
-		q.add("form", true, "store_subscription_identifier", params.StoreSubscriptionIdentifier, "string", "")
-		q.add("form", true, "include_scheduled", params.IncludeScheduled, "boolean", "")
-		q.add("form", true, "expand", params.Expand, "array", "")
-		if path, err = q.appendTo(path); err != nil {
-			return nil, err
-		}
-	}
-	var out SearchResults[Subscription]
-	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SearchSubscriptionsOperation connects the declared inputs to the typed client.
-var SearchSubscriptionsOperation = Operation[SearchSubscriptionsParams, SearchResults[Subscription]]{
-	ID: "search-subscriptions", Summary: "Search subscriptions by store subscription identifier", Method: "GET",
-
-	Args: []string{},
-
-	Fields: []InputField{
-		{Name: "store_subscription_identifier", Kind: "string", Help: "Store ID associated with the subscription for the current or next period.", Required: true},
-		{Name: "include_scheduled", Kind: "boolean", Help: "When true, includes subscriptions scheduled to start in the future in the response.", Required: false},
-		{Name: "expand", Kind: "strings", Help: "Specifies which fields in the response should be expanded.\n Accepted values are: `items.redemption` (requires `customer_information:subscriptions:read` permission).", Required: false, Choices: []string{"items.redemption"}},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input SearchSubscriptionsParams) (*SearchResults[Subscription], error) {
-		return c.SearchSubscriptions(ctx, project, &input)
-	},
 }
 
 // getSubscriptionPath builds the GET /projects/{project_id}/subscriptions/{subscription_id} path.

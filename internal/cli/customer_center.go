@@ -25,11 +25,7 @@ one; see update --help for the details.`,
 		Example: `  rc customer-center show --locale en
   rc customer-center update --config customer-center.json`,
 	}
-	preview := bindOperation("preview", api.GetCustomerCenterConfigOperation, operationPolicy{})
-	preview.Render = func(rt operationTarget, config *api.CustomerCenterConfig) error {
-		return rt.Out.RenderJSON(config)
-	}
-	cmd.AddCommand(preview.Command, newCustomerCenterShowCmd(), newCustomerCenterUpdateCmd())
+	cmd.AddCommand(newCustomerCenterShowCmd(), newCustomerCenterUpdateCmd())
 	return cmd
 }
 

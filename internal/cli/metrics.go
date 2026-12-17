@@ -5,12 +5,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/output"
 )
 
 func newMetricsCmd() *cobra.Command {
-	cmd := &cobra.Command{
+	return &cobra.Command{
 		Use:     "metrics",
 		Short:   "Show the project Overview metrics",
 		Long:    `Shows the project Overview: the headline metrics — Active Trials, Active Subscriptions, MRR, and Revenue — each with its current value and period. For time series with filters and segments, use 'rc charts'.`,
@@ -40,21 +39,4 @@ func newMetricsCmd() *cobra.Command {
 			})
 		},
 	}
-	revenue := apiRead("revenue", api.GetRevenueMetricOperation)
-	revenue.Example = "  rc metrics revenue --start-date 2026-01-01 --end-date 2026-01-31 --currency USD"
-	cmd.AddCommand(revenue, apiTable("benchmarks", api.GetBenchmarksOperation, func(result *api.Benchmarks) output.CardTable {
-		t := output.CardTable{Columns: []string{"APP", "METRIC", "VALUE", "PERCENTILE"}}
-		for _, m := range result.Metrics {
-			var value, bucket string
-			if m.MetricValue != nil {
-				value = fmt.Sprint(*m.MetricValue)
-			}
-			if m.PercentileBucket != nil {
-				bucket = string(*m.PercentileBucket)
-			}
-			t.Rows = append(t.Rows, []string{m.AppID, m.MetricDisplayName, value, bucket})
-		}
-		return t
-	}))
-	return cmd
 }

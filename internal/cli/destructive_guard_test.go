@@ -23,7 +23,6 @@ var consentGuardCases = []struct {
 	response  string
 	config    string
 }{
-	{args: []string{"discounts", "delete", "discnt_x"}},
 	{args: []string{"discounts", "update", "discnt_x"}, config: `{"customer_facing_name":"Summer"}`},
 	{args: []string{"discounts", "codes", "create", "discnt_x", "--code", "SAVE10"}, response: `[{"code":"SAVE10"}]`},
 	{args: []string{"discounts", "codes", "delete", "discnt_x", "SAVE10"}},

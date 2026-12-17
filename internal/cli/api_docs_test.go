@@ -14,13 +14,13 @@ func TestAPIDiscoveryOffline(t *testing.T) {
 		args []string
 		want []string
 	}{
-		{[]string{"describe", "list-collaborators"}, []string{"GET /projects/{project_id}/collaborators"}},
+		{[]string{"describe", "get-product-store-state-operation"}, []string{"GET /projects/{project_id}/products/{product_id}/store_state/{operation_id}"}},
 		{[]string{"describe", "list-customer-events", "--json", "--format", ".data.commands[]"}, []string{"rc customers events", "rc customers ads"}},
 		{[]string{"example", "preview-audience", "--variant", "AudiencePreviewById"}, []string{"audience_uuid"}},
 		{[]string{"example", "preview-audience", "--variant", "AudiencePreviewByRules"}, []string{"rules", "groups"}},
 		{[]string{"list", "--tag", "customer", "--json", "--format", ".data[].operationId"}, []string{"list-customer-events"}},
-		{[]string{"search", "Metrics revenue"}, []string{"get-revenue-metric", "rc metrics revenue"}},
-		{[]string{"search", "subscriptions search", "--json", "--format", ".data[].commands[]"}, []string{"rc subscriptions search"}},
+		{[]string{"search", "Products store operation"}, []string{"get-product-store-state-operation", "rc products store operation"}},
+		{[]string{"search", "offerings list", "--json", "--format", ".data[].commands[]"}, []string{"rc offerings list"}},
 		{[]string{"search", "GET events customer"}, []string{"list-customer-events"}},
 		{[]string{"search", "CHART-ANNOTATION"}, []string{"list-chart-annotations", "delete-chart-annotation"}},
 		{[]string{"search", "not-a-real-operation", "--json", "--format", ".data | length"}, []string{"0"}},
