@@ -81,11 +81,14 @@ func TestGeneratedInvalidInput(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { t.Errorf("unexpected request %s", r.URL) }))
 	defer srv.Close()
 	for line, want := range map[string]string{
-		"entitlements create --lookup-key pro": "display name",
-		"entitlements update ent_1":            "--display-name is required",
-		"packages show":                        "package",
-		"offerings delete ofr_1":               "--yes",
-		"charts annotations list --start-date 2026-02-01 --end-date 2026-01-01": "--end-date must be on or after --start-date",
+		"charts annotations create --start-date 2026-01-01 --description=":                                 "--start-date and --description are required",
+		"charts annotations create --start-date 2026-02-30 --description Demo":                             "--start-date must be YYYY-MM-DD",
+		"charts annotations update ann_1 --start-date 2026-02-01 --end-date 2026-01-01 --description Demo": "--end-date must be on or after --start-date",
+		"entitlements create --lookup-key pro":                                                             "display name",
+		"entitlements update ent_1":                                                                        "--display-name is required",
+		"packages show":                                                                                    "package",
+		"offerings delete ofr_1":                                                                           "--yes",
+		"charts annotations list --start-date 2026-02-01 --end-date 2026-01-01":                            "--end-date must be on or after --start-date",
 	} {
 		if _, _, err := runProjectSetupCommand(t, srv.URL, append(strings.Fields(line), "--no-input")...); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: got %v, want %s", line, err, want)

@@ -132,18 +132,40 @@ func TestSearchWords(t *testing.T) {
 		t.Fatalf("whole word search: %s (%v)", out, err)
 	}
 	out, _, err = runCmd(t, "api", "search", "customers", "events")
+	full, _, fullErr := runCmd(t, "api", "search", "rc customers events")
+	if fullErr != nil || full != out {
+		t.Fatalf("pasted command: %q (%v)", full, fullErr)
+	}
 	quoted, _, err2 := runCmd(t, "api", "search", "customers events")
 	if err != nil || err2 != nil || out != quoted || !strings.Contains(out, "list-customer-events") {
 		t.Fatalf("multiword search: %q %v %v", out, err, err2)
 	}
 }
 
+func TestAPISearchSchema(t *testing.T) {
+	for _, args := range [][]string{
+		{"schema", "api", "search", "--json", "--format", ".data.args"},
+		{"commands", "--schemas", "--json", "--format", `.data.commands[] | select(.path=="rc api") | .commands[] | select(.path=="rc api search") | .args`},
+	} {
+		out, _, err := runCmd(t, args...)
+		var params []struct {
+			Name               string
+			Required, Variadic bool
+		}
+		if err != nil || json.Unmarshal([]byte(out), &params) != nil || len(params) != 1 || params[0].Name != "term" || !params[0].Required || !params[0].Variadic {
+			t.Fatalf("%v: %q (%v)", args, out, err)
+		}
+	}
+}
+
 func TestAPITypoNeverSendsRequest(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { t.Errorf("unexpected %s", r.Method) }))
 	defer srv.Close()
-	_, _, err := runProjectSetupCommand(t, srv.URL, "api", "serach", "customers", "--body", "@missing-file")
-	if cli.ExitCodeFor(err) != 2 || !strings.Contains(err.Error(), "Did you mean search") {
-		t.Fatal(err)
+	for _, args := range [][]string{{"api", "serach"}, {"api", "serach", "customers", "--body", "@missing-file"}, {"api", "serach", "customers", "events"}} {
+		_, _, err := runProjectSetupCommand(t, srv.URL, args...)
+		if cli.ExitCodeFor(err) != 2 || !strings.Contains(err.Error(), `unknown command "serach" for "rc api"; did you mean "search"?`) {
+			t.Fatalf("%v: %v", args, err)
+		}
 	}
 }
 

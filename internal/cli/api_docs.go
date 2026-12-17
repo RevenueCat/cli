@@ -38,7 +38,7 @@ func addAPIDocs(parent *cobra.Command) {
 	parent.AddCommand(
 		example, list,
 		&cobra.Command{
-			Use:   "search <term>...",
+			Use:   "search <term...>",
 			Short: "Find API operations by name, path, tag, summary or CLI command",
 			Args:  cobra.MinimumNArgs(1),
 			RunE: func(cmd *cobra.Command, args []string) error {
@@ -126,6 +126,11 @@ func listAPIOperations(cmd *cobra.Command, tag, term string, unmapped bool) erro
 	}
 	items := []apiEntry{}
 	terms := searchWords(term)
+	// A pasted command includes the executable. Searching for "rc" alone
+	// should still match only operations that mention that word.
+	if len(terms) > 1 && terms[0] == "rc" {
+		terms = terms[1:]
+	}
 	t := output.Table{Columns: []string{"OPERATION", "METHOD", "PATH", "COMMANDS"}, Empty: "no matching operations"}
 	for _, id := range slices.Sorted(maps.Keys(c.Operations)) {
 		var op apispec.Summary

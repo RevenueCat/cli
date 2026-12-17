@@ -215,6 +215,14 @@ Agent-friendly entrypoints:
 	return root
 }
 
+func unknownSubcommand(cmd *cobra.Command, name string) error {
+	err := &unknownSubcommandError{parent: cmd.CommandPath(), name: name}
+	if suggestions := cmd.SuggestionsFor(name); len(suggestions) > 0 {
+		err.suggestion = suggestions[0]
+	}
+	return err
+}
+
 // guardUnknownSubcommands walks the whole tree so every group — top-level and
 // nested — rejects an unknown subcommand instead of cobra's default of printing
 // help and exiting 0, which reads as success to scripts and agents. (cobra only
@@ -237,11 +245,7 @@ func guardUnknownSubcommands(cmd *cobra.Command) {
 			if len(args) == 0 {
 				return nil
 			}
-			e := &unknownSubcommandError{parent: c.CommandPath(), name: args[0]}
-			if s := c.SuggestionsFor(args[0]); len(s) > 0 {
-				e.suggestion = s[0]
-			}
-			return e
+			return unknownSubcommand(c, args[0])
 		}
 	}
 	if !cmd.Runnable() {

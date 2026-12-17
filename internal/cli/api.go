@@ -35,18 +35,19 @@ Exit code reflects the HTTP status: non-2xx responses exit non-zero.`,
   rc api POST /projects/proj_abc/offerings --body '{"lookup_key":"sale","display_name":"Sale"}'
   echo '{"lookup_key":"sale"}' | rc api POST /projects/proj_abc/offerings --body @-
   rc api DELETE /projects/proj_abc/offerings/ofrng_xyz`,
-		Args: cobra.ExactArgs(2),
+		Args: func(cmd *cobra.Command, args []string) error {
+			// Reject typos before checking raw request arity or loading credentials.
+			if len(args) > 0 {
+				switch strings.ToUpper(args[0]) {
+				case "GET", "POST", "PUT", "PATCH", "DELETE":
+				default:
+					return unknownSubcommand(cmd, args[0])
+				}
+			}
+			return cobra.ExactArgs(2)(cmd, args)
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			method := strings.ToUpper(args[0])
-			switch method {
-			case "GET", "POST", "PUT", "PATCH", "DELETE":
-			default:
-				message := fmt.Sprintf("unknown API command or HTTP method %q", args[0])
-				if suggestions := cmd.SuggestionsFor(args[0]); len(suggestions) > 0 {
-					message += ". Did you mean " + strings.Join(suggestions, ", ") + "?"
-				}
-				return usageError{fmt.Errorf("%s", message)}
-			}
 			rt := RuntimeFrom(cmd.Context())
 			client, err := rt.API()
 			if err != nil {

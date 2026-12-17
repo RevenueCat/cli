@@ -12,7 +12,7 @@ get-offering Offerings.Get
 get-package Packages.Get
 get-paywall Paywalls.Get
 get-play-store-or-app-store-subscription-transactions Subscriptions.Transactions
-get-product-store-state-operation GetProductStoreStateOperation
+get-product-store-state-operation
 get-products-from-entitlement Entitlements.ListProducts
 get-products-from-package Packages.ListProducts
 get-purchase Purchases.Get

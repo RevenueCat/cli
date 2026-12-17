@@ -8,8 +8,6 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
-
-	"github.com/revenuecat/cli/internal/api"
 )
 
 func TestBindingGuards(t *testing.T) {
@@ -17,7 +15,6 @@ func TestBindingGuards(t *testing.T) {
 		"missing delete confirmation":       func() { apiCommand("delete", DeleteProductBinding, operationPolicy{unconfirmedWrite: true}) },
 		"write must declare consent policy": func() { apiCommand("create", CreateChartAnnotationBinding, operationPolicy{}) },
 		"apiRead requires a GET":            func() { apiRead("create", CreateChartAnnotationBinding) },
-		"custom filters conflict":           func() { filteredList[api.ChartAnnotation](ListChartAnnotationsBinding.binding, nil) },
 	} {
 		t.Run(message, func(t *testing.T) {
 			defer func() {
@@ -30,8 +27,8 @@ func TestBindingGuards(t *testing.T) {
 	}
 }
 
-// Lock the user-visible flag contract even when a change arrives via a spec sync.
-func TestBoundCommandFlags(t *testing.T) {
+func boundOperationIDs(t *testing.T) map[string]bool {
+	t.Helper()
 	data, err := os.ReadFile("../../codegen/bindings.txt")
 	if err != nil {
 		t.Fatal(err)
@@ -42,6 +39,12 @@ func TestBoundCommandFlags(t *testing.T) {
 			bound[parts[0]] = true
 		}
 	}
+	return bound
+}
+
+// Lock the user-visible flag contract even when a change arrives via a spec sync.
+func TestBoundCommandFlags(t *testing.T) {
+	bound := boundOperationIDs(t)
 	var got strings.Builder
 	var visit func(*cobra.Command)
 	visit = func(c *cobra.Command) {

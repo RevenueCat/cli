@@ -36,9 +36,12 @@ CLI command adapters, and builds the offline API catalog. Khepri's existing spec
 let the sync regenerate the CLI spec. The CLI's `codegen/bindings.txt` maps opted-in
 operation IDs to existing Go service methods. For example,
 `list-offerings Offerings.List` generates a typed list adapter. Use `custom`
-for a list with handwritten filters, `filters` for generated query flags,
+for a list with handwritten filters, `filters` for generated cursor-list query flags,
 or `error` for a delete method returning only an error. Flat request bodies
-get flags automatically. Optional queries handled by a service stay there.
+get typed flags automatically. A non-list query with required fields needs a
+handwritten command. Optional expansions stay in the service. For a direct
+action with no query, supply just its ID to select the matching generated
+client method. Read services must use Get methods.
 Run `make gen` and review the adapter diff. Commands still opt in separately.
 
 Run `make api-coverage` after regeneration to see unmapped operations and
