@@ -57,12 +57,10 @@ func newClaimServer(t *testing.T) *claimServer {
 	t.Setenv("RC_PROJECT_ID", "")
 	t.Setenv("RC_PROFILE", "")
 	t.Setenv("RC_HEADERS", "X-Test-Route: claim")
-	claimPollSleep = func(context.Context, time.Duration) error { return nil }
-	t.Cleanup(func() { claimPollSleep = defaultClaimPollSleep })
 	return cs
 }
 
-var defaultClaimPollSleep = claimPollSleep
+func noSleep(context.Context, time.Duration) error { return nil }
 
 func writeJSON(w http.ResponseWriter, status int, body string) {
 	w.Header().Set("Content-Type", "application/json")
@@ -157,14 +155,20 @@ func replyExpired(w http.ResponseWriter) {
 	writeJSON(w, http.StatusBadRequest, `{"error":"expired_token","error_description":"No claim is in progress. Start one first."}`)
 }
 
+// runRC runs rc with polling waits skipped.
 func runRC(t *testing.T, args ...string) (stdout, stderr string, cmd *cobra.Command, err error) {
+	t.Helper()
+	return runRCWithSleep(t, noSleep, args...)
+}
+
+func runRCWithSleep(t *testing.T, sleep sleepFunc, args ...string) (stdout, stderr string, cmd *cobra.Command, err error) {
 	t.Helper()
 	var out, errb bytes.Buffer
 	root := NewRootCmd("test")
 	root.SetOut(&out)
 	root.SetErr(&errb)
 	root.SetArgs(args)
-	cmd, err = root.ExecuteContextC(context.Background())
+	cmd, err = root.ExecuteContextC(withSleep(context.Background(), sleep))
 	return out.String(), errb.String(), cmd, err
 }
 
@@ -328,19 +332,19 @@ func TestAuthClaim_PollsThroughPendingAndSlowDownUntilClaimed(t *testing.T) {
 	cs := newClaimServer(t)
 	cs.pollReplies = []func(http.ResponseWriter){replyPending, replySlowDown, replyPending, replyClaimed}
 	var waits []time.Duration
-	claimPollSleep = func(_ context.Context, d time.Duration) error {
+	recordWait := func(_ context.Context, d time.Duration) error {
 		waits = append(waits, d)
 		return nil
 	}
 	seedClaimable(t, nil)
 
-	stdout, stderr, _, err := runRC(t, "auth", "claim", "--email", "dev@example.com")
+	stdout, stderr, _, err := runRCWithSleep(t, recordWait, "auth", "claim", "--email", "dev@example.com")
 	if err != nil {
 		t.Fatalf("claim: %v\n%s", err, stderr)
 	}
 	assertNoSecrets(t, stdout+stderr)
 	for _, want := range []string{
-		"Open https://app.example.com/claim?attempt=ca_projclaim1.x and enter 482913 (valid 10 minutes; if it expires, run `rc auth claim` again for a new code).",
+		"open https://app.example.com/claim?attempt=ca_projclaim1.x and enter 482913  · valid 10 minutes; if it expires, run `rc auth claim` again",
 		"Waiting for the claim...",
 		"Project projclaim1 was claimed.",
 		"The project is now owned by your human",
@@ -397,16 +401,23 @@ func TestAuthClaim_ExpiredCodeSuggestsAnotherClaim(t *testing.T) {
 	}
 }
 
-// jsonLines decodes stdout as one JSON object per line.
+// jsonLines decodes stdout as one {data, schema_version} envelope per line
+// and returns each line's data.
 func jsonLines(t *testing.T, stdout string) []map[string]any {
 	t.Helper()
 	var out []map[string]any
 	for _, line := range strings.Split(strings.TrimSpace(stdout), "\n") {
-		var m map[string]any
-		if err := json.Unmarshal([]byte(line), &m); err != nil {
+		var env struct {
+			Data          map[string]any `json:"data"`
+			SchemaVersion int            `json:"schema_version"`
+		}
+		if err := json.Unmarshal([]byte(line), &env); err != nil {
 			t.Fatalf("line is not one JSON object: %v\n%q\nfull stdout:\n%s", err, line, stdout)
 		}
-		out = append(out, m)
+		if env.SchemaVersion != 1 || env.Data == nil {
+			t.Fatalf("line is not a {data, schema_version} envelope: %q", line)
+		}
+		out = append(out, env.Data)
 	}
 	return out
 }
@@ -594,71 +605,45 @@ func TestProjectsCreateClaimable_RequiresName(t *testing.T) {
 	}
 }
 
-func TestProjectsCreate_NoLoginHintsAtClaimable(t *testing.T) {
-	cs := newClaimServer(t)
-	_, _, _, err := runRC(t, "projects", "create", "--name", "Acme App", "--no-input")
-	if !errors.Is(err, ErrNotAuthenticated) || ExitCodeFor(err) != 4 {
-		t.Fatalf("err = %v (exit %d), want not authenticated with exit 4", err, ExitCodeFor(err))
-	}
-	hint := hintFor(err)
-	if !strings.Contains(hint, "rc projects create --claimable --name <name>") || !strings.Contains(hint, "rc auth login") {
-		t.Errorf("hint = %q", hint)
-	}
-	var buf bytes.Buffer
-	writeJSONError(&buf, err)
-	if !strings.Contains(buf.String(), "--claimable") {
-		t.Errorf("JSON error lacks the hint:\n%s", buf.String())
-	}
-	if len(cs.requests) != 0 {
-		t.Errorf("unexpected requests: %v", cs.requests)
-	}
-}
-
-func TestProjectsCreate_ClaimableFlagInSchema(t *testing.T) {
+// Claimable projects stay experimental until the server side ships: the flag
+// and `auth claim` are hidden from help and the flag from the schema, but both
+// still run, and `rc commands` lists `auth claim` marked experimental.
+func TestClaimable_HiddenAsExperimental(t *testing.T) {
 	root := NewRootCmd("test")
 	create, _, err := root.Find([]string{"projects", "create"})
 	if err != nil {
 		t.Fatal(err)
 	}
+	if f := create.Flags().Lookup("claimable"); f == nil || !f.Hidden {
+		t.Error("--claimable should exist and be hidden")
+	}
 	b, _ := json.Marshal(commandSchema(create))
-	if !strings.Contains(string(b), `"name":"claimable"`) {
-		t.Errorf("--claimable missing from the projects create schema:\n%s", b)
+	if strings.Contains(string(b), `"name":"claimable"`) {
+		t.Errorf("--claimable should stay out of the projects create schema:\n%s", b)
 	}
 	if init, _, _ := root.Find([]string{"init"}); init != root {
 		t.Error("rc init should no longer exist")
 	}
-}
 
-func TestHelp_PointsAgentsAtClaimableProjects(t *testing.T) {
-	newClaimServer(t)
-	cases := []struct {
-		args []string
-		want string
-	}{
-		{[]string{"auth", "--help"}, "Experimental: hand a project"},
-	}
-	for _, tc := range cases {
-		stdout, _, _, err := runRC(t, tc.args...)
-		if err != nil {
-			t.Fatalf("%v: %v", tc.args, err)
-		}
-		if !strings.Contains(stdout, tc.want) {
-			t.Errorf("rc %s missing %q:\n%s", strings.Join(tc.args, " "), tc.want, stdout)
-		}
-	}
-}
-
-// Tests skip help curation, so check directly that the curated (non --all)
-// surface keeps `auth claim` visible.
-func TestAuthClaim_VisibleInCuratedHelp(t *testing.T) {
-	root := NewRootCmd("test")
-	curateSurface(root, false)
 	claim, _, err := root.Find([]string{"auth", "claim"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if claim.Hidden || isExperimental(claim) {
-		t.Error("auth claim should be listed in `rc auth --help`")
+	if !isExperimental(claim) {
+		t.Error("auth claim should carry surface: experimental")
+	}
+	curateSurface(root, false)
+	if !claim.Hidden {
+		t.Error("auth claim should be hidden from `rc auth --help`")
+	}
+	curateSurface(root, true)
+	if claim.Hidden {
+		t.Error("`rc --all` should reveal auth claim")
+	}
+	auth, _, _ := root.Find([]string{"auth"})
+	b, _ = json.Marshal(commandSchema(auth))
+	if !strings.Contains(string(b), `"experimental":true`) {
+		t.Errorf("auth schema should list claim as experimental:\n%s", b)
 	}
 }
 
@@ -717,12 +702,36 @@ func TestLoginAfterClaim_KeepsClaimedProjectActive(t *testing.T) {
 	}
 }
 
-func TestLoginWhileUnclaimed_DropsIdentityAndProject(t *testing.T) {
+func TestLoginWhileUnclaimed_Refuses(t *testing.T) {
 	cs := newClaimServer(t)
 	seedClaimable(t, nil)
 
-	if _, stderr, _, err := runRC(t, "auth", "login", "--api-key", "sk_other", "--no-input"); err != nil {
-		t.Fatalf("login: %v\n%s", err, stderr)
+	_, _, _, err := runRC(t, "auth", "login", "--api-key", "sk_other", "--no-input")
+	if err == nil || !strings.Contains(err.Error(), "unclaimed project projclaim1") {
+		t.Fatalf("err = %v, want a refusal naming the unclaimed project", err)
+	}
+	hint := hintFor(err)
+	if !strings.Contains(hint, "rc auth claim") || !strings.Contains(hint, "rc auth login --force") {
+		t.Errorf("hint = %q, want rc auth claim and the --force override", hint)
+	}
+	if len(cs.requests) != 0 {
+		t.Errorf("refusal still called the server: %v", cs.requests)
+	}
+	if ci := loadProfile(t).Claimable; ci == nil || ci.IdentityAssertion != testAssertion {
+		t.Errorf("refusal must keep the identity: %+v", ci)
+	}
+}
+
+func TestLoginWhileUnclaimed_ForceDropsIdentityAndProject(t *testing.T) {
+	cs := newClaimServer(t)
+	seedClaimable(t, nil)
+
+	_, stderr, _, err := runRC(t, "auth", "login", "--api-key", "sk_other", "--force", "--no-input")
+	if err != nil {
+		t.Fatalf("login --force: %v\n%s", err, stderr)
+	}
+	if !strings.Contains(stderr, "Dropping unclaimed project projclaim1") {
+		t.Errorf("--force should say what it drops:\n%s", stderr)
 	}
 	if cs.exchanges != 0 || strings.Join(cs.auths, ",") != "Bearer sk_other" {
 		t.Errorf("login validated with the claimable token: exchanges=%d auths=%v", cs.exchanges, cs.auths)
@@ -730,6 +739,42 @@ func TestLoginWhileUnclaimed_DropsIdentityAndProject(t *testing.T) {
 	cfg := loadProfile(t)
 	if cfg.Claimable != nil || cfg.ProjectID != "" {
 		t.Errorf("an unclaimed identity's project belongs to no account; want it dropped: claimable=%+v project=%q", cfg.Claimable, cfg.ProjectID)
+	}
+}
+
+func TestSignupWhileUnclaimed_Refuses(t *testing.T) {
+	cs := newClaimServer(t)
+	seedClaimable(t, nil)
+
+	_, _, _, err := runRC(t, "auth", "signup", "--email", "dev@example.com", "--name", "Dev", "--generate-password", "--accept-terms", "--no-input")
+	if err == nil || !strings.Contains(err.Error(), "unclaimed project projclaim1") {
+		t.Fatalf("err = %v, want a refusal naming the unclaimed project", err)
+	}
+	if hint := hintFor(err); !strings.Contains(hint, "rc auth claim") || !strings.Contains(hint, "rc auth signup --force") {
+		t.Errorf("hint = %q", hint)
+	}
+	if len(cs.requests) != 0 {
+		t.Errorf("refusal still called the server: %v", cs.requests)
+	}
+	if !loadProfile(t).HasClaimableIdentity() {
+		t.Error("refusal must keep the identity")
+	}
+}
+
+func TestLogoutWhileUnclaimed_WarnsAndDropsIdentity(t *testing.T) {
+	newClaimServer(t)
+	seedClaimable(t, nil)
+
+	_, stderr, _, err := runRC(t, "auth", "logout")
+	if err != nil {
+		t.Fatalf("logout: %v\n%s", err, stderr)
+	}
+	if !strings.Contains(stderr, "Dropped the identity for unclaimed project projclaim1") {
+		t.Errorf("logout should warn about the dropped project:\n%s", stderr)
+	}
+	cfg := loadProfile(t)
+	if cfg.Claimable != nil || cfg.ProjectID != "" {
+		t.Errorf("logout should clear the identity and project: claimable=%+v project=%q", cfg.Claimable, cfg.ProjectID)
 	}
 }
 
@@ -752,4 +797,42 @@ func TestSimulatePurchase_ClaimableProjectUsesStoredTestKey(t *testing.T) {
 		t.Errorf("output lacks the active entitlement:\n%s", stdout)
 	}
 	assertNoSecrets(t, stdout+stderr)
+}
+
+// TestAuthClaimJSONSnapshot locks the --json line format of rc auth claim: one
+// {data, schema_version} envelope per state change. Regenerate with
+// UPDATE_SNAPSHOTS=1, like TestOutputSnapshots.
+func TestAuthClaimJSONSnapshot(t *testing.T) {
+	cs := newClaimServer(t)
+	cs.pollReplies = []func(http.ResponseWriter){replyPending, replyClaimed}
+	seedClaimable(t, func(ci *config.ClaimableIdentity) {
+		ci.PendingClaim = &config.PendingClaim{
+			UserCode:                "482913",
+			VerificationURIComplete: "https://app.example.com/claim?attempt=ca_projclaim1.x",
+			ExpiresAt:               time.Date(2099, 1, 1, 0, 0, 0, 0, time.UTC),
+			IntervalSeconds:         5,
+		}
+	})
+
+	args := []string{"auth", "claim", "--wait", "--json"}
+	stdout, stderr, _, err := runRC(t, args...)
+	if err != nil {
+		t.Fatalf("claim: %v\n%s", err, stderr)
+	}
+	got := "$ rc " + strings.Join(args, " ") + "\n" + stdout
+
+	golden := filepath.Join("testdata", "snapshots", "auth-claim-json.golden")
+	if os.Getenv("UPDATE_SNAPSHOTS") != "" {
+		if err := os.WriteFile(golden, []byte(got), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	want, err := os.ReadFile(golden)
+	if err != nil {
+		t.Fatalf("missing golden %s; run UPDATE_SNAPSHOTS=1 go test ./internal/cli/ -run TestAuthClaimJSONSnapshot", golden)
+	}
+	if string(want) != got {
+		t.Errorf("output changed vs %s\n--- want\n%s\n--- got\n%s", golden, want, got)
+	}
 }

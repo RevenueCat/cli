@@ -32,8 +32,6 @@ func claimRequirementsText(values []string) string {
 	return strings.Join(labels, ", ")
 }
 
-const claimableNoLoginHint = "Run `rc projects create --claimable --name <name>` to start a test project without an account, or `rc auth login`."
-
 // createClaimableProject creates a Test Store project with no account behind
 // it (rc projects create --claimable), stores its identity in the profile and
 // makes it the active project.
@@ -45,7 +43,7 @@ func createClaimableProject(rt *Runtime, name string) error {
 		)
 	}
 	rt.Out.Info("Creating a test project…")
-	identity, err := rt.agentAuth().CreateIdentity(rt.Ctx, api.AgentIdentityRequest{Type: "anonymous", ProjectName: name})
+	identity, err := rt.oauthService().CreateIdentity(rt.Ctx, api.AgentIdentityRequest{Type: "anonymous", ProjectName: name})
 	if err != nil {
 		return fmt.Errorf("could not create the project: %w", err)
 	}

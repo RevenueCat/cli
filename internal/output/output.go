@@ -184,14 +184,16 @@ func (r *Renderer) render(v any, page *Pagination) error {
 	return r.renderHuman(v)
 }
 
-// Event writes one compact JSON object on its own stdout line, for commands
-// that report a sequence of states under --json (one line per state change)
-// instead of a single envelope.
+// Event writes one JSON envelope ({data, schema_version}) compacted onto a
+// single stdout line. It is for commands that report a sequence of states
+// under --json (rc auth claim: pending, then claimed or expired), so an agent
+// can act on each line as it arrives instead of waiting for one final
+// envelope. --format is not applied to events.
 func (r *Renderer) Event(v any) error {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
-	if err := enc.Encode(v); err != nil {
+	if err := enc.Encode(map[string]any{"data": v, "schema_version": 1}); err != nil {
 		return err
 	}
 	_, err := r.stdout.Write(EscapeJSON(buf.Bytes()))

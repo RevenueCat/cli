@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -151,19 +150,9 @@ func newProjectsCreateCmd() *cobra.Command {
 		Long: `Creates a new RevenueCat project.
 
 Use --use to save the newly-created project as the active project for the
-current profile.
-
-Experimental: --claimable creates a Test Store project with no account and no
-login needed, so an agent can start building right away. Nothing reaches a
-real store before the project is claimed, and it is deleted when it expires
-unless claimed. It always becomes the active project. Its identity is stored
-in the profile (mode 0600) and never printed. When your human is ready, run
-` + "`rc auth claim`" + `; this profile's access ends at the claim.`,
+current profile.`,
 		Example: `  rc projects create --name "Acme App" --use
-  rc projects create --name "Acme App" --json
-
-  # No account yet: start a test project a human claims later
-  rc projects create --claimable --name "Habit Tracker" --json`,
+  rc projects create --name "Acme App" --json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			if err := tui.Form(rt.Globals.NoInput).
@@ -175,9 +164,6 @@ in the profile (mode 0600) and never printed. When your human is ready, run
 				return createClaimableProject(rt, name)
 			}
 			client, err := rt.API()
-			if errors.Is(err, ErrNotAuthenticated) {
-				return WithHint(err, claimableNoLoginHint)
-			}
 			if err != nil {
 				return err
 			}
@@ -213,6 +199,8 @@ in the profile (mode 0600) and never printed. When your human is ready, run
 	cmd.Flags().StringVar(&name, "name", "", "project name (required)")
 	cmd.Flags().BoolVar(&use, "use", false, "set the new project as active for this profile")
 	cmd.Flags().BoolVar(&claimable, "claimable", false, "experimental: create a Test Store project with no account (no login needed); a human claims it later with `rc auth claim`")
+	// Experimental until the server side ships, like `rc auth claim`.
+	_ = cmd.Flags().MarkHidden("claimable")
 	return cmd
 }
 

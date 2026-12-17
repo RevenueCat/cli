@@ -34,6 +34,11 @@ type storedSecrets struct {
 	APIKey       string `json:"api_key,omitempty"`
 	AccessToken  string `json:"access_token,omitempty"`
 	RefreshToken string `json:"refresh_token,omitempty"`
+
+	// An unclaimed project's identity (rc projects create --claimable).
+	ClaimableIdentityAssertion string `json:"claimable_identity_assertion,omitempty"`
+	ClaimableClaimToken        string `json:"claimable_claim_token,omitempty"`
+	ClaimableAccessToken       string `json:"claimable_access_token,omitempty"`
 }
 
 // storeSecrets writes the config's credentials to the OS keyring under the
@@ -43,6 +48,11 @@ type storedSecrets struct {
 func storeSecrets(profile string, cfg *Config) bool {
 	key := keyringKey(profile)
 	s := storedSecrets{APIKey: cfg.APIKey, AccessToken: cfg.AccessToken, RefreshToken: cfg.RefreshToken}
+	if ci := cfg.Claimable; ci != nil {
+		s.ClaimableIdentityAssertion = ci.IdentityAssertion
+		s.ClaimableClaimToken = ci.ClaimToken
+		s.ClaimableAccessToken = ci.AccessToken
+	}
 	if s == (storedSecrets{}) {
 		// Nothing to store (e.g. after logout) — clear any prior entry.
 		_ = keyring.Delete(keyringService, key)
@@ -77,5 +87,18 @@ func loadSecrets(profile string, cfg *Config) {
 	}
 	if s.RefreshToken != "" {
 		cfg.RefreshToken = s.RefreshToken
+	}
+	// Only fill in an identity the file still describes: one dropped from the
+	// file (logout, a forced login) must not come back from a stale entry.
+	if ci := cfg.Claimable; ci != nil {
+		if s.ClaimableIdentityAssertion != "" {
+			ci.IdentityAssertion = s.ClaimableIdentityAssertion
+		}
+		if s.ClaimableClaimToken != "" {
+			ci.ClaimToken = s.ClaimableClaimToken
+		}
+		if s.ClaimableAccessToken != "" {
+			ci.AccessToken = s.ClaimableAccessToken
+		}
 	}
 }

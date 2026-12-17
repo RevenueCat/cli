@@ -42,8 +42,9 @@ type Config struct {
 	BaseURL   string `json:"base_url,omitempty"`
 
 	// Claimable holds a project started without an account (rc projects
-	// create --claimable). It lives in the 0600 profile file, not the keyring, so the
-	// whole identity stays together and is dropped in one write on claim.
+	// create --claimable). Its secrets (identity assertion, claim token,
+	// access token) go to the keyring with the other credentials; the rest
+	// stays in the profile file.
 	Claimable *ClaimableIdentity `json:"claimable,omitempty"`
 
 	// Provenance of env-var overrides applied at Load. Unexported (never
@@ -127,9 +128,11 @@ func (c *Config) BearerToken() string {
 }
 
 // Credential resolves the active credential. Precedence (highest first):
-// --api-key flag > RC_API_KEY env > OAuth login > stored key — so a CI job or
-// a one-off `RC_API_KEY=... rc ...` always acts on the account it names, even
-// on a machine with a logged-in profile.
+// --api-key flag > RC_API_KEY env > unclaimed project identity > OAuth login >
+// stored key — so a CI job or a one-off `RC_API_KEY=... rc ...` always acts on
+// the account it names, even on a machine with a logged-in profile. Login and
+// signup refuse while an unclaimed identity is present, so in practice it is
+// the only stored credential when it applies.
 func (c *Config) Credential() (token string, source CredentialSource) {
 	if c.flagAPIKey != "" {
 		return c.flagAPIKey, SourceFlag
@@ -650,6 +653,11 @@ func Save(profile string, cfg *Config) error {
 	if storeSecrets(profile, &out) {
 		redacted := out
 		redacted.APIKey, redacted.AccessToken, redacted.RefreshToken = "", "", ""
+		if out.Claimable != nil {
+			ci := *out.Claimable
+			ci.IdentityAssertion, ci.ClaimToken, ci.AccessToken = "", "", ""
+			redacted.Claimable = &ci
+		}
 		toWrite = &redacted
 	}
 	b, err := json.MarshalIndent(toWrite, "", "  ")

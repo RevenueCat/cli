@@ -19,20 +19,12 @@ func errClaimedNoCredential(projectID string) error {
 	return WithHint(fmt.Errorf("%w: %s now belongs to its owner and this profile's access has ended", ErrProjectClaimed, projectID), claimedHint)
 }
 
-func (r *Runtime) agentAuth() *api.AgentAuthService {
-	return api.NewAgentAuthService(api.AgentAuthOptions{
-		BaseURL:      oauthBaseURL(),
-		UserAgent:    userAgent(r.Globals.Version),
-		ExtraHeaders: requestHeaders(r.Globals),
-	})
-}
-
 // refreshClaimableToken swaps the stored identity assertion for a fresh
 // access token and saves it. A project_claimed answer means the human claimed
 // the project, so the profile drops its pre-claim secrets.
 func (r *Runtime) refreshClaimableToken() error {
 	ci := r.Config.Claimable
-	tok, err := r.agentAuth().ExchangeAssertion(r.Ctx, ci.IdentityAssertion)
+	tok, err := r.oauthService().ExchangeAssertion(r.Ctx, ci.IdentityAssertion)
 	if err != nil {
 		if api.IsProjectClaimed(err) {
 			r.markClaimed()

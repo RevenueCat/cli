@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -175,61 +176,47 @@ func (s *OAuthService) Refresh(ctx context.Context, refreshToken string) (*Token
 }
 
 func (s *OAuthService) postToken(ctx context.Context, body url.Values) (*TokenResponse, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost,
-		s.baseURL+"/oauth2/token",
-		strings.NewReader(body.Encode()))
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("Accept", "application/json")
-
-	if s.userAgent != "" {
-		req.Header.Set("User-Agent", s.userAgent)
-	}
-	httpx.Apply(req, s.extraHeaders)
-
-	resp, err := s.httpClient.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode >= 400 {
-		var e struct {
-			Error            string `json:"error"`
-			ErrorDescription string `json:"error_description"`
-		}
-		_ = json.NewDecoder(resp.Body).Decode(&e)
-		if e.ErrorDescription != "" {
-			return nil, fmt.Errorf("token request failed: %s", e.ErrorDescription)
-		}
-		return nil, fmt.Errorf("token request failed (HTTP %d)", resp.StatusCode)
-	}
-
 	var tr TokenResponse
-	if err := json.NewDecoder(resp.Body).Decode(&tr); err != nil {
-		return nil, fmt.Errorf("decoding token response: %w", err)
+	if err := s.postForm(ctx, body, &tr); err != nil {
+		return nil, err
 	}
 	return &tr, nil
 }
 
+func (s *OAuthService) postForm(ctx context.Context, form url.Values, out any) error {
+	return s.post(ctx, "/oauth2/token", "application/x-www-form-urlencoded", strings.NewReader(form.Encode()), nil, out)
+}
+
+// postJSON calls the developer endpoints, which require X-Requested-With and
+// take the temporary login token as a bearer.
 func (s *OAuthService) postJSON(ctx context.Context, path, bearerToken string, body, destination any) error {
+	headers := http.Header{"X-Requested-With": {"XMLHttpRequest"}}
+	if bearerToken != "" {
+		headers.Set("Authorization", "Bearer "+bearerToken)
+	}
+	return s.postJSONWith(ctx, path, headers, body, destination)
+}
+
+func (s *OAuthService) postJSONWith(ctx context.Context, path string, headers http.Header, body, destination any) error {
 	encoded, err := json.Marshal(body)
 	if err != nil {
 		return err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.baseURL+path, bytes.NewReader(encoded))
+	return s.post(ctx, path, "application/json", bytes.NewReader(encoded), headers, destination)
+}
+
+// post is the one request path for every OAuthService call. A non-2xx answer
+// comes back as a typed *APIError, so callers branch on its Code.
+func (s *OAuthService) post(ctx context.Context, path, contentType string, body io.Reader, headers http.Header, destination any) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.baseURL+path, body)
 	if err != nil {
 		return err
 	}
-	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Content-Type", contentType)
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("X-Requested-With", "XMLHttpRequest")
-	if bearerToken != "" {
-		req.Header.Set("Authorization", "Bearer "+bearerToken)
+	for k, v := range headers {
+		req.Header[k] = v
 	}
-
 	if s.userAgent != "" {
 		req.Header.Set("User-Agent", s.userAgent)
 	}
@@ -241,18 +228,7 @@ func (s *OAuthService) postJSON(ctx context.Context, path, bearerToken string, b
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= 400 {
-		var response struct {
-			Code    string `json:"code"`
-			Message string `json:"message"`
-		}
-		_ = json.NewDecoder(resp.Body).Decode(&response)
-		if response.Message != "" {
-			return fmt.Errorf("request failed: %s", response.Message)
-		}
-		if response.Code != "" {
-			return fmt.Errorf("request failed: %s", response.Code)
-		}
-		return fmt.Errorf("request failed (HTTP %d)", resp.StatusCode)
+		return parseError(resp)
 	}
 	if destination == nil || resp.StatusCode == http.StatusNoContent {
 		return nil

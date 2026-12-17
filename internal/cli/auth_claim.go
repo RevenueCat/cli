@@ -10,7 +10,6 @@ import (
 
 	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/config"
-	"github.com/revenuecat/cli/internal/output"
 )
 
 // afterClaimLogin is how the agent regains access once its human owns the
@@ -21,18 +20,6 @@ const (
 	defaultClaimInterval = 5 * time.Second
 	slowDownStep         = 5 * time.Second
 )
-
-// claimPollSleep waits between claim polls; tests swap it to avoid real waits.
-var claimPollSleep = func(ctx context.Context, d time.Duration) error {
-	t := time.NewTimer(d)
-	defer t.Stop()
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	case <-t.C:
-		return nil
-	}
-}
 
 func newAuthClaimCmd() *cobra.Command {
 	var email string
@@ -49,10 +36,11 @@ By default the command waits until the project is claimed or the code expires.
 With --no-wait it prints the link and code and exits; run it again with
 --wait to resume waiting for the same code.
 
-With --json, each state change is one JSON object on its own line:
-  {"status":"pending","project_id":"...","user_code":"...","verification_uri_complete":"...","expires_at":"..."}
-  {"status":"claimed","project_id":"...","next":"rc auth login --oauth"}
-  {"status":"expired","project_id":"...","next":"rc auth claim"}  (exit 1)
+With --json, each state change is one {data, schema_version} envelope on its
+own line, so you can relay the link and code while it waits:
+  {"data":{"status":"pending","project_id":"...","user_code":"...","verification_uri_complete":"...","expires_at":"..."},"schema_version":1}
+  {"data":{"status":"claimed","project_id":"...","next":"rc auth login --oauth"},"schema_version":1}
+  {"data":{"status":"expired","project_id":"...","next":"rc auth claim"},"schema_version":1}  (exit 1)
 
 After the claim this profile's access ends. To keep working on the project,
 run ` + "`rc auth login --oauth`" + ` (your human approves in the browser); the claimed
@@ -61,6 +49,7 @@ project stays active in this profile.`,
   rc auth claim --email dev@example.com
   rc auth claim --no-wait --json
   rc auth claim --wait`,
+		Annotations: map[string]string{annotationSurface: surfaceExperimental},
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			if noWait && wait {
@@ -80,7 +69,7 @@ project stays active in this profile.`,
 					return WithHint(errors.New("no claim code is waiting"), "Start one:  rc auth claim")
 				}
 			} else {
-				attempt, err := rt.agentAuth().StartClaim(cmd.Context(), ci.ClaimToken, email)
+				attempt, err := rt.oauthService().StartClaim(cmd.Context(), ci.ClaimToken, email)
 				if err != nil {
 					return fmt.Errorf("could not start the claim: %w", err)
 				}
@@ -96,14 +85,15 @@ project stays active in this profile.`,
 				}
 			}
 
-			// Under --json every state change is one JSON line on stdout, so an
-			// agent can relay the link and code while this waits.
+			// Under --json every state change is one envelope line on stdout
+			// (Renderer.Event), so an agent can relay the link and code while
+			// this waits.
 			if rt.Out.IsJSON() {
 				if err := rt.Out.Event(claimEvent(ci.ProjectID, "pending", pending)); err != nil {
 					return err
 				}
 			} else {
-				fmt.Fprintln(rt.Out.Stderr(), output.SanitizeLine(claimInstructions(pending)))
+				writeClaimInstructions(rt, pending)
 			}
 			if noWait {
 				rt.Out.Hint("Wait for it later:  rc auth claim --wait")
@@ -111,7 +101,7 @@ project stays active in this profile.`,
 			}
 
 			rt.Out.Info("Waiting for the claim...")
-			status, err := waitForClaim(cmd.Context(), rt.agentAuth(), ci.ClaimToken, pending)
+			status, err := waitForClaim(cmd.Context(), rt.oauthService(), rt.sleeper(), ci.ClaimToken, pending)
 			if err != nil {
 				return err
 			}
@@ -153,11 +143,11 @@ project stays active in this profile.`,
 	return cmd
 }
 
-// claimInstructions is the line a human acts on. The code stays unspaced so
-// it can be copied as one token.
-func claimInstructions(p *config.PendingClaim) string {
-	return fmt.Sprintf("Open %s and enter %s (valid %s; if it expires, run `rc auth claim` again for a new code).",
-		p.VerificationURIComplete, p.UserCode, untilText(p.ExpiresAt))
+// writeClaimInstructions shows the link and code a human acts on. The code
+// stays unspaced so it can be copied as one token.
+func writeClaimInstructions(rt *Runtime, p *config.PendingClaim) {
+	rt.Out.Field("Claim", "open "+p.VerificationURIComplete+" and enter "+p.UserCode,
+		"valid "+untilText(p.ExpiresAt)+"; if it expires, run `rc auth claim` again")
 }
 
 func claimEvent(projectID, status string, pending *config.PendingClaim) map[string]any {
@@ -172,7 +162,7 @@ func claimEvent(projectID, status string, pending *config.PendingClaim) map[stri
 
 // waitForClaim polls at the server's interval, adding slowDownStep on each
 // slow_down, until the project is claimed or the code expires.
-func waitForClaim(ctx context.Context, svc *api.AgentAuthService, claimToken string, pending *config.PendingClaim) (api.ClaimPollStatus, error) {
+func waitForClaim(ctx context.Context, svc *api.OAuthService, sleep sleepFunc, claimToken string, pending *config.PendingClaim) (api.ClaimPollStatus, error) {
 	interval := time.Duration(pending.IntervalSeconds) * time.Second
 	if interval <= 0 {
 		interval = defaultClaimInterval
@@ -181,7 +171,7 @@ func waitForClaim(ctx context.Context, svc *api.AgentAuthService, claimToken str
 		if time.Now().After(pending.ExpiresAt) {
 			return api.ClaimExpired, nil
 		}
-		if err := claimPollSleep(ctx, interval); err != nil {
+		if err := sleep(ctx, interval); err != nil {
 			return "", err
 		}
 		status, err := svc.PollClaim(ctx, claimToken)

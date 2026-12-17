@@ -51,6 +51,7 @@ func newAuthSignupCmd() *cobra.Command {
 	var password string
 	var generatePassword bool
 	var savePassword bool
+	var force bool
 
 	cmd := &cobra.Command{
 		Use:   "signup",
@@ -77,6 +78,9 @@ You must accept the RevenueCat Terms of Service and Privacy Policy:
     --generate-password --save-password --accept-terms --no-input --json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
+			if err := refuseWhileUnclaimed(rt, force, "rc auth signup"); err != nil {
+				return err
+			}
 			email = strings.TrimSpace(email)
 			name = strings.TrimSpace(name)
 			if password == "" {
@@ -198,12 +202,14 @@ You must accept the RevenueCat Terms of Service and Privacy Policy:
 	cmd.Flags().BoolVar(&savePassword, "save-password", false, "save the website password in the local macOS login Keychain; does not sync to Apple Passwords/iCloud")
 	cmd.Flags().BoolVar(&acceptTerms, "accept-terms", false, "accept the RevenueCat Terms of Service and Privacy Policy")
 	cmd.Flags().BoolVar(&marketingEmails, "marketing-emails", false, "receive RevenueCat product and marketing emails")
+	cmd.Flags().BoolVar(&force, "force", false, "sign up even though it drops this profile's unclaimed project")
 	return cmd
 }
 
 func newAuthLoginCmd() *cobra.Command {
 	var apiKey string
 	var useOAuth bool
+	var force bool
 
 	cmd := &cobra.Command{
 		Use:   "login",
@@ -234,6 +240,9 @@ anything on disk; while set, it overrides the stored login.`,
   RC_API_KEY=sk_... rc customers list`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
+			if err := refuseWhileUnclaimed(rt, force, "rc auth login"); err != nil {
+				return err
+			}
 
 			if apiKey != "" {
 				return loginWithAPIKey(cmd.Context(), rt, apiKey)
@@ -289,6 +298,7 @@ anything on disk; while set, it overrides the stored login.`,
 
 	cmd.Flags().StringVar(&apiKey, "api-key", "", "RevenueCat API key (or set RC_API_KEY)")
 	cmd.Flags().BoolVar(&useOAuth, "oauth", false, "log in via browser OAuth flow")
+	cmd.Flags().BoolVar(&force, "force", false, "log in even though it drops this profile's unclaimed project")
 	return cmd
 }
 
@@ -861,6 +871,26 @@ func validateSignupPassword(password string) error {
 
 func signupAuthenticationError(err error) error {
 	return fmt.Errorf("account was created, but OAuth setup failed: %w; use password reset at https://app.revenuecat.com if you need to recover the account", err)
+}
+
+// refuseWhileUnclaimed stops a login or signup that would drop this profile's
+// unclaimed project: once dropped, nobody can claim it, and it is deleted when
+// it expires. command is the command to repeat with --force; empty when the
+// caller has no override.
+func refuseWhileUnclaimed(rt *Runtime, force bool, command string) error {
+	if !rt.Config.HasClaimableIdentity() {
+		return nil
+	}
+	id := rt.Config.Claimable.ProjectID
+	if force {
+		rt.Out.Warn(fmt.Sprintf("Dropping unclaimed project %s from this profile; it can no longer be claimed.", id))
+		return nil
+	}
+	hint := "Hand it to your human first:  rc auth claim  (they can create their account there), then log in."
+	if command != "" {
+		hint += " To drop it anyway:  " + command + " --force"
+	}
+	return WithHint(fmt.Errorf("this profile holds unclaimed project %s; signing in now would drop it, and it could no longer be claimed", id), hint)
 }
 
 // clearProjectBinding drops the profile's saved project when credentials

@@ -42,7 +42,14 @@ semantic styles (`StyleTitle`, `StyleSuccess`, `StyleError`, `StyleDim`, …).
 | `Info` | dim `·` | narration while working |
 | `Hint` | dim | the next command to run |
 | `Render(v)` | humanized fields | any API object (JSON only under `--json`) |
+| `Event(v)` | one `{data, schema_version}` line | `--json` only: one envelope per state change for a command that waits (`rc auth claim`) |
 | `RenderTable` / `RenderCard` | | lists / result summaries |
+
+`Event` is the one exception to "one envelope per command": a command that
+waits on someone else (a human finishing a claim in the browser) writes one
+compact envelope per state change, so an agent can act on the first line
+(relay the link and code) before the last one arrives. Each line is a complete
+`{data, schema_version}` envelope on its own. Use `Render` for everything else.
 
 ### Interaction (`internal/tui`)
 

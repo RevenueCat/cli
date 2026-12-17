@@ -43,6 +43,25 @@ func TestRender_JSONMode_WrapsInEnvelope(t *testing.T) {
 	}
 }
 
+// Event writes the same envelope as Render, but compact on one line per call,
+// so a command can stream state changes an agent reads line by line.
+func TestEvent_OneEnvelopePerLine(t *testing.T) {
+	r, out, errb := newR(true)
+	for _, status := range []string{"pending", "claimed"} {
+		if err := r.Event(map[string]any{"status": status, "url": "https://example.com/?a=1&b=2"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if errb.Len() != 0 {
+		t.Errorf("Event must not write to stderr; got %q", errb.String())
+	}
+	want := `{"data":{"status":"pending","url":"https://example.com/?a=1&b=2"},"schema_version":1}` + "\n" +
+		`{"data":{"status":"claimed","url":"https://example.com/?a=1&b=2"},"schema_version":1}` + "\n"
+	if out.String() != want {
+		t.Errorf("events =\n%s\nwant\n%s", out.String(), want)
+	}
+}
+
 func TestRender_PrettyMode_WritesToStdoutOnly(t *testing.T) {
 	r, out, errb := newR(false)
 	if err := r.Render(map[string]string{"k": "v"}); err != nil {

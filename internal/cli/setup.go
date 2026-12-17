@@ -682,6 +682,9 @@ func setupToolingNote(rt *Runtime) string {
 // browser login and signup are human actions, and doing them mid-agent-run
 // means fighting the agent for the terminal.
 func setupAuthenticate(cmd *cobra.Command, rt *Runtime, fl *tui.Flow) error {
+	if err := refuseWhileUnclaimed(rt, false, ""); err != nil {
+		return err
+	}
 	fl.Step("Sign in")
 	choice, err := fl.Select("You're not logged in — how would you like to sign in?",
 		[]tui.Option{

@@ -60,6 +60,10 @@ Every command must support both:
 - Every interactive prompt MUST also be a flag and SHOULD also be an env var.
 - stdout is data. stderr is chatter (spinners, hints, success messages).
 - Never auto-switch output mode based on pipe detection. `--json` is opt-in.
+- One envelope per command, with one exception: a command that waits on
+  someone else and reports each state change (`rc auth claim`) writes one
+  compact envelope per line through `Renderer.Event`. Every line is still a
+  full `{data, schema_version}` envelope.
 - Confirmations under `--no-input` or non-TTY must fail with a clear "pass
   `--yes`" message, never silently proceed.
 - Exit codes are stable and documented in README. Don't invent new ones without

@@ -23,7 +23,9 @@ func TestSave_FallsBackToFileWhenKeyringUnavailable(t *testing.T) {
 	t.Setenv("RC_CONFIG_DIR", dir)
 	t.Setenv("RC_API_KEY", "")
 
-	in := &config.Config{APIKey: "sk_secret", AccessToken: "atk_secret", ProjectID: "proj_x"}
+	in := &config.Config{APIKey: "sk_secret", AccessToken: "atk_secret", ProjectID: "proj_x", Claimable: &config.ClaimableIdentity{
+		ProjectID: "proj_x", Status: config.ClaimStatusUnclaimed, IdentityAssertion: "assertion_secret", ClaimToken: "claim_secret",
+	}}
 	if err := config.Save("default", in); err != nil {
 		t.Fatal(err)
 	}
@@ -32,7 +34,8 @@ func TestSave_FallsBackToFileWhenKeyringUnavailable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(raw), "sk_secret") || !strings.Contains(string(raw), "atk_secret") {
+	if !strings.Contains(string(raw), "sk_secret") || !strings.Contains(string(raw), "atk_secret") ||
+		!strings.Contains(string(raw), "assertion_secret") || !strings.Contains(string(raw), "claim_secret") {
 		t.Fatalf("with no keyring, secrets must fall back into the file:\n%s", raw)
 	}
 
@@ -40,7 +43,8 @@ func TestSave_FallsBackToFileWhenKeyringUnavailable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out.APIKey != "sk_secret" || out.AccessToken != "atk_secret" {
+	if out.APIKey != "sk_secret" || out.AccessToken != "atk_secret" ||
+		out.Claimable == nil || out.Claimable.IdentityAssertion != "assertion_secret" || out.Claimable.ClaimToken != "claim_secret" {
 		t.Errorf("secrets should load from the file fallback: %+v", out)
 	}
 }

@@ -71,6 +71,35 @@ type Runtime struct {
 	// cmd is the command being run. confirmOrAbort reads it under tests to
 	// check the command carries the requires_confirmation annotation.
 	cmd *cobra.Command
+	// sleep waits between polls; nil means a real timer. Tests inject one
+	// through the context passed to Execute (withSleep).
+	sleep sleepFunc
+}
+
+// sleepFunc waits for d, or returns early with ctx's error.
+type sleepFunc func(ctx context.Context, d time.Duration) error
+
+type sleepKey struct{}
+
+// withSleep makes commands run under ctx wait with fn instead of a real timer.
+func withSleep(ctx context.Context, fn sleepFunc) context.Context {
+	return context.WithValue(ctx, sleepKey{}, fn)
+}
+
+func (rt *Runtime) sleeper() sleepFunc {
+	if rt.sleep != nil {
+		return rt.sleep
+	}
+	return func(ctx context.Context, d time.Duration) error {
+		t := time.NewTimer(d)
+		defer t.Stop()
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-t.C:
+			return nil
+		}
+	}
 }
 
 // CanPrompt reports whether it's safe to show an interactive prompt: not in
