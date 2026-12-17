@@ -658,6 +658,52 @@ func TestProjectsCreateClaimable_RequiresName(t *testing.T) {
 	}
 }
 
+func TestNotLoggedIn_OffersSignupAndClaimable(t *testing.T) {
+	newClaimServer(t)
+	_, _, _, err := runRC(t, "apps", "list", "--no-input")
+	if !errors.Is(err, ErrNotAuthenticated) {
+		t.Fatalf("err = %v, want not authenticated", err)
+	}
+	hint := hintFor(err)
+	for _, want := range []string{"rc auth login", "rc auth signup", "rc projects create --claimable --name <name>"} {
+		if !strings.Contains(hint, want) {
+			t.Errorf("hint lacks %q: %q", want, hint)
+		}
+	}
+}
+
+func TestSetupHandback_OffersClaimableWhenLoggedOut(t *testing.T) {
+	note := setupAuthHandbackNote(false)
+	for _, want := range []string{"rc auth signup", "rc projects create --claimable", "rc auth claim"} {
+		if !strings.Contains(note, want) {
+			t.Errorf("setup note lacks %q:\n%s", want, note)
+		}
+	}
+	if setupAuthHandbackNote(true) != "" {
+		t.Error("a logged-in setup should get no auth note")
+	}
+}
+
+func TestProjectsCreate_NoLoginHintsAtClaimable(t *testing.T) {
+	cs := newClaimServer(t)
+	_, _, _, err := runRC(t, "projects", "create", "--name", "Acme App", "--no-input")
+	if !errors.Is(err, ErrNotAuthenticated) || ExitCodeFor(err) != 4 {
+		t.Fatalf("err = %v (exit %d), want not authenticated with exit 4", err, ExitCodeFor(err))
+	}
+	hint := hintFor(err)
+	if !strings.Contains(hint, "rc projects create --claimable --name <name>") || !strings.Contains(hint, "rc auth login") {
+		t.Errorf("hint = %q", hint)
+	}
+	var buf bytes.Buffer
+	writeJSONError(&buf, err)
+	if !strings.Contains(buf.String(), "--claimable") {
+		t.Errorf("JSON error lacks the hint:\n%s", buf.String())
+	}
+	if len(cs.requests) != 0 {
+		t.Errorf("unexpected requests: %v", cs.requests)
+	}
+}
+
 // Claimable projects stay experimental until the server side ships: the flag
 // and `auth claim` are hidden from help and the flag from the schema, but both
 // still run, and `rc commands` lists `auth claim` marked experimental.
@@ -697,6 +743,30 @@ func TestClaimable_HiddenAsExperimental(t *testing.T) {
 	b, _ = json.Marshal(commandSchema(auth))
 	if !strings.Contains(string(b), `"experimental":true`) {
 		t.Errorf("auth schema should list claim as experimental:\n%s", b)
+	}
+}
+
+func TestHelp_PointsAgentsAtClaimableProjects(t *testing.T) {
+	newClaimServer(t)
+	cases := []struct {
+		args []string
+		want string
+	}{
+		{[]string{"--help"}, "rc projects create --claimable --name <name>   start without one, your human claims it later"},
+		{[]string{"--no-color"}, "rc projects create --claimable --name <name>   start without one, your human claims it later"},
+		{[]string{"--no-color"}, "rc auth signup                                 make one now"},
+		{[]string{"auth", "--help"}, "rc projects create --claimable --name <name>   start without one"},
+		{[]string{"auth", "signup", "--help"}, "Not ready to make an account"},
+		{[]string{"apps", "create", "--help"}, "run `rc auth claim` first"},
+	}
+	for _, tc := range cases {
+		stdout, _, _, err := runRC(t, tc.args...)
+		if err != nil {
+			t.Fatalf("%v: %v", tc.args, err)
+		}
+		if !strings.Contains(stdout, tc.want) {
+			t.Errorf("rc %s missing %q:\n%s", strings.Join(tc.args, " "), tc.want, stdout)
+		}
 	}
 }
 

@@ -57,6 +57,9 @@ func writeHomeScreen(w io.Writer, rt *Runtime) {
 		b.WriteString(label("Prefer to wire it up yourself?") + "\n")
 		b.WriteString("  " + paint(output.ToneCommand, "1  rc auth login") + "     " + paint(output.ToneDim, "log in (browser or API key)") + "\n")
 		b.WriteString("  " + paint(output.ToneCommand, "2  rc projects use") + "   " + paint(output.ToneDim, "pick a project") + "\n")
+		b.WriteString("\n" + label("No account yet?") + "\n")
+		b.WriteString("  " + paint(output.ToneCommand, "rc auth signup") + "                                 " + paint(output.ToneDim, "make one now (your human agrees to the Terms first)") + "\n")
+		b.WriteString("  " + paint(output.ToneCommand, "rc projects create --claimable --name <name>") + "   " + paint(output.ToneDim, "start without one, your human claims it later") + "\n")
 
 	default:
 		if rt.Config.ProjectID == "" {

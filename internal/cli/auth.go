@@ -32,6 +32,7 @@ func newAuthCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "auth",
 		Short: "Authenticate and manage credentials",
+		Long:  "Log in, sign up, and manage the credentials in the active profile.\n\n" + noAccountHelp,
 	}
 	cmd.AddCommand(
 		newAuthLoginCmd(),
@@ -59,6 +60,11 @@ func newAuthSignupCmd() *cobra.Command {
 		Long: `Creates a RevenueCat account without opening a browser, then converts the
 temporary signup session into the same renewable OAuth credentials used by
 browser login.
+
+Not ready to make an account, or your human isn't around to agree to the
+Terms? Start with ` + "`rc projects create --claimable --name <name>`" + ` instead.
+It needs no account, and your human claims the project later with ` + "`rc auth claim`" + `,
+agreeing to the Terms then.
 
 Interactive signup lets you create a password or generate a strong random one.
 On macOS, rc can save it as an app.revenuecat.com internet password in the local

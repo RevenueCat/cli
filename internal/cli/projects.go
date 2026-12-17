@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -164,6 +165,9 @@ current profile.`,
 				return createClaimableProject(rt, name)
 			}
 			client, err := rt.API()
+			if errors.Is(err, ErrNotAuthenticated) {
+				return WithHint(err, notLoggedInHint)
+			}
 			if err != nil {
 				return err
 			}
