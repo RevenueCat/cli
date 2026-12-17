@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import yaml
 
-from api_spec import SpecLoader, binding_fields, map_list_envelopes_to_page, mark_project_lists, operations_for
+from api_spec import SpecLoader, binding_shape, map_list_envelopes_to_page, mark_project_lists, operations_for
 
 
 def resolve(schemas, schema):
@@ -67,11 +67,16 @@ def inspect(spec):
     for key, op in sorted(operations_for(spec).items()):
         notes = list(review(op, spec["components"]["schemas"]))
         try:
-            binding_fields(spec, op)
+            binding_shape(spec, op)
             shape = "cursor list" if "x-rc-page-item" in op else "flat"
             reason = ""
         except ValueError as error:
             shape, reason = "custom", str(error)
+        if shape == "cursor list":
+            try:
+                binding_shape(spec, op, filters=True)
+            except ValueError as error:
+                notes.append(f"handwritten filters needed: {error}")
         yield dict(operationId=key, shape=shape, reason=reason, review=notes)
 
 
