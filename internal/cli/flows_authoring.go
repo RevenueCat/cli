@@ -345,13 +345,14 @@ func newFlowsDeleteCmd() *cobra.Command {
 		Use: "delete [id]", Short: "Delete a Flow", Args: cobra.MaximumNArgs(1),
 		Annotations: requiresConfirmation(),
 		Long: `Permanently deletes a Flow, including its draft and published versions.
-Experiments running on the Flow are stopped, and paywalls used only by this Flow
-are deleted with it.
+Experiments running on the Flow are stopped.
 
 Reversibility: irreversible. Recreate the Flow if it is deleted.
 
 A published Flow refuses to delete unless --force is passed — --yes alone is not
 enough. It may be serving customers; get explicit consent from the user first.
+The published check is made just before deleting, not atomically, so a Flow
+published in between is still deleted.
 Deleting is also refused while an active or scheduled Checkpoint rule uses the
 Flow, or it is the target of an experiment variant in a published Flow.
 
