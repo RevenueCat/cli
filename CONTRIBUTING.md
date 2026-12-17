@@ -38,7 +38,7 @@ operation IDs to existing Go service methods. For example,
 `list-offerings Offerings.List` generates a typed list adapter. Use `custom`
 for a list with handwritten filters, `filters` for generated cursor-list query flags,
 or `error` for a delete method returning only an error. Flat request bodies
-get typed flags automatically. A non-list query with required fields needs a
+and opted-in filters get typed flag choices. A non-list query with required fields needs a
 handwritten command. Optional expansions stay in the service. For a direct
 action with no query, supply just its ID to select the matching generated
 client method. Read services must use Get methods.
@@ -80,6 +80,33 @@ dates, enum choices and positional IDs from the generated binding.
 For writes, `apiCommand` takes an explicit consent policy. Deletes always
 require a confirmation prompt. Add each gate to `consentGuardCases`.
 See `chart_annotations.go` for help overrides and write policies.
+
+### Choose which API fields become flags
+
+Fill in the generated Go struct in the command constructor. For example,
+the chart annotation list keeps its original date flags and help text.
+
+```go
+op := ListChartAnnotationsFlags{
+    StartDate: Default().Help("first day (YYYY-MM-DD)"),
+    EndDate:   Default().Help("last day (YYYY-MM-DD)"),
+}.Binding()
+list := fromAPI(op)
+```
+
+- `Default()` uses the API field name in kebab case and the spec description.
+- `Rename("from")` changes the CLI spelling. The API still receives `start_date`.
+- Chain `.Help("...")` on either choice to pin the help text.
+- `Ignore()` skips an optional field. Required fields cannot be ignored.
+- `Custom()` lets the command register its own Cobra flag under the default
+  name, for example to add a shorthand. Use the expected flag type and mark
+  required flags with `MarkFlagRequired`. For a form or a different input
+  shape, use a handwritten command.
+
+After `make gen`, `make lint` names any missing choices. Go catches stale
+field names. Run `go test ./internal/cli -run TestBoundCommand` to check
+registration and routes. Keep existing public names and help stable when
+migrating a command.
 
 For optional resource IDs, `bindOperation(...).WithPicker(...)` accepts a
 picker that can resolve an omitted ID. Use a handwritten action for interactive forms. A typed `Render` callback controls the response.

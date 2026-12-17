@@ -40,6 +40,8 @@ in `internal/api` when it exists. For simple operations, opt in through
 `codegen/bindings.txt` and `make gen`. Use `fromAPI` for cursor lists,
 `apiShow` for single reads and `catalogDelete` for confirmed deletes.
 Override Cobra help, examples and rendering in the resource constructor.
+For generated inputs, fill in every field of the operation's `...Flags`
+literal before calling `.Binding()`. See `chart_annotations.go` and CONTRIBUTING.md.
 Use a handwritten action when a form or workflow owns most of the logic.
 Check `TestBoundCommandFlags` after a sync and review any golden diff.
 The generator never registers commands or chooses their names.
@@ -115,7 +117,7 @@ To add e.g. `offerings`:
 - Don't introduce premature abstractions. Three similar commands is fine; wait
   for the fourth before extracting.
 - Don't add a dependency without checking if `stdlib` covers it.
-- Don't auto-generate *commands* — the CLI surface is hand-crafted; that's the whole pitch. API *types and per-endpoint methods* are the exception: `make gen` regenerates `internal/api/types_gen.go` and `internal/api/client_gen.go` (typed `*Client` methods routed through `Client.do`) from `docs/specs/openapi-cli.yaml`, the developer API spec trimmed to the operations the CLI uses. CI enforces both stay current.
+- Don't auto-generate commands. From the synced spec, `make gen` regenerates the API types and client in `internal/api`, the opted-in adapters in `internal/cli/api_operations_gen.go` and the offline catalog in `internal/apispec/catalog.json.gz`. CI checks all four files.
 - Don't put CLI concerns (flags, prompts, color) in `internal/api/`.
 - Don't put HTTP concerns (URLs, headers, retries) in `internal/cli/`.
 

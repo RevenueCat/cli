@@ -68,7 +68,11 @@ func parseDateFlag(cmd *cobra.Command, flag string) (*types.Date, error) {
 	if !cmd.Flags().Changed(flag) {
 		return nil, nil
 	}
-	date, err := time.Parse(time.DateOnly, cmd.Flags().Lookup(flag).Value.String())
+	return parseDateValue(flag, cmd.Flags().Lookup(flag).Value.String())
+}
+
+func parseDateValue(flag, value string) (*types.Date, error) {
+	date, err := time.Parse(time.DateOnly, value)
 	if err != nil {
 		return nil, usageError{fmt.Errorf("--%s must be YYYY-MM-DD", flag)}
 	}

@@ -29,6 +29,19 @@ func TestAPIBindings(t *testing.T) {
 	}
 }
 
+func TestHandwrittenCommandSharingABinding(t *testing.T) {
+	root := NewRootCmd("test")
+	cmd := findCommand(t, root, "offerings verify")
+	cmd.Annotations = withOperations(cmd.Annotations, "get-offering")
+	if cmd.Annotations[operationAnnotation] != "" {
+		t.Fatal("handwritten commands must not inherit generated flag or route tests")
+	}
+	paths := apiBindings(root)["get-offering"].Commands
+	if !slices.Equal(paths, []string{"rc offerings show", "rc offerings verify"}) {
+		t.Fatal(paths)
+	}
+}
+
 func TestOperationCoverage(t *testing.T) {
 	b := apiBindings(NewRootCmd("test"))
 	for id, path := range map[string]string{"update-offering": "rc offerings set-current", "create-experiment": "rc experiments duplicate", "create-entitlement": "rc entitlements create", "update-entitlement": "rc entitlements update"} {

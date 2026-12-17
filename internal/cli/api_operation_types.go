@@ -16,10 +16,10 @@ type operationTarget struct {
 type inputFlags[P any] func(*cobra.Command) func() (P, error)
 
 func (f inputFlags[P]) bind(cmd *cobra.Command, validate func(P) error) func() (P, error) {
-	if f == nil {
-		return func() (P, error) { var zero P; return zero, nil }
+	read := func() (P, error) { var zero P; return zero, nil }
+	if f != nil {
+		read = f(cmd)
 	}
-	read := f(cmd)
 	if validate == nil {
 		return read
 	}

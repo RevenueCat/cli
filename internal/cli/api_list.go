@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -45,15 +44,14 @@ func (cmd *apiList[T]) SetRows(columns []string, row func(T) []string) {
 	}
 }
 
-// fromAPI opts a single generated read into the command tree. No catalog
-// decompression, reflection, or HTTP dispatch by operation name at runtime.
+// fromAPI opts a single generated read into the command tree.
 func fromAPI[T, P any](op listBinding[T, P]) *apiList[T] {
 	cmd := &apiList[T]{Command: &cobra.Command{
 		Use: "list", Short: op.Summary,
 		Annotations: map[string]string{operationAnnotation: op.ID},
 	}}
 	if len(op.Args) == 1 {
-		cmd.Command.Use += " <" + strings.ReplaceAll(op.Args[0], "_", "-") + ">"
+		cmd.Command.Use += " <" + flagName(op.Args[0]) + ">"
 		cmd.Command.Args = cobra.ExactArgs(1)
 	}
 	var opts api.ListOptions

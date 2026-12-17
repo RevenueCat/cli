@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 	"gopkg.in/yaml.v3"
 )
 
@@ -25,7 +26,13 @@ type routeBody struct {
 
 // Supply only the inputs needed to reach the HTTP boundary. The route test
 // should also work for a newly bound write with no command-specific fixture.
-func (body routeBody) flags() []string {
+func (body routeBody) flags(cmd *cobra.Command) []string {
+	renamed := map[string]string{}
+	cmd.LocalNonPersistentFlags().VisitAll(func(f *pflag.Flag) {
+		if field := f.Annotations[apiFieldAnnotation]; len(field) > 0 {
+			renamed[field[0]] = f.Name
+		}
+	})
 	var args []string
 	for _, name := range body.Required {
 		field := body.Properties[name]
@@ -38,7 +45,11 @@ func (body routeBody) flags() []string {
 		case len(field.Items.Enum) > 0:
 			value = field.Items.Enum[0]
 		}
-		args = append(args, "--"+flagName(name)+"="+value)
+		key := flagName(name)
+		if override := renamed[name]; override != "" {
+			key = override
+		}
+		args = append(args, "--"+key+"="+value)
 	}
 	return args
 }
@@ -75,14 +86,13 @@ func TestBoundCommandRoutes(t *testing.T) {
 			bodies[op.ID] = spec.Components.Schemas[strings.TrimPrefix(ref, "#/components/schemas/")]
 		}
 	}
-	bound := boundOperationIDs(t)
 	var visit func(*cobra.Command)
 	visit = func(c *cobra.Command) {
 		for _, child := range c.Commands() {
 			visit(child)
 		}
 		id := c.Annotations[operationAnnotation]
-		if !bound[id] {
+		if id == "" {
 			return
 		}
 		t.Run(id, func(t *testing.T) {
@@ -99,7 +109,7 @@ func TestBoundCommandRoutes(t *testing.T) {
 				args = append(args, value)
 				want = strings.ReplaceAll(want, part, value)
 			}
-			args = append(args, bodies[id].flags()...)
+			args = append(args, bodies[id].flags(c)...)
 			var requests []string
 			var mu sync.Mutex
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

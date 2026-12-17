@@ -34,7 +34,7 @@ class SpecQualityTest(unittest.TestCase):
         self.assertIn("api.Item", self.render())
 
     def test_flat_fields_and_documentation_are_independent(self):
-        self.assertIn('MarkFlagRequired("name")', self.render())
+        self.assertIn('bindFlag(cmd,flags.Name,"name","Name",true,', self.render())
         self.assertEqual(next(inspect(self.spec))["review"], [])
         self.model["properties"]["name"] = {"type": "string"}
         row = next(inspect(self.spec))
