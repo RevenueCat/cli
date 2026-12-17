@@ -103,3 +103,7 @@ func (s *FlowsService) Validate(ctx context.Context, projectID, id string, body 
 func (s *FlowsService) Publish(ctx context.Context, projectID, id string, body PublishFlow) (*Flow, error) {
 	return s.c.PublishFlow(ctx, projectID, id, body)
 }
+
+func (s *FlowsService) Unpublish(ctx context.Context, projectID, id string) (*Flow, error) {
+	return s.c.UnpublishFlow(ctx, projectID, id)
+}

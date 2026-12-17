@@ -302,3 +302,44 @@ func TestFlowPublishStaleRevisionPointsToCurrentDraft(t *testing.T) {
 		t.Fatalf("err = %v, want a hint to rc flows show", err)
 	}
 }
+
+func TestFlowsUnpublish(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		status   int
+		body     string
+		wantErr  bool
+		wantHint string
+	}{
+		{"unpublishes", http.StatusOK, `{"id":"wf_1","object":"flow","type":"paywall","display_name":"Live","published_at":null,"has_unpublished_changes":false}`, false, ""},
+		{"hints when a rule or experiment uses the flow", http.StatusUnprocessableEntity, `{"type":"unprocessable_entity_error","message":"Cannot unpublish flow wf_1 because it's used by an active or scheduled checkpoint rule","retryable":false}`, true, "Checkpoint rules or experiments"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var posts int
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodPost || r.URL.Path != "/projects/proj/flows/wf_1/actions/unpublish" {
+					t.Errorf("request = %s %s", r.Method, r.URL.Path)
+				}
+				posts++
+				w.WriteHeader(tc.status)
+				_, _ = io.WriteString(w, tc.body)
+			}))
+			defer server.Close()
+
+			_, _, err := runProjectSetupCommand(t, server.URL, "flows", "unpublish", "wf_1", "--yes", "--no-input", "--json")
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("err = %v, wantErr %v", err, tc.wantErr)
+			}
+			if posts != 1 {
+				t.Fatalf("posts = %d, want 1", posts)
+			}
+			if tc.wantHint == "" {
+				return
+			}
+			var hinted interface{ Hint() string }
+			if !errors.As(err, &hinted) || !strings.Contains(hinted.Hint(), tc.wantHint) {
+				t.Fatalf("err = %v, want a hint containing %q", err, tc.wantHint)
+			}
+		})
+	}
+}

@@ -6090,6 +6090,51 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/flows/{flow_id}/actions/unpublish:
+    post:
+      summary: Unpublish a Flow
+      operationId: unpublish-flow
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:workflows:read_write
+      - project_configuration:offerings:read_write
+      - project_configuration:experiments:read_write
+      tags:
+      - Flow
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: flow_id
+        description: ID of the Flow
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: wf1a2b3c4d5e6f7g8
+      responses:
+        '200':
+          description: The unpublished Flow
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flow'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:workflows:read_write</code>,
+        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/flows/{flow_id}/actions/validate:
     post:
       summary: Validate a Flow draft
