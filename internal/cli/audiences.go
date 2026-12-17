@@ -17,7 +17,7 @@ func newAudiencesCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "audiences",
 		Aliases: []string{"audience"},
-		Short:   "View Audiences (saved customer segments)",
+		Short:   "Manage Audiences (saved customer segments)",
 		Long: `An Audience is a saved customer segment defined by membership rules, such as
 country, platform, or custom attributes. Targeting rules and experiments use
 Audiences to decide who they apply to.`,
@@ -27,8 +27,22 @@ Audiences to decide who they apply to.`,
 	cmd.AddCommand(
 		newAudiencesListCmd(),
 		newAudiencesShowCmd(),
+		newAudienceFiltersCmd(),
+		newAudiencePreviewCmd(),
+		newAudienceCreateCmd(),
+		newAudienceUpdateCmd(),
 	)
 	return cmd
+}
+
+func audienceTarget(cmd *cobra.Command) (*Runtime, *api.Client, string, error) {
+	rt := RuntimeFrom(cmd.Context())
+	project, err := requireProject(rt)
+	if err != nil {
+		return nil, nil, "", err
+	}
+	client, err := rt.API()
+	return rt, client, project, err
 }
 
 func newAudiencesListCmd() *cobra.Command {
@@ -39,12 +53,7 @@ func newAudiencesListCmd() *cobra.Command {
 		Example: `  rc audiences list
   rc audiences list --json | jq '.data.items[] | {id, name}'`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
+			rt, client, projectID, err := audienceTarget(cmd)
 			if err != nil {
 				return err
 			}
@@ -87,12 +96,7 @@ rules and experiments that use it. Omit the ID in a terminal to pick from a list
   rc audiences show aud_abc --usage --json`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
+			rt, client, projectID, err := audienceTarget(cmd)
 			if err != nil {
 				return err
 			}
@@ -143,36 +147,7 @@ func audienceCard(projectID string, a *api.Audience) output.Card {
 	}
 	card.Sections = append(card.Sections, rules)
 
-	if a.Stats != nil {
-		s := a.Stats
-		heading := "Stats"
-		if s.IsApproximate {
-			heading = "Stats (approximate)"
-		}
-		card.Sections = append(card.Sections, output.CardSection{Heading: heading, Lines: []output.CardLine{
-			{Key: "customers", Value: fmt.Sprint(s.TotalCustomers)},
-			{Key: "active subscriptions", Value: fmt.Sprint(s.ActiveSubscriptions)},
-			{Key: "active trials", Value: fmt.Sprint(s.ActiveTrials)},
-			{Key: "revenue", Value: fmt.Sprintf("%.2f %s", s.TotalRevenue, s.Currency)},
-		}})
-	}
-
-	if a.CustomerSample != nil {
-		section := output.CardSection{Heading: "Sample customers", Empty: "no matching customers"}
-		if len(*a.CustomerSample) > 0 {
-			tab := &output.CardTable{Columns: []string{"APP USER ID", "STATUS", "TOTAL SPENT", "LAST SEEN"}}
-			for _, c := range *a.CustomerSample {
-				spent := "—"
-				if c.TotalSpent != nil {
-					spent = fmt.Sprintf("%.2f %s", *c.TotalSpent, c.Currency)
-				}
-				tab.Rows = append(tab.Rows, []string{c.AppUserID, c.Status, spent, formatMillisPtr(c.LastSeenAt)})
-			}
-			section.Table = tab
-		}
-		card.Sections = append(card.Sections, section)
-	}
-
+	addAudiencePreview(&card, a.Stats, a.CustomerSample)
 	if a.UsedBy != nil {
 		section := output.CardSection{Heading: "Used by", Empty: "not used by any targeting rule or experiment"}
 		if len(a.UsedBy.TargetingRules)+len(a.UsedBy.Experiments) > 0 {
@@ -286,4 +261,189 @@ func audiencePickerItems(ctx context.Context, client *api.Client, projectID stri
 		items[i] = PickerItem{ID: a.ID, Label: a.Name}
 	}
 	return items, nil
+}
+
+func addAudiencePreview(card *output.Card, stats *api.AudiencePreviewStats, sample *[]api.AudienceSampleItem) {
+	if stats != nil {
+		heading := "Stats"
+		if stats.IsApproximate {
+			heading = "Stats (approximate)"
+		}
+		card.Sections = append(card.Sections, output.CardSection{Heading: heading, Lines: []output.CardLine{
+			{Key: "customers", Value: fmt.Sprint(stats.TotalCustomers)},
+			{Key: "active subscriptions", Value: fmt.Sprint(stats.ActiveSubscriptions)},
+			{Key: "active trials", Value: fmt.Sprint(stats.ActiveTrials)},
+			{Key: "revenue", Value: fmt.Sprintf("%.2f %s", stats.TotalRevenue, stats.Currency)},
+		}})
+	}
+
+	if sample != nil {
+		section := output.CardSection{Heading: "Sample customers", Empty: "no matching customers"}
+		if len(*sample) > 0 {
+			tab := &output.CardTable{Columns: []string{"APP USER ID", "STATUS", "TOTAL SPENT", "FIRST SEEN", "LAST SEEN", "LATEST PURCHASE"}}
+			for _, c := range *sample {
+				spent := "—"
+				if c.TotalSpent != nil {
+					spent = fmt.Sprintf("%.2f %s", *c.TotalSpent, c.Currency)
+				}
+				tab.Rows = append(tab.Rows, []string{c.AppUserID, c.Status, spent, formatMillisPtr(c.FirstSeenAt), formatMillisPtr(c.LastSeenAt), derefStr(c.LatestProductName)})
+			}
+			section.Table = tab
+		}
+		card.Sections = append(card.Sections, section)
+	}
+}
+
+func newAudienceFiltersCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:     "filters <field>...",
+		Short:   "Show known values for Audience rule fields",
+		Long:    "Use the option ID as the condition value. Pass customAttribute for all known custom attributes or customAttribute:<key> for one.",
+		Example: "  rc audiences filters mediaSource customAttribute:plan",
+		Args:    cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt, client, project, err := audienceTarget(cmd)
+			if err != nil {
+				return err
+			}
+			page, err := client.Audiences.FilterOptions(cmd.Context(), project, args)
+			if err != nil {
+				return err
+			}
+			var rows [][]string
+			for _, field := range page.Items {
+				for _, o := range field.Options {
+					rows = append(rows, []string{field.Field, o.ID, o.DisplayName})
+				}
+				if field.CardinalityExceeded != nil && *field.CardinalityExceeded {
+					rt.Out.Warn("Only some values are available for " + output.SanitizeLine(field.Field))
+				}
+			}
+			return renderList(rt, page, output.Table{Columns: []string{"FIELD", "ID", "VALUE"}, Rows: rows, Empty: "no known values"})
+		},
+	}
+}
+
+const audienceConfigExample = `{"name":"Germany","rules":{"groups":[{"conditions":[{"field":"country","operator":"is","value":"DE"}]}]}}`
+
+func newAudiencePreviewCmd() *cobra.Command {
+	var config, sortBy, sortDirection string
+	cmd := &cobra.Command{
+		Use:     "preview",
+		Short:   "Preview Audience stats and sample customers without saving",
+		Long:    "Pass rules in the same JSON as create. The name is optional and ignored.",
+		Example: "  echo '" + audienceConfigExample + "' | rc audiences preview --config -",
+		Args:    cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			var params api.PreviewAudienceParams
+			if cmd.Flags().Changed("sort-by") {
+				field := api.PreviewAudienceParamsSortBy(sortBy)
+				if !field.Valid() {
+					return usageError{fmt.Errorf("invalid --sort-by %q", sortBy)}
+				}
+				params.SortBy = &field
+			}
+			if cmd.Flags().Changed("sort-direction") {
+				direction := api.PreviewAudienceParamsSortDirection(sortDirection)
+				if !direction.Valid() {
+					return usageError{fmt.Errorf("--sort-direction must be asc or desc")}
+				}
+				params.SortDirection = &direction
+			}
+			var input api.UpdateAudienceRequest
+			if err := readJSONConfigForRequest(config, &input, maxConfigBytes); err != nil {
+				return err
+			}
+			if input.Rules == nil {
+				return usageError{fmt.Errorf("preview requires rules in --config")}
+			}
+			rt, client, project, err := audienceTarget(cmd)
+			if err != nil {
+				return err
+			}
+			preview, err := client.Audiences.Preview(cmd.Context(), project, *input.Rules, &params)
+			if err != nil {
+				return err
+			}
+			card := output.Card{Title: "Audience preview", Raw: preview}
+			addAudiencePreview(&card, &preview.Stats, &preview.CustomerSample)
+			return rt.Out.RenderCard(card)
+		},
+	}
+	cmd.Flags().StringVar(&config, "config", "", "JSON file with rules, or - for stdin")
+	cmd.Flags().StringVar(&sortBy, "sort-by", "", "customer sample field (first_seen_at, last_seen_at, latest_auto_renew_intent, status, total_spent)")
+	cmd.Flags().StringVar(&sortDirection, "sort-direction", "", "customer sample sort direction (asc or desc)")
+	_ = cmd.MarkFlagRequired("config")
+	return cmd
+}
+
+func newAudienceCreateCmd() *cobra.Command {
+	var config string
+	cmd := &cobra.Command{
+		Use:     "create",
+		Short:   "Save an Audience with a name and membership rules",
+		Long:    "Customers match if all conditions in any group match. Check the same file with rc audiences preview before saving.",
+		Example: "  echo '" + audienceConfigExample + "' | rc audiences create --config -",
+		Args:    cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			var input api.CreateAudienceRequest
+			if err := readJSONConfigForRequest(config, &input, maxConfigBytes); err != nil {
+				return err
+			}
+			rt, client, project, err := audienceTarget(cmd)
+			if err != nil {
+				return err
+			}
+			a, err := client.Audiences.Create(cmd.Context(), project, input)
+			if err != nil {
+				return err
+			}
+			rt.Out.Success("Created audience " + a.ID)
+			return rt.Out.RenderCard(audienceCard(project, a))
+		},
+	}
+	cmd.Flags().StringVar(&config, "config", "", "JSON file with name and rules, or - for stdin")
+	_ = cmd.MarkFlagRequired("config")
+	return cmd
+}
+
+func newAudienceUpdateCmd() *cobra.Command {
+	var config string
+	cmd := &cobra.Command{
+		Use:         "update [id]",
+		Short:       "Rename an Audience or replace its membership rules",
+		Annotations: requiresConfirmation(),
+		Long:        "Omitted fields stay unchanged. Replacing rules can change live targeting. Check usage with rc audiences show <id> --usage. Confirmation is required. Pass --yes when running non-interactively.",
+		Example:     "  rc audiences update aud_abc --config audience.json --yes",
+		Args:        cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			var input api.UpdateAudienceRequest
+			if err := readJSONConfigForRequest(config, &input, maxConfigBytes); err != nil {
+				return err
+			}
+			if input.Name == nil && input.Rules == nil {
+				return usageError{fmt.Errorf("update requires name or rules in --config")}
+			}
+			rt, client, project, err := audienceTarget(cmd)
+			if err != nil {
+				return err
+			}
+			id, err := requireID(rt, argAt(args, 0), "audience", func() ([]PickerItem, error) { return audiencePickerItems(cmd.Context(), client, project) })
+			if err != nil {
+				return err
+			}
+			if err := confirmOrAbort(rt, fmt.Sprintf("Update audience %q? Changes to rules can affect live targeting.", id)); err != nil {
+				return err
+			}
+			a, err := client.Audiences.Update(cmd.Context(), project, id, input)
+			if err != nil {
+				return err
+			}
+			rt.Out.Success("Updated audience " + a.ID)
+			return rt.Out.RenderCard(audienceCard(project, a))
+		},
+	}
+	cmd.Flags().StringVar(&config, "config", "", "JSON file with name or replacement rules, or - for stdin")
+	_ = cmd.MarkFlagRequired("config")
+	return cmd
 }

@@ -28,6 +28,7 @@ var consentGuardCases = []struct {
 	{args: []string{"discounts", "codes", "delete", "discnt_x", "SAVE10"}},
 	{args: []string{"discounts", "enable", "discnt_x"}},
 	{args: []string{"discounts", "disable", "discnt_x"}},
+	{args: []string{"audiences", "update", "aud_1"}, config: `{"name":"Renamed"}`},
 	{args: []string{"apps", "delete", "app_x"}},
 	{args: []string{"charts", "annotations", "delete", "ann_x"}},
 	{args: []string{"paywalls", "delete", "pw_x"}},

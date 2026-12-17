@@ -4,6 +4,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -101,5 +103,106 @@ func TestAudiencesShow_GroupWithoutConditionsMatchesEveryCustomer(t *testing.T) 
 	}
 	if !strings.Contains(out, "matches every customer") || strings.Contains(out, "match:") {
 		t.Errorf("show output should say the audience matches every customer:\n%s", out)
+	}
+}
+
+func TestAudiencePreviewAndWrites(t *testing.T) {
+	const rules = `{"rules":{"groups":[{"conditions":[{"field":"country","operator":"is","value":"DE"}]}]}}`
+	config := `{"name":"Germany",` + rules[1:]
+	for _, tc := range []struct {
+		name, config, path, want string
+		args                     []string
+	}{
+		{"preview", config, "/actions/preview", rules, []string{"preview"}},
+		{"create", config, "", config, []string{"create"}},
+		{"rename", `{"name":"New"}`, "/aud_1", `{"name":"New"}`, []string{"update", "aud_1", "--yes"}},
+		{"replace rules", rules, "/aud_1", rules, []string{"update", "aud_1", "--yes"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				body, _ := io.ReadAll(r.Body)
+				if r.Method != "POST" || r.URL.Path != "/projects/proj/audiences"+tc.path || strings.TrimSpace(string(body)) != tc.want {
+					t.Errorf("request = %s %s %s", r.Method, r.URL, body)
+				}
+				if tc.name == "preview" {
+					if r.URL.RawQuery != "" {
+						t.Errorf("unexpected query: %s", r.URL.RawQuery)
+					}
+					io.WriteString(w, `{"stats":{"total_customers":42},"customer_sample":[{"app_user_id":"cus_1"}]}`)
+				} else {
+					io.WriteString(w, audienceJSON)
+				}
+			}))
+			defer srv.Close()
+			path := filepath.Join(t.TempDir(), "config.json")
+			if err := os.WriteFile(path, []byte(tc.config), 0600); err != nil {
+				t.Fatal(err)
+			}
+			args := append([]string{"audiences"}, tc.args...)
+			args = append(args, "--config", path, "--json", "--no-input")
+			if tc.name == "replace rules" {
+				_, _, err := runProjectSetupCommand(t, srv.URL, "audiences", "update", "aud_1", "--config", path, "--no-input")
+				if err == nil || !strings.Contains(err.Error(), "--yes") {
+					t.Fatalf("expected confirmation requirement, got %v", err)
+				}
+			}
+			out, _, err := runProjectSetupCommand(t, srv.URL, args...)
+			want := "aud_1"
+			if tc.name == "preview" {
+				want = "cus_1"
+			}
+			if err != nil || !strings.Contains(out, want) {
+				t.Fatalf("output=%s err=%v", out, err)
+			}
+		})
+	}
+}
+
+func TestAudienceRejectsIncompleteConfig(t *testing.T) {
+	for _, tc := range []struct{ cmd, config, want string }{
+		{"preview", `{"name":"Only"}`, "requires rules"},
+		{"create", `{"name":"Missing rules"}`, "missing"},
+		{"update", `{}`, "requires name or rules"},
+		{"update", `{"rules":{"groups":[{}]}}`, "conditions"},
+		{"update", `{"name":"New","rulez":{}}`, "unknown field"},
+	} {
+		path := filepath.Join(t.TempDir(), "input.json")
+		if err := os.WriteFile(path, []byte(tc.config), 0600); err != nil {
+			t.Fatal(err)
+		}
+		_, _, err := runProjectSetupCommand(t, "http://127.0.0.1:1", "audiences", tc.cmd, "--config", path, "--no-input")
+		if err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s %s: %v", tc.cmd, tc.config, err)
+		}
+	}
+}
+
+func TestAudiencePreviewSorting(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "rules.json")
+	if err := os.WriteFile(path, []byte(`{"rules":{"groups":[{"conditions":[]}]}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		if q.Get("sort_by") != "first_seen_at" || q.Get("sort_direction") != "desc" {
+			t.Errorf("unexpected query: %s", r.URL.RawQuery)
+		}
+		io.WriteString(w, `{"stats":{},"customer_sample":[{"app_user_id":"cus_1","first_seen_at":1767225600000,"latest_product_name":"Pro Monthly"}]}`)
+	}))
+	defer srv.Close()
+	out, _, err := runProjectSetupCommand(t, srv.URL, "audiences", "preview", "--config", path, "--sort-by", "first_seen_at", "--sort-direction", "desc", "--no-input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"FIRST SEEN", "2026-01-01", "LATEST PURCHASE", "Pro Monthly"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in %s", want, out)
+		}
+	}
+	for _, flag := range []string{"--sort-by", "--sort-direction"} {
+		_, _, err := runProjectSetupCommand(t, srv.URL, "audiences", "preview", "--config", path, flag, "invalid", "--no-input")
+		if err == nil || !strings.Contains(err.Error(), flag) {
+			t.Errorf("%s: %v", flag, err)
+		}
 	}
 }
