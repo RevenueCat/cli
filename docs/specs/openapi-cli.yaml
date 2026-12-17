@@ -6920,6 +6920,112 @@ paths:
         <code>customer_information:customers:read</code>. This endpoint belongs to
         the <strong>Project Configuration</strong> domain, which has a default rate
         limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/integrations/{integration_id}/secrets/{secret}:
+    delete:
+      summary: Delete a secret of an integration that RevenueCat generates
+      description: 'Removes the secret, for an integration that works without it:
+        a webhook without its `signing_secret` stops signing its requests. The secret
+        of an integration that needs it is refused. This endpoint requires the following
+        permission(s): <code>project_configuration:integrations:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: delete-integration-secret
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:integrations:read_write
+      tags:
+      - Integration
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: integration_id
+        in: path
+        description: The ID of the integration
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        example: intgr1a2b3c4d5e
+      - name: secret
+        description: The name of a secret of the integration that RevenueCat generates,
+          as its `has_<secret>` setting names it.
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 100
+          example: signing_secret
+      responses:
+        '204':
+          description: Success
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/integrations/{integration_id}/secrets/{secret}/actions/rotate:
+    post:
+      summary: Rotate a secret of an integration that RevenueCat generates
+      description: 'Generates a new value for the secret and returns it. A read of
+        the integration never returns the value, and the one before stops working
+        at once. It is for the secrets RevenueCat generates: the `signing_secret`
+        of a webhook, which starts signing its requests, and the `extension_function_shared_secret`
+        of Firebase. A secret a vendor issues is written under `settings` of the integration
+        instead. This endpoint requires the following permission(s): <code>project_configuration:integrations:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: rotate-integration-secret
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:integrations:read_write
+      tags:
+      - Integration
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: integration_id
+        in: path
+        description: The ID of the integration
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        example: intgr1a2b3c4d5e
+      - name: secret
+        description: The name of a secret of the integration that RevenueCat generates,
+          as its `has_<secret>` setting names it.
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 100
+          example: signing_secret
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratedSecret'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/media_assets:
     get:
       summary: Get a list of media assets
@@ -21692,6 +21798,37 @@ components:
           type: string
           example: rc-1a2b3c4
       additionalProperties: true
+    GeneratedSecret:
+      type: object
+      description: 'A secret of an integration that RevenueCat has just generated,
+        with its value.
+
+        A read of the integration says only whether it is set.'
+      required:
+      - object
+      - integration_id
+      - name
+      - value
+      title: GeneratedSecret
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - integration.secret
+          type: string
+        integration_id:
+          description: The ID of the integration.
+          type: string
+          example: whintgr1a2b3c4d5e
+        name:
+          description: The name of the secret.
+          type: string
+          example: signing_secret
+        value:
+          description: The new value of the secret. The one before stops working.
+          type: string
+          example: 5f2c9c1e3b1a4e0c9d536a1f0b7c2a11
     GoogleTagManagerIntegration:
       type: object
       description: An integration of a project with Google Tag Manager.

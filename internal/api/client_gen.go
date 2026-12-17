@@ -2966,6 +2966,42 @@ func (c *Client) GetIntegrationEventDeliveries(ctx context.Context, projectID st
 	return &out, nil
 }
 
+// deleteIntegrationSecretPath builds the DELETE /projects/{project_id}/integrations/{integration_id}/secrets/{secret} path.
+func deleteIntegrationSecretPath(projectID string, integrationID string, secret string) (string, error) {
+	return buildPath("/projects/%s/integrations/%s/secrets/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""}, pathParam{"secret", secret, "string", ""})
+}
+
+// Delete a secret of an integration that RevenueCat generates
+//
+// DELETE /projects/{project_id}/integrations/{integration_id}/secrets/{secret}
+func (c *Client) DeleteIntegrationSecret(ctx context.Context, projectID string, integrationID string, secret string) error {
+	path, err := deleteIntegrationSecretPath(projectID, integrationID, secret)
+	if err != nil {
+		return err
+	}
+	return c.do(ctx, http.MethodDelete, path, nil, nil)
+}
+
+// rotateIntegrationSecretPath builds the POST /projects/{project_id}/integrations/{integration_id}/secrets/{secret}/actions/rotate path.
+func rotateIntegrationSecretPath(projectID string, integrationID string, secret string) (string, error) {
+	return buildPath("/projects/%s/integrations/%s/secrets/%s/actions/rotate", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""}, pathParam{"secret", secret, "string", ""})
+}
+
+// Rotate a secret of an integration that RevenueCat generates
+//
+// POST /projects/{project_id}/integrations/{integration_id}/secrets/{secret}/actions/rotate
+func (c *Client) RotateIntegrationSecret(ctx context.Context, projectID string, integrationID string, secret string) (*GeneratedSecret, error) {
+	path, err := rotateIntegrationSecretPath(projectID, integrationID, secret)
+	if err != nil {
+		return nil, err
+	}
+	var out GeneratedSecret
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listMediaAssetsPath builds the GET /projects/{project_id}/media_assets path.
 func listMediaAssetsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/media_assets", pathParam{"project_id", projectID, "string", ""})

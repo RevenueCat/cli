@@ -6916,6 +6916,21 @@ func (e GalaxyAppType) Valid() bool {
 	}
 }
 
+// Defines values for GeneratedSecretObject.
+const (
+	GeneratedSecretObjectIntegrationSecret GeneratedSecretObject = "integration.secret"
+)
+
+// Valid indicates whether the value is a known member of the GeneratedSecretObject enum.
+func (e GeneratedSecretObject) Valid() bool {
+	switch e {
+	case GeneratedSecretObjectIntegrationSecret:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GoogleTagManagerIntegrationObject.
 const (
 	GoogleTagManagerIntegrationObjectIntegration GoogleTagManagerIntegrationObject = "integration"
@@ -24866,6 +24881,25 @@ type GalaxyAppObject string
 
 // GalaxyAppType The platform of the app
 type GalaxyAppType string
+
+// GeneratedSecret A secret of an integration that RevenueCat has just generated, with its value.
+// A read of the integration says only whether it is set.
+type GeneratedSecret struct {
+	// IntegrationID The ID of the integration.
+	IntegrationID string `json:"integration_id"`
+
+	// Name The name of the secret.
+	Name string `json:"name"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object GeneratedSecretObject `json:"object"`
+
+	// Value The new value of the secret. The one before stops working.
+	Value string `json:"value"`
+}
+
+// GeneratedSecretObject String representing the object's type. Objects of the same type share the same value.
+type GeneratedSecretObject string
 
 // GoogleTagManagerIntegration An integration of a project with Google Tag Manager.
 type GoogleTagManagerIntegration struct {
