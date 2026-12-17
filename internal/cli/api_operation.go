@@ -12,7 +12,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
 )
 
@@ -162,22 +161,6 @@ func (cmd *apiAction[P, T]) Browser(title string, item func(operationTarget, T) 
 		}
 		return t.Out.Render(result)
 	}
-}
-
-// apiTable renders a non-paginated read with a custom human view.
-func apiTable[P, T any](verb string, op api.Operation[P, T], table func(*T) output.CardTable) *cobra.Command {
-	if op.Method != "GET" {
-		panic("apiTable requires a GET operation: " + op.ID)
-	}
-	cmd := bindOperation(verb, op, operationPolicy{})
-	cmd.Render = func(rt operationTarget, result *T) error {
-		if rt.Out.IsJSON() {
-			return rt.Out.Render(result)
-		}
-		t := table(result)
-		return rt.Out.RenderCard(output.Card{Title: op.Summary, Sections: []output.CardSection{{Table: &t, Empty: "no results"}}})
-	}
-	return cmd.Command
 }
 
 func apiCommand[P, T any](verb string, op api.Operation[P, T], policy operationPolicy) *cobra.Command {
