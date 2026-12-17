@@ -30,9 +30,8 @@ var Load = sync.OnceValues(func() (*Catalog, error) {
 })
 
 type Catalog struct {
-	Public, Client []string
-	Operations     map[string]json.RawMessage
-	Components     struct {
+	Operations map[string]json.RawMessage
+	Components struct {
 		Schemas map[string]json.RawMessage
 	}
 }
