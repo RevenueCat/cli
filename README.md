@@ -291,10 +291,12 @@ and path, plus related CLI commands. Follow a schema reference like `#/component
 with `rc api model CustomerEvent`. Model and example commands print plain JSON
 by default. With `--json` the result is under `data`.
 
-`rc api example` uses the first named request example alphabetically when
-several exist. Otherwise it uses a documented example or builds a body from
-examples for required fields. It fails if the spec lacks enough information.
-Review example values before using them.
+`rc api example` uses a documented request example when available. For
+named examples, the first alphabetical name is the default. Use `--variant`
+to select another one. Otherwise the CLI builds a body from published
+examples for required fields, or available properties if every field is
+optional. It fails if the spec lacks enough information. Replace placeholder
+values and check field types before sending a request.
 
 The catalog covers the operations in the CLI’s synced API v2 spec. It
 includes success responses and may simplify model unions. A listed command
