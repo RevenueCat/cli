@@ -32,6 +32,7 @@ has a name and a delivery URL, scoped to the project.`,
 		newWebhooksUpdateCmd(),
 		newWebhooksDeleteCmd(),
 		newWebhookSigningCmd(),
+		newWebhookTestCmd(), newWebhookRetryCmd(),
 	)
 	return cmd
 }
