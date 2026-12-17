@@ -40,6 +40,23 @@ class BindingTest(unittest.TestCase):
         self.assertIn("input.StartDate=", code)
         self.assertIn("opts, input)", code)
 
+    def test_service_list_ignores_unbound_optional_filters(self):
+        op = self.ops["list-offerings"]
+        query = {"in": "query", "name": "event_id", "schema": {"type": "string", "format": "uuid"}}
+        changed = dict(op, parameters=[*op["parameters"], query])
+        self.assertEqual(adapter(self.spec, changed, "Offerings.List", imports=set()),
+                         self.render("list-offerings", "Offerings.List"))
+        with self.assertRaisesRegex(ValueError, "unsupported format event_id"):
+            adapter(self.spec, changed, "Offerings.List", "filters", imports=set())
+        query["required"] = True
+        with self.assertRaisesRegex(ValueError, "required query parameter"):
+            adapter(self.spec, changed, "Offerings.List", imports=set())
+
+    def test_list_classification_distinguishes_optional_filter_support(self):
+        row = self.report["list-integration-event-deliveries"]
+        self.assertEqual(row["shape"], "cursor list")
+        self.assertIn("handwritten filters needed: unsupported format event_id (uuid)", row["review"])
+
     def test_unsupported_modes_fail_generation(self):
         for opts in (("custom", "filters"), ("Offerings.List", "error")):
             with self.subTest(opts=opts), self.assertRaises(ValueError):

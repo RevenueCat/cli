@@ -22,7 +22,7 @@ func addAPIDocs(parent *cobra.Command) {
 		Short: "List bundled API v2 operations",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return listAPIOperations(cmd, tag, "", unmapped)
+			return listAPIOperations(cmd, tag, nil, unmapped)
 		},
 	}
 	example := &cobra.Command{
@@ -42,7 +42,14 @@ func addAPIDocs(parent *cobra.Command) {
 			Short: "Find API operations by name, path, tag, summary or CLI command",
 			Args:  cobra.MinimumNArgs(1),
 			RunE: func(cmd *cobra.Command, args []string) error {
-				return listAPIOperations(cmd, "", strings.Join(args, " "), false)
+				terms := searchWords(strings.Join(args, " "))
+				if len(terms) == 0 {
+					return usageError{fmt.Errorf("search requires at least one letter or digit")}
+				}
+				if len(terms) > 1 && terms[0] == "rc" {
+					terms = terms[1:]
+				}
+				return listAPIOperations(cmd, "", terms, false)
 			},
 		},
 		&cobra.Command{
@@ -117,7 +124,7 @@ func matchesOperation(op apispec.Summary, paths, terms []string) bool {
 	return true
 }
 
-func listAPIOperations(cmd *cobra.Command, tag, term string, unmapped bool) error {
+func listAPIOperations(cmd *cobra.Command, tag string, terms []string, unmapped bool) error {
 	rt := RuntimeFrom(cmd.Context())
 	bindings := apiBindings(cmd.Root())
 	c, err := apispec.Load()
@@ -125,12 +132,6 @@ func listAPIOperations(cmd *cobra.Command, tag, term string, unmapped bool) erro
 		return err
 	}
 	items := []apiEntry{}
-	terms := searchWords(term)
-	// A pasted command includes the executable. Searching for "rc" alone
-	// should still match only operations that mention that word.
-	if len(terms) > 1 && terms[0] == "rc" {
-		terms = terms[1:]
-	}
 	t := output.Table{Columns: []string{"OPERATION", "METHOD", "PATH", "COMMANDS"}, Empty: "no matching operations"}
 	for _, id := range slices.Sorted(maps.Keys(c.Operations)) {
 		var op apispec.Summary

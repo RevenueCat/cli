@@ -120,6 +120,15 @@ func TestAPIUnmapped(t *testing.T) {
 	}
 }
 
+func TestAPISearchRequiresWords(t *testing.T) {
+	for _, term := range []string{"", "   ", "/..."} {
+		out, _, err := runCmd(t, "api", "search", term, "--json")
+		if cli.ExitCodeFor(err) != 2 || out != "" || !strings.Contains(err.Error(), "letter or digit") {
+			t.Errorf("search %q: exit error %v, stdout length %d", term, err, len(out))
+		}
+	}
+}
+
 func TestSearchWords(t *testing.T) {
 	for _, term := range []string{"not-a-real-operation", "rc"} {
 		out, _, err := runCmd(t, "api", "search", term, "--json", "--format", ".data | length")

@@ -14,6 +14,35 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+type routeBody struct {
+	Required   []string
+	Properties map[string]struct {
+		Format string
+		Enum   []string
+		Items  struct{ Enum []string }
+	}
+}
+
+// Supply only the inputs needed to reach the HTTP boundary. The route test
+// should also work for a newly bound write with no command-specific fixture.
+func (body routeBody) flags() []string {
+	var args []string
+	for _, name := range body.Required {
+		field := body.Properties[name]
+		value := "1" // accepted by string, numeric and boolean flags
+		switch {
+		case field.Format == "date":
+			value = "2026-01-02"
+		case len(field.Enum) > 0:
+			value = field.Enum[0]
+		case len(field.Items.Enum) > 0:
+			value = field.Items.Enum[0]
+		}
+		args = append(args, "--"+flagName(name)+"="+value)
+	}
+	return args
+}
+
 // A read and a write can have the same Go signature. Verify what the service
 // actually sends against the synced contract, independently of the generator.
 func TestBoundCommandRoutes(t *testing.T) {
@@ -23,16 +52,27 @@ func TestBoundCommandRoutes(t *testing.T) {
 	}
 	var spec struct {
 		Paths map[string]map[string]struct {
-			ID string `yaml:"operationId"`
+			ID   string `yaml:"operationId"`
+			Body struct {
+				Content map[string]struct {
+					Schema struct {
+						Ref string `yaml:"$ref"`
+					}
+				}
+			} `yaml:"requestBody"`
 		}
+		Components struct{ Schemas map[string]routeBody }
 	}
 	if err := yaml.Unmarshal(data, &spec); err != nil {
 		t.Fatal(err)
 	}
 	routes := map[string]string{}
+	bodies := map[string]routeBody{}
 	for path, methods := range spec.Paths {
 		for verb, op := range methods {
 			routes[op.ID] = strings.ToUpper(verb) + " " + path
+			ref := op.Body.Content["application/json"].Schema.Ref
+			bodies[op.ID] = spec.Components.Schemas[strings.TrimPrefix(ref, "#/components/schemas/")]
 		}
 	}
 	bound := boundOperationIDs(t)
@@ -59,16 +99,15 @@ func TestBoundCommandRoutes(t *testing.T) {
 				args = append(args, value)
 				want = strings.ReplaceAll(want, part, value)
 			}
-			if c.Flags().Lookup("start-date") != nil && c.Flags().Lookup("description") != nil {
-				args = append(args, "--start-date", "2026-01-02", "--description", "Launch")
-			}
+			args = append(args, bodies[id].flags()...)
 			var requests []string
 			var mu sync.Mutex
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				mu.Lock()
 				requests = append(requests, r.Method+" "+r.URL.Path)
 				mu.Unlock()
-				_, _ = io.WriteString(w, `{"items":[],"id":"item"}`)
+				// Check routing independently of the response type (object, array, etc.).
+				w.WriteHeader(http.StatusNoContent)
 			}))
 			defer srv.Close()
 			t.Setenv("RC_BASE_URL", srv.URL)
