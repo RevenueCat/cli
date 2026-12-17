@@ -4,7 +4,7 @@ import json
 import re
 import subprocess
 
-from api_spec import binding_fields, go_type_name, operations_for
+from api_spec import binding_shape, go_type_name, operations_for
 
 
 def strings(values):
@@ -84,7 +84,7 @@ def adapter(spec, op, method="", mode="", *, imports):
     if method == "custom" and item and not mode:
         return decl + meta
 
-    fields = binding_fields(spec, op, filters=mode == "filters")
+    response, fields = binding_shape(spec, op, filters=mode == "filters")
     if mode not in ("", "error", "filters") or (mode == "error" and op["method"] != "DELETE"):
         raise ValueError("invalid binding mode")
     if not method:
@@ -117,12 +117,10 @@ def adapter(spec, op, method="", mode="", *, imports):
         if mode == "filters":
             params = f"api.{name}Params"
             args.append("input")
-        else:
-            fields = []
         kind = f"listBinding[api.{item},{params}]"
         callback = f"Fetch:func(t operationTarget,opts api.ListOptions,input {params})(*api.Page[api.{item}],error)"
     else:
-        result = model(next(r for code, r in op["responses"].items() if str(code).startswith("2")))
+        result = "api." + go_type_name(response)
         if "requestBody" in op:
             params = model(op["requestBody"])
             args.append("input")
