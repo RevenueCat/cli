@@ -48,7 +48,7 @@ func newWebhookRetryCmd() *cobra.Command {
 	annotations[annotationSurface] = surfaceExperimental
 	return &cobra.Command{
 		Use: "retry <webhook-id> <event-id>", Short: "Request another attempt for a failed webhook delivery",
-		Long:    "Retry a failed delivery using the original event ID. Acceptance does not confirm delivery. Check delivery history for the result.",
+		Long:    "Retry the standard webhook delivery using the original event ID. Qualified trial deliveries are excluded. Acceptance does not confirm delivery. Check delivery history for the result.",
 		Example: "  rc webhooks retry wh_abc 1d075904-4656-4f45-a733-f3563c583841 --yes",
 		Args:    cobra.ExactArgs(2), Annotations: annotations,
 		RunE: func(cmd *cobra.Command, args []string) error {

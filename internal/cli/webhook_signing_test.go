@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -41,6 +42,15 @@ func TestWebhookSigning(t *testing.T) {
 		}
 	}
 	out, err := run("rotate", "--secret-out", path, "--json", "--yes")
+	if runtime.GOOS == "windows" {
+		if err == nil || mutations != 0 {
+			t.Fatal("rotation must fail before sending when file privacy cannot be verified")
+		}
+		if _, err := os.Stat(path); !os.IsNotExist(err) {
+			t.Fatal("reserved file was not removed")
+		}
+		return
+	}
 	if err != nil || !strings.Contains(out, "secret_file") || mutations != 1 {
 		t.Fatalf("rotate: %v %s", err, out)
 	}

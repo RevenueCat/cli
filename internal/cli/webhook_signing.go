@@ -38,6 +38,13 @@ func newWebhookSigningCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// Windows and some filesystems ignore the requested Unix mode.
+			info, err := f.Stat()
+			if err != nil || info.Mode().Perm() != 0600 {
+				f.Close()
+				os.Remove(path)
+				return fmt.Errorf("cannot verify private file permissions for %q. Signing secret unchanged", path)
+			}
 			value, err := client.Webhooks.RotateSigningSecret(cmd.Context(), project, id)
 			if err != nil || value == "" {
 				f.Close()

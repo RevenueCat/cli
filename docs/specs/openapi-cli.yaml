@@ -6967,12 +6967,13 @@ paths:
   /projects/{project_id}/integrations/{integration_id}/event_deliveries/{event_id}/actions/retry:
     post:
       summary: Retry a failed webhook delivery
-      description: 'Requests another attempt for the failed event. A pending retry
-        is brought forward. An attempt already in flight is left alone. Check delivery
-        history for the outcome. This endpoint requires the following permission(s):
-        <code>project_configuration:integrations:read_write</code>, <code>customer_information:customers:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      description: 'Retries the standard webhook delivery for the event. Qualified
+        trial deliveries are excluded. A pending retry is brought forward. An attempt
+        already in flight is left alone. Check delivery history for the outcome. This
+        endpoint requires the following permission(s): <code>project_configuration:integrations:read_write</code>,
+        <code>customer_information:customers:read_write</code>. This endpoint belongs
+        to the <strong>Project Configuration</strong> domain, which has a default
+        rate limit of <strong>60 requests per minute</strong>.'
       operationId: retry-webhook-delivery
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -34607,9 +34608,11 @@ components:
         integration_id:
           description: The ID of the webhook integration.
           type: string
+          example: whintgr0123456789abcdef0123456789abcdef
         event_id:
           description: The ID of the event to retry.
           type: string
+          example: 1d075904-4656-4f45-a733-f3563c583841
     WebhookTestResult:
       type: object
       description: Outcome of sending one sandbox TEST event to the configured webhook.
@@ -34629,15 +34632,18 @@ components:
         integration_id:
           description: The ID of the webhook integration.
           type: string
+          example: whintgr0123456789abcdef0123456789abcdef
         successful:
           description: Whether the receiver returned a 2xx response.
           type: boolean
+          example: true
         response_code:
           description: The HTTP status returned by the receiver, or null if no response
             was received.
           type:
           - integer
           - 'null'
+          example: 200
     WebhooksIntegration:
       type: object
       description: An integration of a project with Webhooks. A project can have several,
