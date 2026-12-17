@@ -6763,9 +6763,10 @@ paths:
   /projects/{project_id}/integrations/{integration_id}/actions/test:
     post:
       summary: Send a test event to a webhook
-      description: 'Sends a sandbox TEST event to the configured webhook with its
-        sandbox credentials and signing settings. Check the result for the receiver’s
-        HTTP status. This endpoint requires the following permission(s): <code>project_configuration:integrations:read_write</code>.
+      description: 'Send up to 10 sandbox TEST events per minute per project to the
+        configured webhook with its sandbox credentials and signing settings. Check
+        the result for the receiver’s HTTP status. This endpoint requires the following
+        permission(s): <code>project_configuration:integrations:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
       operationId: send-test-webhook
