@@ -308,6 +308,45 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 	return cmd
 }
 
+func newFlowsUnpublishCmd() *cobra.Command {
+	return &cobra.Command{
+		Use: "unpublish [id]", Short: "Unpublish a Flow", Args: cobra.MaximumNArgs(1),
+		Annotations: requiresConfirmation(),
+		Long: `Takes a published Flow offline so customers stop seeing it. The draft is kept,
+and you can publish it again with rc flows publish.
+
+Unpublishing is refused while the Flow is used by an active or scheduled
+Checkpoint rule, or as an experiment target.
+
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
+		Example: `  rc flows unpublish wf_abc
+  rc flows unpublish wf_abc --yes --no-input --json`,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
+			if err != nil {
+				return err
+			}
+			if err := confirmOrAbort(rt, fmt.Sprintf("Unpublish flow %q?", flowID)); err != nil {
+				return err
+			}
+			flow, err := client.Flows.Unpublish(cmd.Context(), projectID, flowID)
+			if err != nil {
+				return withFlowUnpublishHint(err)
+			}
+			rt.Out.Success(fmt.Sprintf("Unpublished %s", flow.ID))
+			return rt.Out.Render(flow)
+		},
+	}
+}
+
+func withFlowUnpublishHint(err error) error {
+	var apiErr *api.APIError
+	if errors.As(err, &apiErr) && apiErr.Status == 422 {
+		return WithHint(err, "Remove the Flow from its Checkpoint rules or experiments first, then retry.")
+	}
+	return err
+}
+
 func withFlowPublishHint(err error, flowID string) error {
 	var apiErr *api.APIError
 	if !errors.As(err, &apiErr) {

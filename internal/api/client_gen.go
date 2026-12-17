@@ -2550,6 +2550,26 @@ func (c *Client) PublishFlow(ctx context.Context, projectID string, flowID strin
 	return &out, nil
 }
 
+// unpublishFlowPath builds the POST /projects/{project_id}/flows/{flow_id}/actions/unpublish path.
+func unpublishFlowPath(projectID string, flowID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s/actions/unpublish", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
+}
+
+// Unpublish a Flow
+//
+// POST /projects/{project_id}/flows/{flow_id}/actions/unpublish
+func (c *Client) UnpublishFlow(ctx context.Context, projectID string, flowID string) (*Flow, error) {
+	path, err := unpublishFlowPath(projectID, flowID)
+	if err != nil {
+		return nil, err
+	}
+	var out Flow
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // validateFlowPath builds the POST /projects/{project_id}/flows/{flow_id}/actions/validate path.
 func validateFlowPath(projectID string, flowID string) (string, error) {
 	return buildPath("/projects/%s/flows/%s/actions/validate", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
