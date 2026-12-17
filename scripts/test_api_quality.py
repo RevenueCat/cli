@@ -1,7 +1,8 @@
 import unittest
 
 from api_quality import has_example, inspect
-from api_spec import binding_fields
+from api_spec import operations_for
+from cli_bindings import adapter
 
 
 class SpecQualityTest(unittest.TestCase):
@@ -10,12 +11,30 @@ class SpecQualityTest(unittest.TestCase):
                       "properties": {"name": {"type": "string", "description": "Name", "example": "Demo"}}}
         self.op = {"operationId": "create-item", "parameters": [{"in": "path", "name": "project_id", "description": "Project", "schema": {"type": "string"}}], "summary": "Create", "description": "Create an item",
                    "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Input"}}}},
-                   "responses": {"200": {"content": {"application/json": {"schema": {"type": "object"}}}}}}
+                   "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Item"}}}}}}
         self.spec = {"paths": {"/projects/{project_id}/items": {"post": self.op}},
-                     "components": {"schemas": {"Input": self.model}}}
+                     "components": {"schemas": {"Input": self.model, "Item": {"type": "object"}}}}
+
+    def render(self):
+        return adapter(self.spec, operations_for(self.spec)["create-item"], imports=set())
+
+    def test_response_model_matches_generator(self):
+        media = self.op["responses"]["200"]["content"]["application/json"]
+        for schema in ({"type": "object"}, {"$ref": "#/components/schemas/Missing"}):
+            with self.subTest(schema=schema):
+                media["schema"] = schema
+                row = next(inspect(self.spec))
+                self.assertEqual(row["shape"], "custom")
+                with self.assertRaises(ValueError) as exc:
+                    self.render()
+                self.assertEqual(row["reason"], str(exc.exception))
+
+    def test_skip_bodyless_response_before_json_success(self):
+        self.op["responses"] = {"204": {}, **self.op["responses"]}
+        self.assertIn("api.Item", self.render())
 
     def test_flat_fields_and_documentation_are_independent(self):
-        self.assertTrue(binding_fields(self.spec, self.op)[0]["required"])
+        self.assertIn('MarkFlagRequired("name")', self.render())
         self.assertEqual(next(inspect(self.spec))["review"], [])
         self.model["properties"]["name"] = {"type": "string"}
         row = next(inspect(self.spec))
@@ -35,7 +54,7 @@ class SpecQualityTest(unittest.TestCase):
         row = next(inspect(self.spec))
         self.assertEqual(row["shape"], "custom")
         with self.assertRaises(ValueError) as exc:
-            binding_fields(self.spec, self.op)
+            self.render()
         self.assertEqual(row["reason"], str(exc.exception))
 
     def test_bodyless_success(self):
@@ -48,6 +67,6 @@ class SpecQualityTest(unittest.TestCase):
 
     def test_missing_description_and_numeric_precision(self):
         self.op["description"] = ""
-        self.op["responses"]["200"]["content"]["application/json"]["schema"]["properties"] = {"total": {"type": "number"}}
+        self.spec["components"]["schemas"]["Item"]["properties"] = {"total": {"type": "number"}}
         self.assertEqual(next(inspect(self.spec))["review"],
                          ["missing description", "check numeric precision for total"])

@@ -80,8 +80,22 @@ def operations_for(spec):
     return operations
 
 
-def binding_fields(spec, op, *, filters=False):
-    """Return flag metadata or explain why the typed adapter cannot bind this operation."""
+def success_model(spec, op):
+    # Match the client template's first JSON success, skipping bodyless responses.
+    for code, response in sorted(op["responses"].items(), key=lambda entry: str(entry[0])):
+        media = response.get("content", {}).get("application/json")
+        if not str(code).startswith("2") or not media:
+            continue
+        ref = media.get("schema", {}).get("$ref", "")
+        name = ref.removeprefix("#/components/schemas/")
+        if name == ref or name not in spec["components"]["schemas"]:
+            raise ValueError("expected a referenced JSON success model in components/schemas")
+        return name
+    raise ValueError("no JSON success model")
+
+
+def binding_shape(spec, op, *, filters=False):
+    """Check eligibility once for the generator and the quality report."""
     if filters and "x-rc-page-item" not in op:
         raise ValueError("filters require a cursor list")
     params = op.get("parameters", [])
@@ -92,9 +106,7 @@ def binding_fields(spec, op, *, filters=False):
         schema = p.get("schema", {})
         if schema.get("type") != "string" or schema.get("format") not in (None, "uuid"):
             raise ValueError(f"unsupported path parameter {p['name']}")
-    if not any("schema" in r.get("content", {}).get("application/json", {})
-               for code, r in op["responses"].items() if str(code).startswith("2")):
-        raise ValueError("no JSON success model")
+    result = success_model(spec, op)
     fields = []
     for p in params:
         if p.get("in") == "path":
@@ -116,11 +128,11 @@ def binding_fields(spec, op, *, filters=False):
             raise ValueError(f"expected a flat request body ({ref.split('/')[-1]})")
         for name, schema in body["properties"].items():
             fields.append((name, schema, dict(schema, required=name in body.get("required", []))))
-    elif "x-rc-page-item" not in op:
+    elif not filters:
         if any(meta.get("required") for _, _, meta in fields):
             raise ValueError("required query parameter needs a handwritten command")
-        # Single-resource services own optional expansions. Never advertise flags for them.
-        return []
+        # Service methods own optional queries unless the binding opts into flags.
+        return result, []
     inputs = []
     for name, schema, meta in fields:
         kind = schema.get("type")
@@ -143,4 +155,4 @@ def binding_fields(spec, op, *, filters=False):
             raise ValueError(f"unsupported enum {name} ({kind})")
         inputs.append(dict(name=name, kind=kind, required=bool(meta.get("required")),
                            help=meta.get("description", ""), choices=schema.get("enum", [])))
-    return inputs
+    return result, inputs
