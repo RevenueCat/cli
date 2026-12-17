@@ -2,8 +2,9 @@ package cli
 
 import (
 	"fmt"
-	"time"
+	"strings"
 
+	"github.com/oapi-codegen/runtime/types"
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
@@ -22,20 +23,29 @@ func annotationDates(cmd *cobra.Command) {
 	if f := cmd.Flags().Lookup("description"); f != nil {
 		f.Usage = "event description"
 	}
-	cmd.PreRunE = func(c *cobra.Command, _ []string) error {
-		start, _ := c.Flags().GetString("start-date")
-		end, _ := c.Flags().GetString("end-date")
-		first, err1 := time.Parse(time.DateOnly, start)
-		last, err2 := time.Parse(time.DateOnly, end)
-		if err1 == nil && err2 == nil && first.After(last) {
-			return usageError{fmt.Errorf("--end-date must be on or after --start-date")}
-		}
-		return nil
+}
+
+func annotationRange(start, end *types.Date) error {
+	if start != nil && end != nil && start.After(end.Time) {
+		return usageError{fmt.Errorf("--end-date must be on or after --start-date")}
 	}
+	return nil
+}
+
+func validateAnnotation(start types.Date, end *types.Date, description string) error {
+	if err := annotationRange(&start, end); err != nil {
+		return err
+	}
+	if strings.TrimSpace(description) == "" {
+		return usageError{fmt.Errorf("--start-date and --description are required")}
+	}
+	return nil
 }
 
 func newAnnotationListCmd() *cobra.Command {
-	list := fromAPI(ListChartAnnotationsBinding)
+	op := ListChartAnnotationsBinding
+	op.Validate = func(p api.ListChartAnnotationsParams) error { return annotationRange(p.StartDate, p.EndDate) }
+	list := fromAPI(op)
 	list.Command.Short = "List chart annotations"
 	list.Command.Example = "  rc charts annotations list --start-date 2026-01-01 --json"
 	list.Table = func(items []api.ChartAnnotation) (output.Table, error) {
@@ -54,19 +64,23 @@ func newAnnotationListCmd() *cobra.Command {
 	return list.Command
 }
 
-func annotationWrite() operationPolicy {
-	return operationPolicy{unconfirmedWrite: true, requiredMessage: "--start-date and --description are required"}
-}
-
 func newAnnotationCreateCmd() *cobra.Command {
-	create := apiCommand("create", CreateChartAnnotationBinding, annotationWrite())
+	op := CreateChartAnnotationBinding
+	op.Validate = func(p api.CreateChartAnnotationRequest) error {
+		return validateAnnotation(p.StartDate, p.EndDate, p.Description)
+	}
+	create := apiCommand("create", op, operationPolicy{unconfirmedWrite: true})
 	create.Example = `  rc charts annotations create --start-date 2026-01-01 --description "Price change"`
 	annotationDates(create)
 	return create
 }
 
 func newAnnotationUpdateCmd() *cobra.Command {
-	update := apiCommand("update", UpdateChartAnnotationBinding, annotationWrite())
+	op := UpdateChartAnnotationBinding
+	op.Validate = func(p api.UpdateChartAnnotationRequest) error {
+		return validateAnnotation(p.StartDate, p.EndDate, p.Description)
+	}
+	update := apiCommand("update", op, operationPolicy{unconfirmedWrite: true})
 	update.Use = "update <id>"
 	update.Short = "Replace an annotation's description and dates"
 	update.Long = "Replaces the description and dates. Omit --end-date to make the annotation a single-day event."

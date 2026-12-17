@@ -8,8 +8,6 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
-
-	"github.com/revenuecat/cli/internal/api"
 )
 
 func TestBindingGuards(t *testing.T) {
@@ -17,7 +15,6 @@ func TestBindingGuards(t *testing.T) {
 		"missing delete confirmation":       func() { apiCommand("delete", DeleteProductBinding, operationPolicy{unconfirmedWrite: true}) },
 		"write must declare consent policy": func() { apiCommand("create", CreateChartAnnotationBinding, operationPolicy{}) },
 		"apiRead requires a GET":            func() { apiRead("create", CreateChartAnnotationBinding) },
-		"custom filters conflict":           func() { filteredList[api.ChartAnnotation](ListChartAnnotationsBinding.binding, nil) },
 	} {
 		t.Run(message, func(t *testing.T) {
 			defer func() {
