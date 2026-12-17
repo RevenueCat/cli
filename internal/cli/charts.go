@@ -32,6 +32,7 @@ without arguments to list the available charts, then 'show' one or inspect its
 		newChartsOptionsCmd(),
 		newChartsExportCmd(),
 		newChartsExportStatusCmd(),
+		newChartAnnotationsCmd(),
 	)
 	return cmd
 }

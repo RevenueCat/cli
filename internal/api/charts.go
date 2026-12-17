@@ -133,3 +133,21 @@ func (s *ChartsService) SubscriberExport(ctx context.Context, projectID, name st
 func init() {
 	sort.Strings(ValidChartNames)
 }
+
+func (s *ChartsService) Annotations(ctx context.Context, projectID string, opts ListOptions, filters ListChartAnnotationsParams) (*Page[ChartAnnotation], error) {
+	return listPages(ctx, opts, &filters, func(ctx context.Context, p *ListChartAnnotationsParams) (*Page[ChartAnnotation], error) {
+		return s.c.ListChartAnnotations(ctx, projectID, p)
+	})
+}
+
+func (s *ChartsService) CreateAnnotation(ctx context.Context, projectID string, body CreateChartAnnotationRequest) (*ChartAnnotation, error) {
+	return s.c.CreateChartAnnotation(ctx, projectID, body)
+}
+
+func (s *ChartsService) UpdateAnnotation(ctx context.Context, projectID, id string, body UpdateChartAnnotationRequest) (*ChartAnnotation, error) {
+	return s.c.UpdateChartAnnotation(ctx, projectID, id, body)
+}
+
+func (s *ChartsService) DeleteAnnotation(ctx context.Context, projectID, id string) (*DeletedObject, error) {
+	return s.c.DeleteChartAnnotation(ctx, projectID, id)
+}
