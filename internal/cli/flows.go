@@ -1,6 +1,9 @@
 package cli
 
 import (
+	"context"
+	"fmt"
+
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
@@ -13,13 +16,14 @@ func newFlowsCmd() *cobra.Command {
 		Aliases: []string{"flow"},
 		// Hidden from --help until Checkpoint rules roll out.
 		Annotations: map[string]string{annotationSurface: surfaceExperimental},
-		Short:       "View Flows (paywalls, web funnels, and multi-step experiences)",
+		Short:       "View and duplicate Flows (paywalls, web funnels, and multi-step experiences)",
 		Long: `A Flow is a paywall, web funnel, or other multi-step experience built in the
 RevenueCat dashboard. Checkpoint rules decide which Flow a customer sees.`,
 		Example: `  rc flows list
-  rc flows list --type paywall`,
+  rc flows list --type paywall
+  rc flows duplicate wf_123 --name "Onboarding copy"`,
 	}
-	cmd.AddCommand(newFlowsListCmd())
+	cmd.AddCommand(newFlowsListCmd(), newFlowsDuplicateCmd())
 	return cmd
 }
 
@@ -67,6 +71,61 @@ func newFlowsListCmd() *cobra.Command {
 	cmd.Flags().StringSliceVar(&opts.ExcludeType, "exclude-type", nil, "every type except these (repeatable)")
 	cmd.MarkFlagsMutuallyExclusive("type", "exclude-type")
 	return cmd
+}
+
+func newFlowsDuplicateCmd() *cobra.Command {
+	var name string
+	cmd := &cobra.Command{
+		Use:   "duplicate [id]",
+		Short: "Duplicate a Flow",
+		Long: `Copies a Flow into a new, unpublished Flow in the same project. The steps
+keep their content. Omit the ID in a terminal to pick from a list.
+
+Reversibility: the copy is an unpublished draft; nothing changes for customers
+until you publish it.
+
+Confirmation: no prompt.`,
+		Example: `  rc flows duplicate wf_123
+  rc flows duplicate wf_123 --name "Onboarding copy"`,
+		Args: cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			flowID, err := requireID(rt, argAt(args, 0), "flow", func() ([]PickerItem, error) {
+				return flowPickerItems(cmd.Context(), client, projectID)
+			})
+			if err != nil {
+				return err
+			}
+			f, err := client.Flows.Duplicate(cmd.Context(), projectID, flowID, api.DuplicateFlowRequest{DisplayName: name})
+			if err != nil {
+				return err
+			}
+			rt.Out.Success(fmt.Sprintf("Duplicated %s as %s", flowID, f.ID))
+			return rt.Out.Render(f)
+		},
+	}
+	cmd.Flags().StringVar(&name, "name", "", "name for the new Flow (defaults to the original's name)")
+	return cmd
+}
+
+func flowPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
+	page, err := client.Flows.List(ctx, projectID, api.FlowListOptions{})
+	if err != nil {
+		return nil, err
+	}
+	items := make([]PickerItem, len(page.Items))
+	for i, f := range page.Items {
+		items[i] = PickerItem{ID: f.ID, Label: fmt.Sprintf("%s  (%s)", f.Name, f.Type)}
+	}
+	return items, nil
 }
 
 func flowPublishState(f api.Flow) string {

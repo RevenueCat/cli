@@ -55,3 +55,16 @@ func (s *FlowsService) List(ctx context.Context, projectID string, opts FlowList
 	}
 	return &out, nil
 }
+
+// DuplicateFlowRequest is the optional body of POST .../flows/{id}/actions/duplicate.
+type DuplicateFlowRequest struct {
+	DisplayName string `json:"display_name,omitempty"`
+}
+
+// Duplicate copies a Flow into a new, unpublished Flow in the same project.
+// POST /projects/{project_id}/flows/{flow_id}/actions/duplicate
+func (s *FlowsService) Duplicate(ctx context.Context, projectID, id string, req DuplicateFlowRequest) (*Flow, error) {
+	var out Flow
+	err := s.c.do(ctx, http.MethodPost, pathFlowActionsDuplicate(projectID, id), req, &out)
+	return &out, err
+}

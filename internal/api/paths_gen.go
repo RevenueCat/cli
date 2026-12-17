@@ -134,6 +134,10 @@ func pathEntitlements(projectID string) string {
 	return encodePath("projects", projectID, "entitlements")
 }
 
+func pathFlowActionsDuplicate(projectID string, flowID string) string {
+	return encodePath("projects", projectID, "flows", flowID, "actions", "duplicate")
+}
+
 func pathFlows(projectID string) string {
 	return encodePath("projects", projectID, "flows")
 }

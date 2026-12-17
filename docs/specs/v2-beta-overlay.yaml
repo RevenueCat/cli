@@ -936,6 +936,29 @@ paths:
       responses:
         '200':
           description: OK
+  /projects/{project_id}/flows/{flow_id}/actions/duplicate:
+    parameters:
+    - name: project_id
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: flow_id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      summary: Duplicate a Flow
+      operationId: duplicate-flow
+      x-release-status: development
+      x-revenuecat-release-gatekeeping: false
+      x-scopes:
+      - project_configuration:workflows:read_write
+      - project_configuration:offerings:read_write
+      responses:
+        '201':
+          description: The new Flow
   /projects/{project_id}/checkpoints:
     parameters:
     - name: project_id

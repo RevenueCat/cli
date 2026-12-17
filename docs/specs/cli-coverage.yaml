@@ -225,6 +225,8 @@ endpoints:
   # Flows (development-status; provided by the beta overlay)
   - method: GET
     path: /projects/{project_id}/flows
+  - method: POST
+    path: /projects/{project_id}/flows/{flow_id}/actions/duplicate
 
   # Checkpoints (development-status; provided by the beta overlay)
   - method: GET
