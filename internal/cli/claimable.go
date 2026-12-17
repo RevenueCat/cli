@@ -71,15 +71,6 @@ func untilText(t time.Time) string {
 	}
 }
 
-// userCodeText groups a 6-digit claim code as "482 913" so a human can read it
-// aloud; other lengths are left as they are.
-func userCodeText(code string) string {
-	if len(code) == 6 {
-		return code[:3] + " " + code[3:]
-	}
-	return code
-}
-
 // claimableStatus reports a project started with `rc projects create --claimable`. It
 // exchanges the assertion once so a claim made since the last command shows up
 // as claimed (the server answers project_claimed).
@@ -130,7 +121,7 @@ func claimableStatus(rt *Runtime, profileName string) error {
 	}
 	rt.Out.Field("Profile", profileName)
 	if p := ci.PendingClaim; p != nil && time.Now().Before(p.ExpiresAt) {
-		rt.Out.Field("Claim", "open "+p.VerificationURIComplete+" and enter "+userCodeText(p.UserCode), "valid "+untilText(p.ExpiresAt))
+		rt.Out.Field("Claim", "open "+p.VerificationURIComplete+" and enter "+p.UserCode, "valid "+untilText(p.ExpiresAt))
 	}
 	if !confirmed {
 		rt.Out.Info("Could not reach RevenueCat to confirm the claim status.")

@@ -8,6 +8,10 @@ import (
 	"github.com/revenuecat/cli/internal/config"
 )
 
+// claimRequiredFor lists what a claimable project refuses (403 requires_claim)
+// until a human claims it, so an agent can plan around it up front.
+var claimRequiredFor = []string{"app_store_apps", "play_store_apps", "store_credentials", "webhooks", "integrations"}
+
 const claimableNoLoginHint = "Run `rc projects create --claimable --name <name>` to start a test project without an account, or `rc auth login`."
 
 // createClaimableProject creates a Test Store project with no account behind
@@ -53,6 +57,7 @@ func createClaimableProject(rt *Runtime, name string) error {
 			"expires_at":            identity.ExpiresAt,
 			"test_store_public_key": identity.TestStorePublicKey,
 			"profile":               profileName,
+			"requires_claim_for":    claimRequiredFor,
 		})
 	}
 
@@ -69,6 +74,7 @@ func createClaimableProject(rt *Runtime, name string) error {
 		"This is a test project with no account behind it.",
 		"It is deleted when it expires unless your human claims it.",
 		"Nothing reaches a real store before the claim.",
+		"Needs a claim first:  App Store and Play Store apps, store credentials, webhooks, integrations",
 	)
 	rt.Out.Hint("Build with the usual commands:  rc products create, rc entitlements create, rc offerings create")
 	rt.Out.Hint("When your human is ready:  rc auth claim")

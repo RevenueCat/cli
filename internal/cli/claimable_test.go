@@ -191,7 +191,12 @@ func TestProjectsCreateClaimable_StoresIdentityOwnerOnlyAndNeverPrintsSecrets(t 
 		t.Fatalf("projects create --claimable: %v\n%s", err, stderr)
 	}
 	assertNoSecrets(t, stdout+stderr)
-	for _, want := range []string{"Created test project Habit Tracker (projclaim1)", "Nothing reaches a real store before the claim", "When your human is ready:  rc auth claim"} {
+	for _, want := range []string{
+		"Created test project Habit Tracker (projclaim1)",
+		"Nothing reaches a real store before the claim",
+		"Needs a claim first:  App Store and Play Store apps, store credentials, webhooks, integrations",
+		"When your human is ready:  rc auth claim",
+	} {
 		if !strings.Contains(stderr, want) {
 			t.Errorf("human output missing %q:\n%s", want, stderr)
 		}
@@ -235,6 +240,10 @@ func TestProjectsCreateClaimable_JSON(t *testing.T) {
 	}
 	if env.Data["project_id"] != "projclaim1" || env.Data["status"] != "unclaimed" || env.Data["expires_at"] == "" {
 		t.Errorf("init JSON = %v", env.Data)
+	}
+	got, _ := json.Marshal(env.Data["requires_claim_for"])
+	if string(got) != `["app_store_apps","play_store_apps","store_credentials","webhooks","integrations"]` {
+		t.Errorf("requires_claim_for = %s", got)
 	}
 }
 
@@ -306,7 +315,7 @@ func TestAuthClaim_PollsThroughPendingAndSlowDownUntilClaimed(t *testing.T) {
 	}
 	assertNoSecrets(t, stdout+stderr)
 	for _, want := range []string{
-		"Open https://app.example.com/claim?attempt=ca_projclaim1.x and enter 482 913 (valid 10 minutes).",
+		"Open https://app.example.com/claim?attempt=ca_projclaim1.x and enter 482913 (valid 10 minutes; if it expires, run `rc auth claim` again for a new code).",
 		"Waiting for the claim...",
 		"Project projclaim1 was claimed.",
 		"Your access to this project has ended.",
@@ -362,6 +371,20 @@ func TestAuthClaim_ExpiredCodeSuggestsAnotherClaim(t *testing.T) {
 	}
 }
 
+// jsonLines decodes stdout as one JSON object per line.
+func jsonLines(t *testing.T, stdout string) []map[string]any {
+	t.Helper()
+	var out []map[string]any
+	for _, line := range strings.Split(strings.TrimSpace(stdout), "\n") {
+		var m map[string]any
+		if err := json.Unmarshal([]byte(line), &m); err != nil {
+			t.Fatalf("line is not one JSON object: %v\n%q\nfull stdout:\n%s", err, line, stdout)
+		}
+		out = append(out, m)
+	}
+	return out
+}
+
 func TestAuthClaim_NoWaitThenWait(t *testing.T) {
 	cs := newClaimServer(t)
 	seedClaimable(t, nil)
@@ -370,15 +393,17 @@ func TestAuthClaim_NoWaitThenWait(t *testing.T) {
 	if err != nil {
 		t.Fatalf("claim --no-wait: %v\n%s", err, stderr)
 	}
-	var env struct {
-		Data map[string]any `json:"data"`
+	if stderr != "" {
+		t.Errorf("--json printed plain text on stderr:\n%s", stderr)
 	}
-	if err := json.Unmarshal([]byte(stdout), &env); err != nil {
-		t.Fatalf("not JSON: %v\n%s", err, stdout)
+	lines := jsonLines(t, stdout)
+	if len(lines) != 1 {
+		t.Fatalf("want 1 JSON line, got %d:\n%s", len(lines), stdout)
 	}
-	if env.Data["user_code"] != "482913" || env.Data["status"] != "pending" ||
-		env.Data["verification_uri_complete"] != "https://app.example.com/claim?attempt=ca_projclaim1.x" {
-		t.Errorf("no-wait JSON = %v", env.Data)
+	got := lines[0]
+	if got["status"] != "pending" || got["project_id"] != "projclaim1" || got["user_code"] != "482913" ||
+		got["verification_uri_complete"] != "https://app.example.com/claim?attempt=ca_projclaim1.x" || got["expires_at"] == nil {
+		t.Errorf("pending line = %v", got)
 	}
 	for _, r := range cs.requests {
 		if r == "POST /oauth2/token" {
@@ -387,7 +412,7 @@ func TestAuthClaim_NoWaitThenWait(t *testing.T) {
 	}
 
 	cs.requests = nil
-	cs.pollReplies = []func(http.ResponseWriter){replyClaimed}
+	cs.pollReplies = []func(http.ResponseWriter){replyPending, replyClaimed}
 	stdout, stderr, _, err = runRC(t, "auth", "claim", "--wait", "--json")
 	if err != nil {
 		t.Fatalf("claim --wait: %v\n%s", err, stderr)
@@ -395,11 +420,33 @@ func TestAuthClaim_NoWaitThenWait(t *testing.T) {
 	if strings.Contains(strings.Join(cs.requests, ","), "/v2/agent/claim") {
 		t.Errorf("--wait started a new claim: %v", cs.requests)
 	}
-	if !strings.Contains(stderr, "482 913") {
-		t.Errorf("--wait --json should still print the link and code on stderr:\n%s", stderr)
+	if stderr != "" {
+		t.Errorf("--json printed plain text on stderr:\n%s", stderr)
 	}
-	if !strings.Contains(stdout, `"status": "claimed"`) {
-		t.Errorf("--wait JSON = %s", stdout)
+	lines = jsonLines(t, stdout)
+	if len(lines) != 2 || lines[0]["status"] != "pending" || lines[0]["user_code"] != "482913" ||
+		lines[1]["status"] != "claimed" || lines[1]["project_id"] != "projclaim1" {
+		t.Errorf("--wait --json lines = %v", lines)
+	}
+}
+
+func TestAuthClaim_JSONExpiredLine(t *testing.T) {
+	cs := newClaimServer(t)
+	cs.pollReplies = []func(http.ResponseWriter){replyExpired}
+	seedClaimable(t, nil)
+
+	stdout, stderr, _, err := runRC(t, "auth", "claim", "--json")
+	var silent *SilentExitError
+	if !errors.As(err, &silent) || silent.Code != 1 {
+		t.Fatalf("err = %v, want a silent exit 1 (the JSON line is the whole output)", err)
+	}
+	if stderr != "" {
+		t.Errorf("--json printed plain text on stderr:\n%s", stderr)
+	}
+	lines := jsonLines(t, stdout)
+	if len(lines) != 2 || lines[0]["status"] != "pending" ||
+		lines[1]["status"] != "expired" || lines[1]["project_id"] != "projclaim1" || lines[1]["next"] != "rc auth claim" {
+		t.Errorf("lines = %v", lines)
 	}
 }
 
@@ -490,15 +537,23 @@ func TestAuthStatus_UnclaimedShowsTimeLeft(t *testing.T) {
 	assertNoSecrets(t, stderr)
 }
 
-func TestUserCodeAndTimeText(t *testing.T) {
-	if got := userCodeText("057395"); got != "057 395" {
-		t.Errorf("userCodeText = %q", got)
-	}
-	if got := userCodeText("ABCD"); got != "ABCD" {
-		t.Errorf("userCodeText = %q", got)
-	}
+func TestUntilText(t *testing.T) {
 	if got := untilText(time.Now().Add(600 * time.Second)); got != "10 minutes" {
 		t.Errorf("untilText(10m) = %q", got)
+	}
+}
+
+func TestAuthStatus_ShowsPendingCodeUnspaced(t *testing.T) {
+	newClaimServer(t)
+	seedClaimable(t, func(ci *config.ClaimableIdentity) {
+		ci.PendingClaim = &config.PendingClaim{UserCode: "181726", VerificationURIComplete: "https://app.example.com/claim?attempt=ca_x", ExpiresAt: time.Now().Add(10 * time.Minute)}
+	})
+	_, stderr, _, err := runRC(t, "auth", "status")
+	if err != nil {
+		t.Fatalf("status: %v\n%s", err, stderr)
+	}
+	if !strings.Contains(stderr, "enter 181726") || strings.Contains(stderr, "181 726") {
+		t.Errorf("status should show the code unspaced:\n%s", stderr)
 	}
 }
 
@@ -545,5 +600,38 @@ func TestProjectsCreate_ClaimableFlagInSchema(t *testing.T) {
 	}
 	if init, _, _ := root.Find([]string{"init"}); init != root {
 		t.Error("rc init should no longer exist")
+	}
+}
+
+func TestHelp_PointsAgentsAtClaimableProjects(t *testing.T) {
+	newClaimServer(t)
+	cases := []struct {
+		args []string
+		want string
+	}{
+		{[]string{"auth", "--help"}, "Experimental: hand a project"},
+	}
+	for _, tc := range cases {
+		stdout, _, _, err := runRC(t, tc.args...)
+		if err != nil {
+			t.Fatalf("%v: %v", tc.args, err)
+		}
+		if !strings.Contains(stdout, tc.want) {
+			t.Errorf("rc %s missing %q:\n%s", strings.Join(tc.args, " "), tc.want, stdout)
+		}
+	}
+}
+
+// Tests skip help curation, so check directly that the curated (non --all)
+// surface keeps `auth claim` visible.
+func TestAuthClaim_VisibleInCuratedHelp(t *testing.T) {
+	root := NewRootCmd("test")
+	curateSurface(root, false)
+	claim, _, err := root.Find([]string{"auth", "claim"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if claim.Hidden || isExperimental(claim) {
+		t.Error("auth claim should be listed in `rc auth --help`")
 	}
 }

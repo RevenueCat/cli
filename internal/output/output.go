@@ -184,6 +184,20 @@ func (r *Renderer) render(v any, page *Pagination) error {
 	return r.renderHuman(v)
 }
 
+// Event writes one compact JSON object on its own stdout line, for commands
+// that report a sequence of states under --json (one line per state change)
+// instead of a single envelope.
+func (r *Renderer) Event(v any) error {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(v); err != nil {
+		return err
+	}
+	_, err := r.stdout.Write(EscapeJSON(buf.Bytes()))
+	return err
+}
+
 // RenderJSON always emits JSON, even in human mode — for commands whose
 // output IS structured data (rc schema, rc commands, SDK payload dumps).
 func (r *Renderer) RenderJSON(v any) error {
