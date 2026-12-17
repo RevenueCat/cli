@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import yaml
 
-from api_spec import binding_fields, map_list_envelopes_to_page, mark_project_lists, operations_for
+from api_spec import SpecLoader, binding_fields, map_list_envelopes_to_page, mark_project_lists, operations_for
 
 
 def resolve(schemas, schema):
@@ -16,10 +16,17 @@ def resolve(schemas, schema):
 def has_example(schemas, schema, depth=0):
     if depth > 32:
         return False
-    schema = resolve(schemas, schema)
+    if "example" in schema:
+        return True
+    if "$ref" in schema:
+        return has_example(schemas, resolve(schemas, schema), depth + 1)
+    if any(key in schema for key in ("oneOf", "anyOf", "allOf")):
+        return False
+    props = schema.get("properties", {})
     required = schema.get("required", [])
-    return "example" in schema or bool(required) and all(
-        has_example(schemas, schema.get("properties", {}).get(k, {}), depth + 1) for k in required)
+    if required:
+        return all(has_example(schemas, props.get(k, {}), depth + 1) for k in required)
+    return any(has_example(schemas, field, depth + 1) for field in props.values())
 
 
 def review(op, schemas):
@@ -74,7 +81,7 @@ def main():
     args = parser.parse_args()
 
     with Path("docs/specs/openapi-cli.yaml").open() as f:
-        rows = list(inspect(yaml.load(f, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))))
+        rows = list(inspect(yaml.load(f, Loader=SpecLoader)))
     if args.json:
         print(json.dumps(rows, indent=2))
         return

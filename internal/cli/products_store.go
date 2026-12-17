@@ -23,7 +23,7 @@ create a plan, inspect its plan ID in a later process, then apply or discard
 that exact plan. Files are optional; pass --file - to read CSV or JSON stdin.`,
 	}
 	cmd.AddCommand(
-		apiRead("operation", api.GetProductStoreStateOperationOperation),
+		newProductsStoreOperationCmd(),
 		newProductsStoreSyncCmd(),
 		newProductsStorePlanCmd(),
 		newProductsStoreShowCmd(),
@@ -32,6 +32,13 @@ that exact plan. Files are optional; pass --file - to read CSV or JSON stdin.`,
 		newProductsStoreScreenshotCmd(),
 		newProductsStoreListCmd(),
 	)
+	return cmd
+}
+
+func newProductsStoreOperationCmd() *cobra.Command {
+	cmd := apiRead("operation", GetProductStoreStateOperationBinding)
+	cmd.Long = "Show the status of a store state operation for a product. Pass the product ID and operation UUID returned by the store API."
+	cmd.Example = "  rc products store operation prod_x 00000000-0000-4000-8000-000000000001 --json"
 	return cmd
 }
 

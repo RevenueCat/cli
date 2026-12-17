@@ -133,17 +133,13 @@ func runPackagesList(cmd *cobra.Command, _ []string) error {
 }
 
 func newPackagesShowCmd() *cobra.Command {
-	cmd := apiShow(api.GetPackageOperation).WithPicker(resourcePicker("package", allPackagePickerItems))
-	cmd.Use = "show [package-id]"
-	cmd.Short = "Show a Package"
-	cmd.Long = `Shows a Package's lookup key, display name and position. Omit the ID in a terminal
+	cmd := apiShow(GetPackageBinding).WithPicker(resourcePicker("package", allPackagePickerItems))
+	cmd.Command.Use = "show [package-id]"
+	cmd.Command.Short = "Show a Package"
+	cmd.Command.Long = `Shows a Package's lookup key, display name and position. Omit the ID in a terminal
 to pick from a list.`
-	cmd.Example = `  rc packages show pkg_x
+	cmd.Command.Example = `  rc packages show pkg_x
   rc packages show          # pick interactively`
-	cmd.Prepare = func(_ *Runtime, p *api.GetPackageParams) error {
-		p.Expand = &[]api.GetPackageParamsExpand{api.GetPackageParamsExpandProduct}
-		return nil
-	}
 	return cmd.Command
 }
 
@@ -266,7 +262,7 @@ func newPackagesUpdateCmd() *cobra.Command {
 }
 
 func newPackagesDeleteCmd() *cobra.Command {
-	cmd := catalogDelete(api.DeletePackageFromOfferingOperation, "package", allPackagePickerItems, nil)
+	cmd := catalogDelete(DeletePackageFromOfferingBinding, "package", allPackagePickerItems, nil)
 	cmd.Use = "delete [package-id]"
 	cmd.Short = "Delete a Package"
 	cmd.Long = `Permanently deletes a Package from its Offering. Omit the ID in a terminal
@@ -280,14 +276,14 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 }
 
 func newPackagesProductsCmd() *cobra.Command {
-	cmd := fromAPI(api.GetProductsFromPackageOperation)
-	cmd.Use = "products [package-id]"
-	cmd.Short = "List Products attached to a Package"
-	cmd.Long = `Lists the Products attached to a Package, with each store identifier and
+	cmd := fromAPI(GetProductsFromPackageBinding)
+	cmd.Command.Use = "products [package-id]"
+	cmd.Command.Short = "List Products attached to a Package"
+	cmd.Command.Long = `Lists the Products attached to a Package, with each store identifier and
 eligibility criteria. Omit the ID in a terminal to pick from a list.`
-	cmd.Example = `  rc packages products pkg_x
+	cmd.Command.Example = `  rc packages products pkg_x
   rc packages products pkg_x --json | jq '.data.items[].store_identifier'`
-	cmd.Args = cobra.MaximumNArgs(1)
+	cmd.Command.Args = cobra.MaximumNArgs(1)
 	cmd.ResolveID = resourcePicker("package", allPackagePickerItems)
 	cmd.SetRows([]string{"ID", "DISPLAY NAME", "STORE ID", "ELIGIBILITY"}, func(association api.PackageProductAssociation) []string {
 		p := association.Product

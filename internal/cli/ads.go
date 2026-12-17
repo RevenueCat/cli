@@ -42,17 +42,20 @@ func newAdsUnitsCmd() *cobra.Command {
 }
 
 func newAdsUnitsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListAdUnitsOperation)
-	cmd.Short = "List ad units"
-	cmd.Long = `Lists the project's ad units with their format and mediation platform.`
-	cmd.Example = `  rc ads units list
+	var opts api.AdUnitListOptions
+	cmd := filteredList(ListAdUnitsBinding, func(t operationTarget, o api.ListOptions) (*api.Page[api.AdUnit], error) {
+		opts.ListOptions = o
+		return t.client.Ads.Units(t.Ctx, t.project, opts)
+	})
+	cmd.Command.Args = cobra.NoArgs
+	cmd.Command.Short = "List ad units"
+	cmd.Command.Long = `Lists the project's ad units with their format and mediation platform.`
+	cmd.Command.Example = `  rc ads units list
   rc ads units list --name level --ad-format rewarded --ad-format rewarded_interstitial
   rc ads units list --json | jq -r '.data.items[].id'`
-	var opts api.AdUnitListOptions
-	cmd.Filters = opts.Filters
-	cmd.Flags().StringVar(&opts.Name, "name", "", "only ad units whose name contains this text, ignoring case")
-	cmd.Flags().StringSliceVar(&opts.Format, "ad-format", nil, "only these formats: app_open, banner, interstitial, native, rewarded, rewarded_interstitial, other (repeatable)")
-	cmd.Flags().StringSliceVar(&opts.Mediator, "mediator", nil, "only these mediation platforms: admob (repeatable)")
+	cmd.Command.Flags().StringVar(&opts.Name, "name", "", "only ad units whose name contains this text, ignoring case")
+	cmd.Command.Flags().StringSliceVar(&opts.Format, "ad-format", nil, "only these formats: app_open, banner, interstitial, native, rewarded, rewarded_interstitial, other (repeatable)")
+	cmd.Command.Flags().StringSliceVar(&opts.Mediator, "mediator", nil, "only these mediation platforms: admob (repeatable)")
 	cmd.Table = func(items []api.AdUnit) (output.Table, error) {
 		rows := make([][]string, 0, len(items))
 		for _, u := range items {

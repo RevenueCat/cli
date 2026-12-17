@@ -1,20 +1,45 @@
-create-chart-annotation
-create-entitlement
-delete-chart-annotation
-delete-entitlement
-delete-offering
-delete-package-from-offering
-delete-product
-delete-webhook-integration
-get-discount
-get-entitlement
-get-offering
-get-package
-get-paywall
-get-product-store-state-operation
-get-purchase
-get-subscription
-get-webhook-integration
-list-chart-annotations
-update-chart-annotation
-update-entitlement
+# operation ID, existing service method, optional input or return convention
+create-chart-annotation Charts.CreateAnnotation
+delete-chart-annotation Charts.DeleteAnnotation
+delete-entitlement Entitlements.Delete error
+delete-offering Offerings.Delete error
+delete-package-from-offering Packages.Delete error
+delete-product Products.Delete error
+delete-webhook-integration Webhooks.Delete error
+get-discount Discounts.Get
+get-entitlement Entitlements.Get
+get-offering Offerings.Get
+get-package Packages.Get
+get-paywall Paywalls.Get
+get-play-store-or-app-store-subscription-transactions Subscriptions.Transactions
+get-product-store-state-operation GetProductStoreStateOperation
+get-products-from-entitlement Entitlements.ListProducts
+get-products-from-package Packages.ListProducts
+get-purchase Purchases.Get
+get-subscription Subscriptions.Get
+get-webhook-integration Webhooks.Get
+list-ad-units custom
+list-chart-annotations Charts.Annotations filters
+list-checkpoints Checkpoints.List
+list-customer-aliases Customers.Aliases
+list-customer-attributes Customers.Attributes
+list-customer-events custom
+list-customer-invoices Invoices.ListForCustomer
+list-discount-codes Discounts.ListCodes
+list-discounts Discounts.List
+list-entitlements Entitlements.List
+list-flows custom
+list-fonts Fonts.List
+list-integration-vendors Integrations.ListVendors
+list-integrations custom
+list-media-assets MediaAssets.List
+list-offerings Offerings.List
+list-packages Packages.List
+list-paywalls Paywalls.List
+list-products custom
+list-purchase-entitlements Purchases.Entitlements
+list-subscription-entitlements Subscriptions.Entitlements
+list-virtual-currencies Currencies.List
+list-virtual-currencies-balances Customers.VirtualCurrencies
+list-webhook-integrations Webhooks.List
+update-chart-annotation Charts.UpdateAnnotation

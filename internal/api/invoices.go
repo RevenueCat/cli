@@ -17,5 +17,7 @@ func (s *InvoicesService) Get(ctx context.Context, projectID, id string) (*Invoi
 // ListForCustomer lives here rather than on CustomersService because the
 // invoice is the noun being listed; the customer is just the filter.
 func (s *InvoicesService) ListForCustomer(ctx context.Context, projectID, customerID string, opts ListOptions) (*Page[Invoice], error) {
-	return ListCustomerInvoicesOperation.Fetch(ctx, s.c, projectID, customerID, opts, ListCustomerInvoicesParams{})
+	return listPages(ctx, opts, &ListCustomerInvoicesParams{}, func(ctx context.Context, p *ListCustomerInvoicesParams) (*Page[Invoice], error) {
+		return s.c.ListCustomerInvoices(ctx, projectID, customerID, p)
+	})
 }

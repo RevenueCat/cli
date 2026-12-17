@@ -53,8 +53,9 @@ func currencyCode(cmd *cobra.Command, rt *Runtime, svc *api.CurrenciesService, p
 }
 
 func newCurrenciesListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListVirtualCurrenciesOperation)
-	cmd.Short = "List active and archived In-App Currencies"
+	cmd := fromAPI(ListVirtualCurrenciesBinding)
+	cmd.Command.Args = cobra.NoArgs
+	cmd.Command.Short = "List active and archived In-App Currencies"
 	cmd.SetRows([]string{"CODE", "NAME", "STATE"}, func(v api.VirtualCurrency) []string {
 		return []string{v.Code, v.Name, string(v.State)}
 	})

@@ -34,10 +34,10 @@ subcommand.`,
 }
 
 func newSubsShowCmd() *cobra.Command {
-	cmd := apiShow(api.GetSubscriptionOperation)
-	cmd.Short = "Show a Subscription"
-	cmd.Long = `Shows a subscription's status, store, current period, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`
-	cmd.Example = "  rc subscriptions show sub_x\n  rc subscriptions show sub_x --json | jq '.data.status'"
+	cmd := apiShow(GetSubscriptionBinding)
+	cmd.Command.Short = "Show a Subscription"
+	cmd.Command.Long = `Shows a subscription's status, store, current period, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`
+	cmd.Command.Example = "  rc subscriptions show sub_x\n  rc subscriptions show sub_x --json | jq '.data.status'"
 	cmd.Browser("Subscription", func(t operationTarget, v api.Subscription) tui.BrowserItem {
 		return subscriptionToItem(t.Ctx, t.client, t.project, v.CustomerID, v)
 	})
@@ -45,11 +45,11 @@ func newSubsShowCmd() *cobra.Command {
 }
 
 func newSubsTransactionsCmd() *cobra.Command {
-	cmd := fromAPI(api.GetPlayStoreOrAppStoreSubscriptionTransactionsOperation)
-	cmd.Use = "transactions <id>"
-	cmd.Short = "List a Subscription's transactions"
-	cmd.Long = `Lists the transactions on a subscription — the initial purchase and each renewal — newest activity first.`
-	cmd.Example = "  rc subscriptions transactions sub_x\n  rc subscriptions transactions sub_x --json | jq '.data.items[].id'"
+	cmd := fromAPI(GetPlayStoreOrAppStoreSubscriptionTransactionsBinding)
+	cmd.Command.Use = "transactions <id>"
+	cmd.Command.Short = "List a Subscription's transactions"
+	cmd.Command.Long = `Lists the transactions on a subscription — the initial purchase and each renewal — newest activity first.`
+	cmd.Command.Example = "  rc subscriptions transactions sub_x\n  rc subscriptions transactions sub_x --json | jq '.data.items[].id'"
 	cmd.SetRows([]string{"ID", "PURCHASED AT"}, func(t api.SubscriptionTransaction) []string {
 		return []string{t.ID, formatMillis(t.PurchasedAt)}
 	})
@@ -57,11 +57,11 @@ func newSubsTransactionsCmd() *cobra.Command {
 }
 
 func newSubsEntitlementsCmd() *cobra.Command {
-	cmd := fromAPI(api.ListSubscriptionEntitlementsOperation)
-	cmd.Use = "entitlements <id>"
-	cmd.Short = "List Entitlements granted by a Subscription"
-	cmd.Long = `Lists the Entitlements this subscription grants the Customer while it is active.`
-	cmd.Example = "  rc subscriptions entitlements sub_x\n  rc subscriptions entitlements sub_x --json | jq '.data.items[].lookup_key'"
+	cmd := fromAPI(ListSubscriptionEntitlementsBinding)
+	cmd.Command.Use = "entitlements <id>"
+	cmd.Command.Short = "List Entitlements granted by a Subscription"
+	cmd.Command.Long = `Lists the Entitlements this subscription grants the Customer while it is active.`
+	cmd.Command.Example = "  rc subscriptions entitlements sub_x\n  rc subscriptions entitlements sub_x --json | jq '.data.items[].lookup_key'"
 	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME"}, func(e api.Entitlement) []string {
 		return []string{e.ID, e.LookupKey, e.DisplayName}
 	})

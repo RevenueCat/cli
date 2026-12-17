@@ -1,6 +1,6 @@
 import unittest
 
-from api_quality import inspect
+from api_quality import has_example, inspect
 from api_spec import binding_fields
 
 
@@ -8,7 +8,7 @@ class SpecQualityTest(unittest.TestCase):
     def setUp(self):
         self.model = {"type": "object", "required": ["name"],
                       "properties": {"name": {"type": "string", "description": "Name", "example": "Demo"}}}
-        self.op = {"operationId": "create-item", "summary": "Create", "description": "Create an item",
+        self.op = {"operationId": "create-item", "parameters": [{"in": "path", "name": "project_id", "description": "Project", "schema": {"type": "string"}}], "summary": "Create", "description": "Create an item",
                    "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Input"}}}},
                    "responses": {"200": {"content": {"application/json": {"schema": {"type": "object"}}}}}}
         self.spec = {"paths": {"/projects/{project_id}/items": {"post": self.op}},
@@ -22,6 +22,13 @@ class SpecQualityTest(unittest.TestCase):
         self.assertEqual(row["shape"], "flat")
         self.assertIn("no default request example", row["review"])
         self.assertIn("missing request field description for name", row["review"])
+
+    def test_published_examples(self):
+        schemas = {"NoExample": {"type": "string"}}
+        field = {"$ref": "#/components/schemas/NoExample", "example": "override"}
+        self.assertTrue(has_example(schemas, field))
+        self.assertTrue(has_example(schemas, {"properties": {"optional": field}}))
+        self.assertFalse(has_example(schemas, {"oneOf": [field]}))
 
     def test_custom_reason_matches_generator(self):
         self.model["properties"]["name"] = {"type": "object"}

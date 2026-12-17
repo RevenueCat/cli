@@ -23,11 +23,9 @@ type ProductPricesCreate struct {
 }
 
 func (s *ProductsService) List(ctx context.Context, projectID string, opts ProductListOptions) (*Page[Product], error) {
-	return ListProductsOperation.Fetch(ctx, s.c, projectID, "", opts.ListOptions, opts.Filters())
-}
-
-func (opts *ProductListOptions) Filters() ListProductsParams {
-	return ListProductsParams{AppID: optional(opts.AppID)}
+	return listPages(ctx, opts.ListOptions, &ListProductsParams{AppID: optional(opts.AppID)}, func(ctx context.Context, p *ListProductsParams) (*Page[Product], error) {
+		return s.c.ListProducts(ctx, projectID, p)
+	})
 }
 
 // FindByStoreIdentifier returns the app's product with this store identifier,

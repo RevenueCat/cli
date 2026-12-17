@@ -35,12 +35,11 @@ has a name and a delivery URL, scoped to the project.`,
 }
 
 func newWebhooksListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListWebhookIntegrationsOperation)
-	cmd.Short = "List webhooks"
-	cmd.Long = `Lists the webhook integrations configured for the project, with each delivery URL, environment and status.`
-	cmd.Example = `  rc webhooks list
+	cmd := fromAPI(ListWebhookIntegrationsBinding)
+	cmd.Command.Short = "List webhooks"
+	cmd.Command.Long = `Lists the webhook integrations configured for the project, with each delivery URL, environment and status.`
+	cmd.Command.Example = `  rc webhooks list
   rc webhooks list --json | jq '.data.items[].url'`
-	cmd.Args = nil
 	cmd.Browser("Webhooks", []string{"ID", "NAME", "URL", "ENVIRONMENT", "STATUS"}, func(t operationTarget, w api.WebhookIntegration) tui.BrowserItem { return webhookToItem(t.project, w) })
 	cmd.SetRows([]string{"ID", "NAME", "URL", "ENVIRONMENT", "STATUS", "CREATED"}, func(w api.WebhookIntegration) []string {
 		return []string{w.ID, w.Name, w.URL, webhookScope(w.Environment), string(w.Status), formatMillis(w.CreatedAt)}
@@ -83,10 +82,10 @@ func webhookToItem(projectID string, w api.WebhookIntegration) tui.BrowserItem {
 }
 
 func newWebhooksShowCmd() *cobra.Command {
-	cmd := apiShow(api.GetWebhookIntegrationOperation).WithPicker(resourcePicker("webhook", webhookPickerItems))
-	cmd.Short = "Show a webhook"
-	cmd.Long = `Shows a webhook's delivery URL, app, environment, event types and status. Omit the ID in a terminal to pick from a list.`
-	cmd.Example = "  rc webhooks show wh_abc\n  rc webhooks show                 # pick interactively"
+	cmd := apiShow(GetWebhookIntegrationBinding).WithPicker(resourcePicker("webhook", webhookPickerItems))
+	cmd.Command.Short = "Show a webhook"
+	cmd.Command.Long = `Shows a webhook's delivery URL, app, environment, event types and status. Omit the ID in a terminal to pick from a list.`
+	cmd.Command.Example = "  rc webhooks show wh_abc\n  rc webhooks show                 # pick interactively"
 	cmd.Browser("Webhook", func(t operationTarget, v api.WebhookIntegration) tui.BrowserItem { return webhookToItem(t.project, v) })
 	return cmd.Command
 }
@@ -263,7 +262,7 @@ Omit the ID in a terminal to pick from a list.`,
 }
 
 func newWebhooksDeleteCmd() *cobra.Command {
-	cmd := catalogDelete(api.DeleteWebhookIntegrationOperation, "webhook", webhookPickerItems, nil)
+	cmd := catalogDelete(DeleteWebhookIntegrationBinding, "webhook", webhookPickerItems, nil)
 	cmd.Short = "Delete a webhook"
 	cmd.Long = `Permanently deletes a webhook integration. Future events stop being
 delivered to the configured URL.

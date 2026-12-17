@@ -377,12 +377,11 @@ Confirmation: no prompt.`,
 }
 
 func newOfferingsListCmd() *cobra.Command {
-	cmd := fromAPI(api.ListOfferingsOperation)
-	cmd.Short = "List Offerings"
-	cmd.Long = `Lists the Offerings in the active project. The current Offering is marked with an asterisk.`
-	cmd.Example = `  rc offerings list
+	cmd := fromAPI(ListOfferingsBinding)
+	cmd.Command.Short = "List Offerings"
+	cmd.Command.Long = `Lists the Offerings in the active project. The current Offering is marked with an asterisk.`
+	cmd.Command.Example = `  rc offerings list
   rc offerings list --json | jq '.data.items[] | select(.is_current)'`
-	cmd.Args = nil
 	cmd.Browser("Offerings", []string{"ID", "LOOKUP KEY", "DISPLAY NAME", "STATE"}, func(t operationTarget, o api.Offering) tui.BrowserItem {
 		return offeringToItem(t.Ctx, t.client, t.project, o)
 	})
@@ -397,10 +396,10 @@ func newOfferingsListCmd() *cobra.Command {
 }
 
 func newOfferingsShowCmd() *cobra.Command {
-	cmd := apiShow(api.GetOfferingOperation).WithPicker(resourcePicker("offering", offeringPickerItems))
-	cmd.Short = "Show an Offering"
-	cmd.Long = `Shows an Offering's lookup key, display name, state, and whether it is current. Omit the ID in a terminal to pick from a list.`
-	cmd.Example = "  rc offerings show ofrng_default\n  rc offerings show                  # pick interactively"
+	cmd := apiShow(GetOfferingBinding).WithPicker(resourcePicker("offering", offeringPickerItems))
+	cmd.Command.Short = "Show an Offering"
+	cmd.Command.Long = `Shows an Offering's lookup key, display name, state, and whether it is current. Omit the ID in a terminal to pick from a list.`
+	cmd.Command.Example = "  rc offerings show ofrng_default\n  rc offerings show                  # pick interactively"
 	cmd.Browser("Offering", func(t operationTarget, v api.Offering) tui.BrowserItem {
 		return offeringToItem(t.Ctx, t.client, t.project, v)
 	})
@@ -607,7 +606,7 @@ func newOfferingsUpdateCmd() *cobra.Command {
 }
 
 func newOfferingsDeleteCmd() *cobra.Command {
-	cmd := catalogDelete(api.DeleteOfferingOperation, "offering", offeringPickerItems, nil)
+	cmd := catalogDelete(DeleteOfferingBinding, "offering", offeringPickerItems, nil)
 	cmd.Short = "Delete an Offering"
 	cmd.Long = `Permanently deletes an Offering from the project. Omit the ID in a
 terminal to pick from a list.
@@ -758,14 +757,14 @@ func paywallToItem(projectID string, pw api.Paywall) tui.BrowserItem {
 }
 
 func newOfferingsPackagesCmd() *cobra.Command {
-	cmd := fromAPI(api.ListPackagesOperation)
-	cmd.Use = "packages [offering-id]"
-	cmd.Short = "List Packages in an Offering"
-	cmd.Long = `Lists the Packages that belong to an Offering. Omit the Offering ID in a
+	cmd := fromAPI(ListPackagesBinding)
+	cmd.Command.Use = "packages [offering-id]"
+	cmd.Command.Short = "List Packages in an Offering"
+	cmd.Command.Long = `Lists the Packages that belong to an Offering. Omit the Offering ID in a
 terminal to pick from a list.`
-	cmd.Example = `  rc offerings packages ofrng_default
+	cmd.Command.Example = `  rc offerings packages ofrng_default
   rc offerings packages ofrng_default --json | jq '.data.items[].lookup_key'`
-	cmd.Args = cobra.MaximumNArgs(1)
+	cmd.Command.Args = cobra.MaximumNArgs(1)
 	cmd.ResolveID = resourcePicker("offering", offeringPickerItems)
 	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"}, func(p api.Package) []string {
 		return []string{p.ID, p.LookupKey, p.DisplayName, formatMillis(p.CreatedAt)}

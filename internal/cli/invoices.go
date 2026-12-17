@@ -54,11 +54,11 @@ func newInvoicesShowCmd() *cobra.Command {
 // because invoices are an independent noun; users go looking for an invoice
 // first and only narrow by customer if needed.
 func newInvoicesForCustomerCmd() *cobra.Command {
-	cmd := fromAPI(api.ListCustomerInvoicesOperation)
-	cmd.Use = "for <customer-id>"
-	cmd.Short = "List a Customer's Web Billing invoices"
-	cmd.Long = `Lists the Web Billing invoices for a Customer by App User ID, with each invoice's payment status and issue date.`
-	cmd.Example = "  rc invoices for cus_abc\n  rc invoices for cus_abc --json | jq '.data.items[] | select(.paid_at != null)'"
+	cmd := fromAPI(ListCustomerInvoicesBinding)
+	cmd.Command.Use = "for <customer-id>"
+	cmd.Command.Short = "List a Customer's Web Billing invoices"
+	cmd.Command.Long = `Lists the Web Billing invoices for a Customer by App User ID, with each invoice's payment status and issue date.`
+	cmd.Command.Example = "  rc invoices for cus_abc\n  rc invoices for cus_abc --json | jq '.data.items[] | select(.paid_at != null)'"
 	cmd.SetRows([]string{"ID", "STATUS", "ISSUED"}, func(inv api.Invoice) []string {
 		return []string{inv.ID, invoiceStatus(inv), formatMillis(inv.IssuedAt)}
 	})
