@@ -104,6 +104,11 @@ func (s *FlowsService) Publish(ctx context.Context, projectID, id string, body P
 	return s.c.PublishFlow(ctx, projectID, id, body)
 }
 
+func (s *FlowsService) Delete(ctx context.Context, projectID, id string) error {
+	_, err := s.c.DeleteFlow(ctx, projectID, id)
+	return err
+}
+
 func (s *FlowsService) Unpublish(ctx context.Context, projectID, id string) (*Flow, error) {
 	return s.c.UnpublishFlow(ctx, projectID, id)
 }
