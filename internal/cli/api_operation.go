@@ -2,12 +2,8 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"slices"
 	"strings"
-	"time"
 
 	"github.com/spf13/cobra"
 
@@ -16,88 +12,6 @@ import (
 )
 
 func flagName(name string) string { return strings.ReplaceAll(name, "_", "-") }
-
-func addInputFlags(cmd *cobra.Command, fields []inputField) {
-	for _, f := range fields {
-		name := flagName(f.Name)
-		help := strings.ReplaceAll(f.Help, "`", "")
-		if len(f.Choices) > 0 {
-			help += " (" + strings.Join(f.Choices, ", ") + ")"
-		}
-		switch f.Kind {
-		case "boolean":
-			cmd.Flags().Bool(name, false, help)
-		case "integer":
-			cmd.Flags().Int(name, 0, help)
-		case "strings":
-			cmd.Flags().StringArray(name, nil, help)
-		default:
-			cmd.Flags().String(name, "", help)
-		}
-		if f.Required {
-			_ = cmd.MarkFlagRequired(name)
-		}
-	}
-}
-
-// Only supplied flags go on the wire. In particular, false and omission
-// must remain distinct for optional boolean query and request fields.
-func readInput[P any](cmd *cobra.Command, fields []inputField, requiredMessage string) (P, error) {
-	var input P
-	if len(fields) == 0 {
-		return input, nil
-	}
-	var blank string
-	values := map[string]any{}
-	flags := cmd.Flags()
-	for _, f := range fields {
-		name := flagName(f.Name)
-		if !flags.Changed(name) {
-			continue
-		}
-		var choices []string
-		switch f.Kind {
-		case "integer":
-			values[f.Name], _ = flags.GetInt(name)
-		case "boolean":
-			values[f.Name], _ = flags.GetBool(name)
-		case "strings":
-			choices, _ = flags.GetStringArray(name)
-			values[f.Name] = choices
-		default:
-			v, _ := flags.GetString(name)
-			if f.Kind == "date" {
-				if _, err := time.Parse(time.DateOnly, v); err != nil {
-					return input, usageError{fmt.Errorf("--%s must be YYYY-MM-DD", name)}
-				}
-			}
-			if f.Required && strings.TrimSpace(v) == "" {
-				blank = name
-			}
-			choices = []string{v}
-			values[f.Name] = v
-		}
-		for _, v := range choices {
-			if len(f.Choices) > 0 && !slices.Contains(f.Choices, v) {
-				return input, usageError{fmt.Errorf("--%s must be one of %s", name, strings.Join(f.Choices, ", "))}
-			}
-		}
-	}
-	if blank != "" {
-		if requiredMessage == "" {
-			requiredMessage = fmt.Sprintf("--%s cannot be blank", blank)
-		}
-		return input, usageError{errors.New(requiredMessage)}
-	}
-	data, err := json.Marshal(values)
-	if err != nil {
-		return input, err
-	}
-	if err := json.Unmarshal(data, &input); err != nil {
-		return input, usageError{err}
-	}
-	return input, nil
-}
 
 type idResolver func(*cobra.Command, *Runtime, *api.Client, string, string) (string, error)
 type pickerItems func(context.Context, *api.Client, string) ([]PickerItem, error)
@@ -108,7 +22,7 @@ func resourcePicker(noun string, items pickerItems) idResolver {
 	}
 }
 
-type apiAction[P, T any] struct {
+type apiAction[T any] struct {
 	Command   *cobra.Command
 	resolveID idResolver
 	argCount  int
@@ -117,7 +31,6 @@ type apiAction[P, T any] struct {
 
 type operationPolicy struct {
 	unconfirmedWrite bool
-	requiredMessage  string
 	confirm          func(operationTarget) string
 	success          func(string) string
 }
@@ -129,7 +42,7 @@ func apiRead[P, T any](verb string, op actionBinding[P, T]) *cobra.Command {
 	return apiCommand(verb, op, operationPolicy{})
 }
 
-func apiShow[P, T any](op actionBinding[P, T]) *apiAction[P, T] {
+func apiShow[P, T any](op actionBinding[P, T]) *apiAction[T] {
 	if op.Method != "GET" || len(op.Args) != 1 {
 		panic("show requires one resource ID and a GET: " + op.ID)
 	}
@@ -138,7 +51,7 @@ func apiShow[P, T any](op actionBinding[P, T]) *apiAction[P, T] {
 	return cmd
 }
 
-func (cmd *apiAction[P, T]) Browser(title string, item func(operationTarget, T) tui.BrowserItem) {
+func (cmd *apiAction[T]) Browser(title string, item func(operationTarget, T) tui.BrowserItem) {
 	cmd.Render = func(t operationTarget, result *T) error {
 		if t.CanPrompt() {
 			return tui.RunBrowser(title, []tui.BrowserItem{item(t, *result)})
@@ -151,17 +64,20 @@ func apiCommand[P, T any](verb string, op actionBinding[P, T], policy operationP
 	return bindOperation(verb, op, policy).Command
 }
 
-func bindOperation[P, T any](verb string, op actionBinding[P, T], policy operationPolicy) *apiAction[P, T] {
+func bindOperation[P, T any](verb string, op actionBinding[P, T], policy operationPolicy) *apiAction[T] {
 	if op.Method == "DELETE" && policy.confirm == nil {
 		panic("missing delete confirmation: " + op.ID)
 	}
 	if op.Method != "GET" && policy.confirm == nil && !policy.unconfirmedWrite {
 		panic("write must declare consent policy: " + op.ID)
 	}
-	cmd := &apiAction[P, T]{
+	cmd := &apiAction[T]{
 		argCount: len(op.Args),
 		Command: &cobra.Command{Use: verb, Short: op.Summary, Args: cobra.ExactArgs(len(op.Args)),
 			Annotations: map[string]string{operationAnnotation: op.ID}},
+	}
+	if len(op.Args) == 0 {
+		cmd.Command.Args = cobra.NoArgs
 	}
 	for _, name := range op.Args {
 		cmd.Command.Use += " <" + flagName(name) + ">"
@@ -169,9 +85,9 @@ func bindOperation[P, T any](verb string, op actionBinding[P, T], policy operati
 	if policy.confirm != nil {
 		cmd.Command.Annotations[annotationRequiresConfirmation] = "true"
 	}
-	addInputFlags(cmd.Command, op.Fields)
+	read := op.Flags.bind(cmd.Command, op.Validate)
 	cmd.Command.RunE = func(c *cobra.Command, args []string) error {
-		input, err := readInput[P](c, op.Fields, policy.requiredMessage)
+		input, err := read()
 		if err != nil {
 			return err
 		}
@@ -215,7 +131,7 @@ func bindOperation[P, T any](verb string, op actionBinding[P, T], policy operati
 
 // A picker can supply a single resource ID. Keep additional path parameters
 // explicit so a binding cannot silently discard one.
-func (cmd *apiAction[P, T]) WithPicker(resolve idResolver) *apiAction[P, T] {
+func (cmd *apiAction[T]) WithPicker(resolve idResolver) *apiAction[T] {
 	if cmd.argCount != 1 {
 		panic("picker requires one resource ID: " + cmd.Command.Use)
 	}

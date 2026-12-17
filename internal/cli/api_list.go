@@ -15,7 +15,7 @@ const operationAnnotation = "rc:operation"
 
 // apiList keeps overrides local to one Cobra instance. A command may change
 // the Cobra fields directly, including RunE for a completely custom workflow.
-type apiList[T, P any] struct {
+type apiList[T any] struct {
 	Command   *cobra.Command
 	ResolveID idResolver
 	Table     func([]T) (output.Table, error)
@@ -23,7 +23,7 @@ type apiList[T, P any] struct {
 }
 
 // Browser preserves the interactive view independently of the plain table.
-func (cmd *apiList[T, P]) Browser(title string, columns []string, item func(operationTarget, T) tui.BrowserItem) {
+func (cmd *apiList[T]) Browser(title string, columns []string, item func(operationTarget, T) tui.BrowserItem) {
 	cmd.browse = func(t operationTarget, values []T) error {
 		items := make([]tui.BrowserItem, len(values))
 		for i, v := range values {
@@ -35,7 +35,7 @@ func (cmd *apiList[T, P]) Browser(title string, columns []string, item func(oper
 
 // SetRows builds a table with one row per item. Set Table directly for
 // custom empty states, grouped output, or rendering that can fail.
-func (cmd *apiList[T, P]) SetRows(columns []string, row func(T) []string) {
+func (cmd *apiList[T]) SetRows(columns []string, row func(T) []string) {
 	cmd.Table = func(items []T) (output.Table, error) {
 		rows := make([][]string, len(items))
 		for i, item := range items {
@@ -47,8 +47,8 @@ func (cmd *apiList[T, P]) SetRows(columns []string, row func(T) []string) {
 
 // fromAPI opts a single generated read into the command tree. No catalog
 // decompression, reflection, or HTTP dispatch by operation name at runtime.
-func fromAPI[T, P any](op listBinding[T, P]) *apiList[T, P] {
-	cmd := &apiList[T, P]{Command: &cobra.Command{
+func fromAPI[T, P any](op listBinding[T, P]) *apiList[T] {
+	cmd := &apiList[T]{Command: &cobra.Command{
 		Use: "list", Short: op.Summary,
 		Annotations: map[string]string{operationAnnotation: op.ID},
 	}}
@@ -58,9 +58,9 @@ func fromAPI[T, P any](op listBinding[T, P]) *apiList[T, P] {
 	}
 	var opts api.ListOptions
 	addListFlags(cmd.Command, &opts)
-	addInputFlags(cmd.Command, op.Fields)
+	read := op.Flags.bind(cmd.Command, op.Validate)
 	cmd.Command.RunE = func(c *cobra.Command, args []string) error {
-		params, err := readInput[P](c, op.Fields, "")
+		params, err := read()
 		if err != nil {
 			return err
 		}
@@ -107,10 +107,7 @@ func fromAPI[T, P any](op listBinding[T, P]) *apiList[T, P] {
 }
 
 // filteredList lets a command own all query flags without replacing generated input.
-func filteredList[T any](op binding, fetch func(operationTarget, api.ListOptions) (*api.Page[T], error)) *apiList[T, struct{}] {
-	if len(op.Fields) != 0 {
-		panic("custom filters conflict with generated flags: " + op.ID)
-	}
+func filteredList[T any](op binding, fetch func(operationTarget, api.ListOptions) (*api.Page[T], error)) *apiList[T] {
 	return fromAPI(listBinding[T, struct{}]{binding: op, Fetch: func(t operationTarget, o api.ListOptions, _ struct{}) (*api.Page[T], error) {
 		return fetch(t, o)
 	}})
