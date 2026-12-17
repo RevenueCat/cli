@@ -101,17 +101,6 @@ func (p *ListAdUnitsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListAdUnitsOperation binds this list to the shared cursor reader.
-var ListAdUnitsOperation = ListOperation[AdUnit, ListAdUnitsParams]{
-	ID: "list-ad-units", Summary: "List ad units",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListAdUnitsParams) (*Page[AdUnit], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListAdUnitsParams) (*Page[AdUnit], error) {
-			return c.ListAdUnits(ctx, project, p)
-		})
-	},
-}
-
 // refreshAdUnitsPath builds the POST /projects/{project_id}/ads/ad_units/actions/refresh path.
 func refreshAdUnitsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/ads/ad_units/actions/refresh", pathParam{"project_id", projectID, "string", ""})
@@ -184,17 +173,6 @@ func (c *Client) ListEntitlementAdRewards(ctx context.Context, projectID string,
 func (p *ListEntitlementAdRewardsParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListEntitlementAdRewardsOperation binds this list to the shared cursor reader.
-var ListEntitlementAdRewardsOperation = ListOperation[EntitlementAdReward, ListEntitlementAdRewardsParams]{
-	ID: "list-entitlement-ad-rewards", Summary: "List entitlement ad rewards",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListEntitlementAdRewardsParams) (*Page[EntitlementAdReward], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListEntitlementAdRewardsParams) (*Page[EntitlementAdReward], error) {
-			return c.ListEntitlementAdRewards(ctx, project, p)
-		})
-	},
 }
 
 // createEntitlementAdRewardPath builds the POST /projects/{project_id}/ads/entitlement_rewards path.
@@ -378,17 +356,6 @@ func (p *ListVirtualCurrencyAdRewardsParams) setPage(limit *int, startingAfter *
 	p.StartingAfter = startingAfter
 }
 
-// ListVirtualCurrencyAdRewardsOperation binds this list to the shared cursor reader.
-var ListVirtualCurrencyAdRewardsOperation = ListOperation[VirtualCurrencyAdReward, ListVirtualCurrencyAdRewardsParams]{
-	ID: "list-virtual-currency-ad-rewards", Summary: "List virtual currency ad rewards",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListVirtualCurrencyAdRewardsParams) (*Page[VirtualCurrencyAdReward], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListVirtualCurrencyAdRewardsParams) (*Page[VirtualCurrencyAdReward], error) {
-			return c.ListVirtualCurrencyAdRewards(ctx, project, p)
-		})
-	},
-}
-
 // createVirtualCurrencyAdRewardPath builds the POST /projects/{project_id}/ads/virtual_currency_rewards path.
 func createVirtualCurrencyAdRewardPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/ads/virtual_currency_rewards", pathParam{"project_id", projectID, "string", ""})
@@ -505,22 +472,6 @@ func (p *ListChartAnnotationsParams) setPage(limit *int, startingAfter *string) 
 	p.StartingAfter = startingAfter
 }
 
-// ListChartAnnotationsOperation binds this list to the shared cursor reader.
-var ListChartAnnotationsOperation = ListOperation[ChartAnnotation, ListChartAnnotationsParams]{
-	ID: "list-chart-annotations", Summary: "Get chart annotations",
-
-	Fields: []InputField{
-		{Name: "start_date", Kind: "date", Help: "Start date for the data range (ISO 8601 format)", Required: false},
-		{Name: "end_date", Kind: "date", Help: "End date for the data range (ISO 8601 format)", Required: false},
-	},
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListChartAnnotationsParams) (*Page[ChartAnnotation], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListChartAnnotationsParams) (*Page[ChartAnnotation], error) {
-			return c.ListChartAnnotations(ctx, project, p)
-		})
-	},
-}
-
 // createChartAnnotationPath builds the POST /projects/{project_id}/annotations path.
 func createChartAnnotationPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/annotations", pathParam{"project_id", projectID, "string", ""})
@@ -539,22 +490,6 @@ func (c *Client) CreateChartAnnotation(ctx context.Context, projectID string, bo
 		return nil, err
 	}
 	return &out, nil
-}
-
-// CreateChartAnnotationOperation connects the declared inputs to the typed client.
-var CreateChartAnnotationOperation = Operation[CreateChartAnnotationJSONRequestBody, ChartAnnotation]{
-	ID: "create-chart-annotation", Summary: "Create a chart annotation", Method: "POST",
-
-	Args: []string{},
-
-	Fields: []InputField{
-		{Name: "description", Kind: "string", Help: "Human-readable description of the event this annotation represents.", Required: true},
-		{Name: "start_date", Kind: "date", Help: "The start date of the annotated period (ISO 8601 date format).", Required: true},
-		{Name: "end_date", Kind: "date", Help: "The end date of the annotated period (ISO 8601 date format), or null for a single-day event.", Required: false},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input CreateChartAnnotationJSONRequestBody) (*ChartAnnotation, error) {
-		return c.CreateChartAnnotation(ctx, project, input)
-	},
 }
 
 // deleteChartAnnotationPath builds the DELETE /projects/{project_id}/annotations/{annotation_id} path.
@@ -577,18 +512,6 @@ func (c *Client) DeleteChartAnnotation(ctx context.Context, projectID string, an
 	return &out, nil
 }
 
-// DeleteChartAnnotationOperation connects the declared inputs to the typed client.
-var DeleteChartAnnotationOperation = Operation[struct{}, DeletedObject]{
-	ID: "delete-chart-annotation", Summary: "Delete a chart annotation", Method: "DELETE",
-
-	Args: []string{"annotation_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*DeletedObject, error) {
-		annotationID := args[0]
-		return c.DeleteChartAnnotation(ctx, project, annotationID)
-	},
-}
-
 // updateChartAnnotationPath builds the POST /projects/{project_id}/annotations/{annotation_id} path.
 func updateChartAnnotationPath(projectID string, annotationID string) (string, error) {
 	return buildPath("/projects/%s/annotations/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"annotation_id", annotationID, "string", ""})
@@ -607,23 +530,6 @@ func (c *Client) UpdateChartAnnotation(ctx context.Context, projectID string, an
 		return nil, err
 	}
 	return &out, nil
-}
-
-// UpdateChartAnnotationOperation connects the declared inputs to the typed client.
-var UpdateChartAnnotationOperation = Operation[UpdateChartAnnotationJSONRequestBody, ChartAnnotation]{
-	ID: "update-chart-annotation", Summary: "Update a chart annotation", Method: "POST",
-
-	Args: []string{"annotation_id"},
-
-	Fields: []InputField{
-		{Name: "description", Kind: "string", Help: "Human-readable description of the event this annotation represents.", Required: true},
-		{Name: "start_date", Kind: "date", Help: "The start date of the annotated period (ISO 8601 date format).", Required: true},
-		{Name: "end_date", Kind: "date", Help: "The end date of the annotated period (ISO 8601 date format), or null for a single-day event.", Required: false},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input UpdateChartAnnotationJSONRequestBody) (*ChartAnnotation, error) {
-		annotationID := args[0]
-		return c.UpdateChartAnnotation(ctx, project, annotationID, input)
-	},
 }
 
 // listAppsPath builds the GET /projects/{project_id}/apps path.
@@ -658,17 +564,6 @@ func (c *Client) ListApps(ctx context.Context, projectID string, params *ListApp
 func (p *ListAppsParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListAppsOperation binds this list to the shared cursor reader.
-var ListAppsOperation = ListOperation[App, ListAppsParams]{
-	ID: "list-apps", Summary: "Get a list of apps",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListAppsParams) (*Page[App], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListAppsParams) (*Page[App], error) {
-			return c.ListApps(ctx, project, p)
-		})
-	},
 }
 
 // createAppPath builds the POST /projects/{project_id}/apps path.
@@ -989,17 +884,6 @@ func (p *ListAuditLogsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListAuditLogsOperation binds this list to the shared cursor reader.
-var ListAuditLogsOperation = ListOperation[AuditLog, ListAuditLogsParams]{
-	ID: "list-audit-logs", Summary: "List audit logs",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListAuditLogsParams) (*Page[AuditLog], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListAuditLogsParams) (*Page[AuditLog], error) {
-			return c.ListAuditLogs(ctx, project, p)
-		})
-	},
-}
-
 // getChartDataPath builds the GET /projects/{project_id}/charts/{chart_name} path.
 func getChartDataPath(projectID string, chartName GetChartDataParamsChartName) (string, error) {
 	return buildPath("/projects/%s/charts/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"chart_name", chartName, "string", ""})
@@ -1139,17 +1023,6 @@ func (p *ListCheckpointsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListCheckpointsOperation binds this list to the shared cursor reader.
-var ListCheckpointsOperation = ListOperation[Checkpoint, ListCheckpointsParams]{
-	ID: "list-checkpoints", Summary: "Get a list of Checkpoints",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListCheckpointsParams) (*Page[Checkpoint], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListCheckpointsParams) (*Page[Checkpoint], error) {
-			return c.ListCheckpoints(ctx, project, p)
-		})
-	},
-}
-
 // getProjectCustomerCenterPath builds the GET /projects/{project_id}/customer_center path.
 func getProjectCustomerCenterPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/customer_center", pathParam{"project_id", projectID, "string", ""})
@@ -1237,17 +1110,6 @@ func (c *Client) ListCustomers(ctx context.Context, projectID string, params *Li
 func (p *ListCustomersParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListCustomersOperation binds this list to the shared cursor reader.
-var ListCustomersOperation = ListOperation[Customer, ListCustomersParams]{
-	ID: "list-customers", Summary: "List or search customers",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListCustomersParams) (*Page[Customer], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListCustomersParams) (*Page[Customer], error) {
-			return c.ListCustomers(ctx, project, p)
-		})
-	},
 }
 
 // listBlockedCustomersPath builds the GET /projects/{project_id}/customers/blocked_customers path.
@@ -1459,19 +1321,6 @@ func (p *ListCustomerActiveEntitlementsParams) setPage(limit *int, startingAfter
 	p.StartingAfter = startingAfter
 }
 
-// ListCustomerActiveEntitlementsOperation binds this list to the shared cursor reader.
-var ListCustomerActiveEntitlementsOperation = ListOperation[CustomerEntitlement, ListCustomerActiveEntitlementsParams]{
-	ID: "list-customer-active-entitlements", Summary: "Get a list of customer's active entitlements",
-
-	Parameter: "customer_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListCustomerActiveEntitlementsParams) (*Page[CustomerEntitlement], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListCustomerActiveEntitlementsParams) (*Page[CustomerEntitlement], error) {
-			return c.ListCustomerActiveEntitlements(ctx, project, id, p)
-		})
-	},
-}
-
 // listCustomerAdRewardGrantsPath builds the GET /projects/{project_id}/customers/{customer_id}/ads/reward_grants path.
 func listCustomerAdRewardGrantsPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/ads/reward_grants", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -1560,19 +1409,6 @@ func (p *ListCustomerAliasesParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListCustomerAliasesOperation binds this list to the shared cursor reader.
-var ListCustomerAliasesOperation = ListOperation[CustomerAlias, ListCustomerAliasesParams]{
-	ID: "list-customer-aliases", Summary: "Get a list of the customer's aliases",
-
-	Parameter: "customer_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListCustomerAliasesParams) (*Page[CustomerAlias], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListCustomerAliasesParams) (*Page[CustomerAlias], error) {
-			return c.ListCustomerAliases(ctx, project, id, p)
-		})
-	},
-}
-
 // listCustomerAttributesPath builds the GET /projects/{project_id}/customers/{customer_id}/attributes path.
 func listCustomerAttributesPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/attributes", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -1605,19 +1441,6 @@ func (c *Client) ListCustomerAttributes(ctx context.Context, projectID string, c
 func (p *ListCustomerAttributesParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListCustomerAttributesOperation binds this list to the shared cursor reader.
-var ListCustomerAttributesOperation = ListOperation[CustomerAttribute, ListCustomerAttributesParams]{
-	ID: "list-customer-attributes", Summary: "Get a list of the customer's attributes",
-
-	Parameter: "customer_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListCustomerAttributesParams) (*Page[CustomerAttribute], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListCustomerAttributesParams) (*Page[CustomerAttribute], error) {
-			return c.ListCustomerAttributes(ctx, project, id, p)
-		})
-	},
 }
 
 // setCustomerAttributesPath builds the POST /projects/{project_id}/customers/{customer_id}/attributes path.
@@ -1675,19 +1498,6 @@ func (p *ListCustomerEventsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListCustomerEventsOperation binds this list to the shared cursor reader.
-var ListCustomerEventsOperation = ListOperation[CustomerEvent, ListCustomerEventsParams]{
-	ID: "list-customer-events", Summary: "Get a list of the customer's events",
-
-	Parameter: "customer_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListCustomerEventsParams) (*Page[CustomerEvent], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListCustomerEventsParams) (*Page[CustomerEvent], error) {
-			return c.ListCustomerEvents(ctx, project, id, p)
-		})
-	},
-}
-
 // listCustomerInvoicesPath builds the GET /projects/{project_id}/customers/{customer_id}/invoices path.
 func listCustomerInvoicesPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/invoices", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -1720,19 +1530,6 @@ func (c *Client) ListCustomerInvoices(ctx context.Context, projectID string, cus
 func (p *ListCustomerInvoicesParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListCustomerInvoicesOperation binds this list to the shared cursor reader.
-var ListCustomerInvoicesOperation = ListOperation[Invoice, ListCustomerInvoicesParams]{
-	ID: "list-customer-invoices", Summary: "Get a list of the customer's invoices",
-
-	Parameter: "customer_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListCustomerInvoicesParams) (*Page[Invoice], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListCustomerInvoicesParams) (*Page[Invoice], error) {
-			return c.ListCustomerInvoices(ctx, project, id, p)
-		})
-	},
 }
 
 // listPurchasesPath builds the GET /projects/{project_id}/customers/{customer_id}/purchases path.
@@ -1771,19 +1568,6 @@ func (p *ListPurchasesParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListPurchasesOperation binds this list to the shared cursor reader.
-var ListPurchasesOperation = ListOperation[Purchase, ListPurchasesParams]{
-	ID: "list-purchases", Summary: "Get a list of purchases associated with a customer",
-
-	Parameter: "customer_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListPurchasesParams) (*Page[Purchase], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListPurchasesParams) (*Page[Purchase], error) {
-			return c.ListPurchases(ctx, project, id, p)
-		})
-	},
-}
-
 // listSubscriptionsPath builds the GET /projects/{project_id}/customers/{customer_id}/subscriptions path.
 func listSubscriptionsPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/subscriptions", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -1820,19 +1604,6 @@ func (p *ListSubscriptionsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListSubscriptionsOperation binds this list to the shared cursor reader.
-var ListSubscriptionsOperation = ListOperation[Subscription, ListSubscriptionsParams]{
-	ID: "list-subscriptions", Summary: "Get a list of subscriptions associated with a customer",
-
-	Parameter: "customer_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListSubscriptionsParams) (*Page[Subscription], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListSubscriptionsParams) (*Page[Subscription], error) {
-			return c.ListSubscriptions(ctx, project, id, p)
-		})
-	},
-}
-
 // listVirtualCurrenciesBalancesPath builds the GET /projects/{project_id}/customers/{customer_id}/virtual_currencies path.
 func listVirtualCurrenciesBalancesPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/virtual_currencies", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -1866,19 +1637,6 @@ func (c *Client) ListVirtualCurrenciesBalances(ctx context.Context, projectID st
 func (p *ListVirtualCurrenciesBalancesParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListVirtualCurrenciesBalancesOperation binds this list to the shared cursor reader.
-var ListVirtualCurrenciesBalancesOperation = ListOperation[VirtualCurrencyBalance, ListVirtualCurrenciesBalancesParams]{
-	ID: "list-virtual-currencies-balances", Summary: "Get a list of customer's in-app currency (virtual currency) balances",
-
-	Parameter: "customer_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListVirtualCurrenciesBalancesParams) (*Page[VirtualCurrencyBalance], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListVirtualCurrenciesBalancesParams) (*Page[VirtualCurrencyBalance], error) {
-			return c.ListVirtualCurrenciesBalances(ctx, project, id, p)
-		})
-	},
 }
 
 // createVirtualCurrenciesTransactionPath builds the POST /projects/{project_id}/customers/{customer_id}/virtual_currencies/transactions path.
@@ -1969,17 +1727,6 @@ func (p *ListDiscountsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListDiscountsOperation binds this list to the shared cursor reader.
-var ListDiscountsOperation = ListOperation[Discount, ListDiscountsParams]{
-	ID: "list-discounts", Summary: "Get a list of discounts",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListDiscountsParams) (*Page[Discount], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListDiscountsParams) (*Page[Discount], error) {
-			return c.ListDiscounts(ctx, project, p)
-		})
-	},
-}
-
 // createDiscountPath builds the POST /projects/{project_id}/discounts path.
 func createDiscountPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/discounts", pathParam{"project_id", projectID, "string", ""})
@@ -2018,18 +1765,6 @@ func (c *Client) GetDiscount(ctx context.Context, projectID string, discountID s
 		return nil, err
 	}
 	return &out, nil
-}
-
-// GetDiscountOperation connects the declared inputs to the typed client.
-var GetDiscountOperation = Operation[struct{}, Discount]{
-	ID: "get-discount", Summary: "Get a discount", Method: "GET",
-
-	Args: []string{"discount_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*Discount, error) {
-		discountID := args[0]
-		return c.GetDiscount(ctx, project, discountID)
-	},
 }
 
 // updateDiscountOfferPath builds the PATCH /projects/{project_id}/discounts/{discount_id} path.
@@ -2126,19 +1861,6 @@ func (p *ListDiscountCodesParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListDiscountCodesOperation binds this list to the shared cursor reader.
-var ListDiscountCodesOperation = ListOperation[DiscountCode, ListDiscountCodesParams]{
-	ID: "list-discount-codes", Summary: "List discount codes for a discount",
-
-	Parameter: "discount_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListDiscountCodesParams) (*Page[DiscountCode], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListDiscountCodesParams) (*Page[DiscountCode], error) {
-			return c.ListDiscountCodes(ctx, project, id, p)
-		})
-	},
-}
-
 // createDiscountCodesPath builds the POST /projects/{project_id}/discounts/{discount_id}/discount_codes path.
 func createDiscountCodesPath(projectID string, discountID string) (string, error) {
 	return buildPath("/projects/%s/discounts/%s/discount_codes", pathParam{"project_id", projectID, "string", ""}, pathParam{"discount_id", discountID, "string", ""})
@@ -2214,17 +1936,6 @@ func (p *ListEntitlementsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListEntitlementsOperation binds this list to the shared cursor reader.
-var ListEntitlementsOperation = ListOperation[Entitlement, ListEntitlementsParams]{
-	ID: "list-entitlements", Summary: "Get a list of entitlements",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListEntitlementsParams) (*Page[Entitlement], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListEntitlementsParams) (*Page[Entitlement], error) {
-			return c.ListEntitlements(ctx, project, p)
-		})
-	},
-}
-
 // createEntitlementPath builds the POST /projects/{project_id}/entitlements path.
 func createEntitlementPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/entitlements", pathParam{"project_id", projectID, "string", ""})
@@ -2245,21 +1956,6 @@ func (c *Client) CreateEntitlement(ctx context.Context, projectID string, body C
 	return &out, nil
 }
 
-// CreateEntitlementOperation connects the declared inputs to the typed client.
-var CreateEntitlementOperation = Operation[CreateEntitlementJSONRequestBody, Entitlement]{
-	ID: "create-entitlement", Summary: "Create an entitlement", Method: "POST",
-
-	Args: []string{},
-
-	Fields: []InputField{
-		{Name: "lookup_key", Kind: "string", Help: "The identifier of the entitlement", Required: true},
-		{Name: "display_name", Kind: "string", Help: "The display name of the entitlement", Required: true},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input CreateEntitlementJSONRequestBody) (*Entitlement, error) {
-		return c.CreateEntitlement(ctx, project, input)
-	},
-}
-
 // deleteEntitlementPath builds the DELETE /projects/{project_id}/entitlements/{entitlement_id} path.
 func deleteEntitlementPath(projectID string, entitlementID string) (string, error) {
 	return buildPath("/projects/%s/entitlements/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"entitlement_id", entitlementID, "string", ""})
@@ -2278,18 +1974,6 @@ func (c *Client) DeleteEntitlement(ctx context.Context, projectID string, entitl
 		return nil, err
 	}
 	return &out, nil
-}
-
-// DeleteEntitlementOperation connects the declared inputs to the typed client.
-var DeleteEntitlementOperation = Operation[struct{}, DeletedObject]{
-	ID: "delete-entitlement", Summary: "Delete an entitlement", Method: "DELETE",
-
-	Args: []string{"entitlement_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*DeletedObject, error) {
-		entitlementID := args[0]
-		return c.DeleteEntitlement(ctx, project, entitlementID)
-	},
 }
 
 // getEntitlementPath builds the GET /projects/{project_id}/entitlements/{entitlement_id} path.
@@ -2319,21 +2003,6 @@ func (c *Client) GetEntitlement(ctx context.Context, projectID string, entitleme
 	return &out, nil
 }
 
-// GetEntitlementOperation connects the declared inputs to the typed client.
-var GetEntitlementOperation = Operation[GetEntitlementParams, Entitlement]{
-	ID: "get-entitlement", Summary: "Get an entitlement", Method: "GET",
-
-	Args: []string{"entitlement_id"},
-
-	Fields: []InputField{
-		{Name: "expand", Kind: "strings", Help: "Specifies which fields in the response should be expanded.\n Accepted values are: `product` (requires `project_configuration:products:read` permission).", Required: false, Choices: []string{"product"}},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input GetEntitlementParams) (*Entitlement, error) {
-		entitlementID := args[0]
-		return c.GetEntitlement(ctx, project, entitlementID, &input)
-	},
-}
-
 // updateEntitlementPath builds the POST /projects/{project_id}/entitlements/{entitlement_id} path.
 func updateEntitlementPath(projectID string, entitlementID string) (string, error) {
 	return buildPath("/projects/%s/entitlements/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"entitlement_id", entitlementID, "string", ""})
@@ -2352,21 +2021,6 @@ func (c *Client) UpdateEntitlement(ctx context.Context, projectID string, entitl
 		return nil, err
 	}
 	return &out, nil
-}
-
-// UpdateEntitlementOperation connects the declared inputs to the typed client.
-var UpdateEntitlementOperation = Operation[UpdateEntitlementJSONRequestBody, Entitlement]{
-	ID: "update-entitlement", Summary: "Update an entitlement", Method: "POST",
-
-	Args: []string{"entitlement_id"},
-
-	Fields: []InputField{
-		{Name: "display_name", Kind: "string", Help: "The display name of the entitlement", Required: true},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input UpdateEntitlementJSONRequestBody) (*Entitlement, error) {
-		entitlementID := args[0]
-		return c.UpdateEntitlement(ctx, project, entitlementID, input)
-	},
 }
 
 // archiveEntitlementPath builds the POST /projects/{project_id}/entitlements/{entitlement_id}/actions/archive path.
@@ -2483,19 +2137,6 @@ func (p *GetProductsFromEntitlementParams) setPage(limit *int, startingAfter *st
 	p.StartingAfter = startingAfter
 }
 
-// GetProductsFromEntitlementOperation binds this list to the shared cursor reader.
-var GetProductsFromEntitlementOperation = ListOperation[Product, GetProductsFromEntitlementParams]{
-	ID: "get-products-from-entitlement", Summary: "Get a list of products attached to a given entitlement",
-
-	Parameter: "entitlement_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params GetProductsFromEntitlementParams) (*Page[Product], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *GetProductsFromEntitlementParams) (*Page[Product], error) {
-			return c.GetProductsFromEntitlement(ctx, project, id, p)
-		})
-	},
-}
-
 // listExperimentsPath builds the GET /projects/{project_id}/experiments path.
 func listExperimentsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/experiments", pathParam{"project_id", projectID, "string", ""})
@@ -2529,17 +2170,6 @@ func (c *Client) ListExperiments(ctx context.Context, projectID string, params *
 func (p *ListExperimentsParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListExperimentsOperation binds this list to the shared cursor reader.
-var ListExperimentsOperation = ListOperation[Experiment, ListExperimentsParams]{
-	ID: "list-experiments", Summary: "Get a list of experiments",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListExperimentsParams) (*Page[Experiment], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListExperimentsParams) (*Page[Experiment], error) {
-			return c.ListExperiments(ctx, project, p)
-		})
-	},
 }
 
 // createExperimentPath builds the POST /projects/{project_id}/experiments path.
@@ -2744,19 +2374,6 @@ func (p *ListExperimentIterationsParams) setPage(limit *int, startingAfter *stri
 	p.StartingAfter = startingAfter
 }
 
-// ListExperimentIterationsOperation binds this list to the shared cursor reader.
-var ListExperimentIterationsOperation = ListOperation[ExperimentIterationSummary, ListExperimentIterationsParams]{
-	ID: "list-experiment-iterations", Summary: "Get a list of an experiment's iterations",
-
-	Parameter: "experiment_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListExperimentIterationsParams) (*Page[ExperimentIterationSummary], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListExperimentIterationsParams) (*Page[ExperimentIterationSummary], error) {
-			return c.ListExperimentIterations(ctx, project, id, p)
-		})
-	},
-}
-
 // getExperimentResultsPath builds the GET /projects/{project_id}/experiments/{experiment_id}/results path.
 func getExperimentResultsPath(projectID string, experimentID string) (string, error) {
 	return buildPath("/projects/%s/experiments/%s/results", pathParam{"project_id", projectID, "string", ""}, pathParam{"experiment_id", experimentID, "string", ""})
@@ -2824,17 +2441,6 @@ func (c *Client) ListFlows(ctx context.Context, projectID string, params *ListFl
 func (p *ListFlowsParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListFlowsOperation binds this list to the shared cursor reader.
-var ListFlowsOperation = ListOperation[Flow, ListFlowsParams]{
-	ID: "list-flows", Summary: "Get a list of Flows",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListFlowsParams) (*Page[Flow], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListFlowsParams) (*Page[Flow], error) {
-			return c.ListFlows(ctx, project, p)
-		})
-	},
 }
 
 // createFlowPath builds the POST /projects/{project_id}/flows path.
@@ -3038,17 +2644,6 @@ func (p *ListFontsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListFontsOperation binds this list to the shared cursor reader.
-var ListFontsOperation = ListOperation[Font, ListFontsParams]{
-	ID: "list-fonts", Summary: "Get a list of fonts",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListFontsParams) (*Page[Font], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListFontsParams) (*Page[Font], error) {
-			return c.ListFonts(ctx, project, p)
-		})
-	},
-}
-
 // createFontPath builds the POST /projects/{project_id}/fonts path.
 func createFontPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/fonts", pathParam{"project_id", projectID, "string", ""})
@@ -3102,17 +2697,6 @@ func (c *Client) ListIntegrations(ctx context.Context, projectID string, params 
 func (p *ListIntegrationsParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListIntegrationsOperation binds this list to the shared cursor reader.
-var ListIntegrationsOperation = ListOperation[Integration, ListIntegrationsParams]{
-	ID: "list-integrations", Summary: "List integrations",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListIntegrationsParams) (*Page[Integration], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListIntegrationsParams) (*Page[Integration], error) {
-			return c.ListIntegrations(ctx, project, p)
-		})
-	},
 }
 
 // createIntegrationPath builds the POST /projects/{project_id}/integrations path.
@@ -3169,17 +2753,6 @@ func (p *ListIntegrationVendorsParams) setPage(limit *int, startingAfter *string
 	p.StartingAfter = startingAfter
 }
 
-// ListIntegrationVendorsOperation binds this list to the shared cursor reader.
-var ListIntegrationVendorsOperation = ListOperation[IntegrationVendor, ListIntegrationVendorsParams]{
-	ID: "list-integration-vendors", Summary: "List integration vendors",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListIntegrationVendorsParams) (*Page[IntegrationVendor], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListIntegrationVendorsParams) (*Page[IntegrationVendor], error) {
-			return c.ListIntegrationVendors(ctx, project, p)
-		})
-	},
-}
-
 // getIntegrationVendorPath builds the GET /projects/{project_id}/integrations/vendors/{integration_vendor} path.
 func getIntegrationVendorPath(projectID string, integrationVendor IntegrationVendorName) (string, error) {
 	return buildPath("/projects/%s/integrations/vendors/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_vendor", integrationVendor, "string", ""})
@@ -3234,17 +2807,6 @@ func (p *ListWebhookIntegrationsParams) setPage(limit *int, startingAfter *strin
 	p.StartingAfter = startingAfter
 }
 
-// ListWebhookIntegrationsOperation binds this list to the shared cursor reader.
-var ListWebhookIntegrationsOperation = ListOperation[WebhookIntegration, ListWebhookIntegrationsParams]{
-	ID: "list-webhook-integrations", Summary: "List webhook integrations",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListWebhookIntegrationsParams) (*Page[WebhookIntegration], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListWebhookIntegrationsParams) (*Page[WebhookIntegration], error) {
-			return c.ListWebhookIntegrations(ctx, project, p)
-		})
-	},
-}
-
 // createWebhookIntegrationPath builds the POST /projects/{project_id}/integrations/webhooks path.
 func createWebhookIntegrationPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/integrations/webhooks", pathParam{"project_id", projectID, "string", ""})
@@ -3285,18 +2847,6 @@ func (c *Client) DeleteWebhookIntegration(ctx context.Context, projectID string,
 	return &out, nil
 }
 
-// DeleteWebhookIntegrationOperation connects the declared inputs to the typed client.
-var DeleteWebhookIntegrationOperation = Operation[struct{}, DeletedObject]{
-	ID: "delete-webhook-integration", Summary: "Delete a webhook integration", Method: "DELETE",
-
-	Args: []string{"webhook_integration_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*DeletedObject, error) {
-		webhookIntegrationID := args[0]
-		return c.DeleteWebhookIntegration(ctx, project, webhookIntegrationID)
-	},
-}
-
 // getWebhookIntegrationPath builds the GET /projects/{project_id}/integrations/webhooks/{webhook_integration_id} path.
 func getWebhookIntegrationPath(projectID string, webhookIntegrationID string) (string, error) {
 	return buildPath("/projects/%s/integrations/webhooks/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"webhook_integration_id", webhookIntegrationID, "string", ""})
@@ -3315,18 +2865,6 @@ func (c *Client) GetWebhookIntegration(ctx context.Context, projectID string, we
 		return nil, err
 	}
 	return &out, nil
-}
-
-// GetWebhookIntegrationOperation connects the declared inputs to the typed client.
-var GetWebhookIntegrationOperation = Operation[struct{}, WebhookIntegration]{
-	ID: "get-webhook-integration", Summary: "Get a webhook integration", Method: "GET",
-
-	Args: []string{"webhook_integration_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*WebhookIntegration, error) {
-		webhookIntegrationID := args[0]
-		return c.GetWebhookIntegration(ctx, project, webhookIntegrationID)
-	},
 }
 
 // updateWebhookIntegrationPath builds the POST /projects/{project_id}/integrations/webhooks/{webhook_integration_id} path.
@@ -3448,19 +2986,6 @@ func (p *ListIntegrationEventDeliveriesParams) setPage(limit *int, startingAfter
 	p.StartingAfter = startingAfter
 }
 
-// ListIntegrationEventDeliveriesOperation binds this list to the shared cursor reader.
-var ListIntegrationEventDeliveriesOperation = ListOperation[IntegrationEventDelivery, ListIntegrationEventDeliveriesParams]{
-	ID: "list-integration-event-deliveries", Summary: "List the event deliveries of an integration",
-
-	Parameter: "integration_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListIntegrationEventDeliveriesParams) (*Page[IntegrationEventDelivery], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListIntegrationEventDeliveriesParams) (*Page[IntegrationEventDelivery], error) {
-			return c.ListIntegrationEventDeliveries(ctx, project, id, p)
-		})
-	},
-}
-
 // getIntegrationEventDeliveriesPath builds the GET /projects/{project_id}/integrations/{integration_id}/event_deliveries/{event_id} path.
 func getIntegrationEventDeliveriesPath(projectID string, integrationID string, eventID openapi_types.UUID) (string, error) {
 	return buildPath("/projects/%s/integrations/%s/event_deliveries/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""}, pathParam{"event_id", eventID, "string", "uuid"})
@@ -3513,17 +3038,6 @@ func (c *Client) ListMediaAssets(ctx context.Context, projectID string, params *
 func (p *ListMediaAssetsParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListMediaAssetsOperation binds this list to the shared cursor reader.
-var ListMediaAssetsOperation = ListOperation[MediaAsset, ListMediaAssetsParams]{
-	ID: "list-media-assets", Summary: "Get a list of media assets",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListMediaAssetsParams) (*Page[MediaAsset], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListMediaAssetsParams) (*Page[MediaAsset], error) {
-			return c.ListMediaAssets(ctx, project, p)
-		})
-	},
 }
 
 // createMediaAssetPath builds the POST /projects/{project_id}/media_assets path.
@@ -3608,17 +3122,6 @@ func (p *ListOfferingsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListOfferingsOperation binds this list to the shared cursor reader.
-var ListOfferingsOperation = ListOperation[Offering, ListOfferingsParams]{
-	ID: "list-offerings", Summary: "Get a list of offerings",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListOfferingsParams) (*Page[Offering], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListOfferingsParams) (*Page[Offering], error) {
-			return c.ListOfferings(ctx, project, p)
-		})
-	},
-}
-
 // createOfferingPath builds the POST /projects/{project_id}/offerings path.
 func createOfferingPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/offerings", pathParam{"project_id", projectID, "string", ""})
@@ -3659,18 +3162,6 @@ func (c *Client) DeleteOffering(ctx context.Context, projectID string, offeringI
 	return &out, nil
 }
 
-// DeleteOfferingOperation connects the declared inputs to the typed client.
-var DeleteOfferingOperation = Operation[struct{}, DeletedObject]{
-	ID: "delete-offering", Summary: "Delete an offering and its attached packages", Method: "DELETE",
-
-	Args: []string{"offering_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*DeletedObject, error) {
-		offeringID := args[0]
-		return c.DeleteOffering(ctx, project, offeringID)
-	},
-}
-
 // getOfferingPath builds the GET /projects/{project_id}/offerings/{offering_id} path.
 func getOfferingPath(projectID string, offeringID string) (string, error) {
 	return buildPath("/projects/%s/offerings/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"offering_id", offeringID, "string", ""})
@@ -3696,21 +3187,6 @@ func (c *Client) GetOffering(ctx context.Context, projectID string, offeringID s
 		return nil, err
 	}
 	return &out, nil
-}
-
-// GetOfferingOperation connects the declared inputs to the typed client.
-var GetOfferingOperation = Operation[GetOfferingParams, Offering]{
-	ID: "get-offering", Summary: "Get an offering", Method: "GET",
-
-	Args: []string{"offering_id"},
-
-	Fields: []InputField{
-		{Name: "expand", Kind: "strings", Help: "Specifies which fields in the response should be expanded.\n Accepted values are: `package` (requires `project_configuration:packages:read` permission), `package.product` (requires `project_configuration:products:read` permission).", Required: false, Choices: []string{"package", "package.product"}},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input GetOfferingParams) (*Offering, error) {
-		offeringID := args[0]
-		return c.GetOffering(ctx, project, offeringID, &input)
-	},
 }
 
 // updateOfferingPath builds the POST /projects/{project_id}/offerings/{offering_id} path.
@@ -3828,19 +3304,6 @@ func (p *ListPackagesParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListPackagesOperation binds this list to the shared cursor reader.
-var ListPackagesOperation = ListOperation[Package, ListPackagesParams]{
-	ID: "list-packages", Summary: "Get a list of packages in an offering",
-
-	Parameter: "offering_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListPackagesParams) (*Page[Package], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListPackagesParams) (*Page[Package], error) {
-			return c.ListPackages(ctx, project, id, p)
-		})
-	},
-}
-
 // createPackagesPath builds the POST /projects/{project_id}/offerings/{offering_id}/packages path.
 func createPackagesPath(projectID string, offeringID string) (string, error) {
 	return buildPath("/projects/%s/offerings/%s/packages", pathParam{"project_id", projectID, "string", ""}, pathParam{"offering_id", offeringID, "string", ""})
@@ -3881,18 +3344,6 @@ func (c *Client) DeletePackageFromOffering(ctx context.Context, projectID string
 	return &out, nil
 }
 
-// DeletePackageFromOfferingOperation connects the declared inputs to the typed client.
-var DeletePackageFromOfferingOperation = Operation[struct{}, DeletedObject]{
-	ID: "delete-package-from-offering", Summary: "Delete a package", Method: "DELETE",
-
-	Args: []string{"package_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*DeletedObject, error) {
-		packageID := args[0]
-		return c.DeletePackageFromOffering(ctx, project, packageID)
-	},
-}
-
 // getPackagePath builds the GET /projects/{project_id}/packages/{package_id} path.
 func getPackagePath(projectID string, packageID string) (string, error) {
 	return buildPath("/projects/%s/packages/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"package_id", packageID, "string", ""})
@@ -3918,21 +3369,6 @@ func (c *Client) GetPackage(ctx context.Context, projectID string, packageID str
 		return nil, err
 	}
 	return &out, nil
-}
-
-// GetPackageOperation connects the declared inputs to the typed client.
-var GetPackageOperation = Operation[GetPackageParams, Package]{
-	ID: "get-package", Summary: "Get a package", Method: "GET",
-
-	Args: []string{"package_id"},
-
-	Fields: []InputField{
-		{Name: "expand", Kind: "strings", Help: "Specifies which fields in the response should be expanded.\n Accepted values are: `product` (requires `project_configuration:products:read` permission).", Required: false, Choices: []string{"product"}},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input GetPackageParams) (*Package, error) {
-		packageID := args[0]
-		return c.GetPackage(ctx, project, packageID, &input)
-	},
 }
 
 // updatePackagePath builds the POST /projects/{project_id}/packages/{package_id} path.
@@ -4029,19 +3465,6 @@ func (p *GetProductsFromPackageParams) setPage(limit *int, startingAfter *string
 	p.StartingAfter = startingAfter
 }
 
-// GetProductsFromPackageOperation binds this list to the shared cursor reader.
-var GetProductsFromPackageOperation = ListOperation[PackageProductAssociation, GetProductsFromPackageParams]{
-	ID: "get-products-from-package", Summary: "Get a list of products attached to a given package of an offering",
-
-	Parameter: "package_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params GetProductsFromPackageParams) (*Page[PackageProductAssociation], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *GetProductsFromPackageParams) (*Page[PackageProductAssociation], error) {
-			return c.GetProductsFromPackage(ctx, project, id, p)
-		})
-	},
-}
-
 // listPaywallsPath builds the GET /projects/{project_id}/paywalls path.
 func listPaywallsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/paywalls", pathParam{"project_id", projectID, "string", ""})
@@ -4075,17 +3498,6 @@ func (c *Client) ListPaywalls(ctx context.Context, projectID string, params *Lis
 func (p *ListPaywallsParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListPaywallsOperation binds this list to the shared cursor reader.
-var ListPaywallsOperation = ListOperation[Paywall, ListPaywallsParams]{
-	ID: "list-paywalls", Summary: "Get a list of paywalls",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListPaywallsParams) (*Page[Paywall], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListPaywallsParams) (*Page[Paywall], error) {
-			return c.ListPaywalls(ctx, project, p)
-		})
-	},
 }
 
 // createPaywallPath builds the POST /projects/{project_id}/paywalls path.
@@ -4153,21 +3565,6 @@ func (c *Client) GetPaywall(ctx context.Context, projectID string, paywallID str
 		return nil, err
 	}
 	return &out, nil
-}
-
-// GetPaywallOperation connects the declared inputs to the typed client.
-var GetPaywallOperation = Operation[GetPaywallParams, Paywall]{
-	ID: "get-paywall", Summary: "Get a paywall", Method: "GET",
-
-	Args: []string{"paywall_id"},
-
-	Fields: []InputField{
-		{Name: "expand", Kind: "strings", Help: "Specifies which fields in the response should be expanded.\n Accepted values are: `offering` (requires `project_configuration:offerings:read` permission), `components` (requires `project_configuration:offerings:read` permission).", Required: false, Choices: []string{"offering", "components"}},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input GetPaywallParams) (*Paywall, error) {
-		paywallID := args[0]
-		return c.GetPaywall(ctx, project, paywallID, &input)
-	},
 }
 
 // updatePaywallPath builds the PATCH /projects/{project_id}/paywalls/{paywall_id} path.
@@ -4266,17 +3663,6 @@ func (p *ListProductsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
-// ListProductsOperation binds this list to the shared cursor reader.
-var ListProductsOperation = ListOperation[Product, ListProductsParams]{
-	ID: "list-products", Summary: "Get a list of products",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListProductsParams) (*Page[Product], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListProductsParams) (*Page[Product], error) {
-			return c.ListProducts(ctx, project, p)
-		})
-	},
-}
-
 // createProductPath builds the POST /projects/{project_id}/products path.
 func createProductPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/products", pathParam{"project_id", projectID, "string", ""})
@@ -4315,18 +3701,6 @@ func (c *Client) DeleteProduct(ctx context.Context, projectID string, productID 
 		return nil, err
 	}
 	return &out, nil
-}
-
-// DeleteProductOperation connects the declared inputs to the typed client.
-var DeleteProductOperation = Operation[struct{}, DeletedObject]{
-	ID: "delete-product", Summary: "Delete a product", Method: "DELETE",
-
-	Args: []string{"product_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*DeletedObject, error) {
-		productID := args[0]
-		return c.DeleteProduct(ctx, project, productID)
-	},
 }
 
 // getProductPath builds the GET /projects/{project_id}/products/{product_id} path.
@@ -4570,22 +3944,6 @@ func (c *Client) GetProductStoreStateOperation(ctx context.Context, projectID st
 	return &out, nil
 }
 
-// GetProductStoreStateOperationOperation connects the declared inputs to the typed client.
-var GetProductStoreStateOperationOperation = Operation[struct{}, ProductStoreStateOperation]{
-	ID: "get-product-store-state-operation", Summary: "Get a product store state operation", Method: "GET",
-
-	Args: []string{"product_id", "operation_id"},
-
-	Call: func(ctx context.Context, c *Client, project string, args []string, input struct{}) (*ProductStoreStateOperation, error) {
-		productID := args[0]
-		var operationID openapi_types.UUID
-		if err := operationID.UnmarshalText([]byte(args[1])); err != nil {
-			return nil, err
-		}
-		return c.GetProductStoreStateOperation(ctx, project, productID, operationID)
-	},
-}
-
 // createProductPricesPath builds the POST /projects/{project_id}/products/{product_id}/test_store_prices path.
 func createProductPricesPath(projectID string, productID string) (string, error) {
 	return buildPath("/projects/%s/products/%s/test_store_prices", pathParam{"project_id", projectID, "string", ""}, pathParam{"product_id", productID, "string", ""})
@@ -4631,21 +3989,6 @@ func (c *Client) GetPurchase(ctx context.Context, projectID string, purchaseID s
 		return nil, err
 	}
 	return &out, nil
-}
-
-// GetPurchaseOperation connects the declared inputs to the typed client.
-var GetPurchaseOperation = Operation[GetPurchaseParams, Purchase]{
-	ID: "get-purchase", Summary: "Get a purchase", Method: "GET",
-
-	Args: []string{"purchase_id"},
-
-	Fields: []InputField{
-		{Name: "expand", Kind: "strings", Help: "Specifies which fields in the response should be expanded.\n Accepted values are: `redemption` (requires `customer_information:purchases:read` permission).", Required: false, Choices: []string{"redemption"}},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input GetPurchaseParams) (*Purchase, error) {
-		purchaseID := args[0]
-		return c.GetPurchase(ctx, project, purchaseID, &input)
-	},
 }
 
 // refundPurchasePath builds the POST /projects/{project_id}/purchases/{purchase_id}/actions/refund path.
@@ -4702,19 +4045,6 @@ func (p *ListPurchaseEntitlementsParams) setPage(limit *int, startingAfter *stri
 	p.StartingAfter = startingAfter
 }
 
-// ListPurchaseEntitlementsOperation binds this list to the shared cursor reader.
-var ListPurchaseEntitlementsOperation = ListOperation[Entitlement, ListPurchaseEntitlementsParams]{
-	ID: "list-purchase-entitlements", Summary: "Get a list of entitlements associated with a purchase",
-
-	Parameter: "purchase_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListPurchaseEntitlementsParams) (*Page[Entitlement], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListPurchaseEntitlementsParams) (*Page[Entitlement], error) {
-			return c.ListPurchaseEntitlements(ctx, project, id, p)
-		})
-	},
-}
-
 // listProductStoreStatePlansPath builds the GET /projects/{project_id}/store_state/plans path.
 func listProductStoreStatePlansPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/store_state/plans", pathParam{"project_id", projectID, "string", ""})
@@ -4748,17 +4078,6 @@ func (c *Client) ListProductStoreStatePlans(ctx context.Context, projectID strin
 func (p *ListProductStoreStatePlansParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListProductStoreStatePlansOperation binds this list to the shared cursor reader.
-var ListProductStoreStatePlansOperation = ListOperation[ListProductStoreStatePlansItemsItem, ListProductStoreStatePlansParams]{
-	ID: "list-product-store-state-plans", Summary: "List product store state plans",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListProductStoreStatePlansParams) (*Page[ListProductStoreStatePlansItemsItem], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListProductStoreStatePlansParams) (*Page[ListProductStoreStatePlansItemsItem], error) {
-			return c.ListProductStoreStatePlans(ctx, project, p)
-		})
-	},
 }
 
 // createProductStoreStatePlanPath builds the POST /projects/{project_id}/store_state/plans path.
@@ -4888,21 +4207,6 @@ func (c *Client) GetSubscription(ctx context.Context, projectID string, subscrip
 	return &out, nil
 }
 
-// GetSubscriptionOperation connects the declared inputs to the typed client.
-var GetSubscriptionOperation = Operation[GetSubscriptionParams, Subscription]{
-	ID: "get-subscription", Summary: "Get a subscription", Method: "GET",
-
-	Args: []string{"subscription_id"},
-
-	Fields: []InputField{
-		{Name: "expand", Kind: "strings", Help: "Specifies which fields in the response should be expanded.\n Accepted values are: `redemption` (requires `customer_information:subscriptions:read` permission).", Required: false, Choices: []string{"redemption"}},
-	},
-	Call: func(ctx context.Context, c *Client, project string, args []string, input GetSubscriptionParams) (*Subscription, error) {
-		subscriptionID := args[0]
-		return c.GetSubscription(ctx, project, subscriptionID, &input)
-	},
-}
-
 // cancelSubscriptionPath builds the POST /projects/{project_id}/subscriptions/{subscription_id}/actions/cancel path.
 func cancelSubscriptionPath(projectID string, subscriptionID string) (string, error) {
 	return buildPath("/projects/%s/subscriptions/%s/actions/cancel", pathParam{"project_id", projectID, "string", ""}, pathParam{"subscription_id", subscriptionID, "string", ""})
@@ -5017,19 +4321,6 @@ func (p *ListSubscriptionEntitlementsParams) setPage(limit *int, startingAfter *
 	p.StartingAfter = startingAfter
 }
 
-// ListSubscriptionEntitlementsOperation binds this list to the shared cursor reader.
-var ListSubscriptionEntitlementsOperation = ListOperation[Entitlement, ListSubscriptionEntitlementsParams]{
-	ID: "list-subscription-entitlements", Summary: "Get a list of entitlements associated with a subscription",
-
-	Parameter: "subscription_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListSubscriptionEntitlementsParams) (*Page[Entitlement], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListSubscriptionEntitlementsParams) (*Page[Entitlement], error) {
-			return c.ListSubscriptionEntitlements(ctx, project, id, p)
-		})
-	},
-}
-
 // getPlayStoreOrAppStoreSubscriptionTransactionsPath builds the GET /projects/{project_id}/subscriptions/{subscription_id}/transactions path.
 func getPlayStoreOrAppStoreSubscriptionTransactionsPath(projectID string, subscriptionID string) (string, error) {
 	return buildPath("/projects/%s/subscriptions/%s/transactions", pathParam{"project_id", projectID, "string", ""}, pathParam{"subscription_id", subscriptionID, "string", ""})
@@ -5064,19 +4355,6 @@ func (c *Client) GetPlayStoreOrAppStoreSubscriptionTransactions(ctx context.Cont
 func (p *GetPlayStoreOrAppStoreSubscriptionTransactionsParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// GetPlayStoreOrAppStoreSubscriptionTransactionsOperation binds this list to the shared cursor reader.
-var GetPlayStoreOrAppStoreSubscriptionTransactionsOperation = ListOperation[SubscriptionTransaction, GetPlayStoreOrAppStoreSubscriptionTransactionsParams]{
-	ID: "get-play-store-or-app-store-subscription-transactions", Summary: "Get a Play Store or App Store subscription's transactions",
-
-	Parameter: "subscription_id",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params GetPlayStoreOrAppStoreSubscriptionTransactionsParams) (*Page[SubscriptionTransaction], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *GetPlayStoreOrAppStoreSubscriptionTransactionsParams) (*Page[SubscriptionTransaction], error) {
-			return c.GetPlayStoreOrAppStoreSubscriptionTransactions(ctx, project, id, p)
-		})
-	},
 }
 
 // listTargetingRulesPath builds the GET /projects/{project_id}/targeting_rules path.
@@ -5115,17 +4393,6 @@ func (c *Client) ListTargetingRules(ctx context.Context, projectID string, param
 func (p *ListTargetingRulesParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListTargetingRulesOperation binds this list to the shared cursor reader.
-var ListTargetingRulesOperation = ListOperation[TargetingRule, ListTargetingRulesParams]{
-	ID: "list-targeting-rules", Summary: "Get a list of Targeting rules",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListTargetingRulesParams) (*Page[TargetingRule], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListTargetingRulesParams) (*Page[TargetingRule], error) {
-			return c.ListTargetingRules(ctx, project, p)
-		})
-	},
 }
 
 // createTargetingRulePath builds the POST /projects/{project_id}/targeting_rules path.
@@ -5240,17 +4507,6 @@ func (c *Client) ListVirtualCurrencies(ctx context.Context, projectID string, pa
 func (p *ListVirtualCurrenciesParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
-}
-
-// ListVirtualCurrenciesOperation binds this list to the shared cursor reader.
-var ListVirtualCurrenciesOperation = ListOperation[VirtualCurrency, ListVirtualCurrenciesParams]{
-	ID: "list-virtual-currencies", Summary: "Get a list of in-app currencies (virtual currencies)",
-
-	Fetch: func(ctx context.Context, c *Client, project, id string, opts ListOptions, params ListVirtualCurrenciesParams) (*Page[VirtualCurrency], error) {
-		return listPages(ctx, opts, &params, func(ctx context.Context, p *ListVirtualCurrenciesParams) (*Page[VirtualCurrency], error) {
-			return c.ListVirtualCurrencies(ctx, project, p)
-		})
-	},
 }
 
 // createVirtualCurrencyPath builds the POST /projects/{project_id}/virtual_currencies path.

@@ -5,7 +5,9 @@ import "context"
 type CurrenciesService struct{ c *Client }
 
 func (s *CurrenciesService) List(ctx context.Context, projectID string, opts ListOptions) (*Page[VirtualCurrency], error) {
-	return ListVirtualCurrenciesOperation.Fetch(ctx, s.c, projectID, "", opts, ListVirtualCurrenciesParams{})
+	return listPages(ctx, opts, &ListVirtualCurrenciesParams{}, func(ctx context.Context, p *ListVirtualCurrenciesParams) (*Page[VirtualCurrency], error) {
+		return s.c.ListVirtualCurrencies(ctx, projectID, p)
+	})
 }
 
 func (s *CurrenciesService) Get(ctx context.Context, projectID, code string) (*VirtualCurrency, error) {

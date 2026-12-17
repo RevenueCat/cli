@@ -1,6 +1,18 @@
 """OpenAPI shape checks shared by code generation and the CLI quality report."""
 
 import re
+import yaml
+
+
+Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+# Preserve ISO dates and timestamps verbatim in examples.
+class SpecLoader(Loader):
+    yaml_implicit_resolvers = {
+        key: [(tag, regex) for tag, regex in rules if tag != "tag:yaml.org,2002:timestamp"]
+        for key, rules in Loader.yaml_implicit_resolvers.items()
+    }
 
 
 # Mirrors oapi-codegen's ToCamelCaseWithInitialisms so x-go-type names match
@@ -31,7 +43,7 @@ def map_list_envelopes_to_page(spec):
 
 
 def mark_project_lists(spec):
-    # Account lists have no IDs. Project lists may have one extra string ID.
+    # Project lists may have one extra string ID.
     # Other endpoints keep their ordinary generated client methods.
     for path, item in spec["paths"].items():
         op = item.get("get")
@@ -39,10 +51,7 @@ def mark_project_lists(spec):
             continue
         params = op.get("parameters", [])
         ids = [p for p in params if p["in"] == "path"]
-        if path.startswith("/account/"):
-            if ids:
-                continue
-        elif len(ids) not in (1, 2) or ids[0]["name"] != "project_id":
+        if len(ids) not in (1, 2) or ids[0]["name"] != "project_id":
             continue
         if any(p["schema"].get("type") != "string" or p["schema"].get("format") for p in ids):
             continue
@@ -75,7 +84,7 @@ def binding_fields(spec, op):
     """Return flag metadata or explain why the typed adapter cannot bind this operation."""
     params = op.get("parameters", [])
     ids = [p for p in params if p.get("in") == "path"]
-    if ids and ids[0]["name"] != "project_id":
+    if not ids or ids[0]["name"] != "project_id":
         raise ValueError("expected project_id as the first path parameter")
     for p in ids:
         schema = p.get("schema", {})
