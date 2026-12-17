@@ -30,11 +30,11 @@ go build -o /tmp/rc ./cmd/rc
 
 ## API discovery and command coverage
 
-`make gen` uses `docs/specs/openapi-cli.yaml` plus any public operations
-selected in `codegen/operations.txt` for Go client generation. It
-also combines that spec with `docs/specs/openapi-public.yaml` for the offline
-reference. The public definition wins for shared operations and components.
-Both files come from the API spec sync. Never vendor the full development spec.
+`make gen` reads `docs/specs/openapi-cli.yaml` for both the Go client and
+the offline reference. Khepri's existing spec sync selects operations via
+`cli_operations.txt`. To include a missing operation, add its ID there and
+let the sync regenerate the CLI spec. The CLI's `codegen/bindings.txt` only
+selects which of those operations get typed command helpers.
 
 Run `make api-coverage` after regeneration to see unmapped operations and
 contract changes since HEAD. Use `make api-coverage BASE=origin/main` for
@@ -46,9 +46,8 @@ A mapping means a command uses the operation, possibly inside a workflow.
 It does not guarantee that every request variant or option is available.
 
 Run `make api-quality` on either a spec change or a CLI change.
-`make api-quality FORMAT=json` emits one row per operation. The public
-contract drives the documentation checks when available. The actual client
-input drives the shape checks, using the same field rules as the generator.
+`make api-quality FORMAT=json` emits one row per synced operation. Shape
+checks use the same field rules as the generator.
 A flat shape can still need handwritten validation, consent or orchestration.
 A custom shape is an adapter limitation. Findings are advisory in the CLI
 PR summary. A missing default request example can still have named variants.
@@ -65,9 +64,8 @@ terminal users. Use `cmd.Filters` for typed query values
 and `cmd.ResolveID` for a picker. See `newCustomerEventsCmd` for a flag
 override. These commands register their operation ID automatically.
 
-For a new flat operation, add its OpenAPI operation ID to
-`codegen/operations.txt` and run `make gen`. The generator imports the
-operation from the bundled public spec if the client spec omits it. Register
+For a flat operation already in the synced spec, add its operation ID to
+`codegen/bindings.txt` and run `make gen`. Register
 the binding explicitly, for example `apiRead("settings", api.GetIamSettingsOperation)`.
 Use `apiTable` for custom human output. The CLI derives required flags,
 dates, enum choices and positional IDs from the generated binding.

@@ -8,8 +8,6 @@ class CoverageTest(unittest.TestCase):
     def setUp(self):
         ref = {"$ref": "#/components/schemas/Note"}
         self.old = {
-            "client": ["create", "show"],
-            "public": ["create", "show"],
             "operations": {"create": {"requestBody": ref}, "show": {"responses": {"200": ref}}},
             "components": {"schemas": {"Note": {"properties": {
                 "description": {"type": "string", "maxLength": 255}, "parent": ref,
@@ -28,6 +26,5 @@ class CoverageTest(unittest.TestCase):
     def test_operation_lifecycle(self):
         self.new["operations"]["list"] = {"method": "GET"}
         del self.new["operations"]["create"]
-        self.new["public"].remove("show")
         self.assertEqual(list(changes(self.old, self.new)),
-                         [("create", "removed"), ("list", "new"), ("show", "availability changed")])
+                         [("create", "removed"), ("list", "new")])

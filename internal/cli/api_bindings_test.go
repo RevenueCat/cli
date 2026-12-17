@@ -25,7 +25,7 @@ func TestAPIBindings(t *testing.T) {
 	}
 	bindings := apiBindings(root)
 	for id, paths := range bindings {
-		if !slices.Contains(c.Client, id) {
+		if _, ok := c.Operations[id]; !ok {
 			t.Errorf("stale client mapping %s: %s", id, paths)
 		}
 	}

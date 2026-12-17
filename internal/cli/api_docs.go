@@ -90,8 +90,7 @@ func addAPIDocs(parent *cobra.Command) {
 
 type apiEntry struct {
 	apispec.Summary
-	Public   bool     `json:"public"`
-	Client   bool     `json:"client"`
+
 	Commands []string `json:"commands"`
 	Note     string   `json:"note,omitempty"`
 }
@@ -122,7 +121,7 @@ func listAPIOperations(cmd *cobra.Command, tag, term string, unmapped bool) erro
 		if unmapped && len(paths) > 0 {
 			continue
 		}
-		items = append(items, apiEntry{Summary: op, Public: slices.Contains(c.Public, id), Client: slices.Contains(c.Client, id), Commands: append([]string{}, paths...), Note: coverageNotes[id]})
+		items = append(items, apiEntry{Summary: op, Commands: append([]string{}, paths...), Note: coverageNotes[id]})
 		t.Rows = append(t.Rows, []string{id, op.Method, op.Path, strings.Join(paths, ", ")})
 	}
 	t.Raw = items

@@ -43,8 +43,6 @@ def changes(old, new):
             yield key, "removed"
         elif contract(old, before[key]) != contract(new, after[key]):
             yield key, "contract changed"
-        elif any((key in old[k]) != (key in new[k]) for k in ("client", "public")):
-            yield key, "availability changed"
 
 
 def main():
@@ -67,8 +65,7 @@ def main():
             print(f'- `{item["operationId"]}`  {item["note"]}')
     print(f"\n### {len(missing)} unmapped operations")
     for key in missing:
-        source = "in CLI spec" if key in current["client"] else "public spec only"
-        print(f"- `{key}` ({source})")
+        print(f"- `{key}`")
 
 
 if __name__ == "__main__":

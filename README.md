@@ -296,8 +296,9 @@ several exist. Otherwise it uses a documented example or builds a body from
 examples for required fields. It fails if the spec lacks enough information.
 Review example values before using them.
 
-The catalog combines the public API v2 spec with the operations in the CLI
-client spec. A listed command may cover only part of the operation. Use
+The catalog covers the operations in the CLI’s synced API v2 spec. It
+includes success responses and may simplify model unions. A listed command
+may cover only part of an operation. Use
 `rc api list --unmapped` to find operations without a registered command.
 Raw requests work with any v2 path, including paths outside the catalog.
 

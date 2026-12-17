@@ -43,48 +43,8 @@ def mark_bindings(spec, selected):
             op["x-rc-fields"] = inputs
 
 
-def include_operations(spec, public):
-    """Import selected public routes and only the components they need."""
-    selected = set((Path(__file__).resolve().parents[1] / "codegen/operations.txt").read_text().split())
-    missing = selected - operations_for(spec).keys()
-    source = operations_for(public)
-    if missing - source.keys():
-        raise ValueError(f"Unknown operations: {sorted(missing - source.keys())}")
-
-    def include_refs(value):
-        if isinstance(value, list):
-            for entry in value:
-                include_refs(entry)
-        if not isinstance(value, dict):
-            return
-        if "$ref" in value:
-            _, _, group, name = value["$ref"].split("/")
-            dest = spec["components"].setdefault(group, {})
-            if name not in dest:
-                dest[name] = public["components"][group][name]
-                include_refs(dest[name])
-        for child in value.values():
-            include_refs(child)
-
-    for key in sorted(missing):
-        op = source[key]
-        path, method = op.pop("path"), op.pop("method").lower()
-        op["responses"] = {k: v for k, v in op["responses"].items() if k.startswith("2")}
-        include_refs(op)
-        spec["paths"].setdefault(path, {})[method] = op
-    return selected
-
-
-def write_catalog(spec, public, target):
-    # The public contract retains unions and error responses lost during client
-    # generation. Supplement it with operations already shipped by the CLI.
-    client_ops = operations_for(spec)
-    public_ops = operations_for(public)
-    components = spec["components"]
-    for group, entries in public["components"].items():
-        components.setdefault(group, {}).update(entries)
-    catalog = {"operations": client_ops | public_ops, "components": components,
-               "public": sorted(public_ops), "client": sorted(client_ops)}
+def write_catalog(operations, components, target):
+    catalog = {"operations": operations, "components": components}
     data = json.dumps(catalog, separators=(",", ":"), sort_keys=True).encode()
     # Different zlib versions may encode the same document differently.
     if not target.exists() or gzip.decompress(target.read_bytes()) != data:
@@ -97,8 +57,6 @@ def main():
         sys.exit(1)
 
     input_path, output_path = sys.argv[1:3]
-    with open(input_path) as f:
-        spec = yaml.load(f, Loader=Loader)
 
     # Preserve ISO dates and timestamps verbatim in examples.
     class CatalogLoader(Loader):
@@ -107,15 +65,17 @@ def main():
             for key, rules in Loader.yaml_implicit_resolvers.items()
         }
 
-    public_path = Path(input_path).with_name("openapi-public.yaml")
-    with open(public_path) as f:
-        public = yaml.load(f, Loader=CatalogLoader)
-    selected = include_operations(spec, public)
+    with open(input_path) as f:
+        spec = yaml.load(f, Loader=CatalogLoader)
+    operations = operations_for(spec)
+    selected = set((Path(__file__).resolve().parents[1] / "codegen/bindings.txt").read_text().split())
+    missing = selected - operations.keys()
+    if missing:
+        raise ValueError(f"Bindings missing from the synced CLI spec: {sorted(missing)}")
+
+    # Capture the synced contract before adding Go-specific metadata.
     if len(sys.argv) == 4:
-        with open(input_path) as f:
-            client = yaml.load(f, Loader=CatalogLoader)
-        include_operations(client, public)
-        write_catalog(client, public, Path(sys.argv[3]))
+        write_catalog(operations, spec["components"], Path(sys.argv[3]))
 
     map_list_envelopes_to_page(spec)
     # The revenue endpoint returns decimal currency values. Keep cents on large totals.
