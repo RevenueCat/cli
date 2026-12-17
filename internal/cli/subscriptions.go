@@ -6,7 +6,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
 )
 
@@ -35,105 +34,38 @@ subcommand.`,
 }
 
 func newSubsShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:     "show <id>",
-		Short:   "Show a Subscription",
-		Long:    `Shows a subscription's status, store, current period, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`,
-		Example: "  rc subscriptions show sub_x\n  rc subscriptions show sub_x --json | jq '.data.status'",
-		Args:    cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			s, err := client.Subscriptions.Get(cmd.Context(), projectID, args[0])
-			if err != nil {
-				return err
-			}
-			if rt.CanPrompt() {
-				item := subscriptionToItem(cmd.Context(), client, projectID, s.CustomerID, *s)
-				return tui.RunBrowser("Subscription", []tui.BrowserItem{item})
-			}
-			return rt.Out.Render(s)
-		},
-	}
+	cmd := apiShow(api.GetSubscriptionOperation)
+	cmd.Short = "Show a Subscription"
+	cmd.Long = `Shows a subscription's status, store, current period, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`
+	cmd.Example = "  rc subscriptions show sub_x\n  rc subscriptions show sub_x --json | jq '.data.status'"
+	cmd.Browser("Subscription", func(t operationTarget, v api.Subscription) tui.BrowserItem {
+		return subscriptionToItem(t.Ctx, t.client, t.project, v.CustomerID, v)
+	})
+	return cmd.Command
 }
 
 func newSubsTransactionsCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:     "transactions <id>",
-		Short:   "List a Subscription's transactions",
-		Long:    `Lists the transactions on a subscription — the initial purchase and each renewal — newest activity first.`,
-		Example: "  rc subscriptions transactions sub_x\n  rc subscriptions transactions sub_x --json | jq '.data.items[].id'",
-		Args:    cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Subscriptions.Transactions(cmd.Context(), projectID, args[0], opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, t := range page.Items {
-				rows = append(rows, []string{t.ID, formatMillis(t.PurchasedAt)})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "PURCHASED AT"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(api.GetPlayStoreOrAppStoreSubscriptionTransactionsOperation)
+	cmd.Use = "transactions <id>"
+	cmd.Short = "List a Subscription's transactions"
+	cmd.Long = `Lists the transactions on a subscription — the initial purchase and each renewal — newest activity first.`
+	cmd.Example = "  rc subscriptions transactions sub_x\n  rc subscriptions transactions sub_x --json | jq '.data.items[].id'"
+	cmd.SetRows([]string{"ID", "PURCHASED AT"}, func(t api.SubscriptionTransaction) []string {
+		return []string{t.ID, formatMillis(t.PurchasedAt)}
+	})
+	return cmd.Command
 }
 
 func newSubsEntitlementsCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:     "entitlements <id>",
-		Short:   "List Entitlements granted by a Subscription",
-		Long:    `Lists the Entitlements this subscription grants the Customer while it is active.`,
-		Example: "  rc subscriptions entitlements sub_x\n  rc subscriptions entitlements sub_x --json | jq '.data.items[].lookup_key'",
-		Args:    cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Subscriptions.Entitlements(cmd.Context(), projectID, args[0], opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, e := range page.Items {
-				rows = append(rows, []string{e.ID, e.LookupKey, e.DisplayName})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "LOOKUP KEY", "DISPLAY NAME"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(api.ListSubscriptionEntitlementsOperation)
+	cmd.Use = "entitlements <id>"
+	cmd.Short = "List Entitlements granted by a Subscription"
+	cmd.Long = `Lists the Entitlements this subscription grants the Customer while it is active.`
+	cmd.Example = "  rc subscriptions entitlements sub_x\n  rc subscriptions entitlements sub_x --json | jq '.data.items[].lookup_key'"
+	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME"}, func(e api.Entitlement) []string {
+		return []string{e.ID, e.LookupKey, e.DisplayName}
+	})
+	return cmd.Command
 }
 
 func newSubsManagementURLCmd() *cobra.Command {

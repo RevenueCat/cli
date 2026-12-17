@@ -16,7 +16,6 @@ import (
 
 // Entitlements is the first catalog-CRUD resource. The shape here is the
 // template for offerings/products/packages: list, show, create, update, delete.
-// If a third resource ends up identical, extract a generic helper — not before.
 
 func newEntitlementsCmd() *cobra.Command {
 	cmd := &cobra.Command{
@@ -123,47 +122,19 @@ Confirmation: no prompt.`,
 }
 
 func newEntitlementsProductsCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "products [id]",
-		Short: "List Products attached to an Entitlement",
-		Long: `Lists the Products whose purchase grants this Entitlement. Omit the ID in
-a terminal to pick from a list.`,
-		Example: `  rc entitlements products entl_pro
-  rc entitlements products entl_pro --json | jq '.data.items[].store_identifier'`,
-		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			entID, err := requireID(rt, argAt(args, 0), "entitlement", func() ([]PickerItem, error) {
-				return entitlementPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			page, err := client.Entitlements.ListProducts(cmd.Context(), projectID, entID, opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, p := range page.Items {
-				rows = append(rows, []string{p.ID, derefStr(p.DisplayName), p.StoreIdentifier, string(p.Type)})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "DISPLAY NAME", "STORE ID", "TYPE"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(api.GetProductsFromEntitlementOperation)
+	cmd.Use = "products [id]"
+	cmd.Short = "List Products attached to an Entitlement"
+	cmd.Long = `Lists the Products whose purchase grants this Entitlement. Omit the ID in
+a terminal to pick from a list.`
+	cmd.Example = `  rc entitlements products entl_pro
+  rc entitlements products entl_pro --json | jq '.data.items[].store_identifier'`
+	cmd.Args = cobra.MaximumNArgs(1)
+	cmd.ResolveID = resourcePicker("entitlement", entitlementPickerItems)
+	cmd.SetRows([]string{"ID", "DISPLAY NAME", "STORE ID", "TYPE"}, func(p api.Product) []string {
+		return []string{p.ID, derefStr(p.DisplayName), p.StoreIdentifier, string(p.Type)}
+	})
+	return cmd.Command
 }
 
 func newEntitlementsAttachCmd() *cobra.Command {
@@ -231,173 +202,84 @@ longer grants it. The first argument accepts an Entitlement ID or lookup key.`,
 }
 
 func newEntitlementsListCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List Entitlements",
-		Long:  `Lists the Entitlements in the active project, with each lookup key and display name.`,
-		Example: `  rc entitlements list
-  rc entitlements list --json | jq '.data.items[].lookup_key'`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Entitlements.List(cmd.Context(), projectID, opts)
-			if err != nil {
-				return err
-			}
-
-			if rt.CanPrompt() {
-				items := make([]tui.BrowserItem, len(page.Items))
-				for i, e := range page.Items {
-					e := e
-					items[i] = entitlementToItem(cmd.Context(), client, projectID, e)
-				}
-				return tui.RunBrowserTable("Entitlements", []string{"ID", "LOOKUP KEY", "DISPLAY NAME"}, items)
-			}
-
-			rows := make([][]string, 0, len(page.Items))
-			for _, e := range page.Items {
-				rows = append(rows, []string{e.ID, e.LookupKey, e.DisplayName, formatMillis(e.CreatedAt)})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(api.ListEntitlementsOperation)
+	cmd.Short = "List Entitlements"
+	cmd.Long = `Lists the Entitlements in the active project, with each lookup key and display name.`
+	cmd.Example = `  rc entitlements list
+  rc entitlements list --json | jq '.data.items[].lookup_key'`
+	cmd.Args = nil
+	cmd.Browser("Entitlements", []string{"ID", "LOOKUP KEY", "DISPLAY NAME"}, func(t operationTarget, e api.Entitlement) tui.BrowserItem {
+		return entitlementToItem(t.Ctx, t.client, t.project, e)
+	})
+	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"}, func(e api.Entitlement) []string {
+		return []string{e.ID, e.LookupKey, e.DisplayName, formatMillis(e.CreatedAt)}
+	})
+	return cmd.Command
 }
 
 func newEntitlementsShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:     "show [id]",
-		Short:   "Show an Entitlement",
-		Long:    `Shows an Entitlement's lookup key, display name, and state. Omit the ID in a terminal to pick from a list.`,
-		Example: "  rc entitlements show entl_pro\n  rc entitlements show                 # pick interactively",
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			entID, err := requireID(rt, argAt(args, 0), "entitlement", func() ([]PickerItem, error) {
-				return entitlementPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			ent, err := client.Entitlements.Get(cmd.Context(), projectID, entID)
-			if err != nil {
-				return err
-			}
-			if rt.CanPrompt() {
-				item := entitlementToItem(cmd.Context(), client, projectID, *ent)
-				return tui.RunBrowser("Entitlement", []tui.BrowserItem{item})
-			}
-			return rt.Out.Render(ent)
-		},
-	}
+	cmd := apiShow(api.GetEntitlementOperation).WithPicker(resourcePicker("entitlement", entitlementPickerItems))
+	cmd.Short = "Show an Entitlement"
+	cmd.Long = `Shows an Entitlement's lookup key, display name, and state. Omit the ID in a terminal to pick from a list.`
+	cmd.Example = "  rc entitlements show entl_pro\n  rc entitlements show                 # pick interactively"
+	cmd.Browser("Entitlement", func(t operationTarget, v api.Entitlement) tui.BrowserItem {
+		return entitlementToItem(t.Ctx, t.client, t.project, v)
+	})
+	return cmd.Command
 }
 
 func newEntitlementsCreateCmd() *cobra.Command {
-	var lookupKey, displayName string
-	cmd := &cobra.Command{
-		Use:   "create",
-		Short: "Create an Entitlement",
-		Long: `Creates an Entitlement in the project catalog. Attach Products afterward
+	cmd := bindOperation("create", api.CreateEntitlementOperation, operationPolicy{
+		unconfirmedWrite: true,
+		manualRequired:   []string{"lookup_key", "display_name"}, // collected by the form
+	})
+	cmd.Args = nil
+	cmd.Short = "Create an Entitlement"
+	cmd.Long = `Creates an Entitlement in the project catalog. Attach Products afterward
 with ` + "`rc entitlements attach`" + `. Prompts for the lookup key and display name
-when run interactively.`,
-		Example: `  rc entitlements create --lookup-key pro --display-name "Pro"`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			if err := tui.Form(rt.Globals.NoInput).
-				Field(huh.NewInput().Title("Lookup key").Value(&lookupKey).Validate(tui.Required("lookup key"))).
-				Field(huh.NewInput().Title("Display name").Value(&displayName).Validate(tui.Required("display name"))).
-				Run(); err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			ent, err := client.Entitlements.Create(cmd.Context(), projectID, api.CreateEntitlementRequest{
-				LookupKey:   lookupKey,
-				DisplayName: displayName,
-			})
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Created entitlement %s", ent.ID))
-			return rt.Out.Render(ent)
-		},
+when run interactively.`
+	cmd.Example = `  rc entitlements create --lookup-key pro --display-name "Pro"`
+	cmd.Flags().Lookup("lookup-key").Usage = "lookup key (required)"
+	cmd.Flags().Lookup("display-name").Usage = "display name (required)"
+	cmd.Prepare = func(rt *Runtime, body *api.CreateEntitlementRequest) error {
+		return tui.Form(rt.Globals.NoInput).
+			Field(huh.NewInput().Title("Lookup key").Value(&body.LookupKey).Validate(tui.Required("lookup key"))).
+			Field(huh.NewInput().Title("Display name").Value(&body.DisplayName).Validate(tui.Required("display name"))).
+			Run()
 	}
-	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key (required)")
-	cmd.Flags().StringVar(&displayName, "display-name", "", "display name (required)")
-	return cmd
+	cmd.Render = func(t operationTarget, ent *api.Entitlement) error {
+		t.Out.Success(fmt.Sprintf("Created entitlement %s", ent.ID))
+		return t.Out.Render(ent)
+	}
+	return cmd.Command
 }
 
 func newEntitlementsUpdateCmd() *cobra.Command {
-	var displayName string
-	cmd := &cobra.Command{
-		Use:     "update [id]",
-		Short:   "Update an Entitlement",
-		Long:    `Updates an Entitlement's display name. Omit the ID in a terminal to pick from a list.`,
-		Example: `  rc entitlements update entl_pro --display-name "Pro Access"`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			if displayName == "" {
-				return fmt.Errorf("--display-name is required")
-			}
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			entID, err := requireID(rt, argAt(args, 0), "entitlement", func() ([]PickerItem, error) {
-				return entitlementPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			ent, err := client.Entitlements.Update(cmd.Context(), projectID, entID, api.UpdateEntitlementRequest{DisplayName: displayName})
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Updated %s", ent.ID))
-			return rt.Out.Render(ent)
-		},
+	cmd := bindOperation("update", api.UpdateEntitlementOperation, operationPolicy{
+		unconfirmedWrite: true,
+		manualRequired:   []string{"display_name"}, // retain the existing error and exit code
+	}).WithPicker(resourcePicker("entitlement", entitlementPickerItems))
+	cmd.Short = "Update an Entitlement"
+	cmd.Long = `Updates an Entitlement's display name. Omit the ID in a terminal to pick from a list.`
+	cmd.Example = `  rc entitlements update entl_pro --display-name "Pro Access"`
+	cmd.Flags().Lookup("display-name").Usage = "new display name (required)"
+	cmd.PreRunE = func(c *cobra.Command, _ []string) error {
+		if name, _ := c.Flags().GetString("display-name"); name == "" {
+			return fmt.Errorf("--display-name is required")
+		}
+		return nil
 	}
-	cmd.Flags().StringVar(&displayName, "display-name", "", "new display name (required)")
-	return cmd
+	cmd.Render = func(t operationTarget, ent *api.Entitlement) error {
+		t.Out.Success(fmt.Sprintf("Updated %s", ent.ID))
+		return t.Out.Render(ent)
+	}
+	return cmd.Command
 }
 
 func newEntitlementsDeleteCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:         "delete [id]",
-		Annotations: requiresConfirmation(),
-		Short:       "Delete an Entitlement",
-		Long: `Permanently deletes an Entitlement from the project catalog. Omit the ID
+	cmd := catalogDelete(api.DeleteEntitlementOperation, "entitlement", entitlementPickerItems, func(t operationTarget) string { return deleteEntitlementQuestion(t.Ctx, t.client, t.project, t.id) })
+	cmd.Short = "Delete an Entitlement"
+	cmd.Long = `Permanently deletes an Entitlement from the project catalog. Omit the ID
 in a terminal to pick from a list.
 
 Reversibility: irreversible. If you only need to hide it from current
@@ -407,35 +289,9 @@ Offerings, prefer ` + "`rc entitlements archive`" + ` which can be undone with
 Deleting an Entitlement also deletes its ad rewards; the confirmation names
 them.
 
-Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc entitlements delete entl_pro --yes`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			entID, err := requireID(rt, argAt(args, 0), "entitlement", func() ([]PickerItem, error) {
-				return entitlementPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, deleteEntitlementQuestion(cmd.Context(), client, projectID, entID)); err != nil {
-				return err
-			}
-			if err := client.Entitlements.Delete(cmd.Context(), projectID, entID); err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Deleted %s", entID))
-			return rt.Out.Render(map[string]any{"ok": true, "id": entID})
-		},
-	}
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
+	cmd.Example = `  rc entitlements delete entl_pro --yes`
+	return cmd
 }
 
 // deleteEntitlementQuestion names the ad rewards that the API deletes together

@@ -45,6 +45,34 @@ A custom shape is an adapter limitation. Findings are advisory in the CLI
 PR summary. A missing default request example can still have named variants.
 Review response codes without a body and numeric precision with the API owner.
 
+For a project-scoped cursor list, register a generated binding explicitly.
+For example, `cmd := fromAPI(api.ListDiscountsOperation)` supplies project
+resolution, cursor flags, typed fetching and JSON pagination. Set Cobra help
+and examples on `cmd`, then return `cmd.Command`. Use `cmd.SetRows` to format one
+row per item, as in `newCustomerAliasesCmd`. For a custom empty state or a
+renderer that can fail, set `cmd.Table` directly. The default human view
+prints a count. `cmd.Browser` supplies a separate interactive table for
+terminal users. Use `cmd.Filters` for typed query values
+and `cmd.ResolveID` for a picker. See `newCustomerEventsCmd` for a flag
+override. These commands register their operation ID automatically.
+
+For a new flat operation, add its OpenAPI operation ID to
+`codegen/operations.txt` and run `make gen`. The generator imports the
+operation from the bundled public spec if the client spec omits it. Register
+the binding explicitly, for example `apiRead("settings", api.GetIamSettingsOperation)`.
+Use `apiTable` for custom human output. The CLI derives required flags,
+dates, enum choices and positional IDs from the generated binding.
+For writes, `apiCommand` takes an explicit consent policy. Deletes always
+require a confirmation prompt. Add each gate to `consentGuardCases`.
+See `chart_annotations.go` for help overrides and write policies.
+
+For optional resource IDs, `bindOperation(...).WithPicker(...)` accepts a
+picker that can resolve an omitted ID. A typed `Prepare` callback can collect
+input before the request. A typed `Render` callback controls the response.
+See `entitlements.go` for all four actions. For deletes that return
+`{ok, id}`, use `catalogDelete` with the resource picker and an optional
+custom question. The default question includes the resolved ID.
+
 ## Running against the real API
 
 Use env vars and an isolated config dir so dev runs don't touch your real profile:

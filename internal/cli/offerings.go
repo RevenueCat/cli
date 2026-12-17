@@ -10,7 +10,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
 )
 
@@ -378,89 +377,34 @@ Confirmation: no prompt.`,
 }
 
 func newOfferingsListCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List Offerings",
-		Long:  `Lists the Offerings in the active project. The current Offering is marked with an asterisk.`,
-		Example: `  rc offerings list
-  rc offerings list --json | jq '.data.items[] | select(.is_current)'`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Offerings.List(cmd.Context(), projectID, opts)
-			if err != nil {
-				return err
-			}
-
-			if rt.CanPrompt() {
-				items := make([]tui.BrowserItem, len(page.Items))
-				for i, o := range page.Items {
-					o := o
-					items[i] = offeringToItem(cmd.Context(), client, projectID, o)
-				}
-				return tui.RunBrowserTable("Offerings", []string{"ID", "LOOKUP KEY", "DISPLAY NAME", "STATE"}, items)
-			}
-
-			rows := make([][]string, 0, len(page.Items))
-			for _, o := range page.Items {
-				current := " "
-				if o.IsCurrent {
-					current = "*"
-				}
-				rows = append(rows, []string{current, o.ID, o.LookupKey, o.DisplayName, string(o.State), formatMillis(o.CreatedAt)})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"", "ID", "LOOKUP KEY", "DISPLAY NAME", "STATE", "CREATED"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(api.ListOfferingsOperation)
+	cmd.Short = "List Offerings"
+	cmd.Long = `Lists the Offerings in the active project. The current Offering is marked with an asterisk.`
+	cmd.Example = `  rc offerings list
+  rc offerings list --json | jq '.data.items[] | select(.is_current)'`
+	cmd.Args = nil
+	cmd.Browser("Offerings", []string{"ID", "LOOKUP KEY", "DISPLAY NAME", "STATE"}, func(t operationTarget, o api.Offering) tui.BrowserItem {
+		return offeringToItem(t.Ctx, t.client, t.project, o)
+	})
+	cmd.SetRows([]string{"", "ID", "LOOKUP KEY", "DISPLAY NAME", "STATE", "CREATED"}, func(o api.Offering) []string {
+		current := " "
+		if o.IsCurrent {
+			current = "*"
+		}
+		return []string{current, o.ID, o.LookupKey, o.DisplayName, string(o.State), formatMillis(o.CreatedAt)}
+	})
+	return cmd.Command
 }
 
 func newOfferingsShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:     "show [id]",
-		Short:   "Show an Offering",
-		Long:    `Shows an Offering's lookup key, display name, state, and whether it is current. Omit the ID in a terminal to pick from a list.`,
-		Example: "  rc offerings show ofrng_default\n  rc offerings show                  # pick interactively",
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			offeringID, err := requireID(rt, argAt(args, 0), "offering", func() ([]PickerItem, error) {
-				return offeringPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			o, err := client.Offerings.Get(cmd.Context(), projectID, offeringID)
-			if err != nil {
-				return err
-			}
-			if rt.CanPrompt() {
-				item := offeringToItem(cmd.Context(), client, projectID, *o)
-				return tui.RunBrowser("Offering", []tui.BrowserItem{item})
-			}
-			return rt.Out.Render(o)
-		},
-	}
+	cmd := apiShow(api.GetOfferingOperation).WithPicker(resourcePicker("offering", offeringPickerItems))
+	cmd.Short = "Show an Offering"
+	cmd.Long = `Shows an Offering's lookup key, display name, state, and whether it is current. Omit the ID in a terminal to pick from a list.`
+	cmd.Example = "  rc offerings show ofrng_default\n  rc offerings show                  # pick interactively"
+	cmd.Browser("Offering", func(t operationTarget, v api.Offering) tui.BrowserItem {
+		return offeringToItem(t.Ctx, t.client, t.project, v)
+	})
+	return cmd.Command
 }
 
 const (
@@ -663,45 +607,17 @@ func newOfferingsUpdateCmd() *cobra.Command {
 }
 
 func newOfferingsDeleteCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:         "delete [id]",
-		Annotations: requiresConfirmation(),
-		Short:       "Delete an Offering",
-		Long: `Permanently deletes an Offering from the project. Omit the ID in a
+	cmd := catalogDelete(api.DeleteOfferingOperation, "offering", offeringPickerItems, nil)
+	cmd.Short = "Delete an Offering"
+	cmd.Long = `Permanently deletes an Offering from the project. Omit the ID in a
 terminal to pick from a list.
 
 Reversibility: irreversible. Prefer ` + "`rc offerings archive`" + ` for
 reversible removal.
 
-Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc offerings delete ofrng_default --yes`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			offeringID, err := requireID(rt, argAt(args, 0), "offering", func() ([]PickerItem, error) {
-				return offeringPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Delete offering %q?", offeringID)); err != nil {
-				return err
-			}
-			if err := client.Offerings.Delete(cmd.Context(), projectID, offeringID); err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Deleted %s", offeringID))
-			return rt.Out.Render(map[string]any{"ok": true, "id": offeringID})
-		},
-	}
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
+	cmd.Example = `  rc offerings delete ofrng_default --yes`
+	return cmd
 }
 
 // ── browser helpers ──────────────────────────────────────────────────────────
@@ -842,47 +758,19 @@ func paywallToItem(projectID string, pw api.Paywall) tui.BrowserItem {
 }
 
 func newOfferingsPackagesCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "packages [offering-id]",
-		Short: "List Packages in an Offering",
-		Long: `Lists the Packages that belong to an Offering. Omit the Offering ID in a
-terminal to pick from a list.`,
-		Example: `  rc offerings packages ofrng_default
-  rc offerings packages ofrng_default --json | jq '.data.items[].lookup_key'`,
-		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			offeringID, err := requireID(rt, argAt(args, 0), "offering", func() ([]PickerItem, error) {
-				return offeringPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			page, err := client.Packages.List(cmd.Context(), projectID, offeringID, opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, p := range page.Items {
-				rows = append(rows, []string{p.ID, p.LookupKey, p.DisplayName, formatMillis(p.CreatedAt)})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(api.ListPackagesOperation)
+	cmd.Use = "packages [offering-id]"
+	cmd.Short = "List Packages in an Offering"
+	cmd.Long = `Lists the Packages that belong to an Offering. Omit the Offering ID in a
+terminal to pick from a list.`
+	cmd.Example = `  rc offerings packages ofrng_default
+  rc offerings packages ofrng_default --json | jq '.data.items[].lookup_key'`
+	cmd.Args = cobra.MaximumNArgs(1)
+	cmd.ResolveID = resourcePicker("offering", offeringPickerItems)
+	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"}, func(p api.Package) []string {
+		return []string{p.ID, p.LookupKey, p.DisplayName, formatMillis(p.CreatedAt)}
+	})
+	return cmd.Command
 }
 
 // ── picker helpers ───────────────────────────────────────────────────────────

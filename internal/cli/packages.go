@@ -133,37 +133,18 @@ func runPackagesList(cmd *cobra.Command, _ []string) error {
 }
 
 func newPackagesShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:   "show [package-id]",
-		Short: "Show a Package",
-		Long: `Shows a Package's lookup key, display name and position. Omit the ID in a terminal
-to pick from a list.`,
-		Example: `  rc packages show pkg_x
-  rc packages show          # pick interactively`,
-		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			packageID, err := requireID(rt, argAt(args, 0), "package", func() ([]PickerItem, error) {
-				return allPackagePickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			p, err := client.Packages.Get(cmd.Context(), projectID, packageID)
-			if err != nil {
-				return err
-			}
-			return rt.Out.Render(p)
-		},
+	cmd := apiShow(api.GetPackageOperation).WithPicker(resourcePicker("package", allPackagePickerItems))
+	cmd.Use = "show [package-id]"
+	cmd.Short = "Show a Package"
+	cmd.Long = `Shows a Package's lookup key, display name and position. Omit the ID in a terminal
+to pick from a list.`
+	cmd.Example = `  rc packages show pkg_x
+  rc packages show          # pick interactively`
+	cmd.Prepare = func(_ *Runtime, p *api.GetPackageParams) error {
+		p.Expand = &[]api.GetPackageParamsExpand{api.GetPackageParamsExpandProduct}
+		return nil
 	}
+	return cmd.Command
 }
 
 func addPackagePositionFlag(cmd *cobra.Command, position *int, omission string) {
@@ -285,89 +266,34 @@ func newPackagesUpdateCmd() *cobra.Command {
 }
 
 func newPackagesDeleteCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:         "delete [package-id]",
-		Annotations: requiresConfirmation(),
-		Short:       "Delete a Package",
-		Long: `Permanently deletes a Package from its Offering. Omit the ID in a terminal
+	cmd := catalogDelete(api.DeletePackageFromOfferingOperation, "package", allPackagePickerItems, nil)
+	cmd.Use = "delete [package-id]"
+	cmd.Short = "Delete a Package"
+	cmd.Long = `Permanently deletes a Package from its Offering. Omit the ID in a terminal
 to pick from a list.
 
 Reversibility: irreversible.
 
-Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc packages delete pkg_x --yes`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			packageID, err := requireID(rt, argAt(args, 0), "package", func() ([]PickerItem, error) {
-				return allPackagePickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Delete package %q?", packageID)); err != nil {
-				return err
-			}
-			if err := client.Packages.Delete(cmd.Context(), projectID, packageID); err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Deleted %s", packageID))
-			return rt.Out.Render(map[string]any{"ok": true, "id": packageID})
-		},
-	}
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
+	cmd.Example = `  rc packages delete pkg_x --yes`
+	return cmd
 }
 
 func newPackagesProductsCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "products [package-id]",
-		Short: "List Products attached to a Package",
-		Long: `Lists the Products attached to a Package, with each store identifier and
-eligibility criteria. Omit the ID in a terminal to pick from a list.`,
-		Example: `  rc packages products pkg_x
-  rc packages products pkg_x --json | jq '.data.items[].store_identifier'`,
-		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			packageID, err := requireID(rt, argAt(args, 0), "package", func() ([]PickerItem, error) {
-				return allPackagePickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			page, err := client.Packages.ListProducts(cmd.Context(), projectID, packageID, opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, association := range page.Items {
-				p := association.Product
-				rows = append(rows, []string{p.ID, derefStr(p.DisplayName), p.StoreIdentifier, string(association.EligibilityCriteria)})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "DISPLAY NAME", "STORE ID", "ELIGIBILITY"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(api.GetProductsFromPackageOperation)
+	cmd.Use = "products [package-id]"
+	cmd.Short = "List Products attached to a Package"
+	cmd.Long = `Lists the Products attached to a Package, with each store identifier and
+eligibility criteria. Omit the ID in a terminal to pick from a list.`
+	cmd.Example = `  rc packages products pkg_x
+  rc packages products pkg_x --json | jq '.data.items[].store_identifier'`
+	cmd.Args = cobra.MaximumNArgs(1)
+	cmd.ResolveID = resourcePicker("package", allPackagePickerItems)
+	cmd.SetRows([]string{"ID", "DISPLAY NAME", "STORE ID", "ELIGIBILITY"}, func(association api.PackageProductAssociation) []string {
+		p := association.Product
+		return []string{p.ID, derefStr(p.DisplayName), p.StoreIdentifier, string(association.EligibilityCriteria)}
+	})
+	return cmd.Command
 }
 
 // ── picker helpers ───────────────────────────────────────────────────────────

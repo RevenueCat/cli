@@ -4,7 +4,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 )
 
 func newCheckpointsCmd() *cobra.Command {
@@ -23,38 +22,14 @@ where Checkpoint rules decide which Flow a customer sees.`,
 }
 
 func newCheckpointsListCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List Checkpoints",
-		Long:  `Lists the project's Checkpoints with the identifier your app uses for each one.`,
-		Example: `  rc checkpoints list
-  rc checkpoints list --json | jq '.data.items[] | {id, identifier}'`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Checkpoints.List(cmd.Context(), projectID, opts)
-			if err != nil {
-				return err
-			}
-
-			rows := make([][]string, 0, len(page.Items))
-			for _, c := range page.Items {
-				rows = append(rows, []string{c.ID, c.Identifier, nonEmpty(string(c.CreatedVia), "—"), formatMillis(c.CreatedAt)})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "IDENTIFIER", "CREATED VIA", "CREATED"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(api.ListCheckpointsOperation)
+	cmd.Short = "List Checkpoints"
+	cmd.Long = `Lists the project's Checkpoints with the identifier your app uses for each one.`
+	cmd.Example = `  rc checkpoints list
+  rc checkpoints list --json | jq '.data.items[] | {id, identifier}'`
+	cmd.Args = nil
+	cmd.SetRows([]string{"ID", "IDENTIFIER", "CREATED VIA", "CREATED"}, func(c api.Checkpoint) []string {
+		return []string{c.ID, c.Identifier, nonEmpty(string(c.CreatedVia), "—"), formatMillis(c.CreatedAt)}
+	})
+	return cmd.Command
 }

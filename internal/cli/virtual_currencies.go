@@ -53,27 +53,12 @@ func currencyCode(cmd *cobra.Command, rt *Runtime, svc *api.CurrenciesService, p
 }
 
 func newCurrenciesListCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use: "list", Short: "List active and archived In-App Currencies", Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, svc, project, err := currencyTarget(cmd)
-			if err != nil {
-				return err
-			}
-			page, err := svc.List(cmd.Context(), project, opts)
-			if err != nil {
-				return err
-			}
-			table := output.Table{Columns: []string{"CODE", "NAME", "STATE"}}
-			for _, v := range page.Items {
-				table.Rows = append(table.Rows, []string{v.Code, v.Name, string(v.State)})
-			}
-			return renderList(rt, page, table)
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(api.ListVirtualCurrenciesOperation)
+	cmd.Short = "List active and archived In-App Currencies"
+	cmd.SetRows([]string{"CODE", "NAME", "STATE"}, func(v api.VirtualCurrency) []string {
+		return []string{v.Code, v.Name, string(v.State)}
+	})
+	return cmd.Command
 }
 
 func newCurrencyShowCmd() *cobra.Command {

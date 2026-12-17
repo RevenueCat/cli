@@ -4,7 +4,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 )
 
 func newInvoicesCmd() *cobra.Command {
@@ -55,39 +54,15 @@ func newInvoicesShowCmd() *cobra.Command {
 // because invoices are an independent noun; users go looking for an invoice
 // first and only narrow by customer if needed.
 func newInvoicesForCustomerCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:     "for <customer-id>",
-		Short:   "List a Customer's Web Billing invoices",
-		Long:    `Lists the Web Billing invoices for a Customer by App User ID, with each invoice's payment status and issue date.`,
-		Example: "  rc invoices for cus_abc\n  rc invoices for cus_abc --json | jq '.data.items[] | select(.paid_at != null)'",
-		Args:    cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Invoices.ListForCustomer(cmd.Context(), projectID, args[0], opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, inv := range page.Items {
-				rows = append(rows, []string{inv.ID, invoiceStatus(inv), formatMillis(inv.IssuedAt)})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "STATUS", "ISSUED"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(api.ListCustomerInvoicesOperation)
+	cmd.Use = "for <customer-id>"
+	cmd.Short = "List a Customer's Web Billing invoices"
+	cmd.Long = `Lists the Web Billing invoices for a Customer by App User ID, with each invoice's payment status and issue date.`
+	cmd.Example = "  rc invoices for cus_abc\n  rc invoices for cus_abc --json | jq '.data.items[] | select(.paid_at != null)'"
+	cmd.SetRows([]string{"ID", "STATUS", "ISSUED"}, func(inv api.Invoice) []string {
+		return []string{inv.ID, invoiceStatus(inv), formatMillis(inv.IssuedAt)}
+	})
+	return cmd.Command
 }
 
 func invoiceStatus(inv api.Invoice) string {

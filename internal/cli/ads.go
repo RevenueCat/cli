@@ -42,45 +42,29 @@ func newAdsUnitsCmd() *cobra.Command {
 }
 
 func newAdsUnitsListCmd() *cobra.Command {
-	var opts api.AdUnitListOptions
-	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List ad units",
-		Long:  `Lists the project's ad units with their format and mediation platform.`,
-		Example: `  rc ads units list
+	cmd := fromAPI(api.ListAdUnitsOperation)
+	cmd.Short = "List ad units"
+	cmd.Long = `Lists the project's ad units with their format and mediation platform.`
+	cmd.Example = `  rc ads units list
   rc ads units list --name level --ad-format rewarded --ad-format rewarded_interstitial
-  rc ads units list --json | jq -r '.data.items[].id'`,
-		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Ads.Units(cmd.Context(), projectID, opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, u := range page.Items {
-				rows = append(rows, []string{u.ID, u.DisplayName, string(u.AdFormat), string(u.Mediator)})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "NAME", "FORMAT", "MEDIATOR"},
-				Rows:    rows,
-				Empty:   "no ad units",
-			})
-		},
-	}
-	addListFlags(cmd, &opts.ListOptions)
+  rc ads units list --json | jq -r '.data.items[].id'`
+	var opts api.AdUnitListOptions
+	cmd.Filters = opts.Filters
 	cmd.Flags().StringVar(&opts.Name, "name", "", "only ad units whose name contains this text, ignoring case")
 	cmd.Flags().StringSliceVar(&opts.Format, "ad-format", nil, "only these formats: app_open, banner, interstitial, native, rewarded, rewarded_interstitial, other (repeatable)")
 	cmd.Flags().StringSliceVar(&opts.Mediator, "mediator", nil, "only these mediation platforms: admob (repeatable)")
-	return cmd
+	cmd.Table = func(items []api.AdUnit) (output.Table, error) {
+		rows := make([][]string, 0, len(items))
+		for _, u := range items {
+			rows = append(rows, []string{u.ID, u.DisplayName, string(u.AdFormat), string(u.Mediator)})
+		}
+		return output.Table{
+			Columns: []string{"ID", "NAME", "FORMAT", "MEDIATOR"},
+			Rows:    rows,
+			Empty:   "no ad units",
+		}, nil
+	}
+	return cmd.Command
 }
 
 func newAdsUnitsRefreshCmd() *cobra.Command {

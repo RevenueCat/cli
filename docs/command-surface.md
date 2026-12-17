@@ -78,6 +78,31 @@ CLI surface: `rc charts <name>` should validate against this enum and offer
 shell completion. `rc charts list` is a static command that prints these
 names; there's no list endpoint.
 
+## API-backed commands
+
+Opt in by operation ID and choose a command path explicitly. Flat request
+fields become flags. Handwritten Cobra commands retain ownership of UX,
+validation, consent, pickers and rendering. Write commands declare a consent
+policy before they can run. Entitlement create, show, update and delete keep their existing forms,
+picker, browser, and reward-aware confirmation. Catalog deletes preserve the
+`{ok, id}` result. Existing offering, webhook, entitlement, subscription and purchase show
+commands retain their interactive browsers. Package show always expands
+the product. These commands keep the API's expand parameter private.
+The CLI reports spec quality separately from endpoint coverage.
+
+## API-backed lists
+
+CLI code opts in to a generated, typed list operation. The command owns naming,
+aliases, examples, pickers, filters and terminal rendering. Pagination, project
+selection and JSON use the same helpers as handwritten commands. The first
+adopters are `discounts list`, `discounts codes list` and `customers events`.
+The same helper powers lists such as paywalls, customer aliases, balances,
+invoices and subscription entitlements. Generating a binding does not register
+a command. Offering, entitlement, webhook and product lists still open
+their interactive tables under a TTY. Related lists retain ID pickers.
+Flow, ad unit and integration filters retain their existing flag names and
+repeat behavior. The combined `packages list` workflow remains handwritten.
+
 ## The tree
 
 ```

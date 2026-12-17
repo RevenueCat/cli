@@ -48,7 +48,8 @@ func TestChartAnnotationValidation(t *testing.T) {
 		{"2026-02-29", "2026-03-01", "Launch", "--start-date"},
 		{"2026-03-01", "2026-02-01", "Launch", "--end-date"},
 		{"2026-03-01", "", "Launch", "--end-date"},
-		{"2026-03-01", "2026-03-02", " ", "--description"},
+		{"2026-03-01", "2026-03-02", " ", "--start-date and --description are required"},
+		{"2026-03-01", "2026-03-02", "", "--start-date and --description are required"},
 	} {
 		_, _, err := runProjectSetupCommand(t, "http://127.0.0.1:1", "charts", "annotations", "update", "ann_x", "--start-date", tc.start, "--end-date", tc.end, "--description", tc.description)
 		if err == nil || !strings.Contains(err.Error(), tc.want) {
