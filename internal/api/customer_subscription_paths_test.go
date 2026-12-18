@@ -24,7 +24,7 @@ func TestCustomerAndSubscriptionLivePaths(t *testing.T) {
 			name: "blocked customers", method: http.MethodGet, path: "/projects/proj/customers/blocked_customers",
 			response: `{"object":"blocked_customer","cust":{"updated_at_ms":1710000000000}}`,
 			call: func(c *api.Client) error {
-				_, err := c.Customers.Blocked(context.Background(), "proj")
+				_, err := c.Customers.GetBlocked(context.Background(), "proj")
 				return err
 			},
 		},

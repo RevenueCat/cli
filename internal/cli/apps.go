@@ -224,43 +224,22 @@ func filterAppsByStoreIdentifier(apps []api.App, bundleID, packageName string) [
 }
 
 func newAppsShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "get-app"),
-		Use:         "show [id]",
-		Short:       "Show an app",
-		Long:        `Shows an app's platform type, store configuration, and credential status. Omit the ID in a terminal to pick from a list.`,
-		Example:     "  rc apps show app_x\n  rc apps show                 # pick interactively",
-		Args:        cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				return appPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			a, err := client.Apps.Get(cmd.Context(), projectID, appID)
-			if err != nil {
-				return err
-			}
-			if rt.CanPrompt() {
-				item := appToItem(projectID, *a)
-				err := tui.RunBrowser("App", []tui.BrowserItem{item})
-				appleSetupHintForApps(rt, []api.App{*a})
-				return err
-			}
+	cmd := apiShow(GetAppBinding).WithPicker(resourcePicker("app", appPickerItems))
+	cmd.Command.Short = "Show an app"
+	cmd.Command.Long = `Shows an app's platform type, store configuration, and credential status. Omit the ID in a terminal to pick from a list.`
+	cmd.Command.Example = "  rc apps show app_x\n  rc apps show                 # pick interactively"
+	cmd.Render = func(t operationTarget, a *api.App) error {
+		rt, projectID := t.Runtime, t.project
+		if rt.CanPrompt() {
+			item := appToItem(projectID, *a)
+			err := tui.RunBrowser("App", []tui.BrowserItem{item})
 			appleSetupHintForApps(rt, []api.App{*a})
-			return rt.Out.Render(a)
-		},
+			return err
+		}
+		appleSetupHintForApps(rt, []api.App{*a})
+		return rt.Out.Render(a)
 	}
+	return cmd.Command
 }
 
 func newAppsCreateCmd() *cobra.Command {
@@ -468,45 +447,17 @@ func newAppsUpdateCmd() *cobra.Command {
 }
 
 func newAppsDeleteCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:         "delete [id]",
-		Annotations: withOperations(requiresConfirmation(), "delete-app"),
-		Short:       "Delete an app",
-		Long: `Permanently deletes an app from the project. Disconnects RevenueCat
+	cmd := catalogDelete(DeleteAppBinding, "app", appPickerItems, nil)
+	cmd.Short = "Delete an app"
+	cmd.Long = `Permanently deletes an app from the project. Disconnects RevenueCat
 from the underlying store integration; existing customer data is retained
 but no longer associated with this app.
 
 Reversibility: irreversible.
 
-Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc apps delete app_old --yes`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				return appPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Delete app %q?", appID)); err != nil {
-				return err
-			}
-			if err := client.Apps.Delete(cmd.Context(), projectID, appID); err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Deleted %s", appID))
-			return rt.Out.Render(map[string]any{"ok": true, "id": appID})
-		},
-	}
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
+	cmd.Example = `  rc apps delete app_old --yes`
+	return cmd
 }
 
 // ── browser helpers ──────────────────────────────────────────────────────────

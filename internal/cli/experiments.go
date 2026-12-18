@@ -31,79 +31,59 @@ func newExperimentsCmd() *cobra.Command {
 
 func newExperimentsListCmd() *cobra.Command {
 	var status string
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "list-experiments"),
-		Use:         "list",
-		Short:       "List experiments",
-		Long:        "Variants and the ITERATION number are from each experiment's current iteration. Use --limit for more than the default and --cursor to continue; JSON includes pagination.next_cursor.",
-		Example:     "  rc experiments list --status running\n  rc experiments list --cursor exp123 --json",
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Experiments.List(cmd.Context(), projectID, api.ListExperimentsOptions{
-				Status: status, ListOptions: opts,
-			})
-			if err != nil {
-				return err
-			}
-			seen := map[string]bool{}
-			keys := []string{}
-			for _, experiment := range page.Items {
-				for _, variant := range experiment.Variants {
-					if !variant.IsControl && !seen[variant.Key] {
-						seen[variant.Key] = true
-						keys = append(keys, variant.Key)
-					}
+	cmd := filteredList(ListExperimentsBinding, func(t operationTarget, o api.ListOptions) (*api.Page[api.Experiment], error) {
+		return t.client.Experiments.List(t.Ctx, t.project, api.ListExperimentsOptions{Status: status, ListOptions: o})
+	})
+	cmd.Command.Short = "List experiments"
+	cmd.Command.Long = "Variants and the ITERATION number are from each experiment's current iteration. Use --limit for more than the default and --cursor to continue; JSON includes pagination.next_cursor."
+	cmd.Command.Example = "  rc experiments list --status running\n  rc experiments list --cursor exp123 --json"
+	cmd.Command.Flags().StringVar(&status, "status", "", "filter by draft, running, paused, or stopped")
+	cmd.Table = func(items []api.Experiment) (output.Table, error) {
+		seen := map[string]bool{}
+		keys := []string{}
+		for _, experiment := range items {
+			for _, variant := range experiment.Variants {
+				if !variant.IsControl && !seen[variant.Key] {
+					seen[variant.Key] = true
+					keys = append(keys, variant.Key)
 				}
 			}
-			// Keys of different experiments are unrelated. Sort only for stable display.
-			sort.Strings(keys)
-			columns := []string{"ID", "NAME", "STATUS", "ITERATION", "CONTROL"}
+		}
+		// Keys of different experiments are unrelated. Sort only for stable display.
+		sort.Strings(keys)
+		columns := []string{"ID", "NAME", "STATUS", "ITERATION", "CONTROL"}
+		for _, key := range keys {
+			columns = append(columns, "VARIANT "+key)
+		}
+		rows := make([][]string, 0, len(items))
+		for _, experiment := range items {
+			control := ""
+			offeringByKey := map[string]string{}
+			for _, variant := range experiment.Variants {
+				offering := experimentOfferingID(variant.Offering)
+				if variant.IsControl {
+					control = offering
+				} else {
+					offeringByKey[variant.Key] = offering
+				}
+			}
+			iteration := ""
+			switch {
+			case experiment.Iteration != nil:
+				iteration = strconv.Itoa(experiment.Iteration.IterationNumber)
+			case experiment.Status != "draft":
+				iteration = "—"
+			}
+			row := []string{experiment.ID, experiment.DisplayName, experiment.Status, iteration, control}
 			for _, key := range keys {
-				columns = append(columns, "VARIANT "+key)
+				row = append(row, offeringByKey[key])
 			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, experiment := range page.Items {
-				control := ""
-				offeringByKey := map[string]string{}
-				for _, variant := range experiment.Variants {
-					offering := experimentOfferingID(variant.Offering)
-					if variant.IsControl {
-						control = offering
-					} else {
-						offeringByKey[variant.Key] = offering
-					}
-				}
-				iteration := ""
-				switch {
-				case experiment.Iteration != nil:
-					iteration = strconv.Itoa(experiment.Iteration.IterationNumber)
-				case experiment.Status != "draft":
-					iteration = "—"
-				}
-				row := []string{experiment.ID, experiment.DisplayName, experiment.Status, iteration, control}
-				for _, key := range keys {
-					row = append(row, offeringByKey[key])
-				}
-				rows = append(rows, row)
-			}
-			return renderList(rt, page, output.Table{
-				Columns: columns,
-				Rows:    rows,
-			})
-		},
+			rows = append(rows, row)
+		}
+
+		return output.Table{Columns: columns, Rows: rows}, nil
 	}
-	cmd.Flags().StringVar(&status, "status", "", "filter by draft, running, paused, or stopped")
-	addListFlags(cmd, &opts)
-	return cmd
+	return cmd.Command
 }
 
 func experimentPickerItems(cmd *cobra.Command, client *api.Client, projectID string) ([]PickerItem, error) {

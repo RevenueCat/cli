@@ -44,89 +44,47 @@ price, and push Products.`,
 }
 
 func newProductsArchiveCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "archive-product"),
-		Use:         "archive [id]",
-		Short:       "Archive a Product",
-		Long: `Archives a Product. Existing subscribers keep their access; new attaches
+	cmd := bindOperation("archive", ArchiveProductBinding, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("product", productPickerItems))
+	cmd.Command.Short = "Archive a Product"
+	cmd.Command.Long = `Archives a Product. Existing subscribers keep their access; new attaches
 are blocked. Omit the ID in a terminal to pick from a list.
 
 Reversibility: use ` + "`rc products restore <id>`" + ` to undo.
 
-Confirmation: no prompt — soft, reversible state change.`,
-		Example: `  rc products archive prod_x`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			productID, err := requireID(rt, argAt(args, 0), "product", func() ([]PickerItem, error) {
-				return productPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			p, err := client.Products.Archive(cmd.Context(), projectID, productID)
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Archived %s", p.ID))
-			return rt.Out.Render(p)
-		},
+Confirmation: no prompt — soft, reversible state change.`
+	cmd.Command.Example = `  rc products archive prod_x`
+	cmd.Render = func(t operationTarget, result *api.Product) error {
+		t.Out.Success(fmt.Sprintf("Archived %s", result.ID))
+		return t.Out.Render(result)
 	}
+	return cmd.Command
 }
 
 func newProductsRestoreCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "unarchive-product"),
-		Use:         "restore [id]",
-		Short:       "Restore an archived Product",
-		Long: `Restores a previously-archived Product. Inverse of
+	cmd := bindOperation("restore", UnarchiveProductBinding, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("product", productPickerItems))
+	cmd.Command.Short = "Restore an archived Product"
+	cmd.Command.Long = `Restores a previously-archived Product. Inverse of
 ` + "`rc products archive`" + `. Omit the ID in a terminal to pick from a list.
 
 Reversibility: re-archive with ` + "`rc products archive <id>`" + `.
 
-Confirmation: no prompt.`,
-		Example: `  rc products restore prod_x`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			productID, err := requireID(rt, argAt(args, 0), "product", func() ([]PickerItem, error) {
-				return productPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			p, err := client.Products.Restore(cmd.Context(), projectID, productID)
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Restored %s", p.ID))
-			return rt.Out.Render(p)
-		},
+Confirmation: no prompt.`
+	cmd.Command.Example = `  rc products restore prod_x`
+	cmd.Render = func(t operationTarget, result *api.Product) error {
+		t.Out.Success(fmt.Sprintf("Restored %s", result.ID))
+		return t.Out.Render(result)
 	}
+	return cmd.Command
 }
 
 func newProductsPushCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:         "push [id]",
-		Annotations: withOperations(requiresConfirmation(), "create-product-in-store"),
-		Short:       "Push a Product's configuration to its store",
-		Long: `Pushes a Product's current configuration up to the underlying store
+	op := CreateProductInStoreFlags{StoreInformation: Ignore()}.Binding()
+	cmd := bindOperation("push", op, operationPolicy{
+		confirm: func(t operationTarget) string { return fmt.Sprintf("Push product %q to its store?", t.id) },
+		success: func(id string) string { return "Pushed " + id },
+	}).WithPicker(resourcePicker("product", productPickerItems))
+	cmd.Command.Short = "Push a Product's configuration to its store"
+	cmd.Command.Long = `Pushes a Product's current configuration up to the underlying store
 (App Store, Play Store, Stripe, etc.). Required after editing pricing or
 metadata on platforms where RevenueCat manages the store-side config. Omit the
 ID in a terminal to pick from a list.
@@ -134,35 +92,12 @@ ID in a terminal to pick from a list.
 Reversibility: external side effect — once written to the store, undoing
 requires a follow-up push with the previous configuration.
 
-Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc products push prod_x --yes`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			productID, err := requireID(rt, argAt(args, 0), "product", func() ([]PickerItem, error) {
-				return productPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Push product %q to its store?", productID)); err != nil {
-				return err
-			}
-			if err := client.Products.Push(cmd.Context(), projectID, productID); err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Pushed %s", productID))
-			return rt.Out.Render(map[string]any{"ok": true, "id": productID})
-		},
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
+	cmd.Command.Example = `  rc products push prod_x --yes`
+	cmd.Render = func(t operationTarget, _ *api.StoreProductCreation) error {
+		return t.Out.Render(map[string]any{"ok": true, "id": t.id})
 	}
+	return cmd.Command
 }
 
 func newProductsListCmd() *cobra.Command {

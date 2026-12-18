@@ -7,6 +7,38 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var ArchiveEntitlementBinding = actionBinding[struct{}, api.Entitlement]{
+	binding: binding{ID: "archive-entitlement", Method: "POST", Summary: "Archive an entitlement", Args: []string{"entitlement_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Entitlement, error) {
+		return t.client.Entitlements.Archive(t.Ctx, t.project, args[0])
+	},
+}
+
+var ArchiveOfferingBinding = actionBinding[struct{}, api.Offering]{
+	binding: binding{ID: "archive-offering", Method: "POST", Summary: "Archive an offering", Args: []string{"offering_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Offering, error) {
+		return t.client.Offerings.Archive(t.Ctx, t.project, args[0])
+	},
+}
+
+var ArchiveProductBinding = actionBinding[struct{}, api.Product]{
+	binding: binding{ID: "archive-product", Method: "POST", Summary: "Archive a product", Args: []string{"product_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Product, error) {
+		return t.client.Products.Archive(t.Ctx, t.project, args[0])
+	},
+}
+
+var ArchiveVirtualCurrencyBinding = actionBinding[struct{}, api.VirtualCurrency]{
+	binding: binding{ID: "archive-virtual-currency", Method: "POST", Summary: "Archive an in-app currency (virtual currency)", Args: []string{"virtual_currency_code"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.VirtualCurrency, error) {
+		return t.client.Currencies.Archive(t.Ctx, t.project, args[0])
+	},
+}
+
 type CreateChartAnnotationFlags struct{ Description, StartDate, EndDate flagChoice }
 
 func (flags CreateChartAnnotationFlags) Binding() actionBinding[api.CreateChartAnnotationRequest, api.ChartAnnotation] {
@@ -50,6 +82,33 @@ func (flags CreateChartAnnotationFlags) Binding() actionBinding[api.CreateChartA
 	}
 }
 
+type CreateProductInStoreFlags struct{ StoreInformation flagChoice }
+
+func (flags CreateProductInStoreFlags) Binding() actionBinding[api.CreateProductInStoreRequest, api.StoreProductCreation] {
+	return actionBinding[api.CreateProductInStoreRequest, api.StoreProductCreation]{
+		binding: binding{ID: "create-product-in-store", Method: "POST", Summary: "Push a product to the store", Args: []string{"product_id"}},
+		Flags: func(cmd *cobra.Command) func() (api.CreateProductInStoreRequest, error) {
+			flags.StoreInformation.requireIgnore("store_information")
+			return func() (api.CreateProductInStoreRequest, error) {
+				var input api.CreateProductInStoreRequest
+
+				return input, nil
+			}
+		},
+		Call: func(t operationTarget, args []string, input api.CreateProductInStoreRequest) (*api.StoreProductCreation, error) {
+			return t.client.CreateProductInStore(t.Ctx, t.project, args[0], input)
+		},
+	}
+}
+
+var DeleteAppBinding = actionBinding[struct{}, struct{}]{
+	binding: binding{ID: "delete-app", Method: "DELETE", Summary: "Delete an app", Args: []string{"app_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*struct{}, error) {
+		return nil, t.client.Apps.Delete(t.Ctx, t.project, args[0])
+	},
+}
+
 var DeleteChartAnnotationBinding = actionBinding[struct{}, api.DeletedObject]{
 	binding: binding{ID: "delete-chart-annotation", Method: "DELETE", Summary: "Delete a chart annotation", Args: []string{"annotation_id"}},
 
@@ -90,11 +149,27 @@ var DeleteProductBinding = actionBinding[struct{}, struct{}]{
 	},
 }
 
+var DeleteVirtualCurrencyBinding = actionBinding[struct{}, api.DeletedObject]{
+	binding: binding{ID: "delete-virtual-currency", Method: "DELETE", Summary: "Delete an in-app currency (virtual currency)", Args: []string{"virtual_currency_code"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
+		return t.client.Currencies.Delete(t.Ctx, t.project, args[0])
+	},
+}
+
 var DeleteWebhookIntegrationBinding = actionBinding[struct{}, struct{}]{
 	binding: binding{ID: "delete-webhook-integration", Method: "DELETE", Summary: "Delete a webhook integration", Args: []string{"webhook_integration_id"}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*struct{}, error) {
 		return nil, t.client.Webhooks.Delete(t.Ctx, t.project, args[0])
+	},
+}
+
+var DisableDiscountBinding = actionBinding[struct{}, api.Discount]{
+	binding: binding{ID: "disable-discount", Method: "POST", Summary: "Disable a discount", Args: []string{"discount_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Discount, error) {
+		return t.client.Discounts.Disable(t.Ctx, t.project, args[0])
 	},
 }
 
@@ -119,6 +194,22 @@ func (flags DuplicateFlowFlags) Binding() actionBinding[api.DuplicateFlow, api.F
 			return t.client.Flows.Duplicate(t.Ctx, t.project, args[0], input)
 		},
 	}
+}
+
+var EnableDiscountBinding = actionBinding[struct{}, api.Discount]{
+	binding: binding{ID: "enable-discount", Method: "POST", Summary: "Enable a discount", Args: []string{"discount_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Discount, error) {
+		return t.client.Discounts.Enable(t.Ctx, t.project, args[0])
+	},
+}
+
+var GetAppBinding = actionBinding[struct{}, api.App]{
+	binding: binding{ID: "get-app", Method: "GET", Summary: "Get an app", Args: []string{"app_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.App, error) {
+		return t.client.Apps.Get(t.Ctx, t.project, args[0])
+	},
 }
 
 var GetDiscountBinding = actionBinding[struct{}, api.Discount]{
@@ -213,6 +304,22 @@ var GetSubscriptionBinding = actionBinding[struct{}, api.Subscription]{
 	},
 }
 
+var GetTargetingRuleBinding = actionBinding[struct{}, api.TargetingRule]{
+	binding: binding{ID: "get-targeting-rule", Method: "GET", Summary: "Get a Targeting rule", Args: []string{"targeting_rule_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.TargetingRule, error) {
+		return t.client.TargetingRules.Get(t.Ctx, t.project, args[0])
+	},
+}
+
+var GetVirtualCurrencyBinding = actionBinding[struct{}, api.VirtualCurrency]{
+	binding: binding{ID: "get-virtual-currency", Method: "GET", Summary: "Get an in-app currency (virtual currency)", Args: []string{"virtual_currency_code"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.VirtualCurrency, error) {
+		return t.client.Currencies.Get(t.Ctx, t.project, args[0])
+	},
+}
+
 var GetWebhookIntegrationBinding = actionBinding[struct{}, api.WebhookIntegration]{
 	binding: binding{ID: "get-webhook-integration", Method: "GET", Summary: "Get a webhook integration", Args: []string{"webhook_integration_id"}},
 
@@ -222,6 +329,51 @@ var GetWebhookIntegrationBinding = actionBinding[struct{}, api.WebhookIntegratio
 }
 
 var ListAdUnitsBinding = binding{ID: "list-ad-units", Method: "GET", Summary: "List ad units", Args: []string{}}
+
+type ListAuditLogsFlags struct{ StartDate, EndDate flagChoice }
+
+func (flags ListAuditLogsFlags) Binding() listBinding[api.AuditLog, api.ListAuditLogsParams] {
+	return listBinding[api.AuditLog, api.ListAuditLogsParams]{
+		binding: binding{ID: "list-audit-logs", Method: "GET", Summary: "List audit logs", Args: []string{}},
+		Flags: func(cmd *cobra.Command) func() (api.ListAuditLogsParams, error) {
+			flagStartDate := bindFlag(cmd, flags.StartDate, "start_date", "Start date for the data range (ISO 8601 format)", false, cmd.Flags().String, cmd.Flags().GetString)
+			flagEndDate := bindFlag(cmd, flags.EndDate, "end_date", "End date for the data range (ISO 8601 format)", false, cmd.Flags().String, cmd.Flags().GetString)
+			return func() (api.ListAuditLogsParams, error) {
+				var input api.ListAuditLogsParams
+				if raw, err := flagStartDate.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					value, err := parseDateValue(flagStartDate.name, *raw)
+					if err != nil {
+						return input, err
+					}
+					input.StartDate = value
+				}
+				if raw, err := flagEndDate.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					value, err := parseDateValue(flagEndDate.name, *raw)
+					if err != nil {
+						return input, err
+					}
+					input.EndDate = value
+				}
+				return input, nil
+			}
+		},
+		Fetch: func(t operationTarget, opts api.ListOptions, input api.ListAuditLogsParams) (*api.Page[api.AuditLog], error) {
+			return t.client.Audit.List(t.Ctx, t.project, opts, input)
+		},
+	}
+}
+
+var ListBlockedCustomersBinding = actionBinding[struct{}, api.ListBlockedCustomers]{
+	binding: binding{ID: "list-blocked-customers", Method: "GET", Summary: "List blocked customers", Args: []string{}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.ListBlockedCustomers, error) {
+		return t.client.Customers.GetBlocked(t.Ctx, t.project)
+	},
+}
 
 type ListChartAnnotationsFlags struct{ StartDate, EndDate flagChoice }
 
@@ -294,6 +446,29 @@ var ListCustomerInvoicesBinding = listBinding[api.Invoice, struct{}]{
 	},
 }
 
+type ListCustomersFlags struct{ Search flagChoice }
+
+func (flags ListCustomersFlags) Binding() listBinding[api.Customer, api.ListCustomersParams] {
+	return listBinding[api.Customer, api.ListCustomersParams]{
+		binding: binding{ID: "list-customers", Method: "GET", Summary: "List or search customers", Args: []string{}},
+		Flags: func(cmd *cobra.Command) func() (api.ListCustomersParams, error) {
+			flagSearch := bindFlag(cmd, flags.Search, "search", "Search term used to find matching customers within the project. The term is matched against, in order: the $email attribute (exact match), the customer's app user IDs, store transaction identifiers (Apple, Google Play and Amazon), and Apple order IDs. Email searches are paginated; all other identifier searches return a single page of matches.", false, cmd.Flags().String, cmd.Flags().GetString)
+			return func() (api.ListCustomersParams, error) {
+				var input api.ListCustomersParams
+				if raw, err := flagSearch.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.Search = raw
+				}
+				return input, nil
+			}
+		},
+		Fetch: func(t operationTarget, opts api.ListOptions, input api.ListCustomersParams) (*api.Page[api.Customer], error) {
+			return t.client.Customers.ListWithFilters(t.Ctx, t.project, opts, input)
+		},
+	}
+}
+
 var ListDiscountCodesBinding = listBinding[api.DiscountCode, struct{}]{
 	binding: binding{ID: "list-discount-codes", Method: "GET", Summary: "List discount codes for a discount", Args: []string{"discount_id"}},
 
@@ -317,6 +492,8 @@ var ListEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
 		return t.client.Entitlements.List(t.Ctx, t.project, opts)
 	},
 }
+
+var ListExperimentsBinding = binding{ID: "list-experiments", Method: "GET", Summary: "Get a list of experiments", Args: []string{}}
 
 var ListFlowsBinding = binding{ID: "list-flows", Method: "GET", Summary: "Get a list of Flows", Args: []string{}}
 
@@ -409,6 +586,77 @@ var ListWebhookIntegrationsBinding = listBinding[api.WebhookIntegration, struct{
 
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.WebhookIntegration], error) {
 		return t.client.Webhooks.List(t.Ctx, t.project, opts)
+	},
+}
+
+var PublishPaywallBinding = actionBinding[struct{}, api.Paywall]{
+	binding: binding{ID: "publish-paywall", Method: "POST", Summary: "Publish a paywall", Args: []string{"paywall_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Paywall, error) {
+		return t.client.Paywalls.Publish(t.Ctx, t.project, args[0])
+	},
+}
+
+var UnarchiveEntitlementBinding = actionBinding[struct{}, api.Entitlement]{
+	binding: binding{ID: "unarchive-entitlement", Method: "POST", Summary: "Unarchive an entitlement", Args: []string{"entitlement_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Entitlement, error) {
+		return t.client.UnarchiveEntitlement(t.Ctx, t.project, args[0])
+	},
+}
+
+type UnarchiveOfferingFlags struct{ UnarchiveReferencedEntities flagChoice }
+
+func (flags UnarchiveOfferingFlags) Binding() actionBinding[api.UnarchiveOfferingRequest, api.Offering] {
+	return actionBinding[api.UnarchiveOfferingRequest, api.Offering]{
+		binding: binding{ID: "unarchive-offering", Method: "POST", Summary: "Unarchive an offering", Args: []string{"offering_id"}},
+		Flags: func(cmd *cobra.Command) func() (api.UnarchiveOfferingRequest, error) {
+			flagUnarchiveReferencedEntities := bindFlag(cmd, flags.UnarchiveReferencedEntities, "unarchive_referenced_entities", "If true, also unarchive any archived products referenced by this offering's packages.", false, cmd.Flags().Bool, cmd.Flags().GetBool)
+			return func() (api.UnarchiveOfferingRequest, error) {
+				var input api.UnarchiveOfferingRequest
+				if raw, err := flagUnarchiveReferencedEntities.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.UnarchiveReferencedEntities = raw
+				}
+				return input, nil
+			}
+		},
+		Call: func(t operationTarget, args []string, input api.UnarchiveOfferingRequest) (*api.Offering, error) {
+			return t.client.UnarchiveOffering(t.Ctx, t.project, args[0], input)
+		},
+	}
+}
+
+var UnarchiveProductBinding = actionBinding[struct{}, api.Product]{
+	binding: binding{ID: "unarchive-product", Method: "POST", Summary: "Unarchive a product", Args: []string{"product_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Product, error) {
+		return t.client.UnarchiveProduct(t.Ctx, t.project, args[0])
+	},
+}
+
+var UnarchiveVirtualCurrencyBinding = actionBinding[struct{}, api.VirtualCurrency]{
+	binding: binding{ID: "unarchive-virtual-currency", Method: "POST", Summary: "Unarchive an in-app currency (virtual currency)", Args: []string{"virtual_currency_code"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.VirtualCurrency, error) {
+		return t.client.UnarchiveVirtualCurrency(t.Ctx, t.project, args[0])
+	},
+}
+
+var UnpublishFlowBinding = actionBinding[struct{}, api.Flow]{
+	binding: binding{ID: "unpublish-flow", Method: "POST", Summary: "Unpublish a Flow", Args: []string{"flow_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Flow, error) {
+		return t.client.Flows.Unpublish(t.Ctx, t.project, args[0])
+	},
+}
+
+var UnpublishPaywallBinding = actionBinding[struct{}, api.Paywall]{
+	binding: binding{ID: "unpublish-paywall", Method: "POST", Summary: "Unpublish a paywall", Args: []string{"paywall_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Paywall, error) {
+		return t.client.Paywalls.Unpublish(t.Ctx, t.project, args[0])
 	},
 }
 
