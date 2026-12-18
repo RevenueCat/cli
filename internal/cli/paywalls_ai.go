@@ -262,7 +262,7 @@ func newPaywallsEditCmd() *cobra.Command {
 	}
 	cmd := &cobra.Command{
 		Use:         "edit [paywall-id] [--session <file>]",
-		Annotations: withOperations(requiresConfirmationWhen("Only when resuming a --session whose draft changed on the server."), "get-paywall", "update-paywall"),
+		Annotations: withOperations(requiresConfirmationWhen("Only when resuming a --session whose draft changed on the server."), "update-paywall"),
 		Short:       "Edit Paywalls from a prompt using RevenueCat's AI Editor",
 		Long: `Applies a natural-language edit to a paywall.
 
@@ -369,6 +369,7 @@ Using it well:
 		},
 	}
 	addPaywallAIFlags(cmd, &opts)
+	GetPaywallFlags{Expand: Handwritten()}.Register(cmd)
 	return cmd
 }
 

@@ -38,6 +38,7 @@ func newPurchasesShowCmd() *cobra.Command {
 	cmd.Browser("Purchase", func(t operationTarget, v api.Purchase) tui.BrowserItem {
 		return purchaseToItem(t.Ctx, t.client, t.project, v.CustomerID, v)
 	})
+	GetPurchaseFlags{Expand: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }
 

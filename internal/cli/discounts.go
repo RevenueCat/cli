@@ -130,10 +130,9 @@ func newDiscountCodesListCmd() *cobra.Command {
 func newDiscountsCreateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "create-discount"),
-		Use:         "create",
-		Short:       "Create a Web Billing discount",
-		Args:        cobra.NoArgs,
+		Use:   "create",
+		Short: "Create a Web Billing discount",
+		Args:  cobra.NoArgs,
 		Long: `Read a JSON object with identifier, customer_facing_name, type, duration_mode
 and eligibility. Use type "percentage" with percentage (1 to 100) or
 "fixed_amount" with fixed_amounts such as {"USD":{"currency":"USD","amount":5}}.
@@ -176,6 +175,17 @@ Add redemption codes separately with rc discounts codes.`,
 	}
 	cmd.Flags().StringVar(&config, "config", "", "discount JSON file, or - for stdin")
 	_ = cmd.MarkFlagRequired("config")
+	CreateDiscountFlags{
+		Identifier:         Handwritten("config"),
+		CustomerFacingName: Handwritten("config"),
+		Type:               Handwritten("config"),
+		Percentage:         Handwritten("config"),
+		FixedAmounts:       Handwritten("config"),
+		DurationMode:       Handwritten("config"),
+		Eligibility:        Handwritten("config"),
+		TimeWindow:         Handwritten("config"),
+		ProductIdentifiers: Handwritten("config"),
+	}.Register(cmd)
 	return cmd
 }
 
@@ -185,7 +195,7 @@ func newDiscountsUpdateCmd() *cobra.Command {
 		Use:         "update [discount-id]",
 		Short:       "Edit a Web Billing discount",
 		Args:        cobra.MaximumNArgs(1),
-		Annotations: withOperations(requiresConfirmation(), "update-discount-offer"),
+		Annotations: requiresConfirmation(),
 		Long: `Send only the fields to change. Use the same JSON fields as create except
 identifier. Include type when updating percentage or fixed_amounts and
 duration_mode when updating time_window. Omit product_identifiers to keep
@@ -230,6 +240,16 @@ Confirm the change or pass --yes.`,
 	}
 	cmd.Flags().StringVar(&config, "config", "", "discount changes as a JSON file, or - for stdin")
 	_ = cmd.MarkFlagRequired("config")
+	UpdateDiscountOfferFlags{
+		CustomerFacingName: Handwritten("config"),
+		Type:               Handwritten("config"),
+		Percentage:         Handwritten("config"),
+		FixedAmounts:       Handwritten("config"),
+		DurationMode:       Handwritten("config"),
+		Eligibility:        Handwritten("config"),
+		TimeWindow:         Handwritten("config"),
+		ProductIdentifiers: Handwritten("config"),
+	}.Register(cmd)
 	return cmd
 }
 

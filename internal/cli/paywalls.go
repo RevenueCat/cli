@@ -100,6 +100,7 @@ func newPaywallsListCmd() *cobra.Command {
 		}
 		return []string{p.ID, p.OfferingID, formatMillis(int64(p.CreatedAt)), published}
 	})
+	ListPaywallsFlags{Expand: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }
 
@@ -340,6 +341,7 @@ For design work, look at the session preview screenshot and the dashboard
 builder URL instead — show returns metadata, not visuals.`
 	cmd.Command.Example = `  rc paywalls show pw_abc
   rc paywalls show pw_abc --json`
+	GetPaywallFlags{Expand: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }
 
