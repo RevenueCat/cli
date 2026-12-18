@@ -2463,26 +2463,6 @@ func (c *Client) CreateFlow(ctx context.Context, projectID string, body CreateFl
 	return &out, nil
 }
 
-// deleteFlowPath builds the DELETE /projects/{project_id}/flows/{flow_id} path.
-func deleteFlowPath(projectID string, flowID string) (string, error) {
-	return buildPath("/projects/%s/flows/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
-}
-
-// Delete a Flow
-//
-// DELETE /projects/{project_id}/flows/{flow_id}
-func (c *Client) DeleteFlow(ctx context.Context, projectID string, flowID string) (*DeletedFlow, error) {
-	path, err := deleteFlowPath(projectID, flowID)
-	if err != nil {
-		return nil, err
-	}
-	var out DeletedFlow
-	if err := c.do(ctx, http.MethodDelete, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // getFlowPath builds the GET /projects/{project_id}/flows/{flow_id} path.
 func getFlowPath(projectID string, flowID string) (string, error) {
 	return buildPath("/projects/%s/flows/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
@@ -2565,26 +2545,6 @@ func (c *Client) PublishFlow(ctx context.Context, projectID string, flowID strin
 	}
 	var out Flow
 	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// unpublishFlowPath builds the POST /projects/{project_id}/flows/{flow_id}/actions/unpublish path.
-func unpublishFlowPath(projectID string, flowID string) (string, error) {
-	return buildPath("/projects/%s/flows/%s/actions/unpublish", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
-}
-
-// Unpublish a Flow
-//
-// POST /projects/{project_id}/flows/{flow_id}/actions/unpublish
-func (c *Client) UnpublishFlow(ctx context.Context, projectID string, flowID string) (*Flow, error) {
-	path, err := unpublishFlowPath(projectID, flowID)
-	if err != nil {
-		return nil, err
-	}
-	var out Flow
-	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -4212,7 +4172,7 @@ func cancelSubscriptionPath(projectID string, subscriptionID string) (string, er
 	return buildPath("/projects/%s/subscriptions/%s/actions/cancel", pathParam{"project_id", projectID, "string", ""}, pathParam{"subscription_id", subscriptionID, "string", ""})
 }
 
-// Cancel an active Web Billing subscription
+// Cancel an active Web Billing or Play Store subscription
 //
 // POST /projects/{project_id}/subscriptions/{subscription_id}/actions/cancel
 func (c *Client) CancelSubscription(ctx context.Context, projectID string, subscriptionID string) (*Subscription, error) {
