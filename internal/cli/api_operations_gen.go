@@ -98,6 +98,29 @@ var DeleteWebhookIntegrationBinding = actionBinding[struct{}, struct{}]{
 	},
 }
 
+type DuplicateFlowFlags struct{ DisplayName flagChoice }
+
+func (flags DuplicateFlowFlags) Binding() actionBinding[api.DuplicateFlow, api.Flow] {
+	return actionBinding[api.DuplicateFlow, api.Flow]{
+		binding: binding{ID: "duplicate-flow", Method: "POST", Summary: "Duplicate a Flow", Args: []string{"flow_id"}},
+		Flags: func(cmd *cobra.Command) func() (api.DuplicateFlow, error) {
+			flagDisplayName := bindFlag(cmd, flags.DisplayName, "display_name", "Name of the duplicate Flow.", false, cmd.Flags().String, cmd.Flags().GetString)
+			return func() (api.DuplicateFlow, error) {
+				var input api.DuplicateFlow
+				if raw, err := flagDisplayName.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.DisplayName = raw
+				}
+				return input, nil
+			}
+		},
+		Call: func(t operationTarget, args []string, input api.DuplicateFlow) (*api.Flow, error) {
+			return t.client.Flows.Duplicate(t.Ctx, t.project, args[0], input)
+		},
+	}
+}
+
 var GetDiscountBinding = actionBinding[struct{}, api.Discount]{
 	binding: binding{ID: "get-discount", Method: "GET", Summary: "Get a discount", Args: []string{"discount_id"}},
 
@@ -389,6 +412,37 @@ var ListWebhookIntegrationsBinding = listBinding[api.WebhookIntegration, struct{
 	},
 }
 
+type UpdateAppFlags struct{ Name, Amazon, AppStore, MacAppStore, PlayStore, Stripe, RcBilling, Roku, Paddle flagChoice }
+
+func (flags UpdateAppFlags) Binding() actionBinding[api.UpdateAppRequest, api.App] {
+	return actionBinding[api.UpdateAppRequest, api.App]{
+		binding: binding{ID: "update-app", Method: "POST", Summary: "Update an app", Args: []string{"app_id"}},
+		Flags: func(cmd *cobra.Command) func() (api.UpdateAppRequest, error) {
+			flagName := bindFlag(cmd, flags.Name, "name", "The name of the app", false, cmd.Flags().String, cmd.Flags().GetString)
+			flags.Amazon.requireIgnore("amazon")
+			flags.AppStore.requireIgnore("app_store")
+			flags.MacAppStore.requireIgnore("mac_app_store")
+			flags.PlayStore.requireIgnore("play_store")
+			flags.Stripe.requireIgnore("stripe")
+			flags.RcBilling.requireIgnore("rc_billing")
+			flags.Roku.requireIgnore("roku")
+			flags.Paddle.requireIgnore("paddle")
+			return func() (api.UpdateAppRequest, error) {
+				var input api.UpdateAppRequest
+				if raw, err := flagName.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.Name = raw
+				}
+				return input, nil
+			}
+		},
+		Call: func(t operationTarget, args []string, input api.UpdateAppRequest) (*api.App, error) {
+			return t.client.Apps.Update(t.Ctx, t.project, args[0], input)
+		},
+	}
+}
+
 type UpdateChartAnnotationFlags struct{ Description, StartDate, EndDate flagChoice }
 
 func (flags UpdateChartAnnotationFlags) Binding() actionBinding[api.UpdateChartAnnotationRequest, api.ChartAnnotation] {
@@ -428,6 +482,35 @@ func (flags UpdateChartAnnotationFlags) Binding() actionBinding[api.UpdateChartA
 		},
 		Call: func(t operationTarget, args []string, input api.UpdateChartAnnotationRequest) (*api.ChartAnnotation, error) {
 			return t.client.Charts.UpdateAnnotation(t.Ctx, t.project, args[0], input)
+		},
+	}
+}
+
+type UpdatePackageFlags struct{ DisplayName, Position flagChoice }
+
+func (flags UpdatePackageFlags) Binding() actionBinding[api.UpdatePackageRequest, api.Package] {
+	return actionBinding[api.UpdatePackageRequest, api.Package]{
+		binding: binding{ID: "update-package", Method: "POST", Summary: "Update a package", Args: []string{"package_id"}},
+		Flags: func(cmd *cobra.Command) func() (api.UpdatePackageRequest, error) {
+			flagDisplayName := bindFlag(cmd, flags.DisplayName, "display_name", "The display name of the package", false, cmd.Flags().String, cmd.Flags().GetString)
+			flagPosition := bindFlag(cmd, flags.Position, "position", "The position of the package within the offering", false, cmd.Flags().Int, cmd.Flags().GetInt)
+			return func() (api.UpdatePackageRequest, error) {
+				var input api.UpdatePackageRequest
+				if raw, err := flagDisplayName.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.DisplayName = raw
+				}
+				if raw, err := flagPosition.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.Position = raw
+				}
+				return input, nil
+			}
+		},
+		Call: func(t operationTarget, args []string, input api.UpdatePackageRequest) (*api.Package, error) {
+			return t.client.Packages.Update(t.Ctx, t.project, args[0], input)
 		},
 	}
 }

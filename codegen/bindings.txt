@@ -6,6 +6,7 @@ delete-offering Offerings.Delete error
 delete-package-from-offering Packages.Delete error
 delete-product Products.Delete error
 delete-webhook-integration Webhooks.Delete error
+duplicate-flow Flows.Duplicate
 get-discount Discounts.Get
 get-entitlement Entitlements.Get
 get-offering Offerings.Get
@@ -42,4 +43,6 @@ list-subscription-entitlements Subscriptions.Entitlements
 list-virtual-currencies Currencies.List
 list-virtual-currencies-balances Customers.VirtualCurrencies
 list-webhook-integrations Webhooks.List
+update-app Apps.Update
 update-chart-annotation Charts.UpdateAnnotation
+update-package Packages.Update

@@ -183,30 +183,25 @@ func newFlowsCreateCmd() *cobra.Command {
 }
 
 func newFlowsDuplicateCmd() *cobra.Command {
-	var name string
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "duplicate-flow"),
-		Use:         "duplicate [id]", Short: "Duplicate a Flow into an unpublished draft", Args: cobra.MaximumNArgs(1),
-		Example: `  rc flows duplicate wf_abc --name "Onboarding copy"`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
-			if err != nil {
-				return err
-			}
-			var body api.DuplicateFlow
-			if name != "" {
-				body.DisplayName = &name
-			}
-			flow, err := client.Flows.Duplicate(cmd.Context(), projectID, flowID, body)
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Duplicated %s as %s", flowID, flow.ID))
-			return renderFlowSaved(rt, flow)
-		},
+	op := DuplicateFlowFlags{
+		DisplayName: Rename("name").Help("name of the duplicate"),
+	}.Binding()
+	// Like an omitted name, --name= lets the server name the copy.
+	duplicate := op.Call
+	op.Call = func(t operationTarget, args []string, body api.DuplicateFlow) (*api.Flow, error) {
+		if body.DisplayName != nil && *body.DisplayName == "" {
+			body.DisplayName = nil
+		}
+		return duplicate(t, args, body)
 	}
-	cmd.Flags().StringVar(&name, "name", "", "name of the duplicate")
-	return cmd
+	cmd := bindOperation("duplicate", op, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("flow", flowPickerItems))
+	cmd.Command.Short = "Duplicate a Flow into an unpublished draft"
+	cmd.Command.Example = `  rc flows duplicate wf_abc --name "Onboarding copy"`
+	cmd.Render = func(t operationTarget, flow *api.Flow) error {
+		t.Out.Success(fmt.Sprintf("Duplicated %s as %s", t.id, flow.ID))
+		return renderFlowSaved(t.Runtime, flow)
+	}
+	return cmd.Command
 }
 
 // flowValidationRows lists flow-level issues first, then step issues ordered by step ID.

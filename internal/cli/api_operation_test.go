@@ -19,6 +19,12 @@ func TestCommandRequestsAndResponses(t *testing.T) {
 	for _, tc := range []struct {
 		command, method, path, body, response, want string
 	}{
+		{"apps update app_1", "POST", project + "/apps/app_1", `{}`, `{"id":"app_1","name":"Demo"}`, "app_1"},
+		{"apps update app_1 --name=", "POST", project + "/apps/app_1", `{"name":""}`, `{"id":"app_1"}`, "app_1"},
+		{"flows duplicate wf_1 --name New", "POST", project + "/flows/wf_1/actions/duplicate", `{"display_name":"New"}`, `{"id":"wf_new"}`, "wf_new"},
+		{"flows duplicate wf_1 --name=", "POST", project + "/flows/wf_1/actions/duplicate", `{}`, `{"id":"wf_new"}`, "wf_new"},
+		{"packages update pkg_1 --display-name=", "POST", project + "/packages/pkg_1", `{"display_name":""}`, `{"id":"pkg_1"}`, "pkg_1"},
+		{"packages update pkg_1 --position 1 --display-name New", "POST", project + "/packages/pkg_1", `{"display_name":"New","position":1}`, `{"id":"pkg_1"}`, "pkg_1"},
 		{"entitlements create --lookup-key pro --display-name Pro", "POST", project + "/entitlements", `{"display_name":"Pro","lookup_key":"pro"}`, `{"id":"ent_new"}`, "ent_new"},
 		{"entitlements show ent_1", "GET", project + "/entitlements/ent_1", "", `{"id":"ent_1"}`, "ent_1"},
 		{"entitlements update ent_1 --display-name Premium", "POST", project + "/entitlements/ent_1", `{"display_name":"Premium"}`, `{"display_name":"Premium"}`, "Premium"},
@@ -81,6 +87,9 @@ func TestCommandInvalidInput(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { t.Errorf("unexpected request %s", r.URL) }))
 	defer srv.Close()
 	for line, want := range map[string]string{
+		"apps update app_1 --app-store test":                                                               "unknown flag: --app-store",
+		"packages update pkg_1 --position 0":                                                               "--position must be between 1 and 32767",
+		"flows duplicate wf_1 --display-name New":                                                          "unknown flag: --display-name",
 		"charts annotations create --start-date 2026-01-01 --description=":                                 "--start-date and --description are required",
 		"charts annotations create --start-date 2026-02-30 --description Demo":                             "--start-date must be YYYY-MM-DD",
 		"charts annotations update ann_1 --start-date 2026-02-01 --end-date 2026-01-01 --description Demo": "--end-date must be on or after --start-date",

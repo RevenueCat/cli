@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -241,15 +242,7 @@ func newAppsShowCmd() *cobra.Command {
 				return err
 			}
 			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
-				if err != nil {
-					return nil, err
-				}
-				items := make([]PickerItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
-				}
-				return items, nil
+				return appPickerItems(cmd.Context(), client, projectID)
 			})
 			if err != nil {
 				return err
@@ -439,53 +432,39 @@ func validAppType(appType string) bool {
 	}
 }
 
-func newAppsUpdateCmd() *cobra.Command {
-	var name string
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "update-app"),
-		Use:         "update [id]",
-		Short:       "Update an app",
-		Long:        `Updates an app's name. Only the flags you pass change; omit the ID in a terminal to pick from a list.`,
-		Example:     `  rc apps update app_x --name "Acme iOS (prod)"`,
-		Args:        cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
-				if err != nil {
-					return nil, err
-				}
-				items := make([]PickerItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
-				}
-				return items, nil
-			})
-			if err != nil {
-				return err
-			}
-			body := api.UpdateAppRequest{}
-			if cmd.Flags().Changed("name") {
-				body.Name = &name
-			}
-			a, err := client.Apps.Update(cmd.Context(), projectID, appID, body)
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Updated %s", a.ID))
-			return rt.Out.Render(a)
-		},
+func appPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
+	page, err := pickerPage(client.Apps.List(ctx, projectID, pickerListOptions))
+	if err != nil {
+		return nil, err
 	}
-	cmd.Flags().StringVar(&name, "name", "", "new name")
-	return cmd
+	items := make([]PickerItem, len(page.Items))
+	for i, a := range page.Items {
+		items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
+	}
+	return items, nil
+}
+
+func newAppsUpdateCmd() *cobra.Command {
+	op := UpdateAppFlags{
+		Name:        Default().Help("new name"),
+		Amazon:      Ignore(),
+		AppStore:    Ignore(),
+		MacAppStore: Ignore(),
+		PlayStore:   Ignore(),
+		Stripe:      Ignore(),
+		RcBilling:   Ignore(),
+		Roku:        Ignore(),
+		Paddle:      Ignore(),
+	}.Binding()
+	cmd := bindOperation("update", op, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("app", appPickerItems))
+	cmd.Command.Short = "Update an app"
+	cmd.Command.Long = `Updates an app's name. Only the flags you pass change; omit the ID in a terminal to pick from a list.`
+	cmd.Command.Example = `  rc apps update app_x --name "Acme iOS (prod)"`
+	cmd.Render = func(t operationTarget, a *api.App) error {
+		t.Out.Success(fmt.Sprintf("Updated %s", a.ID))
+		return t.Out.Render(a)
+	}
+	return cmd.Command
 }
 
 func newAppsDeleteCmd() *cobra.Command {
@@ -513,15 +492,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				return err
 			}
 			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
-				if err != nil {
-					return nil, err
-				}
-				items := make([]PickerItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
-				}
-				return items, nil
+				return appPickerItems(cmd.Context(), client, projectID)
 			})
 			if err != nil {
 				return err
@@ -609,15 +580,7 @@ These are client-side public keys, not secret RevenueCat API keys.`,
 				return err
 			}
 			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
-				if err != nil {
-					return nil, err
-				}
-				items := make([]PickerItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
-				}
-				return items, nil
+				return appPickerItems(cmd.Context(), client, projectID)
 			})
 			if err != nil {
 				return err
@@ -702,15 +665,7 @@ terminal to pick from a list.`,
 				return err
 			}
 			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
-				if err != nil {
-					return nil, err
-				}
-				items := make([]PickerItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
-				}
-				return items, nil
+				return appPickerItems(cmd.Context(), client, projectID)
 			})
 			if err != nil {
 				return err
