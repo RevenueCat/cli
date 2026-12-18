@@ -78,9 +78,8 @@ func newAudiencesListCmd() *cobra.Command {
 func newAudiencesShowCmd() *cobra.Command {
 	var stats, sample, usage bool
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "get-audience"),
-		Use:         "show [id]",
-		Short:       "Show an Audience",
+		Use:   "show [id]",
+		Short: "Show an Audience",
 		Long: `Shows an Audience's membership rules. Add --stats for its size and revenue,
 --sample for a sample of matching customers, and --usage for the targeting
 rules and experiments that use it. Omit the ID in a terminal to pick from a list.`,
@@ -120,6 +119,7 @@ rules and experiments that use it. Omit the ID in a terminal to pick from a list
 	cmd.Flags().BoolVar(&stats, "stats", false, "include size and revenue stats")
 	cmd.Flags().BoolVar(&sample, "sample", false, "include a sample of matching customers")
 	cmd.Flags().BoolVar(&usage, "usage", false, "include the targeting rules and experiments that use the Audience")
+	GetAudienceFlags{Expand: Handwritten("stats", "sample", "usage")}.Register(cmd)
 	return cmd
 }
 
@@ -408,7 +408,7 @@ func newAudienceUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "update [id]",
 		Short:       "Rename an Audience or replace its membership rules",
-		Annotations: withOperations(requiresConfirmation(), "update-audience"),
+		Annotations: requiresConfirmation(),
 		Long:        "Omitted fields stay unchanged. Replacing rules can change live targeting. Check usage with rc audiences show <id> --usage. Confirmation is required. Pass --yes when running non-interactively.",
 		Example:     "  rc audiences update aud_abc --config audience.json --yes",
 		Args:        cobra.MaximumNArgs(1),
@@ -441,5 +441,6 @@ func newAudienceUpdateCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&config, "config", "", "JSON file with name or replacement rules, or - for stdin")
 	_ = cmd.MarkFlagRequired("config")
+	UpdateAudienceFlags{Name: Handwritten("config"), Rules: Handwritten("config")}.Register(cmd)
 	return cmd
 }

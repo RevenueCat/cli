@@ -82,6 +82,103 @@ func (flags CreateChartAnnotationFlags) Binding() actionBinding[api.CreateChartA
 	}
 }
 
+type CreateDiscountFlags struct{ Identifier, CustomerFacingName, Type, Percentage, FixedAmounts, DurationMode, Eligibility, TimeWindow, ProductIdentifiers flagChoice }
+
+func (flags CreateDiscountFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-discount")
+	flags.Identifier.checkSource(cmd, "identifier", true)
+	flags.CustomerFacingName.checkSource(cmd, "customer_facing_name", true)
+	flags.Type.checkSource(cmd, "type", true)
+	flags.Percentage.checkSource(cmd, "percentage", false)
+	flags.FixedAmounts.checkSource(cmd, "fixed_amounts", false)
+	flags.DurationMode.checkSource(cmd, "duration_mode", true)
+	flags.Eligibility.checkSource(cmd, "eligibility", true)
+	flags.TimeWindow.checkSource(cmd, "time_window", false)
+	flags.ProductIdentifiers.checkSource(cmd, "product_identifiers", false)
+}
+
+type CreateDiscountCodesFlags struct{ Codes flagChoice }
+
+func (flags CreateDiscountCodesFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-discount-codes")
+	flags.Codes.checkSource(cmd, "codes", true)
+}
+
+type CreateEntitlementFlags struct{ LookupKey, DisplayName flagChoice }
+
+func (flags CreateEntitlementFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-entitlement")
+	flags.LookupKey.checkSource(cmd, "lookup_key", true)
+	flags.DisplayName.checkSource(cmd, "display_name", true)
+}
+
+type CreateEntitlementAdRewardFlags struct{ Mediator, AdUnitID, EntitlementID, DurationSeconds flagChoice }
+
+func (flags CreateEntitlementAdRewardFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-entitlement-ad-reward")
+	flags.Mediator.checkSource(cmd, "mediator", true)
+	flags.AdUnitID.checkSource(cmd, "ad_unit_id", true)
+	flags.EntitlementID.checkSource(cmd, "entitlement_id", true)
+	flags.DurationSeconds.checkSource(cmd, "duration_seconds", true)
+}
+
+type CreateExperimentFlags struct{ DisplayName, EnrollmentPercentage, OfferingAId, OfferingBId, OfferingCId, OfferingDId, TargetingConditions, AudienceID, Placements, Notes, ExperimentType, PrimaryMetric, SecondaryMetrics, EnrollmentMode, ExperimentDurationSettings flagChoice }
+
+func (flags CreateExperimentFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-experiment")
+	flags.DisplayName.checkSource(cmd, "display_name", true)
+	flags.EnrollmentPercentage.checkSource(cmd, "enrollment_percentage", true)
+	flags.OfferingAId.checkSource(cmd, "offering_a_id", true)
+	flags.OfferingBId.checkSource(cmd, "offering_b_id", true)
+	flags.OfferingCId.checkSource(cmd, "offering_c_id", false)
+	flags.OfferingDId.checkSource(cmd, "offering_d_id", false)
+	flags.TargetingConditions.checkSource(cmd, "targeting_conditions", false)
+	flags.AudienceID.checkSource(cmd, "audience_id", false)
+	flags.Placements.checkSource(cmd, "placements", false)
+	flags.Notes.checkSource(cmd, "notes", false)
+	flags.ExperimentType.checkSource(cmd, "experiment_type", false)
+	flags.PrimaryMetric.checkSource(cmd, "primary_metric", true)
+	flags.SecondaryMetrics.checkSource(cmd, "secondary_metrics", false)
+	flags.EnrollmentMode.checkSource(cmd, "enrollment_mode", false)
+	flags.ExperimentDurationSettings.checkSource(cmd, "experiment_duration_settings", false)
+}
+
+type CreateFontFlags struct{ Filename, ContentType, FileDataBase64 flagChoice }
+
+func (flags CreateFontFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-font")
+	flags.Filename.checkSource(cmd, "filename", true)
+	flags.ContentType.checkSource(cmd, "content_type", true)
+	flags.FileDataBase64.checkSource(cmd, "file_data_base64", true)
+}
+
+type CreateMediaAssetFlags struct{ Filename, ContentType, FileDataBase64 flagChoice }
+
+func (flags CreateMediaAssetFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-media-asset")
+	flags.Filename.checkSource(cmd, "filename", true)
+	flags.ContentType.checkSource(cmd, "content_type", true)
+	flags.FileDataBase64.checkSource(cmd, "file_data_base64", true)
+}
+
+type CreateOfferingFlags struct{ LookupKey, DisplayName, Metadata flagChoice }
+
+func (flags CreateOfferingFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-offering")
+	flags.LookupKey.checkSource(cmd, "lookup_key", true)
+	flags.DisplayName.checkSource(cmd, "display_name", true)
+	flags.Metadata.checkSource(cmd, "metadata", false)
+}
+
+type CreatePackagesFlags struct{ LookupKey, DisplayName, Position flagChoice }
+
+func (flags CreatePackagesFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-packages")
+	flags.LookupKey.checkSource(cmd, "lookup_key", true)
+	flags.DisplayName.checkSource(cmd, "display_name", true)
+	flags.Position.checkSource(cmd, "position", false)
+}
+
 type CreateProductInStoreFlags struct{ StoreInformation flagChoice }
 
 func (flags CreateProductInStoreFlags) Binding() actionBinding[api.CreateProductInStoreRequest, api.StoreProductCreation] {
@@ -99,6 +196,42 @@ func (flags CreateProductInStoreFlags) Binding() actionBinding[api.CreateProduct
 			return t.client.CreateProductInStore(t.Ctx, t.project, args[0], input)
 		},
 	}
+}
+
+type CreateProductPricesFlags struct{ Prices flagChoice }
+
+func (flags CreateProductPricesFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-product-prices")
+	flags.Prices.checkSource(cmd, "prices", false)
+}
+
+type CreateProductStoreStateReviewScreenshotFlags struct{ Filename, ContentType, FileDataBase64 flagChoice }
+
+func (flags CreateProductStoreStateReviewScreenshotFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-product-store-state-review-screenshot")
+	flags.Filename.checkSource(cmd, "filename", true)
+	flags.ContentType.checkSource(cmd, "content_type", true)
+	flags.FileDataBase64.checkSource(cmd, "file_data_base64", true)
+}
+
+type CreateVirtualCurrencyFlags struct{ Code, Name, Description, ProductGrants flagChoice }
+
+func (flags CreateVirtualCurrencyFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-virtual-currency")
+	flags.Code.checkSource(cmd, "code", true)
+	flags.Name.checkSource(cmd, "name", true)
+	flags.Description.checkSource(cmd, "description", false)
+	flags.ProductGrants.checkSource(cmd, "product_grants", false)
+}
+
+type CreateVirtualCurrencyAdRewardFlags struct{ Mediator, AdUnitID, VirtualCurrencyCode, Amount flagChoice }
+
+func (flags CreateVirtualCurrencyAdRewardFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "create-virtual-currency-ad-reward")
+	flags.Mediator.checkSource(cmd, "mediator", true)
+	flags.AdUnitID.checkSource(cmd, "ad_unit_id", true)
+	flags.VirtualCurrencyCode.checkSource(cmd, "virtual_currency_code", true)
+	flags.Amount.checkSource(cmd, "amount", true)
 }
 
 var DeleteAppBinding = actionBinding[struct{}, struct{}]{
@@ -196,6 +329,17 @@ func (flags DuplicateFlowFlags) Binding() actionBinding[api.DuplicateFlow, api.F
 	}
 }
 
+type DuplicateOfferingFlags struct{ LookupKey, DisplayName, IncludePaywall, PaywallName, SourcePaywallVersion flagChoice }
+
+func (flags DuplicateOfferingFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "duplicate-offering")
+	flags.LookupKey.checkSource(cmd, "lookup_key", true)
+	flags.DisplayName.checkSource(cmd, "display_name", true)
+	flags.IncludePaywall.checkSource(cmd, "include_paywall", false)
+	flags.PaywallName.checkSource(cmd, "paywall_name", false)
+	flags.SourcePaywallVersion.checkSource(cmd, "source_paywall_version", false)
+}
+
 var EnableDiscountBinding = actionBinding[struct{}, api.Discount]{
 	binding: binding{ID: "enable-discount", Method: "POST", Summary: "Enable a discount", Args: []string{"discount_id"}},
 
@@ -220,12 +364,33 @@ var GetAppStorekitConfigBinding = actionBinding[struct{}, api.StoreKitConfigFile
 	},
 }
 
+type GetAudienceFlags struct{ Expand flagChoice }
+
+func (flags GetAudienceFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-audience")
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
 var GetAuthorizedSubscriptionManagementURLBinding = actionBinding[struct{}, api.AuthenticatedManagementURL]{
 	binding: binding{ID: "get-authorized-subscription-management-url", Method: "GET", Summary: "Get an authenticated subscription management URL", Args: []string{"subscription_id"}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.AuthenticatedManagementURL, error) {
 		return t.client.GetAuthorizedSubscriptionManagementURL(t.Ctx, t.project, args[0])
 	},
+}
+
+type GetCustomerFlags struct{ Expand flagChoice }
+
+func (flags GetCustomerFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-customer")
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
+type GetCustomerAdStatsFlags struct{ Environment flagChoice }
+
+func (flags GetCustomerAdStatsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-customer-ad-stats")
+	flags.Environment.checkSource(cmd, "environment", false)
 }
 
 var GetDiscountBinding = actionBinding[struct{}, api.Discount]{
@@ -236,12 +401,47 @@ var GetDiscountBinding = actionBinding[struct{}, api.Discount]{
 	},
 }
 
+type GetEntitlementFlags struct{ Expand flagChoice }
+
+func (flags GetEntitlementFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-entitlement")
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
 var GetEntitlementBinding = actionBinding[struct{}, api.Entitlement]{
 	binding: binding{ID: "get-entitlement", Method: "GET", Summary: "Get an entitlement", Args: []string{"entitlement_id"}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Entitlement, error) {
 		return t.client.Entitlements.Get(t.Ctx, t.project, args[0])
 	},
+}
+
+type GetExperimentFlags struct{ IterationID, Expand flagChoice }
+
+func (flags GetExperimentFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-experiment")
+	flags.IterationID.checkSource(cmd, "iteration_id", false)
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
+type GetExperimentResultsFlags struct{ Platform, Country, ExposureStatus, Currency, Segment, ProductFilter, IterationID flagChoice }
+
+func (flags GetExperimentResultsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-experiment-results")
+	flags.Platform.checkSource(cmd, "platform", false)
+	flags.Country.checkSource(cmd, "country", false)
+	flags.ExposureStatus.checkSource(cmd, "exposure_status", false)
+	flags.Currency.checkSource(cmd, "currency", false)
+	flags.Segment.checkSource(cmd, "segment", false)
+	flags.ProductFilter.checkSource(cmd, "product_filter", false)
+	flags.IterationID.checkSource(cmd, "iteration_id", false)
+}
+
+type GetFlowFlags struct{ Expand flagChoice }
+
+func (flags GetFlowFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-flow")
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var GetFlowBinding = actionBinding[struct{}, api.Flow]{
@@ -252,12 +452,26 @@ var GetFlowBinding = actionBinding[struct{}, api.Flow]{
 	},
 }
 
+type GetOfferingFlags struct{ Expand flagChoice }
+
+func (flags GetOfferingFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-offering")
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
 var GetOfferingBinding = actionBinding[struct{}, api.Offering]{
 	binding: binding{ID: "get-offering", Method: "GET", Summary: "Get an offering", Args: []string{"offering_id"}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Offering, error) {
 		return t.client.Offerings.Get(t.Ctx, t.project, args[0])
 	},
+}
+
+type GetOverviewMetricsFlags struct{ Currency flagChoice }
+
+func (flags GetOverviewMetricsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-overview-metrics")
+	flags.Currency.checkSource(cmd, "currency", false)
 }
 
 var GetOverviewMetricsBinding = actionBinding[struct{}, api.OverviewMetrics]{
@@ -268,12 +482,26 @@ var GetOverviewMetricsBinding = actionBinding[struct{}, api.OverviewMetrics]{
 	},
 }
 
+type GetPackageFlags struct{ Expand flagChoice }
+
+func (flags GetPackageFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-package")
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
 var GetPackageBinding = actionBinding[struct{}, api.Package]{
 	binding: binding{ID: "get-package", Method: "GET", Summary: "Get a package", Args: []string{"package_id"}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Package, error) {
 		return t.client.Packages.Get(t.Ctx, t.project, args[0])
 	},
+}
+
+type GetPaywallFlags struct{ Expand flagChoice }
+
+func (flags GetPaywallFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-paywall")
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var GetPaywallBinding = actionBinding[struct{}, api.Paywall]{
@@ -284,12 +512,34 @@ var GetPaywallBinding = actionBinding[struct{}, api.Paywall]{
 	},
 }
 
+type GetPlayStoreOrAppStoreSubscriptionTransactionsFlags struct{ Sort, Direction flagChoice }
+
+func (flags GetPlayStoreOrAppStoreSubscriptionTransactionsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-play-store-or-app-store-subscription-transactions")
+	flags.Sort.checkSource(cmd, "sort", false)
+	flags.Direction.checkSource(cmd, "direction", false)
+}
+
 var GetPlayStoreOrAppStoreSubscriptionTransactionsBinding = listBinding[api.SubscriptionTransaction, struct{}]{
 	binding: binding{ID: "get-play-store-or-app-store-subscription-transactions", Method: "GET", Summary: "Get a Play Store or App Store subscription's transactions", Args: []string{"subscription_id"}},
 
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.SubscriptionTransaction], error) {
 		return t.client.Subscriptions.Transactions(t.Ctx, t.project, t.id, opts)
 	},
+}
+
+type GetProductFlags struct{ Expand flagChoice }
+
+func (flags GetProductFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-product")
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
+type GetProductStoreStateFlags struct{ Refresh flagChoice }
+
+func (flags GetProductStoreStateFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-product-store-state")
+	flags.Refresh.checkSource(cmd, "refresh", false)
 }
 
 var GetProductStoreStateOperationBinding = actionBinding[struct{}, api.ProductStoreStateOperation]{
@@ -320,12 +570,33 @@ var GetProductsFromPackageBinding = listBinding[api.PackageProductAssociation, s
 	},
 }
 
+type GetProjectCustomerCenterFlags struct{ Locales flagChoice }
+
+func (flags GetProjectCustomerCenterFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-project-customer-center")
+	flags.Locales.checkSource(cmd, "locales", false)
+}
+
+type GetPurchaseFlags struct{ Expand flagChoice }
+
+func (flags GetPurchaseFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-purchase")
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
 var GetPurchaseBinding = actionBinding[struct{}, api.Purchase]{
 	binding: binding{ID: "get-purchase", Method: "GET", Summary: "Get a purchase", Args: []string{"purchase_id"}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Purchase, error) {
 		return t.client.Purchases.Get(t.Ctx, t.project, args[0])
 	},
+}
+
+type GetSubscriptionFlags struct{ Expand flagChoice }
+
+func (flags GetSubscriptionFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "get-subscription")
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var GetSubscriptionBinding = actionBinding[struct{}, api.Subscription]{
@@ -358,6 +629,30 @@ var GetWebhookIntegrationBinding = actionBinding[struct{}, api.WebhookIntegratio
 	Call: func(t operationTarget, args []string, input struct{}) (*api.WebhookIntegration, error) {
 		return t.client.Webhooks.Get(t.Ctx, t.project, args[0])
 	},
+}
+
+type GrantCustomerEntitlementFlags struct{ EntitlementID, ExpiresAt flagChoice }
+
+func (flags GrantCustomerEntitlementFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "grant-customer-entitlement")
+	flags.EntitlementID.checkSource(cmd, "entitlement_id", true)
+	flags.ExpiresAt.checkSource(cmd, "expires_at", true)
+}
+
+type ListAdSandboxEventsFlags struct{ Limit flagChoice }
+
+func (flags ListAdSandboxEventsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-ad-sandbox-events")
+	flags.Limit.checkSource(cmd, "limit", false)
+}
+
+type ListAdUnitsFlags struct{ DisplayName, Mediator, AdFormat flagChoice }
+
+func (flags ListAdUnitsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-ad-units")
+	flags.DisplayName.checkSource(cmd, "display_name", false)
+	flags.Mediator.checkSource(cmd, "mediator", false)
+	flags.AdFormat.checkSource(cmd, "ad_format", false)
 }
 
 var ListAdUnitsBinding = binding{ID: "list-ad-units", Method: "GET", Summary: "List ad units", Args: []string{}}
@@ -460,6 +755,13 @@ var ListCheckpointsBinding = listBinding[api.Checkpoint, struct{}]{
 	},
 }
 
+type ListCustomerAdRewardGrantsFlags struct{ Limit flagChoice }
+
+func (flags ListCustomerAdRewardGrantsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-customer-ad-reward-grants")
+	flags.Limit.checkSource(cmd, "limit", false)
+}
+
 var ListCustomerAliasesBinding = listBinding[api.CustomerAlias, struct{}]{
 	binding: binding{ID: "list-customer-aliases", Method: "GET", Summary: "Get a list of the customer's aliases", Args: []string{"customer_id"}},
 
@@ -474,6 +776,13 @@ var ListCustomerAttributesBinding = listBinding[api.CustomerAttribute, struct{}]
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.CustomerAttribute], error) {
 		return t.client.Customers.Attributes(t.Ctx, t.project, t.id, opts)
 	},
+}
+
+type ListCustomerEventsFlags struct{ Environment flagChoice }
+
+func (flags ListCustomerEventsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-customer-events")
+	flags.Environment.checkSource(cmd, "environment", false)
 }
 
 var ListCustomerEventsBinding = binding{ID: "list-customer-events", Method: "GET", Summary: "Get a list of the customer's events", Args: []string{"customer_id"}}
@@ -525,6 +834,13 @@ var ListDiscountsBinding = listBinding[api.Discount, struct{}]{
 	},
 }
 
+type ListEntitlementsFlags struct{ Expand flagChoice }
+
+func (flags ListEntitlementsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-entitlements")
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
 var ListEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
 	binding: binding{ID: "list-entitlements", Method: "GET", Summary: "Get a list of entitlements", Args: []string{}},
 
@@ -533,7 +849,30 @@ var ListEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
 	},
 }
 
+var ListExperimentIterationsBinding = listBinding[api.ExperimentIterationSummary, struct{}]{
+	binding: binding{ID: "list-experiment-iterations", Method: "GET", Summary: "Get a list of an experiment's iterations", Args: []string{"experiment_id"}},
+
+	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.ExperimentIterationSummary], error) {
+		return t.client.Experiments.ListIterations(t.Ctx, t.project, t.id, opts)
+	},
+}
+
+type ListExperimentsFlags struct{ Status flagChoice }
+
+func (flags ListExperimentsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-experiments")
+	flags.Status.checkSource(cmd, "status", false)
+}
+
 var ListExperimentsBinding = binding{ID: "list-experiments", Method: "GET", Summary: "Get a list of experiments", Args: []string{}}
+
+type ListFlowsFlags struct{ Type, ExcludeType flagChoice }
+
+func (flags ListFlowsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-flows")
+	flags.Type.checkSource(cmd, "type", false)
+	flags.ExcludeType.checkSource(cmd, "exclude_type", false)
+}
 
 var ListFlowsBinding = binding{ID: "list-flows", Method: "GET", Summary: "Get a list of Flows", Args: []string{}}
 
@@ -545,12 +884,30 @@ var ListFontsBinding = listBinding[api.Font, struct{}]{
 	},
 }
 
+type ListIntegrationEventDeliveriesFlags struct{ EventID, Status, Template, StartDate, EndDate flagChoice }
+
+func (flags ListIntegrationEventDeliveriesFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-integration-event-deliveries")
+	flags.EventID.checkSource(cmd, "event_id", false)
+	flags.Status.checkSource(cmd, "status", false)
+	flags.Template.checkSource(cmd, "template", false)
+	flags.StartDate.checkSource(cmd, "start_date", false)
+	flags.EndDate.checkSource(cmd, "end_date", false)
+}
+
 var ListIntegrationVendorsBinding = listBinding[api.IntegrationVendor, struct{}]{
 	binding: binding{ID: "list-integration-vendors", Method: "GET", Summary: "List integration vendors", Args: []string{}},
 
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.IntegrationVendor], error) {
 		return t.client.Integrations.ListVendors(t.Ctx, t.project, opts)
 	},
+}
+
+type ListIntegrationsFlags struct{ Vendor flagChoice }
+
+func (flags ListIntegrationsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-integrations")
+	flags.Vendor.checkSource(cmd, "vendor", false)
 }
 
 var ListIntegrationsBinding = binding{ID: "list-integrations", Method: "GET", Summary: "List integrations", Args: []string{}}
@@ -563,6 +920,13 @@ var ListMediaAssetsBinding = listBinding[api.MediaAsset, struct{}]{
 	},
 }
 
+type ListOfferingsFlags struct{ Expand flagChoice }
+
+func (flags ListOfferingsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-offerings")
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
 var ListOfferingsBinding = listBinding[api.Offering, struct{}]{
 	binding: binding{ID: "list-offerings", Method: "GET", Summary: "Get a list of offerings", Args: []string{}},
 
@@ -571,12 +935,26 @@ var ListOfferingsBinding = listBinding[api.Offering, struct{}]{
 	},
 }
 
+type ListPackagesFlags struct{ Expand flagChoice }
+
+func (flags ListPackagesFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-packages")
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
 var ListPackagesBinding = listBinding[api.Package, struct{}]{
 	binding: binding{ID: "list-packages", Method: "GET", Summary: "Get a list of packages in an offering", Args: []string{"offering_id"}},
 
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Package], error) {
 		return t.client.Packages.List(t.Ctx, t.project, t.id, opts)
 	},
+}
+
+type ListPaywallsFlags struct{ Expand flagChoice }
+
+func (flags ListPaywallsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-paywalls")
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var ListPaywallsBinding = listBinding[api.Paywall, struct{}]{
@@ -595,7 +973,22 @@ var ListPricesBinding = actionBinding[struct{}, api.Prices]{
 	},
 }
 
+type ListProductStoreStatePlansFlags struct{ Status flagChoice }
+
+func (flags ListProductStoreStatePlansFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-product-store-state-plans")
+	flags.Status.checkSource(cmd, "status", false)
+}
+
 var ListProductStoreStatePlansBinding = binding{ID: "list-product-store-state-plans", Method: "GET", Summary: "List product store state plans", Args: []string{}}
+
+type ListProductsFlags struct{ AppID, Expand flagChoice }
+
+func (flags ListProductsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-products")
+	flags.AppID.checkSource(cmd, "app_id", false)
+	flags.Expand.checkSource(cmd, "expand", false)
+}
 
 var ListProductsBinding = binding{ID: "list-products", Method: "GET", Summary: "Get a list of products", Args: []string{}}
 
@@ -607,6 +1000,14 @@ var ListPurchaseEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
 	},
 }
 
+type ListPurchasesFlags struct{ Environment, Expand flagChoice }
+
+func (flags ListPurchasesFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-purchases")
+	flags.Environment.checkSource(cmd, "environment", false)
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
 var ListSubscriptionEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
 	binding: binding{ID: "list-subscription-entitlements", Method: "GET", Summary: "Get a list of entitlements associated with a subscription", Args: []string{"subscription_id"}},
 
@@ -615,12 +1016,39 @@ var ListSubscriptionEntitlementsBinding = listBinding[api.Entitlement, struct{}]
 	},
 }
 
+type ListSubscriptionsFlags struct{ Environment, Expand flagChoice }
+
+func (flags ListSubscriptionsFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-subscriptions")
+	flags.Environment.checkSource(cmd, "environment", false)
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
+type ListTargetingRulesFlags struct{ State, FlowID, CheckpointID, Expand flagChoice }
+
+func (flags ListTargetingRulesFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-targeting-rules")
+	flags.State.checkSource(cmd, "state", false)
+	flags.FlowID.checkSource(cmd, "flow_id", false)
+	flags.CheckpointID.checkSource(cmd, "checkpoint_id", false)
+	flags.Expand.checkSource(cmd, "expand", false)
+}
+
+var ListTargetingRulesBinding = binding{ID: "list-targeting-rules", Method: "GET", Summary: "Get a list of Targeting rules", Args: []string{}}
+
 var ListVirtualCurrenciesBinding = listBinding[api.VirtualCurrency, struct{}]{
 	binding: binding{ID: "list-virtual-currencies", Method: "GET", Summary: "Get a list of in-app currencies (virtual currencies)", Args: []string{}},
 
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.VirtualCurrency], error) {
 		return t.client.Currencies.List(t.Ctx, t.project, opts)
 	},
+}
+
+type ListVirtualCurrenciesBalancesFlags struct{ IncludeEmptyBalances flagChoice }
+
+func (flags ListVirtualCurrenciesBalancesFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "list-virtual-currencies-balances")
+	flags.IncludeEmptyBalances.checkSource(cmd, "include_empty_balances", false)
 }
 
 var ListVirtualCurrenciesBalancesBinding = listBinding[api.VirtualCurrencyBalance, struct{}]{
@@ -639,6 +1067,13 @@ var ListWebhookIntegrationsBinding = listBinding[api.WebhookIntegration, struct{
 	},
 }
 
+type PublishFlowFlags struct{ Revision flagChoice }
+
+func (flags PublishFlowFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "publish-flow")
+	flags.Revision.checkSource(cmd, "revision", false)
+}
+
 var PublishPaywallBinding = actionBinding[struct{}, api.Paywall]{
 	binding: binding{ID: "publish-paywall", Method: "POST", Summary: "Publish a paywall", Args: []string{"paywall_id"}},
 
@@ -653,6 +1088,28 @@ var RefreshAdUnitsBinding = actionBinding[struct{}, api.ListAdUnits]{
 	Call: func(t operationTarget, args []string, input struct{}) (*api.ListAdUnits, error) {
 		return t.client.RefreshAdUnits(t.Ctx, t.project)
 	},
+}
+
+type RestorePurchaseByOrderIDFlags struct{ OrderID flagChoice }
+
+func (flags RestorePurchaseByOrderIDFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "restore-purchase-by-order-id")
+	flags.OrderID.checkSource(cmd, "order_id", true)
+}
+
+type RevokeCustomerGrantedEntitlementFlags struct{ EntitlementID flagChoice }
+
+func (flags RevokeCustomerGrantedEntitlementFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "revoke-customer-granted-entitlement")
+	flags.EntitlementID.checkSource(cmd, "entitlement_id", true)
+}
+
+type TransferCustomerDataFlags struct{ TargetCustomerID, AppIds flagChoice }
+
+func (flags TransferCustomerDataFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "transfer-customer-data")
+	flags.TargetCustomerID.checkSource(cmd, "target_customer_id", true)
+	flags.AppIds.checkSource(cmd, "app_ids", false)
 }
 
 var UnarchiveEntitlementBinding = actionBinding[struct{}, api.Entitlement]{
@@ -749,6 +1206,14 @@ func (flags UpdateAppFlags) Binding() actionBinding[api.UpdateAppRequest, api.Ap
 	}
 }
 
+type UpdateAudienceFlags struct{ Name, Rules flagChoice }
+
+func (flags UpdateAudienceFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "update-audience")
+	flags.Name.checkSource(cmd, "name", false)
+	flags.Rules.checkSource(cmd, "rules", false)
+}
+
 type UpdateChartAnnotationFlags struct{ Description, StartDate, EndDate flagChoice }
 
 func (flags UpdateChartAnnotationFlags) Binding() actionBinding[api.UpdateChartAnnotationRequest, api.ChartAnnotation] {
@@ -792,6 +1257,65 @@ func (flags UpdateChartAnnotationFlags) Binding() actionBinding[api.UpdateChartA
 	}
 }
 
+type UpdateDiscountOfferFlags struct{ CustomerFacingName, Type, Percentage, FixedAmounts, DurationMode, Eligibility, TimeWindow, ProductIdentifiers flagChoice }
+
+func (flags UpdateDiscountOfferFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "update-discount-offer")
+	flags.CustomerFacingName.checkSource(cmd, "customer_facing_name", false)
+	flags.Type.checkSource(cmd, "type", false)
+	flags.Percentage.checkSource(cmd, "percentage", false)
+	flags.FixedAmounts.checkSource(cmd, "fixed_amounts", false)
+	flags.DurationMode.checkSource(cmd, "duration_mode", false)
+	flags.Eligibility.checkSource(cmd, "eligibility", false)
+	flags.TimeWindow.checkSource(cmd, "time_window", false)
+	flags.ProductIdentifiers.checkSource(cmd, "product_identifiers", false)
+}
+
+type UpdateEntitlementFlags struct{ DisplayName flagChoice }
+
+func (flags UpdateEntitlementFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "update-entitlement")
+	flags.DisplayName.checkSource(cmd, "display_name", true)
+}
+
+type UpdateEntitlementAdRewardFlags struct{ EntitlementID, DurationSeconds flagChoice }
+
+func (flags UpdateEntitlementAdRewardFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "update-entitlement-ad-reward")
+	flags.EntitlementID.checkSource(cmd, "entitlement_id", true)
+	flags.DurationSeconds.checkSource(cmd, "duration_seconds", true)
+}
+
+type UpdateExperimentFlags struct{ DisplayName, EnrollmentPercentage, OfferingAId, OfferingBId, OfferingCId, OfferingDId, TargetingConditions, AudienceID, Placements, Notes, ExperimentType, PrimaryMetric, SecondaryMetrics, EnrollmentMode, ExperimentDurationSettings flagChoice }
+
+func (flags UpdateExperimentFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "update-experiment")
+	flags.DisplayName.checkSource(cmd, "display_name", false)
+	flags.EnrollmentPercentage.checkSource(cmd, "enrollment_percentage", false)
+	flags.OfferingAId.checkSource(cmd, "offering_a_id", false)
+	flags.OfferingBId.checkSource(cmd, "offering_b_id", false)
+	flags.OfferingCId.checkSource(cmd, "offering_c_id", false)
+	flags.OfferingDId.checkSource(cmd, "offering_d_id", false)
+	flags.TargetingConditions.checkSource(cmd, "targeting_conditions", false)
+	flags.AudienceID.checkSource(cmd, "audience_id", false)
+	flags.Placements.checkSource(cmd, "placements", false)
+	flags.Notes.checkSource(cmd, "notes", false)
+	flags.ExperimentType.checkSource(cmd, "experiment_type", false)
+	flags.PrimaryMetric.checkSource(cmd, "primary_metric", false)
+	flags.SecondaryMetrics.checkSource(cmd, "secondary_metrics", false)
+	flags.EnrollmentMode.checkSource(cmd, "enrollment_mode", false)
+	flags.ExperimentDurationSettings.checkSource(cmd, "experiment_duration_settings", false)
+}
+
+type UpdateOfferingFlags struct{ DisplayName, IsCurrent, Metadata flagChoice }
+
+func (flags UpdateOfferingFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "update-offering")
+	flags.DisplayName.checkSource(cmd, "display_name", false)
+	flags.IsCurrent.checkSource(cmd, "is_current", false)
+	flags.Metadata.checkSource(cmd, "metadata", false)
+}
+
 type UpdatePackageFlags struct{ DisplayName, Position flagChoice }
 
 func (flags UpdatePackageFlags) Binding() actionBinding[api.UpdatePackageRequest, api.Package] {
@@ -819,4 +1343,60 @@ func (flags UpdatePackageFlags) Binding() actionBinding[api.UpdatePackageRequest
 			return t.client.Packages.Update(t.Ctx, t.project, args[0], input)
 		},
 	}
+}
+
+type UpdateTargetingRuleFlags struct{ Position, State, DisplayName, OfferingID, AudienceID, AudienceRules, Conditions, Schedule, Placements, FlowID, FrequencyCap, Checkpoints, DiscardDraft flagChoice }
+
+func (flags UpdateTargetingRuleFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "update-targeting-rule")
+	flags.Position.checkSource(cmd, "position", false)
+	flags.State.checkSource(cmd, "state", false)
+	flags.DisplayName.checkSource(cmd, "display_name", false)
+	flags.OfferingID.checkSource(cmd, "offering_id", false)
+	flags.AudienceID.checkSource(cmd, "audience_id", false)
+	flags.AudienceRules.checkSource(cmd, "audience_rules", false)
+	flags.Conditions.checkSource(cmd, "conditions", false)
+	flags.Schedule.checkSource(cmd, "schedule", false)
+	flags.Placements.checkSource(cmd, "placements", false)
+	flags.FlowID.checkSource(cmd, "flow_id", false)
+	flags.FrequencyCap.checkSource(cmd, "frequency_cap", false)
+	flags.Checkpoints.checkSource(cmd, "checkpoints", false)
+	flags.DiscardDraft.checkSource(cmd, "discard_draft", false)
+}
+
+type UpdateVirtualCurrencyFlags struct{ Name, Description, ProductGrants flagChoice }
+
+func (flags UpdateVirtualCurrencyFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "update-virtual-currency")
+	flags.Name.checkSource(cmd, "name", false)
+	flags.Description.checkSource(cmd, "description", false)
+	flags.ProductGrants.checkSource(cmd, "product_grants", false)
+}
+
+type UpdateVirtualCurrencyAdRewardFlags struct{ VirtualCurrencyCode, Amount flagChoice }
+
+func (flags UpdateVirtualCurrencyAdRewardFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "update-virtual-currency-ad-reward")
+	flags.VirtualCurrencyCode.checkSource(cmd, "virtual_currency_code", true)
+	flags.Amount.checkSource(cmd, "amount", true)
+}
+
+type UpdateWebhookIntegrationFlags struct{ Name, URL, AuthorizationHeader, Environment, EventTypes, AppID, Status flagChoice }
+
+func (flags UpdateWebhookIntegrationFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "update-webhook-integration")
+	flags.Name.checkSource(cmd, "name", false)
+	flags.URL.checkSource(cmd, "url", false)
+	flags.AuthorizationHeader.checkSource(cmd, "authorization_header", false)
+	flags.Environment.checkSource(cmd, "environment", false)
+	flags.EventTypes.checkSource(cmd, "event_types", false)
+	flags.AppID.checkSource(cmd, "app_id", false)
+	flags.Status.checkSource(cmd, "status", false)
+}
+
+type ValidateFlowFlags struct{ Revision flagChoice }
+
+func (flags ValidateFlowFlags) Register(cmd *cobra.Command) {
+	trackWorkflow(cmd, "validate-flow")
+	flags.Revision.checkSource(cmd, "revision", false)
 }

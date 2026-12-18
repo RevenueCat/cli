@@ -1,10 +1,23 @@
-# operation ID, existing service method, optional input or return convention
+# operation ID, optional service method and convention, optional workflow for handwritten input handling
 archive-entitlement Entitlements.Archive
 archive-offering Offerings.Archive
 archive-product Products.Archive
 archive-virtual-currency Currencies.Archive
 create-chart-annotation Charts.CreateAnnotation
+create-discount workflow
+create-discount-codes workflow
+create-entitlement workflow
+create-entitlement-ad-reward workflow
+create-experiment workflow
+create-font workflow
+create-media-asset workflow
+create-offering workflow
+create-packages workflow
 create-product-in-store
+create-product-prices workflow
+create-product-store-state-review-screenshot workflow
+create-virtual-currency workflow
+create-virtual-currency-ad-reward workflow
 delete-app Apps.Delete error
 delete-chart-annotation Charts.DeleteAnnotation
 delete-entitlement Entitlements.Delete error
@@ -15,59 +28,80 @@ delete-virtual-currency Currencies.Delete
 delete-webhook-integration Webhooks.Delete error
 disable-discount Discounts.Disable
 duplicate-flow Flows.Duplicate
+duplicate-offering workflow
 enable-discount Discounts.Enable
 get-app Apps.Get
 get-app-storekit-config
+get-audience workflow
 get-authorized-subscription-management-url
+get-customer workflow
+get-customer-ad-stats workflow
 get-discount Discounts.Get
-get-entitlement Entitlements.Get
-get-flow Flows.GetWithSteps
-get-offering Offerings.Get
-get-overview-metrics Metrics.Overview
-get-package Packages.Get
-get-paywall Paywalls.Get
-get-play-store-or-app-store-subscription-transactions Subscriptions.Transactions
+get-entitlement Entitlements.Get workflow
+get-experiment workflow
+get-experiment-results workflow
+get-flow Flows.GetWithSteps workflow
+get-offering Offerings.Get workflow
+get-overview-metrics Metrics.Overview workflow
+get-package Packages.Get workflow
+get-paywall Paywalls.Get workflow
+get-play-store-or-app-store-subscription-transactions Subscriptions.Transactions workflow
+get-product workflow
+get-product-store-state workflow
 get-product-store-state-operation
 get-products-from-entitlement Entitlements.ListProducts
 get-products-from-package Packages.ListProducts
-get-purchase Purchases.Get
-get-subscription Subscriptions.Get
+get-project-customer-center workflow
+get-purchase Purchases.Get workflow
+get-subscription Subscriptions.Get workflow
 get-targeting-rule TargetingRules.Get
 get-virtual-currency Currencies.Get
 get-webhook-integration Webhooks.Get
-list-ad-units custom
+grant-customer-entitlement workflow
+list-ad-sandbox-events workflow
+list-ad-units custom workflow
 list-audiences Audiences.List
 list-audit-logs Audit.List filters
 list-blocked-customers Customers.Blocked
 list-chart-annotations Charts.Annotations filters
 list-checkpoints Checkpoints.List
+list-customer-ad-reward-grants workflow
 list-customer-aliases Customers.Aliases
 list-customer-attributes Customers.Attributes
-list-customer-events custom
+list-customer-events custom workflow
 list-customer-invoices Invoices.ListForCustomer
 list-customers Customers.ListWithFilters filters
 list-discount-codes Discounts.ListCodes
 list-discounts Discounts.List
-list-entitlements Entitlements.List
-list-experiments custom
-list-flows custom
+list-entitlements Entitlements.List workflow
+list-experiment-iterations Experiments.ListIterations
+list-experiments custom workflow
+list-flows custom workflow
 list-fonts Fonts.List
+list-integration-event-deliveries workflow
 list-integration-vendors Integrations.ListVendors
-list-integrations custom
+list-integrations custom workflow
 list-media-assets MediaAssets.List
-list-offerings Offerings.List
-list-packages Packages.List
-list-paywalls Paywalls.List
+list-offerings Offerings.List workflow
+list-packages Packages.List workflow
+list-paywalls Paywalls.List workflow
 list-prices Products.ListPrices
-list-product-store-state-plans custom
-list-products custom
+list-product-store-state-plans custom workflow
+list-products custom workflow
 list-purchase-entitlements Purchases.Entitlements
+list-purchases workflow
 list-subscription-entitlements Subscriptions.Entitlements
+list-subscriptions workflow
+list-targeting-rules custom workflow
 list-virtual-currencies Currencies.List
-list-virtual-currencies-balances Customers.VirtualCurrencies
+list-virtual-currencies-balances Customers.VirtualCurrencies workflow
 list-webhook-integrations Webhooks.List
+publish-flow workflow
 publish-paywall Paywalls.Publish
 refresh-ad-units
+restore-purchase-by-order-id workflow
+revoke-customer-granted-entitlement workflow
+transfer-customer-data workflow
 unarchive-entitlement
 unarchive-offering
 unarchive-product
@@ -75,5 +109,16 @@ unarchive-virtual-currency
 unpublish-flow Flows.Unpublish
 unpublish-paywall Paywalls.Unpublish
 update-app Apps.Update
+update-audience workflow
 update-chart-annotation Charts.UpdateAnnotation
+update-discount-offer workflow
+update-entitlement workflow
+update-entitlement-ad-reward workflow
+update-experiment workflow
+update-offering workflow
 update-package Packages.Update
+update-targeting-rule workflow
+update-virtual-currency workflow
+update-virtual-currency-ad-reward workflow
+update-webhook-integration workflow
+validate-flow workflow

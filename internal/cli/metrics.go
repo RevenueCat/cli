@@ -26,5 +26,6 @@ func newMetricsCmd() *cobra.Command {
 			Raw:     overview,
 		})
 	}
+	GetOverviewMetricsFlags{Currency: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }

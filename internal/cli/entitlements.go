@@ -170,6 +170,7 @@ func newEntitlementsListCmd() *cobra.Command {
 	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"}, func(e api.Entitlement) []string {
 		return []string{e.ID, e.LookupKey, e.DisplayName, formatMillis(e.CreatedAt)}
 	})
+	ListEntitlementsFlags{Expand: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }
 
@@ -181,15 +182,15 @@ func newEntitlementsShowCmd() *cobra.Command {
 	cmd.Browser("Entitlement", func(t operationTarget, v api.Entitlement) tui.BrowserItem {
 		return entitlementToItem(t.Ctx, t.client, t.project, v)
 	})
+	GetEntitlementFlags{Expand: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }
 
 func newEntitlementsCreateCmd() *cobra.Command {
 	var lookupKey, displayName string
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "create-entitlement"),
-		Use:         "create",
-		Short:       "Create an Entitlement",
+		Use:   "create",
+		Short: "Create an Entitlement",
 		Long: `Creates an Entitlement in the project catalog. Attach Products afterward
 with ` + "`rc entitlements attach`" + `. Prompts for the lookup key and display name
 when run interactively.`,
@@ -223,18 +224,18 @@ when run interactively.`,
 	}
 	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key (required)")
 	cmd.Flags().StringVar(&displayName, "display-name", "", "display name (required)")
+	CreateEntitlementFlags{LookupKey: Handwritten("lookup-key"), DisplayName: Handwritten("display-name")}.Register(cmd)
 	return cmd
 }
 
 func newEntitlementsUpdateCmd() *cobra.Command {
 	var displayName string
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "update-entitlement"),
-		Use:         "update [id]",
-		Short:       "Update an Entitlement",
-		Long:        `Updates an Entitlement's display name. Omit the ID in a terminal to pick from a list.`,
-		Example:     `  rc entitlements update entl_pro --display-name "Pro Access"`,
-		Args:        cobra.MaximumNArgs(1),
+		Use:     "update [id]",
+		Short:   "Update an Entitlement",
+		Long:    `Updates an Entitlement's display name. Omit the ID in a terminal to pick from a list.`,
+		Example: `  rc entitlements update entl_pro --display-name "Pro Access"`,
+		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			if displayName == "" {
@@ -263,6 +264,7 @@ func newEntitlementsUpdateCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&displayName, "display-name", "", "new display name (required)")
+	UpdateEntitlementFlags{DisplayName: Handwritten("display-name")}.Register(cmd)
 	return cmd
 }
 

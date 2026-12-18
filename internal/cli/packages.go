@@ -16,10 +16,9 @@ import (
 
 func newPackagesCmd() *cobra.Command {
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "list-offerings", "list-packages"),
-		Use:         "packages",
-		Aliases:     []string{"package", "pkg"},
-		Short:       "Manage Packages within Offerings",
+		Use:     "packages",
+		Aliases: []string{"package", "pkg"},
+		Short:   "Manage Packages within Offerings",
 		Long: `A Package groups equivalent Products across platforms under one identifier
 (such as $rc_monthly or $rc_annual) so a paywall can offer the right Product on
 each store. Packages live inside an Offering. Run bare to list every Package in
@@ -39,14 +38,15 @@ the project.`,
 		newPackagesAttachCmd(),
 		newPackagesDetachCmd(),
 	)
+	ListOfferingsFlags{Expand: Handwritten()}.Register(cmd)
+	ListPackagesFlags{Expand: Handwritten()}.Register(cmd)
 	return cmd
 }
 
 func newPackagesListCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "list-offerings", "list-packages"),
-		Use:         "list",
-		Short:       "List all Packages across all Offerings",
+	cmd := &cobra.Command{
+		Use:   "list",
+		Short: "List all Packages across all Offerings",
 		Long: `Lists every Package in the active project, grouped across all Offerings.
 Each row includes the Offering ID so you know where the Package lives.
 
@@ -56,6 +56,9 @@ Use --json to see the position of each Package in its Offering.`,
   rc packages list --json | jq '.data.items[] | select(.lookup_key == "$rc_monthly")'`,
 		RunE: runPackagesList,
 	}
+	ListOfferingsFlags{Expand: Handwritten()}.Register(cmd)
+	ListPackagesFlags{Expand: Handwritten()}.Register(cmd)
+	return cmd
 }
 
 func runPackagesList(cmd *cobra.Command, _ []string) error {
@@ -142,6 +145,7 @@ func newPackagesShowCmd() *cobra.Command {
 to pick from a list.`
 	cmd.Command.Example = `  rc packages show pkg_x
   rc packages show          # pick interactively`
+	GetPackageFlags{Expand: Handwritten()}.Register(cmd.Command)
 	return cmd.Command
 }
 
@@ -163,9 +167,8 @@ func newPackagesCreateCmd() *cobra.Command {
 	var lookupKey, displayName string
 	var position *int
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "create-packages"),
-		Use:         "create [offering-id]",
-		Short:       "Create a Package in an Offering",
+		Use:   "create [offering-id]",
+		Short: "Create a Package in an Offering",
 		Long: `Creates a Package inside an Offering. Use a standard lookup key such as
 $rc_monthly or $rc_annual so SDKs and paywalls resolve it automatically. Omit
 the Offering ID in a terminal to pick from a list. Attach Products afterward
@@ -212,9 +215,14 @@ with ` + "`rc packages attach`" + `.`,
 			return rt.Out.Render(pkg)
 		},
 	}
+	position = addPackagePositionFlag(cmd, "append")
 	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key (required)")
 	cmd.Flags().StringVar(&displayName, "display-name", "", "display name (required)")
-	position = addPackagePositionFlag(cmd, "append")
+	CreatePackagesFlags{
+		LookupKey:   Handwritten("lookup-key"),
+		DisplayName: Handwritten("display-name"),
+		Position:    Handwritten("position"),
+	}.Register(cmd)
 	return cmd
 }
 

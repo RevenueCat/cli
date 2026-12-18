@@ -10,62 +10,35 @@ import (
 )
 
 func newExperimentsIterationsCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "list-experiment-iterations"),
-		Use:         "iterations [id]",
-		Short:       "List an experiment's iterations",
-		Long:        "Lists an experiment's iterations, newest first, with the changes from the previous iteration. A new iteration starts when a variant is added or removed, or when the audience changes. Each iteration has its own results. Pass an iteration ID to show or results with --iteration. An experiment without iterations has an empty list. Use --limit for more than the default and --cursor to continue.",
-		Example:     "  rc experiments iterations exp123\n  rc experiments iterations exp123 --json",
-		Args:        cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			id, err := requireID(rt, argAt(args, 0), "experiment", func() ([]PickerItem, error) {
-				return experimentPickerItems(cmd, client, projectID)
+	cmd := fromAPI(ListExperimentIterationsBinding).WithPicker("iterations [id]", func(c *cobra.Command, rt *Runtime, client *api.Client, project, id string) (string, error) {
+		return requireID(rt, id, "experiment", func() ([]PickerItem, error) { return experimentPickerItems(c, client, project) })
+	})
+	cmd.Command.Short = "List an experiment's iterations"
+	cmd.Command.Long = "Lists an experiment's iterations, newest first, with the changes from the previous iteration. A new iteration starts when a variant is added or removed, or when the audience changes. Each iteration has its own results. Pass an iteration ID to show or results with --iteration. An experiment without iterations has an empty list. Use --limit for more than the default and --cursor to continue."
+	cmd.Command.Example = "  rc experiments iterations exp123\n  rc experiments iterations exp123 --json"
+	cmd.Table = func(items []api.ExperimentIterationSummary) (output.Table, error) {
+		rows := make([][]string, 0, len(items))
+		for _, iteration := range items {
+			rows = append(rows, []string{
+				experimentIterationNumberLabel(&iteration.ExperimentIteration),
+				iteration.ID,
+				formatMillis(int64(iteration.StartedAt)),
+				nonEmpty(formatMillisPtr((*int64)(iteration.EndedAt)), "—"),
+				experimentIterationChangesLabel(iteration),
 			})
-			if err != nil {
-				return err
-			}
-			page, err := client.Experiments.ListIterations(cmd.Context(), projectID, id, opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, iteration := range page.Items {
-				rows = append(rows, []string{
-					experimentIterationNumberLabel(&iteration.ExperimentIteration),
-					iteration.ID,
-					formatMillis(int64(iteration.StartedAt)),
-					nonEmpty(formatMillisPtr((*int64)(iteration.EndedAt)), "—"),
-					experimentIterationChangesLabel(iteration),
-				})
-			}
-			empty := ""
-			if opts.StartingAfter == "" {
-				empty = "This experiment has no iterations."
-			}
-			if err := renderList(rt, page, output.Table{
-				Columns: []string{"ITERATION", "ID", "STARTED", "ENDED", "CHANGES"},
-				Rows:    rows, Empty: empty,
-			}); err != nil {
-				return err
-			}
-			if len(rows) > 0 {
-				rt.Out.Hint("rc experiments results " + output.SanitizeLine(id) + " --iteration <iteration-id>")
-			}
-			return nil
-		},
+		}
+		empty := ""
+		if cmd.opts.StartingAfter == "" {
+			empty = "This experiment has no iterations."
+		}
+		return output.Table{Columns: []string{"ITERATION", "ID", "STARTED", "ENDED", "CHANGES"}, Rows: rows, Empty: empty}, nil
 	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd.AfterRender = func(t operationTarget, items []api.ExperimentIterationSummary) {
+		if len(items) > 0 {
+			t.Out.Hint("rc experiments results " + output.SanitizeLine(t.id) + " --iteration <iteration-id>")
+		}
+	}
+	return cmd.Command
 }
 
 // experimentIterationChangesLabel returns "unknown" for a later iteration

@@ -66,10 +66,9 @@ func newFontsListCmd() *cobra.Command {
 }
 
 func newFontsUploadCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "create-font"),
-		Use:         "upload <file>",
-		Short:       "Upload a font to the project for use in Paywalls",
+	cmd := &cobra.Command{
+		Use:   "upload <file>",
+		Short: "Upload a font to the project for use in Paywalls",
 		Long: `Uploads a ttf/otf font file to the project.
 
 The response's font_key (RCFM:…) is the reference. The server registers the
@@ -114,4 +113,10 @@ dashboard builder URL.`,
 			return rt.Out.Render(font)
 		},
 	}
+	CreateFontFlags{
+		Filename:       Handwritten(),
+		ContentType:    Handwritten(),
+		FileDataBase64: Handwritten(),
+	}.Register(cmd)
+	return cmd
 }

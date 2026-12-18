@@ -33,7 +33,7 @@ func TestBoundCommandFlags(t *testing.T) {
 	var got strings.Builder
 	var visit func(*cobra.Command)
 	visit = func(c *cobra.Command) {
-		if c.Annotations[operationAnnotation] != "" {
+		if c.Annotations[operationAnnotation] != "" || c.Annotations[workflowAnnotation] != "" {
 			fmt.Fprintf(&got, "%s %s\n", c.Parent().CommandPath(), c.Use)
 			c.LocalNonPersistentFlags().VisitAll(func(f *pflag.Flag) {
 				if c.Root().PersistentFlags().Lookup(f.Name) != nil || f.Name == "help" {

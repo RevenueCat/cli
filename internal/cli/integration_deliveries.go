@@ -21,8 +21,7 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 	var opts api.ListOptions
 	var status, template, eventID string
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "list-integration-event-deliveries"),
-		Use:         "list [id]", Short: "List recent deliveries for an integration", Args: cobra.MaximumNArgs(1),
+		Use: "list [id]", Short: "List recent deliveries for an integration", Args: cobra.MaximumNArgs(1),
 		Long:    "Lists newest activity first. Defaults to the last seven days. Choose up to 31 days in the last 18 months, in UTC.",
 		Example: "  rc integrations deliveries list intg_x --status failed --limit 10",
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -78,6 +77,13 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 	cmd.Flags().String("start-date", "", "first day in UTC (YYYY-MM-DD)")
 	cmd.Flags().String("end-date", "", "last day in UTC (YYYY-MM-DD)")
 	addListFlags(cmd, &opts)
+	ListIntegrationEventDeliveriesFlags{
+		EventID:   Handwritten("event-id"),
+		Status:    Handwritten("status"),
+		Template:  Handwritten("template"),
+		StartDate: Handwritten("start-date"),
+		EndDate:   Handwritten("end-date"),
+	}.Register(cmd)
 	return cmd
 }
 

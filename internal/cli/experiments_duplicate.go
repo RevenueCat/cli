@@ -16,12 +16,11 @@ import (
 func newExperimentsDuplicateCmd() *cobra.Command {
 	var name, audienceID, primaryMetric string
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "get-experiment", "create-experiment"),
-		Use:         "duplicate [id]",
-		Short:       "Copy an experiment into a new draft",
-		Long:        "Copies an experiment's configuration into a new draft: the variants, enrollment, and placements of its current iteration, its saved audience, and its metrics. Results, status, timeline, and earlier iterations are not copied. The new draft does not enroll customers. Pass --audience-id to target a different audience, or --primary-metric to measure the copy with a different metric or to give one to a source that has none.",
-		Example:     "  rc experiments duplicate exp123 --name 'New paywall test'\n  rc experiments duplicate exp123 --audience-id aud123\n  rc experiments duplicate exp123 --primary-metric initial_conversion_rate",
-		Args:        cobra.MaximumNArgs(1),
+		Use:     "duplicate [id]",
+		Short:   "Copy an experiment into a new draft",
+		Long:    "Copies an experiment's configuration into a new draft: the variants, enrollment, and placements of its current iteration, its saved audience, and its metrics. Results, status, timeline, and earlier iterations are not copied. The new draft does not enroll customers. Pass --audience-id to target a different audience, or --primary-metric to measure the copy with a different metric or to give one to a source that has none.",
+		Example: "  rc experiments duplicate exp123 --name 'New paywall test'\n  rc experiments duplicate exp123 --audience-id aud123\n  rc experiments duplicate exp123 --primary-metric initial_conversion_rate",
+		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if cmd.Flags().Changed("primary-metric") && primaryMetric == "" {
 				return fmt.Errorf("--primary-metric cannot be empty")
@@ -86,9 +85,27 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 			return renderExperimentShow(rt, copy)
 		},
 	}
+	addPrimaryMetricFlag(cmd, &primaryMetric, "primary metric for the new draft (default: the source's primary metric); rc schema experiments create lists all values")
 	cmd.Flags().StringVar(&name, "name", "", "name for the new draft (default: Copy of <source name>)")
 	cmd.Flags().StringVar(&audienceID, "audience-id", "", "audience for the new draft (default: the source's saved audience); rc audiences list shows the IDs")
-	addPrimaryMetricFlag(cmd, &primaryMetric, "primary metric for the new draft (default: the source's primary metric); rc schema experiments create lists all values")
+	CreateExperimentFlags{
+		DisplayName:                Handwritten("name"),
+		EnrollmentPercentage:       Handwritten(),
+		OfferingAId:                Handwritten(),
+		OfferingBId:                Handwritten(),
+		OfferingCId:                Handwritten(),
+		OfferingDId:                Handwritten(),
+		TargetingConditions:        Ignore(),
+		AudienceID:                 Handwritten("audience-id"),
+		Placements:                 Handwritten(),
+		Notes:                      Handwritten(),
+		ExperimentType:             Handwritten(),
+		PrimaryMetric:              Handwritten("primary-metric"),
+		SecondaryMetrics:           Handwritten(),
+		EnrollmentMode:             Handwritten(),
+		ExperimentDurationSettings: Handwritten(),
+	}.Register(cmd)
+	GetExperimentFlags{IterationID: Ignore(), Expand: Ignore()}.Register(cmd)
 	return cmd
 }
 

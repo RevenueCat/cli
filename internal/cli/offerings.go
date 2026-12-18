@@ -67,8 +67,8 @@ type verifiedEntitlement struct {
 }
 
 func newOfferingsVerifyCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "get-offering", "list-packages", "list-prices", "list-paywalls", "list-entitlements"),
+	cmd := &cobra.Command{
+		Annotations: withOperations(nil, "list-prices"),
 		Use:         "verify [id]",
 		Short:       "Verify the full configuration served by an Offering",
 		Long: `Builds one read-only graph of an Offering: its Packages, attached Products
@@ -101,6 +101,11 @@ ID in a terminal to pick from a list.`,
 			return rt.Out.Render(verification)
 		},
 	}
+	ListEntitlementsFlags{Expand: Handwritten()}.Register(cmd)
+	ListPackagesFlags{Expand: Handwritten()}.Register(cmd)
+	ListPaywallsFlags{Expand: Handwritten()}.Register(cmd)
+	GetOfferingFlags{Expand: Ignore()}.Register(cmd)
+	return cmd
 }
 
 func verifyOffering(ctx context.Context, client *api.Client, projectID, offeringID string) (*offeringVerification, error) {
@@ -255,9 +260,9 @@ ID in a terminal to pick from a list.`,
 }
 
 func newOfferingsSetCurrentCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:         "set-current [id]",
-		Annotations: withOperations(requiresConfirmation(), "update-offering"),
+		Annotations: requiresConfirmation(),
 		Short:       "Make an Offering the current Offering",
 		Long: `Makes this the project's current Offering. Apps that request the current
 Offering from a RevenueCat SDK receive it. Omit the ID in a terminal to pick
@@ -298,6 +303,12 @@ Reversibility: set a different Offering as current to change it back.`,
 			return rt.Out.Render(offering)
 		},
 	}
+	UpdateOfferingFlags{
+		DisplayName: Ignore(),
+		IsCurrent:   Handwritten(),
+		Metadata:    Ignore(),
+	}.Register(cmd)
+	return cmd
 }
 
 func newOfferingsArchiveCmd() *cobra.Command {
@@ -351,6 +362,7 @@ func newOfferingsListCmd() *cobra.Command {
 		}
 		return []string{current, o.ID, o.LookupKey, o.DisplayName, string(o.State), formatMillis(o.CreatedAt)}
 	})
+	ListOfferingsFlags{Expand: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }
 
@@ -362,6 +374,7 @@ func newOfferingsShowCmd() *cobra.Command {
 	cmd.Browser("Offering", func(t operationTarget, v api.Offering) tui.BrowserItem {
 		return offeringToItem(t.Ctx, t.client, t.project, v)
 	})
+	GetOfferingFlags{Expand: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }
 
@@ -405,9 +418,8 @@ func offeringMetadata(cmd *cobra.Command, path string) (*api.OfferingMetadata, e
 func newOfferingsCreateCmd() *cobra.Command {
 	var lookupKey, displayName, metadataFile string
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "create-offering"),
-		Use:         "create",
-		Short:       "Create an Offering",
+		Use:   "create",
+		Short: "Create an Offering",
 		Long: `Creates an Offering in the active project. Add Packages afterward with
 ` + "`rc packages create`" + `. Prompts for the lookup key and display name when run
 interactively.`,
@@ -442,6 +454,11 @@ interactively.`,
 	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "identifier apps use to fetch the Offering; unique, can't be changed (required)")
 	cmd.Flags().StringVar(&displayName, "display-name", "", "label shown in the dashboard; unique (required)")
 	cmd.Flags().StringVar(&metadataFile, "metadata-file", "", "metadata as a JSON object from a file or - for stdin")
+	CreateOfferingFlags{
+		LookupKey:   Handwritten("lookup-key"),
+		DisplayName: Handwritten("display-name"),
+		Metadata:    Handwritten("metadata-file"),
+	}.Register(cmd)
 	return cmd
 }
 
@@ -449,9 +466,8 @@ func newOfferingsDuplicateCmd() *cobra.Command {
 	var lookupKey, displayName, paywallName string
 	var noPaywall bool
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "duplicate-offering"),
-		Use:         "duplicate [id]",
-		Short:       "Duplicate an Offering and its Packages",
+		Use:   "duplicate [id]",
+		Short: "Duplicate an Offering and its Packages",
 		Long: `Copies an Offering into a new one with the given lookup key and display name.
 The copy's Packages attach the same Products. Its paywall is copied as an
 unpublished draft, along with its RC Billing checkout configuration. When the
@@ -514,8 +530,15 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 	}
 	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "identifier apps use to fetch the copy; unique, can't be changed (required)")
 	cmd.Flags().StringVar(&displayName, "display-name", "", "label of the copy shown in the dashboard; unique (required)")
-	cmd.Flags().BoolVar(&noPaywall, "no-paywall", false, "copy only the Packages, not the paywall, default Flow, or RC Billing checkout configuration")
 	cmd.Flags().StringVar(&paywallName, "paywall-name", "", "name of the copied paywall (default: \"<source name> (copy)\")")
+	cmd.Flags().BoolVar(&noPaywall, "no-paywall", false, "copy only the Packages, not the paywall, default Flow, or RC Billing checkout configuration")
+	DuplicateOfferingFlags{
+		LookupKey:            Handwritten("lookup-key"),
+		DisplayName:          Handwritten("display-name"),
+		IncludePaywall:       Handwritten("no-paywall"),
+		PaywallName:          Handwritten("paywall-name"),
+		SourcePaywallVersion: Ignore(),
+	}.Register(cmd)
 	cmd.MarkFlagsMutuallyExclusive("no-paywall", "paywall-name")
 	return cmd
 }
@@ -523,10 +546,9 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 func newOfferingsUpdateCmd() *cobra.Command {
 	var displayName, metadataFile string
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "update-offering"),
-		Use:         "update [id]",
-		Short:       "Update an Offering",
-		Long:        `Updates an Offering's display name or replaces its metadata. Omit the ID in a terminal to pick from a list. To make an Offering current, use ` + "`rc offerings set-current`" + `.`,
+		Use:   "update [id]",
+		Short: "Update an Offering",
+		Long:  `Updates an Offering's display name or replaces its metadata. Omit the ID in a terminal to pick from a list. To make an Offering current, use ` + "`rc offerings set-current`" + `.`,
 		Example: `  rc offerings update ofrng_default --display-name "Default"
   rc offerings update ofrng_default --metadata-file metadata.json`,
 		Args: cobra.MaximumNArgs(1),
@@ -564,6 +586,11 @@ func newOfferingsUpdateCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&displayName, "display-name", "", "new display name")
 	cmd.Flags().StringVar(&metadataFile, "metadata-file", "", "replace metadata with a JSON object from a file or - for stdin ({} clears it)")
+	UpdateOfferingFlags{
+		DisplayName: Handwritten("display-name"),
+		IsCurrent:   Ignore(),
+		Metadata:    Handwritten("metadata-file"),
+	}.Register(cmd)
 	return cmd
 }
 
@@ -728,6 +755,7 @@ terminal to pick from a list.`
 	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"}, func(p api.Package) []string {
 		return []string{p.ID, p.LookupKey, p.DisplayName, formatMillis(p.CreatedAt)}
 	})
+	ListPackagesFlags{Expand: Handwritten()}.Register(cmd.Command)
 	return cmd.Command
 }
 
