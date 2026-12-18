@@ -115,7 +115,7 @@ rc charts show mrr
 | **Paywalls** | `list` · `show` · `create` · `generate` (AI) · `edit` (AI) · `rewind` · `publish` · `unpublish` · `attach` · `detach` · `delete` |
 | **Charts & metrics** | Interactive bar/line charts · daily/weekly/monthly/quarterly/yearly |
 | **Apps** | `list` · `show` · `create` · `update` · `delete` · `apple check` |
-| **Audit log** | `rc audit` with `--limit`, `--start-date` and `--end-date` |
+| **Audit log** | `rc audit` with `--actor`, `--action`, `--limit`, `--start-date` and `--end-date` |
 | **Webhooks** | `list` · `show` · `create` · `update` · `delete` |
 
 ```bash

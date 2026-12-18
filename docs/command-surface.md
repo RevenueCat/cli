@@ -366,8 +366,13 @@ rc ads rewards update <id> [--entitlement --duration | --currency --amount]   # 
 rc ads rewards delete <id>                               # confirms
 
 # Cross-resource
-rc audit [--start-date YYYY-MM-DD] [--end-date YYYY-MM-DD]  # inclusive, paginated
+rc audit [--start-date YYYY-MM-DD] [--end-date YYYY-MM-DD] [--actor TYPE] [--action TYPE]
 ```
+
+Audit dates are inclusive. Repeat either filter to match any of its values.
+Entries must match both filters when both are set. The CLI filters locally
+and stops at `--limit` matches or 1,000 entries scanned. Resume with the
+same filters and `--cursor`, even if a page has no matches.
 
 Experiment results accept both the legacy labels (`Control`, `Treatment`,
 `TreatmentC`, `TreatmentD`) and the planned keys (`a`, `b`, `c`, `d`) in
