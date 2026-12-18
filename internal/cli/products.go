@@ -300,33 +300,21 @@ func isTestStoreApp(app *api.App) bool {
 }
 
 func newProductsPricesCmd() *cobra.Command {
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "list-prices"),
-		Use:         "prices [product-id]",
-		Short:       "List Test Store or Web Billing Product prices",
-		Long: `Lists configured prices for a Test Store or Web Billing Product. Omit the
+	cmd := bindOperation("prices", ListPricesBinding, operationPolicy{}).WithPicker(resourcePicker("product", productPickerItems))
+	cmd.Command.Use = "prices [product-id]"
+	cmd.Command.Short = "List Test Store or Web Billing Product prices"
+	cmd.Command.Long = `Lists configured prices for a Test Store or Web Billing Product. Omit the
 ID in a terminal to pick from a list.
 
 Use ` + "`rc products prices set`" + ` to idempotently create missing currencies or
-update existing Test Store prices. Amounts are decimal major units, not micros.`,
-		Example: `  rc products prices prod_x --json --no-input
-  rc products prices set prod_x --price USD=9.99 --price EUR=8.99 --json --no-input`,
-		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, productID, client, err := productPriceContext(cmd, args)
-			if err != nil {
-				return err
-			}
-			prices, err := client.Products.ListPrices(cmd.Context(), projectID, productID)
-			if err != nil {
-				return err
-			}
-			return renderProductPrices(rt, prices)
-		},
+update existing Test Store prices. Amounts are decimal major units, not micros.`
+	cmd.Command.Example = `  rc products prices prod_x --json --no-input
+  rc products prices set prod_x --price USD=9.99 --price EUR=8.99 --json --no-input`
+	cmd.Render = func(t operationTarget, prices *api.Prices) error {
+		return renderProductPrices(t.Runtime, *prices)
 	}
-	cmd.AddCommand(newProductsPricesSetCmd())
-	return cmd
+	cmd.Command.AddCommand(newProductsPricesSetCmd())
+	return cmd.Command
 }
 
 func newProductsPricesSetCmd() *cobra.Command {
@@ -354,12 +342,12 @@ Values use ISO 4217 currency and decimal major units: --price USD=9.99.`,
 			if err != nil {
 				return err
 			}
-			existing, err := client.Products.ListPrices(cmd.Context(), projectID, productID)
+			existing, err := client.Products.GetPrices(cmd.Context(), projectID, productID)
 			if err != nil {
 				return err
 			}
-			byCurrency := make(map[string]api.Price, len(existing))
-			for _, price := range existing {
+			byCurrency := make(map[string]api.Price, len(*existing))
+			for _, price := range *existing {
 				byCurrency[strings.ToUpper(string(price.Currency))] = price
 			}
 			missing := make([]api.ProductPriceInput, 0)
@@ -381,12 +369,12 @@ Values use ISO 4217 currency and decimal major units: --price USD=9.99.`,
 					return err
 				}
 			}
-			prices, err := client.Products.ListPrices(cmd.Context(), projectID, productID)
+			prices, err := client.Products.GetPrices(cmd.Context(), projectID, productID)
 			if err != nil {
 				return err
 			}
 			rt.Out.Success(fmt.Sprintf("Configured %d product price(s)", len(desired)))
-			return renderProductPrices(rt, prices)
+			return renderProductPrices(rt, *prices)
 		},
 	}
 	cmd.Flags().StringSliceVar(&rawPrices, "price", nil, "price as CURRENCY=AMOUNT, repeatable (required)")

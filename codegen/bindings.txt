@@ -85,6 +85,7 @@ list-media-assets MediaAssets.List
 list-offerings Offerings.List workflow
 list-packages Packages.List workflow
 list-paywalls Paywalls.List workflow
+list-prices Products.GetPrices
 list-product-store-state-plans custom workflow
 list-products custom workflow
 list-purchase-entitlements Purchases.Entitlements

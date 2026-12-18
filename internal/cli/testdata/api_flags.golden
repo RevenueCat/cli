@@ -249,6 +249,7 @@ rc products list
   --app-id string default="" required=false filter by app ID
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc products prices [product-id]
 rc products prices set [product-id]
   --price stringSlice default="[]" required=true price as CURRENCY=AMOUNT, repeatable (required)
 rc products push [id]

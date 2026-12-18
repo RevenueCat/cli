@@ -133,11 +133,11 @@ func verifyOffering(ctx context.Context, client *api.Client, projectID, offering
 		for _, association := range attached {
 			productIDs[association.Product.ID] = true
 			product := verifiedProduct{Product: association.Product, EligibilityCriteria: association.EligibilityCriteria}
-			prices, priceErr := client.Products.ListPrices(ctx, projectID, association.Product.ID)
+			prices, priceErr := client.Products.GetPrices(ctx, projectID, association.Product.ID)
 			if priceErr != nil {
 				product.PriceError = priceErr.Error()
 			} else {
-				product.Prices = prices
+				product.Prices = *prices
 			}
 			entry.Products = append(entry.Products, product)
 		}

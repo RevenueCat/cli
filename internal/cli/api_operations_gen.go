@@ -965,6 +965,14 @@ var ListPaywallsBinding = listBinding[api.Paywall, struct{}]{
 	},
 }
 
+var ListPricesBinding = actionBinding[struct{}, api.Prices]{
+	binding: binding{ID: "list-prices", Method: "GET", Summary: "List product prices", Args: []string{"product_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Prices, error) {
+		return t.client.Products.GetPrices(t.Ctx, t.project, args[0])
+	},
+}
+
 type ListProductStoreStatePlansFlags struct{ Status flagChoice }
 
 func (flags ListProductStoreStatePlansFlags) Register(cmd *cobra.Command) {
