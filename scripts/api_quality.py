@@ -67,6 +67,7 @@ def inspect(spec):
     for key, op in sorted(operations_for(spec).items()):
         notes = list(review(op, spec["components"]["schemas"]))
         cursor = "x-rc-page-item" in op
+        unsupported = []
         try:
             _, fields = binding_shape(spec, op, filters=cursor)
         except ValueError as error:
@@ -78,7 +79,7 @@ def inspect(spec):
             if cursor:
                 shape = "cursor list"
             reason = ""
-        yield dict(operationId=key, shape=shape, reason=reason, review=notes)
+        yield dict(operationId=key, shape=shape, reason=reason, review=notes, unsupportedInputs=unsupported)
 
 
 def main():
@@ -92,9 +93,11 @@ def main():
         print(json.dumps(rows, indent=2))
         return
     counts = Counter(r["shape"] for r in rows)
+    limited = sum(bool(r["unsupportedInputs"]) for r in rows)
     print("## API v2 spec quality")
     print(f"{len(rows)} operations. {counts['cursor list']} cursor lists, {counts['flat']} flat shapes, "
-          f"{counts['partial']} with unsupported optional inputs, {counts['custom']} need custom handling. "
+          f"{counts['partial']} partial bodies, {counts['custom']} need custom handling. "
+          f"{limited} operations have unsupported optional inputs, including list filters. "
           "Shape alone does not establish safe CLI behavior.")
     for title, field in [("CLI spec review", "review"), ("Adapter limitations", "reason")]:
         group = [r for r in rows if r[field]]

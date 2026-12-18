@@ -55,9 +55,13 @@ It does not guarantee that every request variant or option is available.
 
 Run `make api-quality` on either a spec change or a CLI change.
 `make api-quality FORMAT=json` emits one row per synced operation. Shape
-checks use the same field rules as the generator.
+checks use the same field rules as the generator. `make test-spec` compiles
+selected bindings and every other eligible direct action against the synced Go
+client using a temporary build overlay. Lists and queries require service methods.
+Handwritten request models in `oapi-codegen.yaml` stay custom.
 A flat shape can still need handwritten validation, consent or orchestration.
 A `partial` shape has optional inputs that the generator can't expose.
+The `unsupportedInputs` list also covers unsupported cursor filters.
 Use `Ignore()` for those inputs or handle the request in Go. A `custom` shape
 requires a handwritten adapter. Findings are advisory in the CLI
 PR summary. A missing default request example can still have named variants.
