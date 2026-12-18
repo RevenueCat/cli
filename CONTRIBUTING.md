@@ -61,6 +61,8 @@ A custom shape is an adapter limitation. Findings are advisory in the CLI
 PR summary. A missing default request example can still have named variants.
 Review response codes without a body and numeric precision with the API owner.
 
+### Register a binding
+
 For a project-scoped cursor list, register a generated binding explicitly.
 For example, `cmd := fromAPI(ListDiscountsBinding)` supplies project
 resolution, cursor flags, typed fetching and JSON pagination. Set Cobra help
@@ -83,8 +85,9 @@ See `chart_annotations.go` for help overrides and write policies.
 
 ### Choose which API fields become flags
 
-Fill in the generated Go struct in the command constructor. For example,
-the chart annotation list keeps its original date flags and help text.
+Start with the flags a user needs for the task. A spec sync alone is no reason
+to add a public flag. Keep existing names and help stable when migrating a
+command. For example, the chart annotation list keeps both date flags.
 
 ```go
 op := ListChartAnnotationsFlags{
@@ -103,10 +106,26 @@ list := fromAPI(op)
   required flags with `MarkFlagRequired`. For a form or a different input
   shape, use a handwritten command.
 
-After `make gen`, `make lint` names any missing choices. Go catches stale
-field names. Run `go test ./internal/cli -run TestBoundCommand` to check
-registration and routes. Keep existing public names and help stable when
-migrating a command.
+Suppose a spec sync adds two optional fields to `create-chart-annotation`,
+`annotation_color` and `internal_source`. If the task is to let users pick
+a color with `--color`, add these two lines to `CreateChartAnnotationFlags`.
+
+```go
+AnnotationColor: Rename("color").Help("Color to display"),
+InternalSource:  Ignore(),
+```
+
+Only `--color` should appear as a new flag in `rc charts annotations create --help`
+and `rc schema charts annotations create --json`. Check that `--color purple`
+sends `"annotation_color":"purple"` and omitting the flag omits the field.
+
+After `make gen`, `make lint` names missing choices. Go catches stale field
+names. Run `go test ./internal/cli -run TestBoundCommand` to check flags and
+routes. Choosing `Default()` everywhere and refreshing the snapshot can pass
+both checks. Review the diff in `internal/cli/testdata/api_flags.golden`
+and keep only intended changes.
+
+### Pickers, rendering and handwritten workflows
 
 For optional resource IDs, `bindOperation(...).WithPicker(...)` accepts a
 picker that can resolve an omitted ID. Use a handwritten action for interactive forms. A typed `Render` callback controls the response.

@@ -421,6 +421,9 @@ Releases are fully automated via GoReleaser. To cut a release:
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for dev setup, testing, and how to send a PR.
 
+When adding a command or syncing OpenAPI, [choose which API fields become flags](./CONTRIBUTING.md#choose-which-api-fields-become-flags).
+Expose only the inputs users need for the command.
+
 For deeper conventions (architecture, agent-friendly patterns, where things live), see [AGENTS.md](./AGENTS.md).
 
 ## License

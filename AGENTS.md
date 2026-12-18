@@ -40,11 +40,16 @@ in `internal/api` when it exists. For simple operations, opt in through
 `codegen/bindings.txt` and `make gen`. Use `fromAPI` for cursor lists,
 `apiShow` for single reads and `catalogDelete` for confirmed deletes.
 Override Cobra help, examples and rendering in the resource constructor.
-For generated inputs, fill in every field of the operation's `...Flags`
-literal before calling `.Binding()`. See `chart_annotations.go` and CONTRIBUTING.md.
 Use a handwritten action when a form or workflow owns most of the logic.
-Check `TestBoundCommandFlags` after a sync and review any golden diff.
 The generator never registers commands or chooses their names.
+
+**Choose each generated flag deliberately.** Start with the flags the task
+needs and preserve existing names and help. Set every field in `...Flags`
+before calling `.Binding()`. Never fill in `Default()` just to pass lint.
+Use it when the generated name fits. Use `Ignore()` for new optional fields
+outside the task. Flag any new required field that would break existing usage.
+Check `--help`, `rc schema` and the `TestBoundCommandFlags` snapshot diff
+against the intended changes. See [flag choices](./CONTRIBUTING.md#choose-which-api-fields-become-flags).
 
 If you find yourself naming a command after the HTTP verb + path
 (`rc post-customer-entitlement`), stop. The right name is the user's intent
