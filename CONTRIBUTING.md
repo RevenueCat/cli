@@ -7,9 +7,9 @@ Contributions are welcome! Here's how to get going.
 ```bash
 brew install mise
 git clone https://github.com/RevenueCat/cli && cd cli
-mise install          # installs Go per go.mod
+mise install          # installs Go and the pinned lint tools
 go mod tidy
-make install-hooks    # installs git hooks via lefthook (fmt + vet + test on commit)
+make install-hooks    # runs make check on commit and validates commit messages
 make check            # verify everything passes clean
 ```
 
@@ -17,8 +17,8 @@ make check            # verify everything passes clean
 
 ```bash
 go run ./cmd/rc --help
-go run ./cmd/rc commands --json | jq    # full surface
-go run ./cmd/rc schema customers grant   # per-command schema
+go run ./cmd/rc commands --schemas --json | jq  # all commands with schemas
+go run ./cmd/rc schema customers grant --json   # one command
 ```
 
 Build a local binary:
@@ -150,20 +150,23 @@ export RC_PROJECT_ID="proj_..."
 export RC_CONFIG_DIR="$(mktemp -d)"
 
 go run ./cmd/rc projects list
-go run ./cmd/rc customers show <id>
+go run ./cmd/rc customers show cus_abc
 ```
 
-When done: `unset RC_API_KEY` and revoke the key in the dashboard.
+When done, run `unset RC_API_KEY RC_PROJECT_ID RC_CONFIG_DIR` and revoke the test key in the dashboard.
 
 ## Running tests
 
 ```bash
 make test       # go test -race ./...
 make cover      # coverage report
-make check      # fmt + vet + test (run before pushing)
+make check      # formatting check, vet, race tests and lint when installed
 ```
 
-Tests use scrubbed fixtures from `internal/api/testdata/v2/` — no API key needed.
+Tests use scrubbed fixtures from `internal/api/testdata/v2/` and need no API key.
+If `TestFormScriptedIO_DrivesSelect` fails in a shell with `TERM=dumb`, run
+`TERM=xterm-256color make check`. The prompt library uses a different input
+mode for `dumb` terminals.
 
 ## Capturing new fixtures
 
@@ -171,19 +174,17 @@ When the API surface changes, capture and scrub new responses:
 
 ```bash
 # 1. Capture with curl
-mkdir /tmp/rc-fixtures
-curl -s -H "Authorization: Bearer $RC_API_KEY" \
-  https://api.revenuecat.com/v2/projects/$PROJ/<path> \
-  > /tmp/rc-fixtures/<name>.json
+fixtures=$(mktemp -d)
+curl -fsS -H "Authorization: Bearer $RC_API_KEY" \
+  "https://api.revenuecat.com/v2/projects/$RC_PROJECT_ID/offerings" \
+  > "$fixtures/projects_PROJ_offerings.json"
 
-# 2. Scrub (replaces real IDs, emails, IPs with deterministic fakes)
-go run ./internal/api/testdata/scrub \
-  -in /tmp/rc-fixtures \
-  -out internal/api/testdata/v2
+# 2. Replace IDs, emails and IPs with deterministic fakes
+go run ./internal/api/testdata/scrub -in "$fixtures" -out internal/api/testdata/v2
 
-# 3. Verify no leaks
+# 3. Review the scrubbed response for sensitive values before committing
 git diff internal/api/testdata/v2/
-grep -r "$REAL_ID" internal/api/testdata/v2/ && echo "LEAK"
+git status --short internal/api/testdata/v2/
 ```
 
 ## Make targets
@@ -196,33 +197,31 @@ grep -r "$REAL_ID" internal/api/testdata/v2/ && echo "LEAK"
 | `make fmt` | `gofmt -w` |
 | `make fmt-check` | Fails if anything's unformatted (CI parity) |
 | `make vet` | `go vet` |
-| `make lint` | staticcheck |
-| `make check` | fmt-check + vet + test |
+| `make lint` | Run golangci-lint, including the check for missing flag choices |
+| `make check` | Check formatting, run vet and race tests, then lint if installed |
+| `make gen` | Regenerate Go types, the API client, CLI bindings and the offline catalog |
+| `make api-coverage` | Report unmapped operations and compare contracts with `BASE` (default `HEAD`) |
+| `make api-quality` | Report spec documentation gaps and binding limitations |
 | `make tidy` | `go mod tidy` |
 
 ## Cutting a release
 
-Releases are automated — maintainers only need to push a tag:
+Once CI passes on `main`, tag the release commit with the next [semantic version](https://semver.org)
+prefixed by `v` and push that tag. The [release workflow](./.github/workflows/release.yml)
+publishes binaries and checksums, updates the Homebrew tap and publishes the npm packages.
 
-```bash
-# Make sure main is green, then:
-git tag v0.1.0 && git push --tags
-```
-
-GitHub Actions picks up the tag, runs GoReleaser, publishes binaries to the GitHub release, and updates the Homebrew formula in `RevenueCat/homebrew-tap` automatically.
-
-**One-time setup**: add a `HOMEBREW_TAP_GITHUB_TOKEN` repo secret with write access to `RevenueCat/homebrew-tap`.
-
-Use [semver](https://semver.org): `v0.x.y` while pre-1.0, `v1.x.y` after stable release.
+The workflow uses `HOMEBREW_TAP_GITHUB_TOKEN` for write access to
+`RevenueCat/homebrew-tap` and requires `GOOGLE_OAUTH_CLIENT_ID` and
+`GOOGLE_OAUTH_CLIENT_SECRET` for Google setup.
 
 ## Commit messages
 
-This repo uses [Conventional Commits](https://www.conventionalcommits.org). The pre-commit hook enforces it automatically after `make install-hooks`.
+This repo uses [Conventional Commits](https://www.conventionalcommits.org). The `commit-msg` hook enforces it automatically after `make install-hooks`.
 
 ```
 <type>(<scope>): <description>
 
-Types: feat  fix  docs  refactor  perf  test  chore  ci  build  revert
+Types: feat  fix  docs  style  refactor  perf  test  chore  ci  build  revert
 ```
 
 Examples:
@@ -232,7 +231,7 @@ fix(charts): filter future cohort periods
 docs: update README quick start
 ```
 
-Release notes are auto-generated from commit history — `feat` and `fix` commits show up in the GitHub release, others are filtered out.
+GoReleaser groups `feat`, `fix` and `perf` commits in the release notes. See the [changelog filters](./.goreleaser.yaml) for exclusions.
 
 ## Sending a PR
 
@@ -248,7 +247,8 @@ Release notes are auto-generated from commit history — `feat` and `fix` commit
 ```
 cmd/rc/          entry point
 internal/
-  api/           typed REST client — one file per resource, no CLI concepts
+  api/           generated REST client and models, handwritten services
+  apispec/       offline API catalog used by rc api
   cli/           user-intent commands — composes api/ calls into UX
   config/        profile + env layering (~/.config/revenuecat/*.json)
   output/        TTY pretty-print vs --json renderer
