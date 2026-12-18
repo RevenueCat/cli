@@ -41,7 +41,8 @@ or `error` for a delete method returning only an error. Request bodies with name
 and opted-in filters get typed flag choices. A non-list query with required fields needs a
 handwritten command. Optional expansions stay in the service. For a direct
 action with no query, supply just its ID to select the matching generated
-client method. Read services must use Get methods.
+client method. Reuse existing read methods such as `Audiences.List` or
+`Metrics.Overview`.
 Run `make gen` and review the adapter diff. Commands still opt in separately.
 
 Run `make api-coverage` after regeneration to see unmapped operations and
@@ -140,19 +141,19 @@ and keep only intended changes.
 
 Append `workflow` to the operation in `codegen/bindings.txt` and run `make gen`.
 For example, `create-offering workflow` keeps the existing prompts and metadata
-file parsing. Register the choices after defining the file flag.
+file parsing. Bind typed variables with Cobra first, then record the sources.
 
 ```go
 CreateOfferingFlags{
-    LookupKey:   Default().Help("identifier apps use to fetch the Offering; unique, can't be changed (required)"),
-    DisplayName: Default().Help("label shown in the dashboard; unique (required)"),
+    LookupKey:   Handwritten("lookup-key"),
+    DisplayName: Handwritten("display-name"),
     Metadata:    Handwritten("metadata-file"),
 }.Register(cmd)
 ```
 
-`.Register(cmd)` adds generated flags and checks that named handwritten flags
-exist. The command still reads the flags, validates input, prompts for missing
-values and builds the request. Test the outgoing data, including omitted
+`.Register(cmd)` checks that named flags exist. Workflows use only
+`Handwritten` and `Ignore`. Read the variables you bound with Cobra, validate
+input, prompt for missing values and build the request. Test the outgoing data, including omitted
 flags. Use `Handwritten()` for values supplied in Go, such as positional IDs
 or results of an earlier request. Use `Ignore()` for unused optional fields.
 Required API fields cannot be ignored, even when Cobra can prompt for them.

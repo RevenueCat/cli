@@ -164,6 +164,7 @@ func validatePackagePosition(position *int) error {
 }
 
 func newPackagesCreateCmd() *cobra.Command {
+	var lookupKey, displayName string
 	var position *int
 	cmd := &cobra.Command{
 		Use:   "create [offering-id]",
@@ -176,8 +177,6 @@ with ` + "`rc packages attach`" + `.`,
   rc packages create ofrng_default --lookup-key '$rc_annual' --display-name "Annual" --position 1`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			displayName, _ := cmd.Flags().GetString("display-name")
-			lookupKey, _ := cmd.Flags().GetString("lookup-key")
 			var pos *int
 			if cmd.Flags().Changed("position") {
 				pos = position
@@ -217,9 +216,11 @@ with ` + "`rc packages attach`" + `.`,
 		},
 	}
 	position = addPackagePositionFlag(cmd, "append")
+	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key (required)")
+	cmd.Flags().StringVar(&displayName, "display-name", "", "display name (required)")
 	CreatePackagesFlags{
-		LookupKey:   Default().Help("lookup key (required)"),
-		DisplayName: Default().Help("display name (required)"),
+		LookupKey:   Handwritten("lookup-key"),
+		DisplayName: Handwritten("display-name"),
 		Position:    Handwritten("position"),
 	}.Register(cmd)
 	return cmd

@@ -133,7 +133,7 @@ func verifyOffering(ctx context.Context, client *api.Client, projectID, offering
 		for _, association := range attached {
 			productIDs[association.Product.ID] = true
 			product := verifiedProduct{Product: association.Product, EligibilityCriteria: association.EligibilityCriteria}
-			prices, priceErr := client.Products.GetPrices(ctx, projectID, association.Product.ID)
+			prices, priceErr := client.Products.ListPrices(ctx, projectID, association.Product.ID)
 			if priceErr != nil {
 				product.PriceError = priceErr.Error()
 			} else {
@@ -416,7 +416,7 @@ func offeringMetadata(cmd *cobra.Command, path string) (*api.OfferingMetadata, e
 }
 
 func newOfferingsCreateCmd() *cobra.Command {
-	var metadataFile string
+	var lookupKey, displayName, metadataFile string
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create an Offering",
@@ -425,8 +425,6 @@ func newOfferingsCreateCmd() *cobra.Command {
 interactively.`,
 		Example: `  rc offerings create --lookup-key default --display-name "Default"`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			displayName, _ := cmd.Flags().GetString("display-name")
-			lookupKey, _ := cmd.Flags().GetString("lookup-key")
 			metadata, err := offeringMetadata(cmd, metadataFile)
 			if err != nil {
 				return err
@@ -453,16 +451,19 @@ interactively.`,
 			return rt.Out.Render(o)
 		},
 	}
+	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "identifier apps use to fetch the Offering; unique, can't be changed (required)")
+	cmd.Flags().StringVar(&displayName, "display-name", "", "label shown in the dashboard; unique (required)")
 	cmd.Flags().StringVar(&metadataFile, "metadata-file", "", "metadata as a JSON object from a file or - for stdin")
 	CreateOfferingFlags{
-		LookupKey:   Default().Help("identifier apps use to fetch the Offering; unique, can't be changed (required)"),
-		DisplayName: Default().Help("label shown in the dashboard; unique (required)"),
+		LookupKey:   Handwritten("lookup-key"),
+		DisplayName: Handwritten("display-name"),
 		Metadata:    Handwritten("metadata-file"),
 	}.Register(cmd)
 	return cmd
 }
 
 func newOfferingsDuplicateCmd() *cobra.Command {
+	var lookupKey, displayName, paywallName string
 	var noPaywall bool
 	cmd := &cobra.Command{
 		Use:   "duplicate [id]",
@@ -483,9 +484,6 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
   rc offerings duplicate ofrng_default --lookup-key packages_only --display-name "Packages only" --no-paywall`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			paywallName, _ := cmd.Flags().GetString("paywall-name")
-			displayName, _ := cmd.Flags().GetString("display-name")
-			lookupKey, _ := cmd.Flags().GetString("lookup-key")
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -530,12 +528,15 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 			return nil
 		},
 	}
+	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "identifier apps use to fetch the copy; unique, can't be changed (required)")
+	cmd.Flags().StringVar(&displayName, "display-name", "", "label of the copy shown in the dashboard; unique (required)")
+	cmd.Flags().StringVar(&paywallName, "paywall-name", "", "name of the copied paywall (default: \"<source name> (copy)\")")
 	cmd.Flags().BoolVar(&noPaywall, "no-paywall", false, "copy only the Packages, not the paywall, default Flow, or RC Billing checkout configuration")
 	DuplicateOfferingFlags{
-		LookupKey:            Default().Help("identifier apps use to fetch the copy; unique, can't be changed (required)"),
-		DisplayName:          Default().Help("label of the copy shown in the dashboard; unique (required)"),
+		LookupKey:            Handwritten("lookup-key"),
+		DisplayName:          Handwritten("display-name"),
 		IncludePaywall:       Handwritten("no-paywall"),
-		PaywallName:          Default().Help("name of the copied paywall (default: \"<source name> (copy)\")"),
+		PaywallName:          Handwritten("paywall-name"),
 		SourcePaywallVersion: Ignore(),
 	}.Register(cmd)
 	cmd.MarkFlagsMutuallyExclusive("no-paywall", "paywall-name")
@@ -543,7 +544,7 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 }
 
 func newOfferingsUpdateCmd() *cobra.Command {
-	var metadataFile string
+	var displayName, metadataFile string
 	cmd := &cobra.Command{
 		Use:   "update [id]",
 		Short: "Update an Offering",
@@ -552,7 +553,6 @@ func newOfferingsUpdateCmd() *cobra.Command {
   rc offerings update ofrng_default --metadata-file metadata.json`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			displayName, _ := cmd.Flags().GetString("display-name")
 			metadata, err := offeringMetadata(cmd, metadataFile)
 			if err != nil {
 				return err
@@ -584,9 +584,10 @@ func newOfferingsUpdateCmd() *cobra.Command {
 			return rt.Out.Render(o)
 		},
 	}
+	cmd.Flags().StringVar(&displayName, "display-name", "", "new display name")
 	cmd.Flags().StringVar(&metadataFile, "metadata-file", "", "replace metadata with a JSON object from a file or - for stdin ({} clears it)")
 	UpdateOfferingFlags{
-		DisplayName: Default().Help("new display name"),
+		DisplayName: Handwritten("display-name"),
 		IsCurrent:   Ignore(),
 		Metadata:    Handwritten("metadata-file"),
 	}.Register(cmd)

@@ -50,7 +50,8 @@ or a handwritten Cobra action instead of extending the DSL.
 **Choose each generated flag deliberately.** Start with the flags the task
 needs and preserve existing names and help. Set every field in `...Flags`
 before calling `.Binding()` or `.Register(cmd)`. For a handwritten workflow,
-use `Handwritten("flag-name")` for existing flags. Use `Handwritten()` only
+bind typed variables with Cobra. Choose `Handwritten("flag-name")` for those
+flags or `Ignore()` for unused optional inputs. Use `Handwritten()` only
 when you can point to the Go code that supplies the value. Test the outgoing
 request. Registration checks flag names only. Never fill in `Default()` just
 to pass lint.

@@ -118,7 +118,12 @@ func TestInvalidFlagChoicesFailAtConstruction(t *testing.T) {
 func TestWorkflowFlagSources(t *testing.T) {
 	cmd := &cobra.Command{Use: "transfer"}
 	cmd.Flags().String("config", "", "JSON input")
-	TransferCustomerDataFlags{TargetCustomerID: Rename("to").Help("destination"), AppIds: Handwritten("config")}.Register(cmd)
+	var destination string
+	cmd.Flags().StringVar(&destination, "to", "", "destination")
+	TransferCustomerDataFlags{TargetCustomerID: Handwritten("to"), AppIds: Handwritten("config")}.Register(cmd)
+	if err := cmd.ParseFlags([]string{"--to", "cust_2"}); err != nil || destination != "cust_2" {
+		t.Fatalf("destination = %q, err = %v", destination, err)
+	}
 	if cmd.Flags().Lookup("target-customer-id") != nil || cmd.Flags().Lookup("app-ids") != nil || cmd.Flags().Lookup("to").Usage != "destination" {
 		t.Fatal(cmd.Flags().FlagUsages())
 	}
@@ -134,7 +139,7 @@ func TestWorkflowFlagSourceErrors(t *testing.T) {
 	for want, flags := range map[string]TransferCustomerDataFlags{
 		"cannot ignore required field": {TargetCustomerID: Ignore(), AppIds: Ignore()},
 		"missing --config":             {TargetCustomerID: Handwritten("config"), AppIds: Ignore()},
-		"choose Handwritten or Ignore": {TargetCustomerID: Default(), AppIds: Default()},
+		"choose Handwritten or Ignore": {TargetCustomerID: Default(), AppIds: Ignore()},
 	} {
 		t.Run(want, func(t *testing.T) {
 			defer func() {

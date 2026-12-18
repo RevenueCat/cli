@@ -187,6 +187,7 @@ func newEntitlementsShowCmd() *cobra.Command {
 }
 
 func newEntitlementsCreateCmd() *cobra.Command {
+	var lookupKey, displayName string
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create an Entitlement",
@@ -195,8 +196,6 @@ with ` + "`rc entitlements attach`" + `. Prompts for the lookup key and display 
 when run interactively.`,
 		Example: `  rc entitlements create --lookup-key pro --display-name "Pro"`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			displayName, _ := cmd.Flags().GetString("display-name")
-			lookupKey, _ := cmd.Flags().GetString("lookup-key")
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -223,11 +222,14 @@ when run interactively.`,
 			return rt.Out.Render(ent)
 		},
 	}
-	CreateEntitlementFlags{LookupKey: Default().Help("lookup key (required)"), DisplayName: Default().Help("display name (required)")}.Register(cmd)
+	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key (required)")
+	cmd.Flags().StringVar(&displayName, "display-name", "", "display name (required)")
+	CreateEntitlementFlags{LookupKey: Handwritten("lookup-key"), DisplayName: Handwritten("display-name")}.Register(cmd)
 	return cmd
 }
 
 func newEntitlementsUpdateCmd() *cobra.Command {
+	var displayName string
 	cmd := &cobra.Command{
 		Use:     "update [id]",
 		Short:   "Update an Entitlement",
@@ -235,7 +237,6 @@ func newEntitlementsUpdateCmd() *cobra.Command {
 		Example: `  rc entitlements update entl_pro --display-name "Pro Access"`,
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			displayName, _ := cmd.Flags().GetString("display-name")
 			rt := RuntimeFrom(cmd.Context())
 			if displayName == "" {
 				return fmt.Errorf("--display-name is required")
@@ -262,7 +263,8 @@ func newEntitlementsUpdateCmd() *cobra.Command {
 			return rt.Out.Render(ent)
 		},
 	}
-	UpdateEntitlementFlags{DisplayName: Default().Help("new display name (required)")}.Register(cmd)
+	cmd.Flags().StringVar(&displayName, "display-name", "", "new display name (required)")
+	UpdateEntitlementFlags{DisplayName: Handwritten("display-name")}.Register(cmd)
 	return cmd
 }
 

@@ -42,7 +42,7 @@ get-experiment workflow
 get-experiment-results workflow
 get-flow Flows.GetWithSteps workflow
 get-offering Offerings.Get workflow
-get-overview-metrics Metrics.GetOverview workflow
+get-overview-metrics Metrics.Overview workflow
 get-package Packages.Get workflow
 get-paywall Paywalls.Get workflow
 get-play-store-or-app-store-subscription-transactions Subscriptions.Transactions workflow
@@ -60,9 +60,9 @@ get-webhook-integration Webhooks.Get
 grant-customer-entitlement workflow
 list-ad-sandbox-events workflow
 list-ad-units custom workflow
-list-audiences Audiences.GetAll
+list-audiences Audiences.List
 list-audit-logs Audit.List filters
-list-blocked-customers Customers.GetBlocked
+list-blocked-customers Customers.Blocked
 list-chart-annotations Charts.Annotations filters
 list-checkpoints Checkpoints.List
 list-customer-ad-reward-grants workflow
@@ -85,7 +85,7 @@ list-media-assets MediaAssets.List
 list-offerings Offerings.List workflow
 list-packages Packages.List workflow
 list-paywalls Paywalls.List workflow
-list-prices Products.GetPrices
+list-prices Products.ListPrices
 list-product-store-state-plans custom workflow
 list-products custom workflow
 list-purchase-entitlements Purchases.Entitlements

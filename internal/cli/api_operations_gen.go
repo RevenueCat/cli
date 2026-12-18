@@ -86,60 +86,60 @@ type CreateDiscountFlags struct{ Identifier, CustomerFacingName, Type, Percentag
 
 func (flags CreateDiscountFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-discount")
-	workflowFlag(cmd, flags.Identifier, "identifier", "The customizable discount identifier (developer-defined).", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.CustomerFacingName, "customer_facing_name", "Name displayed to customers for this discount.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Type, "type", "The type of discount to apply.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Percentage, "percentage", "Percentage value for percentage discounts.", false, cmd.Flags().Int, cmd.Flags().GetInt)
+	flags.Identifier.checkSource(cmd, "identifier", true)
+	flags.CustomerFacingName.checkSource(cmd, "customer_facing_name", true)
+	flags.Type.checkSource(cmd, "type", true)
+	flags.Percentage.checkSource(cmd, "percentage", false)
 	flags.FixedAmounts.checkSource(cmd, "fixed_amounts", false)
-	workflowFlag(cmd, flags.DurationMode, "duration_mode", "The discount duration mode.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Eligibility, "eligibility", "Eligibility criteria for this discount.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.TimeWindow, "time_window", "Positive ISO-8601 duration when using time window duration mode.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.ProductIdentifiers, "product_identifiers", "Product identifiers that this discount applies to.", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.DurationMode.checkSource(cmd, "duration_mode", true)
+	flags.Eligibility.checkSource(cmd, "eligibility", true)
+	flags.TimeWindow.checkSource(cmd, "time_window", false)
+	flags.ProductIdentifiers.checkSource(cmd, "product_identifiers", false)
 }
 
 type CreateDiscountCodesFlags struct{ Codes flagChoice }
 
 func (flags CreateDiscountCodesFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-discount-codes")
-	workflowFlag(cmd, flags.Codes, "codes", "List of discount codes to create and attach to the discount.", true, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Codes.checkSource(cmd, "codes", true)
 }
 
 type CreateEntitlementFlags struct{ LookupKey, DisplayName flagChoice }
 
 func (flags CreateEntitlementFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-entitlement")
-	workflowFlag(cmd, flags.LookupKey, "lookup_key", "The identifier of the entitlement", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.DisplayName, "display_name", "The display name of the entitlement", true, cmd.Flags().String, cmd.Flags().GetString)
+	flags.LookupKey.checkSource(cmd, "lookup_key", true)
+	flags.DisplayName.checkSource(cmd, "display_name", true)
 }
 
 type CreateEntitlementAdRewardFlags struct{ Mediator, AdUnitID, EntitlementID, DurationSeconds flagChoice }
 
 func (flags CreateEntitlementAdRewardFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-entitlement-ad-reward")
-	workflowFlag(cmd, flags.Mediator, "mediator", "The ad mediation platform of the ad unit.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.AdUnitID, "ad_unit_id", "The ID of a rewarded or rewarded interstitial ad unit synced to the project. Use the id of an ad unit from the list ad units endpoint.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.EntitlementID, "entitlement_id", "The ID or lookup key of an entitlement of the project.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.DurationSeconds, "duration_seconds", "How long the customer has access to the entitlement, in seconds. At least 30 minutes and at most 50 years.", true, cmd.Flags().Int, cmd.Flags().GetInt)
+	flags.Mediator.checkSource(cmd, "mediator", true)
+	flags.AdUnitID.checkSource(cmd, "ad_unit_id", true)
+	flags.EntitlementID.checkSource(cmd, "entitlement_id", true)
+	flags.DurationSeconds.checkSource(cmd, "duration_seconds", true)
 }
 
 type CreateExperimentFlags struct{ DisplayName, EnrollmentPercentage, OfferingAId, OfferingBId, OfferingCId, OfferingDId, TargetingConditions, AudienceID, Placements, Notes, ExperimentType, PrimaryMetric, SecondaryMetrics, EnrollmentMode, ExperimentDurationSettings flagChoice }
 
 func (flags CreateExperimentFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-experiment")
-	workflowFlag(cmd, flags.DisplayName, "display_name", "The display name of the experiment", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.EnrollmentPercentage, "enrollment_percentage", "Percentage of eligible users to enroll in the experiment", true, cmd.Flags().Int, cmd.Flags().GetInt)
-	workflowFlag(cmd, flags.OfferingAId, "offering_a_id", "ID of the control offering", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.OfferingBId, "offering_b_id", "ID of the treatment offering", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.OfferingCId, "offering_c_id", "ID of the treatment C offering. Required when offering_d_id is set.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.OfferingDId, "offering_d_id", "ID of the treatment D offering. Requires offering_c_id.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.DisplayName.checkSource(cmd, "display_name", true)
+	flags.EnrollmentPercentage.checkSource(cmd, "enrollment_percentage", true)
+	flags.OfferingAId.checkSource(cmd, "offering_a_id", true)
+	flags.OfferingBId.checkSource(cmd, "offering_b_id", true)
+	flags.OfferingCId.checkSource(cmd, "offering_c_id", false)
+	flags.OfferingDId.checkSource(cmd, "offering_d_id", false)
 	flags.TargetingConditions.checkSource(cmd, "targeting_conditions", false)
-	workflowFlag(cmd, flags.AudienceID, "audience_id", "ID of the Audience to use for targeting. Create one with POST /v2/projects/{project_id}/audiences. Leave it out, or set it to null, to target everyone.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.AudienceID.checkSource(cmd, "audience_id", false)
 	flags.Placements.checkSource(cmd, "placements", false)
-	workflowFlag(cmd, flags.Notes, "notes", "Notes about the experiment", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.ExperimentType, "experiment_type", "Type of experiment", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.PrimaryMetric, "primary_metric", "Primary metric for the experiment. Required to create and start an experiment.", true, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Notes.checkSource(cmd, "notes", false)
+	flags.ExperimentType.checkSource(cmd, "experiment_type", false)
+	flags.PrimaryMetric.checkSource(cmd, "primary_metric", true)
 	flags.SecondaryMetrics.checkSource(cmd, "secondary_metrics", false)
-	workflowFlag(cmd, flags.EnrollmentMode, "enrollment_mode", "Enrollment mode for the experiment", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.EnrollmentMode.checkSource(cmd, "enrollment_mode", false)
 	flags.ExperimentDurationSettings.checkSource(cmd, "experiment_duration_settings", false)
 }
 
@@ -147,26 +147,26 @@ type CreateFontFlags struct{ Filename, ContentType, FileDataBase64 flagChoice }
 
 func (flags CreateFontFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-font")
-	workflowFlag(cmd, flags.Filename, "filename", "File name for the uploaded font. Must have a .ttf or .otf extension.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.ContentType, "content_type", "MIME type for the uploaded font.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.FileDataBase64, "file_data_base64", "Base64-encoded font bytes.", true, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Filename.checkSource(cmd, "filename", true)
+	flags.ContentType.checkSource(cmd, "content_type", true)
+	flags.FileDataBase64.checkSource(cmd, "file_data_base64", true)
 }
 
 type CreateMediaAssetFlags struct{ Filename, ContentType, FileDataBase64 flagChoice }
 
 func (flags CreateMediaAssetFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-media-asset")
-	workflowFlag(cmd, flags.Filename, "filename", "File name for the uploaded image.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.ContentType, "content_type", "MIME type for the uploaded image.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.FileDataBase64, "file_data_base64", "Base64-encoded image bytes.", true, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Filename.checkSource(cmd, "filename", true)
+	flags.ContentType.checkSource(cmd, "content_type", true)
+	flags.FileDataBase64.checkSource(cmd, "file_data_base64", true)
 }
 
 type CreateOfferingFlags struct{ LookupKey, DisplayName, Metadata flagChoice }
 
 func (flags CreateOfferingFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-offering")
-	workflowFlag(cmd, flags.LookupKey, "lookup_key", "The custom identifier of the offering", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.DisplayName, "display_name", "The display_name of the offering", true, cmd.Flags().String, cmd.Flags().GetString)
+	flags.LookupKey.checkSource(cmd, "lookup_key", true)
+	flags.DisplayName.checkSource(cmd, "display_name", true)
 	flags.Metadata.checkSource(cmd, "metadata", false)
 }
 
@@ -174,9 +174,9 @@ type CreatePackagesFlags struct{ LookupKey, DisplayName, Position flagChoice }
 
 func (flags CreatePackagesFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-packages")
-	workflowFlag(cmd, flags.LookupKey, "lookup_key", "The lookup_key of the package", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.DisplayName, "display_name", "The display name of the package", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Position, "position", "The position of the package in the offering", false, cmd.Flags().Int, cmd.Flags().GetInt)
+	flags.LookupKey.checkSource(cmd, "lookup_key", true)
+	flags.DisplayName.checkSource(cmd, "display_name", true)
+	flags.Position.checkSource(cmd, "position", false)
 }
 
 type CreateProductInStoreFlags struct{ StoreInformation flagChoice }
@@ -209,18 +209,18 @@ type CreateProductStoreStateReviewScreenshotFlags struct{ Filename, ContentType,
 
 func (flags CreateProductStoreStateReviewScreenshotFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-product-store-state-review-screenshot")
-	workflowFlag(cmd, flags.Filename, "filename", "File name for the uploaded screenshot.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.ContentType, "content_type", "MIME type for the uploaded screenshot.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.FileDataBase64, "file_data_base64", "Base64-encoded PNG or JPEG screenshot bytes. The image must be exactly one of these portrait iPhone screenshot sizes (width x height): 640x920, 640x960, 640x1096, 640x1136, 750x1334, 1080x2340, 1125x2436, 1170x2532, 1179x2556, 1206x2622, 1242x2208, 1242x2688, 1260x2736, 1284x2778, 1290x2796, 1320x2868. Screenshots shared in chat are often scaled down and get rejected: scale them to fit 640x1136 without stretching, pad them with the background color, and save them as JPEG to keep the upload small.", true, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Filename.checkSource(cmd, "filename", true)
+	flags.ContentType.checkSource(cmd, "content_type", true)
+	flags.FileDataBase64.checkSource(cmd, "file_data_base64", true)
 }
 
 type CreateVirtualCurrencyFlags struct{ Code, Name, Description, ProductGrants flagChoice }
 
 func (flags CreateVirtualCurrencyFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-virtual-currency")
-	workflowFlag(cmd, flags.Code, "code", "The unique code for this in-app currency (virtual currency)", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Name, "name", "The display name of the in-app currency (virtual currency)", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Description, "description", "Description of the in-app currency (virtual currency)", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Code.checkSource(cmd, "code", true)
+	flags.Name.checkSource(cmd, "name", true)
+	flags.Description.checkSource(cmd, "description", false)
 	flags.ProductGrants.checkSource(cmd, "product_grants", false)
 }
 
@@ -228,10 +228,10 @@ type CreateVirtualCurrencyAdRewardFlags struct{ Mediator, AdUnitID, VirtualCurre
 
 func (flags CreateVirtualCurrencyAdRewardFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "create-virtual-currency-ad-reward")
-	workflowFlag(cmd, flags.Mediator, "mediator", "The ad mediation platform of the ad unit.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.AdUnitID, "ad_unit_id", "The ID of a rewarded or rewarded interstitial ad unit synced to the project. Use the id of an ad unit from the list ad units endpoint.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.VirtualCurrencyCode, "virtual_currency_code", "The code of an in-app currency (virtual currency) of the project.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Amount, "amount", "The amount of the in-app currency (virtual currency) granted per ad view.", true, cmd.Flags().Int, cmd.Flags().GetInt)
+	flags.Mediator.checkSource(cmd, "mediator", true)
+	flags.AdUnitID.checkSource(cmd, "ad_unit_id", true)
+	flags.VirtualCurrencyCode.checkSource(cmd, "virtual_currency_code", true)
+	flags.Amount.checkSource(cmd, "amount", true)
 }
 
 var DeleteAppBinding = actionBinding[struct{}, struct{}]{
@@ -333,11 +333,11 @@ type DuplicateOfferingFlags struct{ LookupKey, DisplayName, IncludePaywall, Payw
 
 func (flags DuplicateOfferingFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "duplicate-offering")
-	workflowFlag(cmd, flags.LookupKey, "lookup_key", "The custom identifier of the duplicated offering", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.DisplayName, "display_name", "The display name of the duplicated offering", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.IncludePaywall, "include_paywall", "When true (the default), the source offering's paywall is copied as a new unpublished draft and its RC Billing checkout configuration is duplicated. When false, only the packages are duplicated: the new offering is not attached to a paywall and the checkout configuration is not copied.", false, cmd.Flags().Bool, cmd.Flags().GetBool)
-	workflowFlag(cmd, flags.PaywallName, "paywall_name", "Optional name for the duplicated paywall. Must be omitted when include_paywall is false, since no paywall is duplicated in that case.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.SourcePaywallVersion, "source_paywall_version", "Which version of the source offering's paywall to duplicate: the current draft (default) or the currently published version. The duplicated paywall is always created as an unpublished draft. Ignored when include_paywall is false. Fails with a conflict if published is requested and the paywall is not currently published.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.LookupKey.checkSource(cmd, "lookup_key", true)
+	flags.DisplayName.checkSource(cmd, "display_name", true)
+	flags.IncludePaywall.checkSource(cmd, "include_paywall", false)
+	flags.PaywallName.checkSource(cmd, "paywall_name", false)
+	flags.SourcePaywallVersion.checkSource(cmd, "source_paywall_version", false)
 }
 
 var EnableDiscountBinding = actionBinding[struct{}, api.Discount]{
@@ -368,7 +368,7 @@ type GetAudienceFlags struct{ Expand flagChoice }
 
 func (flags GetAudienceFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-audience")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: stats (requires audiences:audiences:read permission), customer_sample (requires audiences:audiences:read permission), used_by (requires audiences:audiences:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var GetAuthorizedSubscriptionManagementURLBinding = actionBinding[struct{}, api.AuthenticatedManagementURL]{
@@ -383,14 +383,14 @@ type GetCustomerFlags struct{ Expand flagChoice }
 
 func (flags GetCustomerFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-customer")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: attributes (requires customer_information:customers:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 type GetCustomerAdStatsFlags struct{ Environment flagChoice }
 
 func (flags GetCustomerAdStatsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-customer-ad-stats")
-	workflowFlag(cmd, flags.Environment, "environment", "Filter by environment, omit to include both.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Environment.checkSource(cmd, "environment", false)
 }
 
 var GetDiscountBinding = actionBinding[struct{}, api.Discount]{
@@ -405,7 +405,7 @@ type GetEntitlementFlags struct{ Expand flagChoice }
 
 func (flags GetEntitlementFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-entitlement")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: product (requires project_configuration:products:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var GetEntitlementBinding = actionBinding[struct{}, api.Entitlement]{
@@ -420,28 +420,28 @@ type GetExperimentFlags struct{ IterationID, Expand flagChoice }
 
 func (flags GetExperimentFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-experiment")
-	workflowFlag(cmd, flags.IterationID, "iteration_id", "ID of the iteration whose setup to show. Get it from the iterations list or the experiment's iteration.id. When omitted, the response shows the current iteration.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: offering.package (requires project_configuration:packages:read permission), offering.package.product (requires project_configuration:products:read permission), offering.package.product.indicative_price (requires project_configuration:products:read permission), offering.paywall (requires project_configuration:offerings:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.IterationID.checkSource(cmd, "iteration_id", false)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 type GetExperimentResultsFlags struct{ Platform, Country, ExposureStatus, Currency, Segment, ProductFilter, IterationID flagChoice }
 
 func (flags GetExperimentResultsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-experiment-results")
-	workflowFlag(cmd, flags.Platform, "platform", "Filter results by platform", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Platform.checkSource(cmd, "platform", false)
 	flags.Country.checkSource(cmd, "country", false)
-	workflowFlag(cmd, flags.ExposureStatus, "exposure_status", "Filter experiment results by paywall view status. Use \"exposed\" for customers who viewed a paywall, \"not_exposed\" for customers who did not view a paywall and \"enrolled\" for every enrolled customer. Defaults to \"exposed\" for experiments that enroll existing customers, otherwise to \"enrolled\".", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Currency, "currency", "The currency to return metrics data in", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Segment, "segment", "Break the experiment results down by this dimension. Use \"product_id\" for a product breakdown and \"product_duration\" for one row per subscription duration (for example \"1 month\"), with one-time purchases in their own row.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.ProductFilter, "product_filter", "Filter the results by product. Use \"in_experiment\" for products included in the experiment setup (any variant's offering, including placement and fallback offerings) and \"not_in_experiment\" for the other products. Enrollment counts are not filtered.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.IterationID, "iteration_id", "ID of the iteration to get results for. Get it from the experiment's iterations list or its iteration.id. When omitted, the results cover the current iteration, or all enrollments for an experiment without iterations. Results of different iterations are not comparable.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.ExposureStatus.checkSource(cmd, "exposure_status", false)
+	flags.Currency.checkSource(cmd, "currency", false)
+	flags.Segment.checkSource(cmd, "segment", false)
+	flags.ProductFilter.checkSource(cmd, "product_filter", false)
+	flags.IterationID.checkSource(cmd, "iteration_id", false)
 }
 
 type GetFlowFlags struct{ Expand flagChoice }
 
 func (flags GetFlowFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-flow")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: steps (requires project_configuration:offerings:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var GetFlowBinding = actionBinding[struct{}, api.Flow]{
@@ -456,7 +456,7 @@ type GetOfferingFlags struct{ Expand flagChoice }
 
 func (flags GetOfferingFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-offering")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: package (requires project_configuration:packages:read permission), package.product (requires project_configuration:products:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var GetOfferingBinding = actionBinding[struct{}, api.Offering]{
@@ -471,14 +471,14 @@ type GetOverviewMetricsFlags struct{ Currency flagChoice }
 
 func (flags GetOverviewMetricsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-overview-metrics")
-	workflowFlag(cmd, flags.Currency, "currency", "The currency to return metrics data in", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Currency.checkSource(cmd, "currency", false)
 }
 
 var GetOverviewMetricsBinding = actionBinding[struct{}, api.OverviewMetrics]{
 	binding: binding{ID: "get-overview-metrics", Method: "GET", Summary: "Get overview metrics for a project", Args: []string{}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.OverviewMetrics, error) {
-		return t.client.Metrics.GetOverview(t.Ctx, t.project)
+		return t.client.Metrics.Overview(t.Ctx, t.project)
 	},
 }
 
@@ -486,7 +486,7 @@ type GetPackageFlags struct{ Expand flagChoice }
 
 func (flags GetPackageFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-package")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: product (requires project_configuration:products:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var GetPackageBinding = actionBinding[struct{}, api.Package]{
@@ -501,7 +501,7 @@ type GetPaywallFlags struct{ Expand flagChoice }
 
 func (flags GetPaywallFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-paywall")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: offering (requires project_configuration:offerings:read permission), components (requires project_configuration:offerings:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var GetPaywallBinding = actionBinding[struct{}, api.Paywall]{
@@ -516,8 +516,8 @@ type GetPlayStoreOrAppStoreSubscriptionTransactionsFlags struct{ Sort, Direction
 
 func (flags GetPlayStoreOrAppStoreSubscriptionTransactionsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-play-store-or-app-store-subscription-transactions")
-	workflowFlag(cmd, flags.Sort, "sort", "Column to sort the result list by.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Direction, "direction", "Sort direction for the result list.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Sort.checkSource(cmd, "sort", false)
+	flags.Direction.checkSource(cmd, "direction", false)
 }
 
 var GetPlayStoreOrAppStoreSubscriptionTransactionsBinding = listBinding[api.SubscriptionTransaction, struct{}]{
@@ -532,14 +532,14 @@ type GetProductFlags struct{ Expand flagChoice }
 
 func (flags GetProductFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-product")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: app (requires project_configuration:apps:read permission), indicative_price (requires project_configuration:products:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 type GetProductStoreStateFlags struct{ Refresh flagChoice }
 
 func (flags GetProductStoreStateFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-product-store-state")
-	workflowFlag(cmd, flags.Refresh, "refresh", "Defaults to true, reading the state live from the store. Pass false to return the last state RevenueCat cached instead, which is faster but may be stale - check store_fetched_at on the response to see how old it is.", false, cmd.Flags().Bool, cmd.Flags().GetBool)
+	flags.Refresh.checkSource(cmd, "refresh", false)
 }
 
 var GetProductStoreStateOperationBinding = actionBinding[struct{}, api.ProductStoreStateOperation]{
@@ -574,14 +574,14 @@ type GetProjectCustomerCenterFlags struct{ Locales flagChoice }
 
 func (flags GetProjectCustomerCenterFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-project-customer-center")
-	workflowFlag(cmd, flags.Locales, "locales", "Which locales to return localized strings for. Defaults to the default locale (localization.default) only. Listing locales replaces that default, so include the default locale too if you want its strings. Use codes from localization.supported exactly as they appear (e.g. en, zh_Hant); a code that isn't supported returns a 400. It only filters the response; it doesn't change what is saved.", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Locales.checkSource(cmd, "locales", false)
 }
 
 type GetPurchaseFlags struct{ Expand flagChoice }
 
 func (flags GetPurchaseFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-purchase")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: redemption (requires customer_information:purchases:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var GetPurchaseBinding = actionBinding[struct{}, api.Purchase]{
@@ -596,7 +596,7 @@ type GetSubscriptionFlags struct{ Expand flagChoice }
 
 func (flags GetSubscriptionFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "get-subscription")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: redemption (requires customer_information:subscriptions:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var GetSubscriptionBinding = actionBinding[struct{}, api.Subscription]{
@@ -635,24 +635,24 @@ type GrantCustomerEntitlementFlags struct{ EntitlementID, ExpiresAt flagChoice }
 
 func (flags GrantCustomerEntitlementFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "grant-customer-entitlement")
-	workflowFlag(cmd, flags.EntitlementID, "entitlement_id", "The ID of the entitlement to grant to the customer.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.ExpiresAt, "expires_at", "Expiry in milliseconds since epoch (must be in the future). If another promotional grant for this entitlement already has an expiry within two hours of this value, the request is ignored as a duplicate.\n", true, cmd.Flags().Int64, cmd.Flags().GetInt64)
+	flags.EntitlementID.checkSource(cmd, "entitlement_id", true)
+	flags.ExpiresAt.checkSource(cmd, "expires_at", true)
 }
 
 type ListAdSandboxEventsFlags struct{ Limit flagChoice }
 
 func (flags ListAdSandboxEventsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-ad-sandbox-events")
-	workflowFlag(cmd, flags.Limit, "limit", "Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.", false, cmd.Flags().Int, cmd.Flags().GetInt)
+	flags.Limit.checkSource(cmd, "limit", false)
 }
 
 type ListAdUnitsFlags struct{ DisplayName, Mediator, AdFormat flagChoice }
 
 func (flags ListAdUnitsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-ad-units")
-	workflowFlag(cmd, flags.DisplayName, "display_name", "Only return ad units whose name contains this text, ignoring case.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Mediator, "mediator", "Only return ad units of these ad mediation platforms.", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
-	workflowFlag(cmd, flags.AdFormat, "ad_format", "Only return ad units of these formats.", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.DisplayName.checkSource(cmd, "display_name", false)
+	flags.Mediator.checkSource(cmd, "mediator", false)
+	flags.AdFormat.checkSource(cmd, "ad_format", false)
 }
 
 var ListAdUnitsBinding = binding{ID: "list-ad-units", Method: "GET", Summary: "List ad units", Args: []string{}}
@@ -661,7 +661,7 @@ var ListAudiencesBinding = actionBinding[struct{}, api.ListAudiences]{
 	binding: binding{ID: "list-audiences", Method: "GET", Summary: "Get a list of Audiences", Args: []string{}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.ListAudiences, error) {
-		return t.client.Audiences.GetAll(t.Ctx, t.project)
+		return t.client.Audiences.List(t.Ctx, t.project)
 	},
 }
 
@@ -706,7 +706,7 @@ var ListBlockedCustomersBinding = actionBinding[struct{}, api.ListBlockedCustome
 	binding: binding{ID: "list-blocked-customers", Method: "GET", Summary: "List blocked customers", Args: []string{}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.ListBlockedCustomers, error) {
-		return t.client.Customers.GetBlocked(t.Ctx, t.project)
+		return t.client.Customers.Blocked(t.Ctx, t.project)
 	},
 }
 
@@ -759,7 +759,7 @@ type ListCustomerAdRewardGrantsFlags struct{ Limit flagChoice }
 
 func (flags ListCustomerAdRewardGrantsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-customer-ad-reward-grants")
-	workflowFlag(cmd, flags.Limit, "limit", "Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.", false, cmd.Flags().Int, cmd.Flags().GetInt)
+	flags.Limit.checkSource(cmd, "limit", false)
 }
 
 var ListCustomerAliasesBinding = listBinding[api.CustomerAlias, struct{}]{
@@ -782,7 +782,7 @@ type ListCustomerEventsFlags struct{ Environment flagChoice }
 
 func (flags ListCustomerEventsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-customer-events")
-	workflowFlag(cmd, flags.Environment, "environment", "Filter by environment, omit to include both.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Environment.checkSource(cmd, "environment", false)
 }
 
 var ListCustomerEventsBinding = binding{ID: "list-customer-events", Method: "GET", Summary: "Get a list of the customer's events", Args: []string{"customer_id"}}
@@ -838,7 +838,7 @@ type ListEntitlementsFlags struct{ Expand flagChoice }
 
 func (flags ListEntitlementsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-entitlements")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: items.product (requires project_configuration:products:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var ListEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
@@ -861,7 +861,7 @@ type ListExperimentsFlags struct{ Status flagChoice }
 
 func (flags ListExperimentsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-experiments")
-	workflowFlag(cmd, flags.Status, "status", "Filter experiments by status", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Status.checkSource(cmd, "status", false)
 }
 
 var ListExperimentsBinding = binding{ID: "list-experiments", Method: "GET", Summary: "Get a list of experiments", Args: []string{}}
@@ -870,8 +870,8 @@ type ListFlowsFlags struct{ Type, ExcludeType flagChoice }
 
 func (flags ListFlowsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-flows")
-	workflowFlag(cmd, flags.Type, "type", "Only return Flows of these types. general matches Flows without a specific type. Cannot be combined with exclude_type.", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
-	workflowFlag(cmd, flags.ExcludeType, "exclude_type", "Return Flows of every type except these. general matches Flows without a specific type. Cannot be combined with type.", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Type.checkSource(cmd, "type", false)
+	flags.ExcludeType.checkSource(cmd, "exclude_type", false)
 }
 
 var ListFlowsBinding = binding{ID: "list-flows", Method: "GET", Summary: "Get a list of Flows", Args: []string{}}
@@ -889,10 +889,10 @@ type ListIntegrationEventDeliveriesFlags struct{ EventID, Status, Template, Star
 func (flags ListIntegrationEventDeliveriesFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-integration-event-deliveries")
 	flags.EventID.checkSource(cmd, "event_id", false)
-	workflowFlag(cmd, flags.Status, "status", "Only return the deliveries with this status.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Template, "template", "Only return the deliveries made through this template of the vendor.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.StartDate, "start_date", "Start date for the data range (ISO 8601 format)", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.EndDate, "end_date", "End date for the data range (ISO 8601 format)", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Status.checkSource(cmd, "status", false)
+	flags.Template.checkSource(cmd, "template", false)
+	flags.StartDate.checkSource(cmd, "start_date", false)
+	flags.EndDate.checkSource(cmd, "end_date", false)
 }
 
 var ListIntegrationVendorsBinding = listBinding[api.IntegrationVendor, struct{}]{
@@ -924,7 +924,7 @@ type ListOfferingsFlags struct{ Expand flagChoice }
 
 func (flags ListOfferingsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-offerings")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: items.package (requires project_configuration:packages:read permission), items.package.product (requires project_configuration:products:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var ListOfferingsBinding = listBinding[api.Offering, struct{}]{
@@ -939,7 +939,7 @@ type ListPackagesFlags struct{ Expand flagChoice }
 
 func (flags ListPackagesFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-packages")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: items.product (requires project_configuration:products:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var ListPackagesBinding = listBinding[api.Package, struct{}]{
@@ -954,7 +954,7 @@ type ListPaywallsFlags struct{ Expand flagChoice }
 
 func (flags ListPaywallsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-paywalls")
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: items.offering (requires project_configuration:offerings:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var ListPaywallsBinding = listBinding[api.Paywall, struct{}]{
@@ -969,7 +969,7 @@ var ListPricesBinding = actionBinding[struct{}, api.Prices]{
 	binding: binding{ID: "list-prices", Method: "GET", Summary: "List product prices", Args: []string{"product_id"}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Prices, error) {
-		return t.client.Products.GetPrices(t.Ctx, t.project, args[0])
+		return t.client.Products.ListPrices(t.Ctx, t.project, args[0])
 	},
 }
 
@@ -977,7 +977,7 @@ type ListProductStoreStatePlansFlags struct{ Status flagChoice }
 
 func (flags ListProductStoreStatePlansFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-product-store-state-plans")
-	workflowFlag(cmd, flags.Status, "status", "Filter plans by status", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Status.checkSource(cmd, "status", false)
 }
 
 var ListProductStoreStatePlansBinding = binding{ID: "list-product-store-state-plans", Method: "GET", Summary: "List product store state plans", Args: []string{}}
@@ -986,8 +986,8 @@ type ListProductsFlags struct{ AppID, Expand flagChoice }
 
 func (flags ListProductsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-products")
-	workflowFlag(cmd, flags.AppID, "app_id", "This is an optional query parameter to get a list of products of a given entitlement associated with a particular app", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: items.app (requires project_configuration:apps:read permission), items.indicative_price (requires project_configuration:products:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.AppID.checkSource(cmd, "app_id", false)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var ListProductsBinding = binding{ID: "list-products", Method: "GET", Summary: "Get a list of products", Args: []string{}}
@@ -1004,8 +1004,8 @@ type ListPurchasesFlags struct{ Environment, Expand flagChoice }
 
 func (flags ListPurchasesFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-purchases")
-	workflowFlag(cmd, flags.Environment, "environment", "Filter by environment, omit to include both.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: items.redemption (requires customer_information:purchases:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Environment.checkSource(cmd, "environment", false)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var ListSubscriptionEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
@@ -1020,18 +1020,18 @@ type ListSubscriptionsFlags struct{ Environment, Expand flagChoice }
 
 func (flags ListSubscriptionsFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-subscriptions")
-	workflowFlag(cmd, flags.Environment, "environment", "Filter by environment, omit to include both.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: items.redemption (requires customer_information:subscriptions:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.Environment.checkSource(cmd, "environment", false)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 type ListTargetingRulesFlags struct{ State, FlowID, CheckpointID, Expand flagChoice }
 
 func (flags ListTargetingRulesFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-targeting-rules")
-	workflowFlag(cmd, flags.State, "state", "Filter Targeting rules by state. If omitted, rules in every state are returned.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.FlowID, "flow_id", "Only return rules that serve this Flow.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.CheckpointID, "checkpoint_id", "Only return rules assigned to this Checkpoint.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Expand, "expand", "Specifies which fields in the response should be expanded.\n Accepted values are: items.checkpoint (requires project_configuration:targeting_rules:read permission).", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.State.checkSource(cmd, "state", false)
+	flags.FlowID.checkSource(cmd, "flow_id", false)
+	flags.CheckpointID.checkSource(cmd, "checkpoint_id", false)
+	flags.Expand.checkSource(cmd, "expand", false)
 }
 
 var ListTargetingRulesBinding = binding{ID: "list-targeting-rules", Method: "GET", Summary: "Get a list of Targeting rules", Args: []string{}}
@@ -1048,7 +1048,7 @@ type ListVirtualCurrenciesBalancesFlags struct{ IncludeEmptyBalances flagChoice 
 
 func (flags ListVirtualCurrenciesBalancesFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "list-virtual-currencies-balances")
-	workflowFlag(cmd, flags.IncludeEmptyBalances, "include_empty_balances", "Whether to include in-app currencies (virtual currencies) with a zero balance (default false).", false, cmd.Flags().Bool, cmd.Flags().GetBool)
+	flags.IncludeEmptyBalances.checkSource(cmd, "include_empty_balances", false)
 }
 
 var ListVirtualCurrenciesBalancesBinding = listBinding[api.VirtualCurrencyBalance, struct{}]{
@@ -1071,7 +1071,7 @@ type PublishFlowFlags struct{ Revision flagChoice }
 
 func (flags PublishFlowFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "publish-flow")
-	workflowFlag(cmd, flags.Revision, "revision", "Draft revision to publish; a stale revision returns 409.", false, cmd.Flags().Int64, cmd.Flags().GetInt64)
+	flags.Revision.checkSource(cmd, "revision", false)
 }
 
 var PublishPaywallBinding = actionBinding[struct{}, api.Paywall]{
@@ -1094,21 +1094,21 @@ type RestorePurchaseByOrderIDFlags struct{ OrderID flagChoice }
 
 func (flags RestorePurchaseByOrderIDFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "restore-purchase-by-order-id")
-	workflowFlag(cmd, flags.OrderID, "order_id", "The Google Play order ID to restore.", true, cmd.Flags().String, cmd.Flags().GetString)
+	flags.OrderID.checkSource(cmd, "order_id", true)
 }
 
 type RevokeCustomerGrantedEntitlementFlags struct{ EntitlementID flagChoice }
 
 func (flags RevokeCustomerGrantedEntitlementFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "revoke-customer-granted-entitlement")
-	workflowFlag(cmd, flags.EntitlementID, "entitlement_id", "The ID of the granted entitlement to revoke from the customer.", true, cmd.Flags().String, cmd.Flags().GetString)
+	flags.EntitlementID.checkSource(cmd, "entitlement_id", true)
 }
 
 type TransferCustomerDataFlags struct{ TargetCustomerID, AppIds flagChoice }
 
 func (flags TransferCustomerDataFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "transfer-customer-data")
-	workflowFlag(cmd, flags.TargetCustomerID, "target_customer_id", "The ID of the customer to whom the subscriptions and one-time purchases will be transferred.", true, cmd.Flags().String, cmd.Flags().GetString)
+	flags.TargetCustomerID.checkSource(cmd, "target_customer_id", true)
 	flags.AppIds.checkSource(cmd, "app_ids", false)
 }
 
@@ -1210,7 +1210,7 @@ type UpdateAudienceFlags struct{ Name, Rules flagChoice }
 
 func (flags UpdateAudienceFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "update-audience")
-	workflowFlag(cmd, flags.Name, "name", "The name of the Audience", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Name.checkSource(cmd, "name", false)
 	flags.Rules.checkSource(cmd, "rules", false)
 }
 
@@ -1261,49 +1261,49 @@ type UpdateDiscountOfferFlags struct{ CustomerFacingName, Type, Percentage, Fixe
 
 func (flags UpdateDiscountOfferFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "update-discount-offer")
-	workflowFlag(cmd, flags.CustomerFacingName, "customer_facing_name", "Name displayed to customers for this discount.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Type, "type", "The type of discount to apply.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Percentage, "percentage", "Percentage value for percentage discounts.", false, cmd.Flags().Int, cmd.Flags().GetInt)
+	flags.CustomerFacingName.checkSource(cmd, "customer_facing_name", false)
+	flags.Type.checkSource(cmd, "type", false)
+	flags.Percentage.checkSource(cmd, "percentage", false)
 	flags.FixedAmounts.checkSource(cmd, "fixed_amounts", false)
-	workflowFlag(cmd, flags.DurationMode, "duration_mode", "The discount duration mode.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Eligibility, "eligibility", "Eligibility criteria for this discount.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.TimeWindow, "time_window", "Positive ISO-8601 duration when using time window duration mode.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.ProductIdentifiers, "product_identifiers", "Product identifiers that this discount applies to.", false, cmd.Flags().StringArray, cmd.Flags().GetStringArray)
+	flags.DurationMode.checkSource(cmd, "duration_mode", false)
+	flags.Eligibility.checkSource(cmd, "eligibility", false)
+	flags.TimeWindow.checkSource(cmd, "time_window", false)
+	flags.ProductIdentifiers.checkSource(cmd, "product_identifiers", false)
 }
 
 type UpdateEntitlementFlags struct{ DisplayName flagChoice }
 
 func (flags UpdateEntitlementFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "update-entitlement")
-	workflowFlag(cmd, flags.DisplayName, "display_name", "The display name of the entitlement", true, cmd.Flags().String, cmd.Flags().GetString)
+	flags.DisplayName.checkSource(cmd, "display_name", true)
 }
 
 type UpdateEntitlementAdRewardFlags struct{ EntitlementID, DurationSeconds flagChoice }
 
 func (flags UpdateEntitlementAdRewardFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "update-entitlement-ad-reward")
-	workflowFlag(cmd, flags.EntitlementID, "entitlement_id", "The ID or lookup key of an entitlement of the project.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.DurationSeconds, "duration_seconds", "How long the customer has access to the entitlement, in seconds. At least 30 minutes and at most 50 years.", true, cmd.Flags().Int, cmd.Flags().GetInt)
+	flags.EntitlementID.checkSource(cmd, "entitlement_id", true)
+	flags.DurationSeconds.checkSource(cmd, "duration_seconds", true)
 }
 
 type UpdateExperimentFlags struct{ DisplayName, EnrollmentPercentage, OfferingAId, OfferingBId, OfferingCId, OfferingDId, TargetingConditions, AudienceID, Placements, Notes, ExperimentType, PrimaryMetric, SecondaryMetrics, EnrollmentMode, ExperimentDurationSettings flagChoice }
 
 func (flags UpdateExperimentFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "update-experiment")
-	workflowFlag(cmd, flags.DisplayName, "display_name", "The display name of the experiment", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.EnrollmentPercentage, "enrollment_percentage", "Percentage of eligible users to enroll in the experiment", false, cmd.Flags().Int, cmd.Flags().GetInt)
-	workflowFlag(cmd, flags.OfferingAId, "offering_a_id", "ID of the control offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.OfferingBId, "offering_b_id", "ID of the treatment offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.OfferingCId, "offering_c_id", "ID of the treatment C offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one. Required when you set offering_d_id and the draft has no variant C. A saved variant C counts, also one whose offering was deleted.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.OfferingDId, "offering_d_id", "ID of the treatment D offering. Only for draft experiments: the variants of a started experiment cannot change, so leave this field out when you update one. Needs a variant C: set offering_c_id, or keep the saved variant C (also one whose offering was deleted).", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.DisplayName.checkSource(cmd, "display_name", false)
+	flags.EnrollmentPercentage.checkSource(cmd, "enrollment_percentage", false)
+	flags.OfferingAId.checkSource(cmd, "offering_a_id", false)
+	flags.OfferingBId.checkSource(cmd, "offering_b_id", false)
+	flags.OfferingCId.checkSource(cmd, "offering_c_id", false)
+	flags.OfferingDId.checkSource(cmd, "offering_d_id", false)
 	flags.TargetingConditions.checkSource(cmd, "targeting_conditions", false)
-	workflowFlag(cmd, flags.AudienceID, "audience_id", "ID of the Audience to use for targeting. Create one with POST /v2/projects/{project_id}/audiences. Set it to null to target everyone, which also removes any legacy targeting conditions. Leave it out to keep the current targeting. Only for draft experiments: the targeting of a started experiment cannot change, so leave this field out when you update one.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.AudienceID.checkSource(cmd, "audience_id", false)
 	flags.Placements.checkSource(cmd, "placements", false)
-	workflowFlag(cmd, flags.Notes, "notes", "Notes about the experiment", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.ExperimentType, "experiment_type", "Type of experiment", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.PrimaryMetric, "primary_metric", "Primary metric for the experiment. It cannot be cleared.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Notes.checkSource(cmd, "notes", false)
+	flags.ExperimentType.checkSource(cmd, "experiment_type", false)
+	flags.PrimaryMetric.checkSource(cmd, "primary_metric", false)
 	flags.SecondaryMetrics.checkSource(cmd, "secondary_metrics", false)
-	workflowFlag(cmd, flags.EnrollmentMode, "enrollment_mode", "Enrollment mode for the experiment", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.EnrollmentMode.checkSource(cmd, "enrollment_mode", false)
 	flags.ExperimentDurationSettings.checkSource(cmd, "experiment_duration_settings", false)
 }
 
@@ -1311,8 +1311,8 @@ type UpdateOfferingFlags struct{ DisplayName, IsCurrent, Metadata flagChoice }
 
 func (flags UpdateOfferingFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "update-offering")
-	workflowFlag(cmd, flags.DisplayName, "display_name", "The display name of the offering", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.IsCurrent, "is_current", "Indicates if the offering is the current offering", false, cmd.Flags().Bool, cmd.Flags().GetBool)
+	flags.DisplayName.checkSource(cmd, "display_name", false)
+	flags.IsCurrent.checkSource(cmd, "is_current", false)
 	flags.Metadata.checkSource(cmd, "metadata", false)
 }
 
@@ -1349,27 +1349,27 @@ type UpdateTargetingRuleFlags struct{ Position, State, DisplayName, OfferingID, 
 
 func (flags UpdateTargetingRuleFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "update-targeting-rule")
-	workflowFlag(cmd, flags.Position, "position", "The one-based position within the active or inactive rules, as selected by state. Active rules are evaluated in order, with the first match winning. Positions beyond the end append the rule. If omitted, the current position is preserved when the state is unchanged; when the state changes, the rule is appended to the destination list.", false, cmd.Flags().Int, cmd.Flags().GetInt)
-	workflowFlag(cmd, flags.State, "state", "The state of the Targeting rule. scheduled only applies to Checkpoint rules and requires schedule.start_date.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.DisplayName, "display_name", "The display name of the Targeting rule", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.OfferingID, "offering_id", "The ID of the offering served when the Targeting rule matches. An active rule can't start using an offering, here or in placements, that has no product in any of its packages.", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.AudienceID, "audience_id", "The ID of a saved Audience the Targeting rule serves. Cannot be combined with audience_rules.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Position.checkSource(cmd, "position", false)
+	flags.State.checkSource(cmd, "state", false)
+	flags.DisplayName.checkSource(cmd, "display_name", false)
+	flags.OfferingID.checkSource(cmd, "offering_id", false)
+	flags.AudienceID.checkSource(cmd, "audience_id", false)
 	flags.AudienceRules.checkSource(cmd, "audience_rules", false)
 	flags.Conditions.checkSource(cmd, "conditions", false)
 	flags.Schedule.checkSource(cmd, "schedule", false)
 	flags.Placements.checkSource(cmd, "placements", false)
-	workflowFlag(cmd, flags.FlowID, "flow_id", "The ID of the Flow served when the rule matches. Only applies to Checkpoint rules.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.FlowID.checkSource(cmd, "flow_id", false)
 	flags.FrequencyCap.checkSource(cmd, "frequency_cap", false)
 	flags.Checkpoints.checkSource(cmd, "checkpoints", false)
-	workflowFlag(cmd, flags.DiscardDraft, "discard_draft", "Only applies to Checkpoint rules. Unpublished changes saved in the Dashboard (drafts aren't available in this API) can conflict with this update: a draft that changes the audience, Flow, Checkpoints or frequency limit you're setting to another value. The update then fails with a 409, unless this is true: the Dashboard draft is discarded and the update is applied. A draft that doesn't conflict is kept.", false, cmd.Flags().Bool, cmd.Flags().GetBool)
+	flags.DiscardDraft.checkSource(cmd, "discard_draft", false)
 }
 
 type UpdateVirtualCurrencyFlags struct{ Name, Description, ProductGrants flagChoice }
 
 func (flags UpdateVirtualCurrencyFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "update-virtual-currency")
-	workflowFlag(cmd, flags.Name, "name", "The display name of the in-app currency (virtual currency)", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Description, "description", "Description of the in-app currency (virtual currency)", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Name.checkSource(cmd, "name", false)
+	flags.Description.checkSource(cmd, "description", false)
 	flags.ProductGrants.checkSource(cmd, "product_grants", false)
 }
 
@@ -1377,26 +1377,26 @@ type UpdateVirtualCurrencyAdRewardFlags struct{ VirtualCurrencyCode, Amount flag
 
 func (flags UpdateVirtualCurrencyAdRewardFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "update-virtual-currency-ad-reward")
-	workflowFlag(cmd, flags.VirtualCurrencyCode, "virtual_currency_code", "The code of an in-app currency (virtual currency) of the project.", true, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Amount, "amount", "The amount of the in-app currency (virtual currency) granted per ad view.", true, cmd.Flags().Int, cmd.Flags().GetInt)
+	flags.VirtualCurrencyCode.checkSource(cmd, "virtual_currency_code", true)
+	flags.Amount.checkSource(cmd, "amount", true)
 }
 
 type UpdateWebhookIntegrationFlags struct{ Name, URL, AuthorizationHeader, Environment, EventTypes, AppID, Status flagChoice }
 
 func (flags UpdateWebhookIntegrationFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "update-webhook-integration")
-	workflowFlag(cmd, flags.Name, "name", "The display name of the webhook integration", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.Name.checkSource(cmd, "name", false)
 	flags.URL.checkSource(cmd, "url", false)
-	workflowFlag(cmd, flags.AuthorizationHeader, "authorization_header", "Optional authorization header that will be sent with webhook notifications", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Environment, "environment", "The environment the webhook integration is configured for", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.AuthorizationHeader.checkSource(cmd, "authorization_header", false)
+	flags.Environment.checkSource(cmd, "environment", false)
 	flags.EventTypes.checkSource(cmd, "event_types", false)
-	workflowFlag(cmd, flags.AppID, "app_id", "The ID of the app the webhook integration is scoped to", false, cmd.Flags().String, cmd.Flags().GetString)
-	workflowFlag(cmd, flags.Status, "status", "Whether the webhook integration sends events. A disabled webhook integration keeps its settings but sends no events until it is set back to active. Events that happen while it is disabled are not sent later.", false, cmd.Flags().String, cmd.Flags().GetString)
+	flags.AppID.checkSource(cmd, "app_id", false)
+	flags.Status.checkSource(cmd, "status", false)
 }
 
 type ValidateFlowFlags struct{ Revision flagChoice }
 
 func (flags ValidateFlowFlags) Register(cmd *cobra.Command) {
 	trackWorkflow(cmd, "validate-flow")
-	workflowFlag(cmd, flags.Revision, "revision", "Draft revision to validate; a stale revision returns 409.", false, cmd.Flags().Int64, cmd.Flags().GetInt64)
+	flags.Revision.checkSource(cmd, "revision", false)
 }

@@ -16,7 +16,7 @@ func (s *CustomersService) ListWithFilters(ctx context.Context, projectID string
 	})
 }
 
-func (s *CustomersService) GetBlocked(ctx context.Context, projectID string) (*ListBlockedCustomers, error) {
+func (s *CustomersService) Blocked(ctx context.Context, projectID string) (*ListBlockedCustomers, error) {
 	return s.c.ListBlockedCustomers(ctx, projectID)
 }
 

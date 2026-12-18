@@ -376,6 +376,7 @@ func splitKV(s string) (string, string, bool) {
 }
 
 func newCustomerTransferCmd() *cobra.Command {
+	var to string
 	cmd := &cobra.Command{
 		Use:         "transfer <source-customer-id> --to <dest-customer-id>",
 		Annotations: requiresConfirmation(),
@@ -392,7 +393,6 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
   rc customers transfer cus_old --to cus_new --yes --json`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			to, _ := cmd.Flags().GetString("to")
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -415,7 +415,8 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			return rt.Out.Render(map[string]any{"ok": true, "from": args[0], "to": to})
 		},
 	}
-	TransferCustomerDataFlags{TargetCustomerID: Rename("to").Help("destination customer ID (required)"), AppIds: Ignore()}.Register(cmd)
+	cmd.Flags().StringVar(&to, "to", "", "destination customer ID (required)")
+	TransferCustomerDataFlags{TargetCustomerID: Handwritten("to"), AppIds: Ignore()}.Register(cmd)
 	return cmd
 }
 
@@ -488,6 +489,7 @@ Confirmation: no prompt.`,
 }
 
 func newCustomerRestoreGoogleCmd() *cobra.Command {
+	var orderID string
 	cmd := &cobra.Command{
 		Use:   "restore-google <customer-id> --order-id <order-id>",
 		Short: "Restore a Google Play purchase for a Customer",
@@ -501,7 +503,6 @@ Confirmation: no prompt — idempotent (re-running with the same order ID is saf
 		Example: `  rc customers restore-google cus_abc --order-id GPA.1234-5678-9012-34567`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			orderID, _ := cmd.Flags().GetString("order-id")
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -521,7 +522,8 @@ Confirmation: no prompt — idempotent (re-running with the same order ID is saf
 			return rt.Out.Render(map[string]any{"ok": true, "customer_id": args[0]})
 		},
 	}
-	RestorePurchaseByOrderIDFlags{OrderID: Default().Help("Google Play order ID, e.g. GPA.1234-5678-9012-34567")}.Register(cmd)
+	cmd.Flags().StringVar(&orderID, "order-id", "", "Google Play order ID, e.g. GPA.1234-5678-9012-34567")
+	RestorePurchaseByOrderIDFlags{OrderID: Handwritten("order-id")}.Register(cmd)
 	return cmd
 }
 

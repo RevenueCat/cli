@@ -154,13 +154,3 @@ func (c flagChoice) checkSource(cmd *cobra.Command, field string, required bool)
 		panic(fmt.Sprintf("%s: choose Handwritten or Ignore for %s", cmd.Name(), field))
 	}
 }
-
-// Workflow commands own validation, prompts and the request. An API-required
-// property may come from a form, so it need not be a required Cobra flag.
-func workflowFlag[T any](cmd *cobra.Command, choice flagChoice, field, usage string, required bool, register func(string, T, string) *T, get func(string) (T, error)) {
-	if choice.mode == handwrittenFlag || choice.mode == ignoredFlag {
-		choice.checkSource(cmd, field, required)
-		return
-	}
-	bindFlag(cmd, choice, field, usage, false, register, get)
-}

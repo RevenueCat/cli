@@ -15,7 +15,7 @@ import (
 )
 
 func newExperimentsCreateCmd() *cobra.Command {
-	var primaryMetric, config string
+	var name, control, treatment, primaryMetric, config string
 	var enrollment int
 	cmd := &cobra.Command{
 		Use:   "create",
@@ -24,9 +24,6 @@ func newExperimentsCreateCmd() *cobra.Command {
 		Example: `  rc experiments create --name "New paywall" --control ofrng_a --treatment ofrng_b --enrollment 50 --primary-metric initial_conversion_rate
   echo '{"display_name":"New paywall","offering_a_id":"ofrng_a","offering_b_id":"ofrng_b","enrollment_percentage":50,"audience_id":"aud_123","primary_metric":"initial_conversion_rate"}' | rc experiments create --config - --json --no-input`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			treatment, _ := cmd.Flags().GetString("treatment")
-			control, _ := cmd.Flags().GetString("control")
-			name, _ := cmd.Flags().GetString("name")
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -148,14 +145,17 @@ func newExperimentsCreateCmd() *cobra.Command {
 			return renderExperimentShow(rt, experiment)
 		},
 	}
+	cmd.Flags().StringVar(&name, "name", "", "experiment display name")
+	cmd.Flags().StringVar(&control, "control", "", "control Offering ID")
+	cmd.Flags().StringVar(&treatment, "treatment", "", "treatment Offering ID")
 	cmd.Flags().IntVar(&enrollment, "enrollment", 0, "percentage of eligible customers to enroll (1–100)")
 	addPrimaryMetricFlag(cmd, &primaryMetric, "primary metric, such as initial_conversion_rate; rc schema experiments create lists all values")
 	cmd.Flags().StringVar(&config, "config", "", "JSON config file; use - for stdin")
 	CreateExperimentFlags{
-		DisplayName:                Rename("name").Help("experiment display name"),
+		DisplayName:                Handwritten("name", "config"),
 		EnrollmentPercentage:       Handwritten("enrollment", "config"),
-		OfferingAId:                Rename("control").Help("control Offering ID"),
-		OfferingBId:                Rename("treatment").Help("treatment Offering ID"),
+		OfferingAId:                Handwritten("control", "config"),
+		OfferingBId:                Handwritten("treatment", "config"),
 		OfferingCId:                Handwritten("config"),
 		OfferingDId:                Handwritten("config"),
 		TargetingConditions:        Ignore(),

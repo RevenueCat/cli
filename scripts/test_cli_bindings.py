@@ -50,7 +50,8 @@ class BindingTest(unittest.TestCase):
             generate(self.spec, bindings, target)
             source = target.read_text()
             self.assertIn("func (flags GetFlowFlags) Register(", source)
-            self.assertIn("flags.Expand", source)
+            self.assertIn('flags.Expand.checkSource(cmd, "expand", false)', source)
+            self.assertNotIn("cmd.Flags()", source)
             self.assertIn("t.client.Flows.GetWithSteps(", source)
             self.assertNotIn("input.Expand", source)
 
@@ -82,6 +83,20 @@ class BindingTest(unittest.TestCase):
         self.assertIn("input.OfferingAId=", self.render("create-experiment"))
         self.assertIn("production, sandbox)", self.render("update-webhook-integration"))
 
+    def test_referenced_parameters_work_for_lists_and_unselected_reads(self):
+        for key in ("list-offerings", "get-integration-event-deliveries"):
+            op = self.ops[key]
+            project, *rest = op["parameters"]
+            ref = {"$ref": "#/components/parameters/Project"}
+            raw = dict(op, parameters=[ref, *rest])
+            raw.pop("x-rc-page-item", None)
+            spec = {"paths": {op["path"]: {"get": raw}},
+                    "components": dict(self.spec["components"], parameters={"Project": project})}
+            with self.subTest(key=key):
+                self.assertEqual(next(inspect(spec)), self.report[key])
+                self.assertEqual(operations_for(spec)[key], op)
+                self.assertEqual(raw["parameters"][0], ref)
+
     def test_enum_path_requires_custom_binding(self):
         key = "get-integration-vendor"
         row = self.report[key]
@@ -89,6 +104,12 @@ class BindingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported path parameter") as error:
             self.render(key)
         self.assertEqual(row["reason"], str(error.exception))
+
+    def test_read_uses_existing_service_names(self):
+        for key, method in (("list-audiences", "Audiences.List"), ("list-prices", "Products.ListPrices"),
+                            ("get-overview-metrics", "Metrics.Overview"), ("list-blocked-customers", "Customers.Blocked")):
+            with self.subTest(key=key):
+                self.assertIn("t.client." + method + "(", self.render(key, method))
 
     def test_read_cannot_dispatch_a_write(self):
         for method in ("Paywalls.Publish", "Paywalls.Unpublish", "PublishPaywall"):

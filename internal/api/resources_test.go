@@ -230,7 +230,7 @@ func TestMetricsOverview_DecodesAllMetrics(t *testing.T) {
 		"GET /projects/" + projID + "/metrics/overview": "projects_PROJ_metrics_overview.json",
 	})
 	c := newClient(t, srv.URL)
-	overview, err := c.Metrics.GetOverview(context.Background(), projID)
+	overview, err := c.Metrics.Overview(context.Background(), projID)
 	if err != nil {
 		t.Fatal(err)
 	}

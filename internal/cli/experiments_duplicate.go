@@ -14,7 +14,7 @@ import (
 )
 
 func newExperimentsDuplicateCmd() *cobra.Command {
-	var primaryMetric string
+	var name, audienceID, primaryMetric string
 	cmd := &cobra.Command{
 		Use:     "duplicate [id]",
 		Short:   "Copy an experiment into a new draft",
@@ -22,8 +22,6 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 		Example: "  rc experiments duplicate exp123 --name 'New paywall test'\n  rc experiments duplicate exp123 --audience-id aud123\n  rc experiments duplicate exp123 --primary-metric initial_conversion_rate",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			audienceID, _ := cmd.Flags().GetString("audience-id")
-			name, _ := cmd.Flags().GetString("name")
 			if cmd.Flags().Changed("primary-metric") && primaryMetric == "" {
 				return fmt.Errorf("--primary-metric cannot be empty")
 			}
@@ -88,15 +86,17 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 		},
 	}
 	addPrimaryMetricFlag(cmd, &primaryMetric, "primary metric for the new draft (default: the source's primary metric); rc schema experiments create lists all values")
+	cmd.Flags().StringVar(&name, "name", "", "name for the new draft (default: Copy of <source name>)")
+	cmd.Flags().StringVar(&audienceID, "audience-id", "", "audience for the new draft (default: the source's saved audience); rc audiences list shows the IDs")
 	CreateExperimentFlags{
-		DisplayName:                Rename("name").Help("name for the new draft (default: Copy of <source name>)"),
+		DisplayName:                Handwritten("name"),
 		EnrollmentPercentage:       Handwritten(),
 		OfferingAId:                Handwritten(),
 		OfferingBId:                Handwritten(),
 		OfferingCId:                Handwritten(),
 		OfferingDId:                Handwritten(),
 		TargetingConditions:        Ignore(),
-		AudienceID:                 Default().Help("audience for the new draft (default: the source's saved audience); rc audiences list shows the IDs"),
+		AudienceID:                 Handwritten("audience-id"),
 		Placements:                 Handwritten(),
 		Notes:                      Handwritten(),
 		ExperimentType:             Handwritten(),

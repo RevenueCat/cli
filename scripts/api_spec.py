@@ -52,17 +52,33 @@ def map_list_envelopes_to_page(spec):
         schema["x-go-type"] = f"Page[{go_type_name(ref[len(prefix):])}]"
 
 
+def operation_parameters(spec, operation):
+    """Expand local parameter references without modifying the client spec."""
+    components = spec["components"].get("parameters", {})
+    for param in operation.get("parameters", []):
+        seen = set()
+        while "$ref" in param:
+            ref = param["$ref"]
+            if ref in seen or not ref.startswith("#/components/parameters/"):
+                break
+            seen.add(ref)
+            param = components.get(ref.split("/")[-1], param)
+        yield param
+
+
 def mark_project_lists(spec):
     """Mark cursor lists whose fetcher takes a project and at most one plain string ID."""
     for item in spec["paths"].values():
         op = item.get("get")
         if not op or "requestBody" in op:
             continue
-        params = op.get("parameters", [])
+        params = list(operation_parameters(spec, op))
+        if any("$ref" in p for p in params):
+            continue
         ids = [p for p in params if p["in"] == "path"]
         if len(ids) not in (1, 2) or ids[0]["name"] != "project_id":
             continue
-        if any(p["schema"].get("type") != "string" or p["schema"].get("format") or p["schema"].get("enum") for p in ids):
+        if any(p.get("schema", {}).get("type") != "string" or p["schema"].get("format") or p["schema"].get("enum") for p in ids):
             continue
         query = {p["name"] for p in params if p["in"] == "query"}
         if not {"limit", "starting_after"} <= query or any(p.get("required") for p in params if p["in"] != "path"):
@@ -84,7 +100,10 @@ def operations_for(spec):
             key = operation["operationId"]
             if key in operations:
                 raise ValueError(f"Duplicate operationId: {key}")
-            operations[key] = dict(operation, method=method.upper(), path=path)
+            entry = dict(operation, method=method.upper(), path=path)
+            if "parameters" in operation:
+                entry["parameters"] = list(operation_parameters(spec, operation))
+            operations[key] = entry
     return operations
 
 

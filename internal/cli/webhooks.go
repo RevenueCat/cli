@@ -197,7 +197,7 @@ func newWebhooksCreateCmd() *cobra.Command {
 }
 
 func newWebhooksUpdateCmd() *cobra.Command {
-	var urlStr string
+	var name, urlStr string
 	var filters webhookFlags
 	cmd := &cobra.Command{
 		Use:         "update [id]",
@@ -214,7 +214,6 @@ Omit the ID in a terminal to pick from a list.`,
   rc webhooks update wh_abc --status active --yes`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			name, _ := cmd.Flags().GetString("name")
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -258,9 +257,10 @@ Omit the ID in a terminal to pick from a list.`,
 		},
 	}
 	filters.bind(cmd)
+	cmd.Flags().StringVar(&name, "name", "", "new display name")
 	cmd.Flags().StringVar(&urlStr, "url", "", "new URL")
 	UpdateWebhookIntegrationFlags{
-		Name:                Default().Help("new display name"),
+		Name:                Handwritten("name"),
 		URL:                 Handwritten("url"),
 		AuthorizationHeader: Ignore(),
 		Environment:         Handwritten("environment"),

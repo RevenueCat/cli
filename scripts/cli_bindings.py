@@ -73,10 +73,24 @@ def input_flags(params, fields, imports):
     }},'''
 
 
+def check_service_method(op, method):
+    # Some reads and writes have identical Go signatures. Reject unrelated
+    # verbs (e.g. Paywalls.Publish) while allowing noun reads like Metrics.Overview.
+    verb, _, resource = op["operationId"].partition("-")
+    if op["method"] == "GET":
+        noun = go_type_name(resource.split("-")[0])
+        if method != noun and not re.match(r"(Get|List)([A-Z]|$)", method):
+            raise ValueError("expected a read service method")
+        return
+    prefix = "Delete" if op["method"] == "DELETE" else go_type_name(verb)
+    if not re.match(prefix + r"([A-Z]|$)", method):
+        raise ValueError(f"{op['method']} operation requires a {prefix} service method")
+
+
 def adapter(spec, op, method="", mode="", *, imports):
     name = go_type_name(op["operationId"])
     item = op.get("x-rc-page-item")
-    ids = [p for p in op["parameters"] if p["in"] == "path"][1:]
+    ids = [p for p in op.get("parameters", []) if p.get("in") == "path"][1:]
     meta = (f'binding{{ID:{json.dumps(op["operationId"])},Method:"{op["method"]}",'
             f'Summary:{json.dumps(op.get("summary", ""))},Args:{strings(p["name"] for p in ids)}}}')
     decl = f"var {name}Binding = "
@@ -93,10 +107,7 @@ def adapter(spec, op, method="", mode="", *, imports):
     elif not re.fullmatch(r"[A-Z]\w*\.[A-Z]\w*", method):
         raise ValueError("expected a service method")
     elif not item:
-        # Some reads and writes have identical Go signatures. A show must never call Publish.
-        verb = {"GET": "Get", "DELETE": "Delete"}.get(op["method"], go_type_name(op["operationId"].split("-")[0]))
-        if not re.match(verb + r"([A-Z]|$)", method.split(".")[1]):
-            raise ValueError(f"{op['method']} operation requires a {verb} service method")
+        check_service_method(op, method.split(".")[1])
 
     imports.add("github.com/revenuecat/cli/internal/api")
     params = "struct{}"
@@ -148,7 +159,7 @@ func (flags {name}Flags) Binding() {kind} {{
 
 
 def workflow_flags(spec, op, imports):
-    """Register flags without replacing a workflow's existing RunE or request construction."""
+    """Check the flag sources of a handwritten workflow without registering a second set of flags."""
     name = go_type_name(op["operationId"])
     _, fields = binding_shape(spec, op, filters="x-rc-page-item" in op, workflow=True)
     if not fields:
@@ -160,12 +171,7 @@ def workflow_flags(spec, op, imports):
         key = json.dumps(field["name"])
         prop = go_type_name(field["name"])
         required = "true" if field.get("required") else "false"
-        if "unsupported" in field:
-            lines.append(f'flags.{prop}.checkSource(cmd,{key},false)')
-            continue
-        flag = FLAGS[field["kind"]]
-        help_text = json.dumps(field["help"].replace("`", ""))
-        lines.append(f'workflowFlag(cmd,flags.{prop},{key},{help_text},{required},cmd.Flags().{flag},cmd.Flags().Get{flag})')
+        lines.append(f'flags.{prop}.checkSource(cmd,{key},{required})')
     body = "\n".join(lines)
     return f"""type {name}Flags struct {{ {props} flagChoice }}
 
