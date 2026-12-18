@@ -27,28 +27,12 @@ func TestBindingGuards(t *testing.T) {
 	}
 }
 
-func boundOperationIDs(t *testing.T) map[string]bool {
-	t.Helper()
-	data, err := os.ReadFile("../../codegen/bindings.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	bound := map[string]bool{}
-	for _, line := range strings.Split(string(data), "\n") {
-		if parts := strings.Fields(line); len(parts) > 0 && !strings.HasPrefix(parts[0], "#") {
-			bound[parts[0]] = true
-		}
-	}
-	return bound
-}
-
 // Lock the user-visible flag contract even when a change arrives via a spec sync.
 func TestBoundCommandFlags(t *testing.T) {
-	bound := boundOperationIDs(t)
 	var got strings.Builder
 	var visit func(*cobra.Command)
 	visit = func(c *cobra.Command) {
-		if bound[c.Annotations[operationAnnotation]] {
+		if c.Annotations[operationAnnotation] != "" {
 			fmt.Fprintf(&got, "%s %s\n", c.Parent().CommandPath(), c.Use)
 			c.LocalNonPersistentFlags().VisitAll(func(f *pflag.Flag) {
 				fmt.Fprintf(&got, "  --%s %s default=%q required=%t %s\n", f.Name, f.Value.Type(), f.DefValue, len(f.Annotations[cobra.BashCompOneRequiredFlag]) > 0, f.Usage)

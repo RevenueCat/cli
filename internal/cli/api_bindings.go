@@ -7,14 +7,17 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const interactiveAnnotation = "rc:interactive-operations"
+const (
+	manualOperationsAnnotation = "rc:manual-operations"
+	interactiveAnnotation      = "rc:interactive-operations"
+)
 
 // Keep primary operations beside the command. Preserve consent and surface annotations.
 func withOperations(annotations map[string]string, ids ...string) map[string]string {
 	if annotations == nil {
 		annotations = map[string]string{}
 	}
-	annotations[operationAnnotation] = strings.Join(ids, " ")
+	annotations[manualOperationsAnnotation] = strings.Join(ids, " ")
 	return annotations
 }
 
@@ -51,7 +54,8 @@ func apiBindings(root *cobra.Command) map[string]commandCoverage {
 	visit = func(cmd *cobra.Command) {
 		if isDiscoverableRunnable(cmd) {
 			path := commandPath(cmd)
-			for _, id := range strings.Fields(cmd.Annotations[operationAnnotation]) {
+			ids := cmd.Annotations[operationAnnotation] + " " + cmd.Annotations[manualOperationsAnnotation]
+			for _, id := range strings.Fields(ids) {
 				c := bindings[id]
 				if isExperimental(cmd) {
 					c.Experimental = append(c.Experimental, path)

@@ -75,14 +75,13 @@ func TestBoundCommandRoutes(t *testing.T) {
 			bodies[op.ID] = spec.Components.Schemas[strings.TrimPrefix(ref, "#/components/schemas/")]
 		}
 	}
-	bound := boundOperationIDs(t)
 	var visit func(*cobra.Command)
 	visit = func(c *cobra.Command) {
 		for _, child := range c.Commands() {
 			visit(child)
 		}
 		id := c.Annotations[operationAnnotation]
-		if !bound[id] {
+		if id == "" {
 			return
 		}
 		t.Run(id, func(t *testing.T) {
