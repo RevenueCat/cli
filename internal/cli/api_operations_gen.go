@@ -264,7 +264,7 @@ var GetOverviewMetricsBinding = actionBinding[struct{}, api.OverviewMetrics]{
 	binding: binding{ID: "get-overview-metrics", Method: "GET", Summary: "Get overview metrics for a project", Args: []string{}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.OverviewMetrics, error) {
-		return t.client.Metrics.GetOverview(t.Ctx, t.project)
+		return t.client.Metrics.Overview(t.Ctx, t.project)
 	},
 }
 
@@ -366,7 +366,7 @@ var ListAudiencesBinding = actionBinding[struct{}, api.ListAudiences]{
 	binding: binding{ID: "list-audiences", Method: "GET", Summary: "Get a list of Audiences", Args: []string{}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.ListAudiences, error) {
-		return t.client.Audiences.GetAll(t.Ctx, t.project)
+		return t.client.Audiences.List(t.Ctx, t.project)
 	},
 }
 
@@ -411,7 +411,7 @@ var ListBlockedCustomersBinding = actionBinding[struct{}, api.ListBlockedCustome
 	binding: binding{ID: "list-blocked-customers", Method: "GET", Summary: "List blocked customers", Args: []string{}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.ListBlockedCustomers, error) {
-		return t.client.Customers.GetBlocked(t.Ctx, t.project)
+		return t.client.Customers.Blocked(t.Ctx, t.project)
 	},
 }
 
@@ -591,7 +591,7 @@ var ListPricesBinding = actionBinding[struct{}, api.Prices]{
 	binding: binding{ID: "list-prices", Method: "GET", Summary: "List product prices", Args: []string{"product_id"}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Prices, error) {
-		return t.client.Products.GetPrices(t.Ctx, t.project, args[0])
+		return t.client.Products.ListPrices(t.Ctx, t.project, args[0])
 	},
 }
 

@@ -59,8 +59,8 @@ func (s *ProductsService) Update(ctx context.Context, projectID, id string, body
 	return s.c.UpdateProduct(ctx, projectID, id, nil, body)
 }
 
-// GetPrices returns the complete price array. This endpoint has no cursor.
-func (s *ProductsService) GetPrices(ctx context.Context, projectID, productID string) (*Prices, error) {
+// ListPrices returns the complete price array. This endpoint has no cursor.
+func (s *ProductsService) ListPrices(ctx context.Context, projectID, productID string) (*Prices, error) {
 	return s.c.ListPrices(ctx, projectID, productID)
 }
 

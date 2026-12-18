@@ -341,7 +341,7 @@ Values use ISO 4217 currency and decimal major units: --price USD=9.99.`,
 			if err != nil {
 				return err
 			}
-			existing, err := client.Products.GetPrices(cmd.Context(), projectID, productID)
+			existing, err := client.Products.ListPrices(cmd.Context(), projectID, productID)
 			if err != nil {
 				return err
 			}
@@ -368,7 +368,7 @@ Values use ISO 4217 currency and decimal major units: --price USD=9.99.`,
 					return err
 				}
 			}
-			prices, err := client.Products.GetPrices(cmd.Context(), projectID, productID)
+			prices, err := client.Products.ListPrices(cmd.Context(), projectID, productID)
 			if err != nil {
 				return err
 			}
