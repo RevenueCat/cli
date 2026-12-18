@@ -28,7 +28,7 @@ jobs:
           done
 
       - name: Test API spec tooling
-        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+        run: make test-spec
 
       - name: Report API v2 spec quality
         continue-on-error: true

@@ -29,8 +29,9 @@ type binding struct {
 
 type actionBinding[P, T any] struct {
 	binding
-	Flags inputFlags[P]
-	Call  func(operationTarget, []string, P) (*T, error)
+	UUIDArgs []int
+	Flags    inputFlags[P]
+	Call     func(operationTarget, []string, P) (*T, error)
 }
 
 type listBinding[T, P any] struct {

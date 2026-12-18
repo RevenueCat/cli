@@ -43,8 +43,7 @@ def map_list_envelopes_to_page(spec):
 
 
 def mark_project_lists(spec):
-    # Project lists may have one extra string ID.
-    # Other endpoints keep their ordinary generated client methods.
+    """Mark cursor lists whose fetcher takes a project and at most one plain string ID."""
     for item in spec["paths"].values():
         op = item.get("get")
         if not op or "requestBody" in op:
@@ -53,7 +52,7 @@ def mark_project_lists(spec):
         ids = [p for p in params if p["in"] == "path"]
         if len(ids) not in (1, 2) or ids[0]["name"] != "project_id":
             continue
-        if any(p["schema"].get("type") != "string" or p["schema"].get("format") for p in ids):
+        if any(p["schema"].get("type") != "string" or p["schema"].get("format") or p["schema"].get("enum") for p in ids):
             continue
         query = {p["name"] for p in params if p["in"] == "query"}
         if not {"limit", "starting_after"} <= query or any(p.get("required") for p in params if p["in"] != "path"):
@@ -66,8 +65,7 @@ def mark_project_lists(spec):
 
 
 def operations_for(spec):
-    # Keep the original schemas for offline discovery, before applying Go types.
-    # An operation ID must identify one method and path.
+    """Index operations by unique ID, retaining the HTTP method and path."""
     operations = {}
     for path, item in spec["paths"].items():
         for method, operation in item.items():
@@ -104,7 +102,7 @@ def binding_shape(spec, op, *, filters=False):
         raise ValueError("expected project_id as the first path parameter")
     for p in ids:
         schema = p.get("schema", {})
-        if schema.get("type") != "string" or schema.get("format") not in (None, "uuid"):
+        if schema.get("type") != "string" or schema.get("enum") or schema.get("format") not in (None, "uuid"):
             raise ValueError(f"unsupported path parameter {p['name']}")
     result = success_model(spec, op)
     fields = []
