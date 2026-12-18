@@ -2,6 +2,7 @@ package cli
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -45,10 +46,13 @@ func TestFlagChoices(t *testing.T) {
 	f := cmd.Flags()
 	id := bindFlag(cmd, Default(), "item_id", "API identifier", false, f.String, f.GetString)
 	count := bindFlag(cmd, Rename("count").Help("number of items"), "item_count", "", true, f.Int, f.GetInt)
-	enabled := bindFlag(cmd, Custom(), "enabled", "", true, f.Bool, f.GetBool)
+	enabled := bindFlag(cmd, Custom(func(c *cobra.Command) {
+		c.Flags().BoolP("enabled", "e", true, "enable processing")
+		_ = c.MarkFlagRequired("enabled")
+	}), "enabled", "", true, f.Bool, f.GetBool)
 	hidden := bindFlag(cmd, Ignore(), "server_only", "", false, f.String, f.GetString)
 	if f.Lookup("item-id").Usage != "API identifier" || f.Lookup("count").Usage != "number of items" ||
-		f.Lookup("item-count") != nil || f.Lookup("server-only") != nil || f.Lookup("enabled") != nil {
+		f.Lookup("item-count") != nil || f.Lookup("server-only") != nil || f.Lookup("enabled") == nil {
 		t.Fatal(f.FlagUsages())
 	}
 	if args := (routeBody{Required: []string{"item_count"}}).flags(cmd); !slices.Equal(args, []string{"--count=1"}) {
@@ -56,10 +60,6 @@ func TestFlagChoices(t *testing.T) {
 	}
 	if err := cmd.ValidateRequiredFlags(); err == nil || !strings.Contains(err.Error(), "count") {
 		t.Fatalf("required rename: %v", err)
-	}
-	f.BoolP("enabled", "e", true, "enable processing")
-	if err := cmd.MarkFlagRequired("enabled"); err != nil {
-		t.Fatal(err)
 	}
 	if err := cmd.ParseFlags([]string{"--count=0", "-e=false"}); err != nil {
 		t.Fatal(err)
@@ -80,39 +80,37 @@ func TestFlagChoices(t *testing.T) {
 	}
 }
 
-func TestFlagChoiceErrors(t *testing.T) {
-	for _, tc := range []struct {
-		choice flagChoice
-		want   string
-	}{
-		{flagChoice{}, "choose Default"},
-		{Ignore(), "cannot ignore required field"},
-		{Custom(), "missing custom flag"},
-	} {
+func TestInvalidFlagChoicesFailAtConstruction(t *testing.T) {
+	bind := func(choice flagChoice) {
 		cmd := &cobra.Command{}
 		f := cmd.Flags()
-		field := bindFlag(cmd, tc.choice, "start_date", "", true, f.String, f.GetString)
-		if _, err := field.read(); err == nil || !strings.Contains(err.Error(), tc.want) {
-			t.Errorf("want %q, got %v", tc.want, err)
-		}
-		if f.HasFlags() {
-			t.Fatal("invalid choice exposed a flag")
-		}
+		bindFlag(cmd, choice, "amount", "", true, f.Int, f.GetInt)
 	}
-}
-
-func TestCustomFlagMustMatchContract(t *testing.T) {
-	cmd := &cobra.Command{}
-	f := cmd.Flags()
-	field := bindFlag(cmd, Custom(), "amount", "", true, f.Int, f.GetInt)
-	f.String("amount", "", "amount")
-	if _, err := field.read(); err == nil || !strings.Contains(err.Error(), "marked required") {
-		t.Fatalf("expected missing required marker, got %v", err)
+	for want, build := range map[string]func(){
+		"invalid CLI flag name":               func() { Rename("") },
+		"choose Default":                      func() { bind(flagChoice{}) },
+		"cannot ignore required field amount": func() { bind(Ignore()) },
+		"Custom requires":                     func() { Custom(nil) },
+		"missing custom flag --amount":        func() { bind(Custom(func(*cobra.Command) {})) },
+		"must be marked required": func() {
+			bind(Custom(func(c *cobra.Command) { c.Flags().Int("amount", 0, "") }))
+		},
+		"invalid custom flag --amount": func() {
+			bind(Custom(func(c *cobra.Command) {
+				c.Flags().String("amount", "", "")
+				_ = c.MarkFlagRequired("amount")
+			}))
+		},
+		"unsupported optional field metadata": func() { Default().requireIgnore("metadata") },
+	} {
+		t.Run(want, func(t *testing.T) {
+			defer func() {
+				if got := recover(); !strings.Contains(fmt.Sprint(got), want) {
+					t.Fatalf("panic = %v, want %q", got, want)
+				}
+			}()
+			build()
+		})
 	}
-	if err := cmd.MarkFlagRequired("amount"); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := field.read(); err == nil || !strings.Contains(err.Error(), "int") {
-		t.Fatalf("expected type mismatch, got %v", err)
-	}
+	Ignore().requireIgnore("metadata")
 }

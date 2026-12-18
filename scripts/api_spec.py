@@ -133,24 +133,39 @@ def binding_shape(spec, op, *, filters=False):
         return result, []
     inputs = []
     for name, schema, meta in fields:
-        kind = schema.get("type")
-        if kind == ["string", "null"]:
-            kind = "string"
-        if kind == "array" and schema.get("items", {}).get("type") == "string":
-            kind = "strings"
-            schema = schema["items"]
-        if kind not in ("string", "strings", "boolean", "integer"):
-            reason = kind or schema.get("$ref", "composite schema")
-            raise ValueError(f"unsupported field {name} ({reason})")
-        fmt = schema.get("format")
-        if fmt == "date" and kind == "string":
-            kind = "date"
-        elif fmt in ("int32", "int64") and kind == "integer":
-            kind = fmt
-        elif fmt:
-            raise ValueError(f"unsupported format {name} ({fmt})")
-        if schema.get("enum") and kind not in ("string", "strings"):
-            raise ValueError(f"unsupported enum {name} ({kind})")
-        inputs.append(dict(name=name, kind=kind, required=bool(meta.get("required")),
-                           help=meta.get("description", ""), choices=schema.get("enum", [])))
+        required = bool(meta.get("required"))
+        try:
+            kind, choices = flag_type(name, schema)
+        except ValueError as error:
+            if required:
+                raise
+            # Keep the field in the choice struct without emitting a flag or assignment.
+            inputs.append(dict(name=name, unsupported=str(error)))
+            continue
+        inputs.append(dict(name=name, kind=kind, required=required,
+                           help=meta.get("description", ""), choices=choices))
     return result, inputs
+
+
+def flag_type(name, schema):
+    if any(k in schema for k in ("$ref", "oneOf", "allOf", "anyOf")):
+        raise ValueError(f"unsupported field {name} (referenced or composite schema)")
+    kind = schema.get("type")
+    if kind == ["string", "null"]:
+        kind = "string"
+    if kind == "array" and schema.get("items", {}).get("type") == "string":
+        kind = "strings"
+        schema = schema["items"]
+    if kind not in ("string", "strings", "boolean", "integer"):
+        reason = kind or "unknown type"
+        raise ValueError(f"unsupported field {name} ({reason})")
+    fmt = schema.get("format")
+    if fmt == "date" and kind == "string":
+        kind = "date"
+    elif fmt in ("int32", "int64") and kind == "integer":
+        kind = fmt
+    elif fmt:
+        raise ValueError(f"unsupported format {name} ({fmt})")
+    if schema.get("enum") and kind not in ("string", "strings"):
+        raise ValueError(f"unsupported enum {name} ({kind})")
+    return kind, schema.get("enum", [])

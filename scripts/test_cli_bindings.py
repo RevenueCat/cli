@@ -56,8 +56,9 @@ class BindingTest(unittest.TestCase):
         changed = dict(op, parameters=[*op["parameters"], query])
         self.assertEqual(adapter(self.spec, changed, "Offerings.List", imports=set()),
                          self.render("list-offerings", "Offerings.List"))
-        with self.assertRaisesRegex(ValueError, "unsupported format event_id"):
-            adapter(self.spec, changed, "Offerings.List", "filters", imports=set())
+        code = adapter(self.spec, changed, "Offerings.List", "filters", imports=set())
+        self.assertIn('flags.EventID.requireIgnore("event_id")', code)
+        self.assertNotIn('input.EventID', code)
         query["required"] = True
         with self.assertRaisesRegex(ValueError, "required query parameter"):
             adapter(self.spec, changed, "Offerings.List", imports=set())
@@ -65,7 +66,7 @@ class BindingTest(unittest.TestCase):
     def test_list_classification_distinguishes_optional_filter_support(self):
         row = self.report["list-integration-event-deliveries"]
         self.assertEqual(row["shape"], "cursor list")
-        self.assertIn("handwritten filters needed: unsupported format event_id (uuid)", row["review"])
+        self.assertTrue(any("unsupported format event_id (uuid)" in note for note in row["review"]))
 
     def test_unsupported_modes_fail_generation(self):
         for opts in (("custom", "filters"), ("Offerings.List", "error")):

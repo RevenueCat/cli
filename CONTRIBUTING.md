@@ -37,7 +37,7 @@ let the sync regenerate the CLI spec. The CLI's `codegen/bindings.txt` maps opte
 operation IDs to existing Go service methods. For example,
 `list-offerings Offerings.List` generates a typed list adapter. Use `custom`
 for a list with handwritten filters, `filters` for generated cursor-list query flags,
-or `error` for a delete method returning only an error. Flat request bodies
+or `error` for a delete method returning only an error. Request bodies with named properties
 and opted-in filters get typed flag choices. A non-list query with required fields needs a
 handwritten command. Optional expansions stay in the service. For a direct
 action with no query, supply just its ID to select the matching generated
@@ -57,7 +57,9 @@ Run `make api-quality` on either a spec change or a CLI change.
 `make api-quality FORMAT=json` emits one row per synced operation. Shape
 checks use the same field rules as the generator.
 A flat shape can still need handwritten validation, consent or orchestration.
-A custom shape is an adapter limitation. Findings are advisory in the CLI
+A `partial` shape has optional inputs that the generator can't expose.
+Use `Ignore()` for those inputs or handle the request in Go. A `custom` shape
+requires a handwritten adapter. Findings are advisory in the CLI
 PR summary. A missing default request example can still have named variants.
 Review response codes without a body and numeric precision with the API owner.
 
@@ -74,7 +76,7 @@ terminal users. Use `filteredList` for typed query values
 and `cmd.WithPicker("list [id]", resolve)` for a picker. See `newCustomerEventsCmd` for a flag
 override. These commands register their operation ID automatically.
 
-For a flat operation already in the synced spec, add its operation ID and service method to
+For a supported operation in the synced spec, add its operation ID and service method to
 `codegen/bindings.txt` and run `make gen`. Register
 the binding explicitly, for example `apiRead("operation", GetProductStoreStateOperationBinding)`.
 The CLI derives required flags,
@@ -100,11 +102,16 @@ list := fromAPI(op)
 - `Default()` uses the API field name in kebab case and the spec description.
 - `Rename("from")` changes the CLI spelling. The API still receives `start_date`.
 - Chain `.Help("...")` on either choice to pin the help text.
-- `Ignore()` skips an optional field. Required fields cannot be ignored.
-- `Custom()` lets the command register its own Cobra flag under the default
-  name, for example to add a shorthand. Use the expected flag type and mark
-  required flags with `MarkFlagRequired`. For a form or a different input
-  shape, use a handwritten command.
+- `Ignore()` skips an optional field. An unsupported optional field such
+  as a nested object requires this choice. If the command needs to expose
+  that object, build the request in Go. Unsupported required inputs still
+  stop generation.
+- `Custom(func(cmd *cobra.Command) { ... })` registers a Cobra flag during
+  construction. Use the default name and expected flag type. Mark required
+  flags with `cmd.MarkFlagRequired`.
+
+Invalid choices fail during command construction. User input is validated at
+execution time.
 
 Suppose a spec sync adds two optional fields to `create-chart-annotation`,
 `annotation_color` and `internal_source`. If the task is to let users pick

@@ -28,6 +28,9 @@ def input_flags(params, fields, imports):
     for field in fields:
         key = json.dumps(field["name"])
         prop = go_type_name(field["name"])
+        if "unsupported" in field:
+            setup.append(f'flags.{prop}.requireIgnore({key})')
+            continue
         kind, choices = field["kind"], field["choices"]
         flag = FLAGS[kind]
         help_text = field["help"].replace("`", "")

@@ -66,17 +66,18 @@ def inspect(spec):
     mark_project_lists(spec)
     for key, op in sorted(operations_for(spec).items()):
         notes = list(review(op, spec["components"]["schemas"]))
+        cursor = "x-rc-page-item" in op
         try:
-            binding_shape(spec, op)
-            shape = "cursor list" if "x-rc-page-item" in op else "flat"
-            reason = ""
+            _, fields = binding_shape(spec, op, filters=cursor)
         except ValueError as error:
             shape, reason = "custom", str(error)
-        if shape == "cursor list":
-            try:
-                binding_shape(spec, op, filters=True)
-            except ValueError as error:
-                notes.append(f"handwritten filters needed: {error}")
+        else:
+            unsupported = [field["unsupported"] for field in fields if "unsupported" in field]
+            notes.extend(f"{issue}. Use Ignore() or handle it by hand." for issue in unsupported)
+            shape = "partial" if unsupported else "flat"
+            if cursor:
+                shape = "cursor list"
+            reason = ""
         yield dict(operationId=key, shape=shape, reason=reason, review=notes)
 
 
@@ -93,7 +94,8 @@ def main():
     counts = Counter(r["shape"] for r in rows)
     print("## API v2 spec quality")
     print(f"{len(rows)} operations. {counts['cursor list']} cursor lists, {counts['flat']} flat shapes, "
-          f"{counts['custom']} need custom handling. Shape alone does not establish safe CLI behavior.")
+          f"{counts['partial']} with unsupported optional inputs, {counts['custom']} need custom handling. "
+          "Shape alone does not establish safe CLI behavior.")
     for title, field in [("CLI spec review", "review"), ("Adapter limitations", "reason")]:
         group = [r for r in rows if r[field]]
         print(f"\n<details><summary>{title} ({len(group)} operations)</summary>\n")
