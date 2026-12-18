@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-func TestGeneratedOperations(t *testing.T) {
+func TestCommandRequestsAndResponses(t *testing.T) {
 	const project = "/projects/proj"
 	for _, tc := range []struct {
 		command, method, path, body, response, want string
@@ -73,7 +73,7 @@ func TestGeneratedOperations(t *testing.T) {
 	}
 }
 
-func TestGeneratedInvalidInput(t *testing.T) {
+func TestCommandInvalidInput(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { t.Errorf("unexpected request %s", r.URL) }))
 	defer srv.Close()
 	for line, want := range map[string]string{
@@ -82,7 +82,7 @@ func TestGeneratedInvalidInput(t *testing.T) {
 		"charts annotations update ann_1 --start-date 2026-02-01 --end-date 2026-01-01 --description Demo": "--end-date must be on or after --start-date",
 		"entitlements create --lookup-key pro":                                                             "display name",
 		"entitlements update ent_1":                                                                        "--display-name is required",
-		"packages show":                                                                                    "package",
+		"packages show":                                                                                    "package ID is required",
 		"offerings delete ofr_1":                                                                           "--yes",
 		"charts annotations list --start-date 2026-02-01 --end-date 2026-01-01":                            "--end-date must be on or after --start-date",
 	} {

@@ -757,15 +757,12 @@ func paywallToItem(projectID string, pw api.Paywall) tui.BrowserItem {
 }
 
 func newOfferingsPackagesCmd() *cobra.Command {
-	cmd := fromAPI(ListPackagesBinding)
-	cmd.Command.Use = "packages [offering-id]"
+	cmd := fromAPI(ListPackagesBinding).WithPicker("packages [offering-id]", resourcePicker("offering", offeringPickerItems))
 	cmd.Command.Short = "List Packages in an Offering"
 	cmd.Command.Long = `Lists the Packages that belong to an Offering. Omit the Offering ID in a
 terminal to pick from a list.`
 	cmd.Command.Example = `  rc offerings packages ofrng_default
   rc offerings packages ofrng_default --json | jq '.data.items[].lookup_key'`
-	cmd.Command.Args = cobra.MaximumNArgs(1)
-	cmd.ResolveID = resourcePicker("offering", offeringPickerItems)
 	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME", "CREATED"}, func(p api.Package) []string {
 		return []string{p.ID, p.LookupKey, p.DisplayName, formatMillis(p.CreatedAt)}
 	})

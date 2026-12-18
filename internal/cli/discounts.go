@@ -114,12 +114,9 @@ func newDiscountsShowCmd() *cobra.Command {
 }
 
 func newDiscountCodesListCmd() *cobra.Command {
-	cmd := fromAPI(ListDiscountCodesBinding)
-	cmd.Command.Use = "list [discount-id]"
-	cmd.Command.Args = cobra.MaximumNArgs(1)
+	cmd := fromAPI(ListDiscountCodesBinding).WithPicker("list [discount-id]", resolveDiscountID)
 	cmd.Command.Short = "List redemption codes for a discount"
 	cmd.Command.Example = "  rc discounts codes list discnt123 --limit 10"
-	cmd.ResolveID = resolveDiscountID
 	cmd.Table = func(items []api.DiscountCode) (output.Table, error) {
 		table := output.Table{Columns: []string{"CODE", "CREATED"}}
 		for _, c := range items {

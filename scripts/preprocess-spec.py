@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Preprocess the CLI's vendored v2 spec for oapi-codegen.
 
-The spec arrives already trimmed and reshaped for client generation. This
-maps list envelopes ({items, next_page, ...}) onto Page[T], which is Go-specific.
+Map list envelopes to Go Page[T] and generate only the CLI adapters
+selected in the bindings file.
 
 Usage: python3 scripts/preprocess-spec.py INPUT OUTPUT BINDINGS GO_OUTPUT
 """

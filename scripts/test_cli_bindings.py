@@ -4,7 +4,7 @@ import unittest
 import yaml
 
 from api_quality import inspect
-from api_spec import SpecLoader, operations_for
+from api_spec import SpecLoader, map_list_envelopes_to_page, mark_project_lists, operations_for
 from cli_bindings import adapter
 
 
@@ -13,11 +13,21 @@ class BindingTest(unittest.TestCase):
     def setUpClass(cls):
         path = Path(__file__).resolve().parents[1] / "docs/specs/openapi-cli.yaml"
         cls.spec = yaml.load(path.read_text(), Loader=SpecLoader)
-        cls.report = {r["operationId"]: r for r in inspect(cls.spec)}
+        map_list_envelopes_to_page(cls.spec)
+        mark_project_lists(cls.spec)
         cls.ops = operations_for(cls.spec)
+        cls.report = {r["operationId"]: r for r in inspect(cls.spec)}
 
     def render(self, key, *args):
         return adapter(self.spec, self.ops[key], *args, imports=set())
+
+    def test_enum_path_requires_custom_binding(self):
+        key = "get-integration-vendor"
+        row = self.report[key]
+        self.assertEqual(row["shape"], "custom")
+        with self.assertRaisesRegex(ValueError, "unsupported path parameter") as error:
+            self.render(key)
+        self.assertEqual(row["reason"], str(error.exception))
 
     def test_read_cannot_dispatch_a_write(self):
         for method in ("Paywalls.Publish", "Paywalls.Unpublish", "PublishPaywall"):

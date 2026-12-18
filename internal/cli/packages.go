@@ -276,15 +276,12 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 }
 
 func newPackagesProductsCmd() *cobra.Command {
-	cmd := fromAPI(GetProductsFromPackageBinding)
-	cmd.Command.Use = "products [package-id]"
+	cmd := fromAPI(GetProductsFromPackageBinding).WithPicker("products [package-id]", resourcePicker("package", allPackagePickerItems))
 	cmd.Command.Short = "List Products attached to a Package"
 	cmd.Command.Long = `Lists the Products attached to a Package, with each store identifier and
 eligibility criteria. Omit the ID in a terminal to pick from a list.`
 	cmd.Command.Example = `  rc packages products pkg_x
   rc packages products pkg_x --json | jq '.data.items[].store_identifier'`
-	cmd.Command.Args = cobra.MaximumNArgs(1)
-	cmd.ResolveID = resourcePicker("package", allPackagePickerItems)
 	cmd.SetRows([]string{"ID", "DISPLAY NAME", "STORE ID", "ELIGIBILITY"}, func(association api.PackageProductAssociation) []string {
 		p := association.Product
 		return []string{p.ID, derefStr(p.DisplayName), p.StoreIdentifier, string(association.EligibilityCriteria)}

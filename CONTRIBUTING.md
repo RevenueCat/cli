@@ -60,7 +60,7 @@ row per item, as in `newCustomerAliasesCmd`. For a custom empty state or a
 renderer that can fail, set `cmd.Table` directly. The default human view
 prints a count. `cmd.Browser` supplies a separate interactive table for
 terminal users. Use `filteredList` for typed query values
-and `cmd.ResolveID` for a picker. See `newCustomerEventsCmd` for a flag
+and `cmd.WithPicker("list [id]", resolve)` for a picker. See `newCustomerEventsCmd` for a flag
 override. These commands register their operation ID automatically.
 
 For a flat operation already in the synced spec, add its operation ID and service method to
