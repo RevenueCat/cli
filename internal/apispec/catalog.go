@@ -85,6 +85,19 @@ type Schema struct {
 
 func (s Schema) Model() string { return strings.TrimPrefix(s.Ref, "#/components/schemas/") }
 
+// Resolve one reference at a time so example() can honor inline examples
+// and bound recursion through cyclic schemas.
+func (c *Catalog) resolve(s Schema) Schema {
+	if s.Ref == "" {
+		return s
+	}
+	var target Schema
+	if json.Unmarshal(c.Components.Schemas[s.Model()], &target) != nil {
+		return Schema{}
+	}
+	return target
+}
+
 // Variants lists request examples the caller can select explicitly.
 func (c *Catalog) Variants(op Operation) []string {
 	media := op.RequestBody.Content["application/json"]
@@ -94,13 +107,7 @@ func (c *Catalog) Variants(op Operation) []string {
 			names[name] = true
 		}
 	}
-	s := media.Schema
-	if s.Ref != "" {
-		var target Schema
-		if json.Unmarshal(c.Components.Schemas[s.Model()], &target) == nil {
-			s = target
-		}
-	}
+	s := c.resolve(media.Schema)
 	for _, choice := range s.OneOf {
 		if name := choice.Model(); name != "" && c.example(choice, 0) != nil {
 			names[name] = true
@@ -117,14 +124,7 @@ func (c *Catalog) Example(op Operation, variant string) json.RawMessage {
 		if v, ok := media.Examples[variant]; ok {
 			return v.Value
 		}
-		s := media.Schema
-		if s.Ref != "" {
-			var target Schema
-			if json.Unmarshal(c.Components.Schemas[s.Model()], &target) != nil {
-				return nil
-			}
-			s = target
-		}
+		s := c.resolve(media.Schema)
 		for _, choice := range s.OneOf {
 			if choice.Model() == variant {
 				return c.example(choice, 0)
@@ -151,11 +151,7 @@ func (c *Catalog) example(s Schema, depth int) json.RawMessage {
 		return s.Example
 	}
 	if s.Ref != "" {
-		var target Schema
-		if json.Unmarshal(c.Components.Schemas[s.Model()], &target) != nil {
-			return nil
-		}
-		return c.example(target, depth+1)
+		return c.example(c.resolve(s), depth+1)
 	}
 	if len(s.OneOf)+len(s.AllOf)+len(s.AnyOf) > 0 {
 		return nil

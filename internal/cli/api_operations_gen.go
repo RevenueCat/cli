@@ -2,8 +2,6 @@
 package cli
 
 import (
-	"fmt"
-
 	"github.com/google/uuid"
 	"github.com/revenuecat/cli/internal/api"
 	"github.com/spf13/cobra"
@@ -52,42 +50,42 @@ var DeleteChartAnnotationBinding = actionBinding[struct{}, api.DeletedObject]{
 	},
 }
 
-var DeleteEntitlementBinding = actionBinding[struct{}, api.DeletedObject]{
+var DeleteEntitlementBinding = actionBinding[struct{}, struct{}]{
 	binding: binding{ID: "delete-entitlement", Method: "DELETE", Summary: "Delete an entitlement", Args: []string{"entitlement_id"}},
 
-	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
+	Call: func(t operationTarget, args []string, input struct{}) (*struct{}, error) {
 		return nil, t.client.Entitlements.Delete(t.Ctx, t.project, args[0])
 	},
 }
 
-var DeleteOfferingBinding = actionBinding[struct{}, api.DeletedObject]{
+var DeleteOfferingBinding = actionBinding[struct{}, struct{}]{
 	binding: binding{ID: "delete-offering", Method: "DELETE", Summary: "Delete an offering and its attached packages", Args: []string{"offering_id"}},
 
-	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
+	Call: func(t operationTarget, args []string, input struct{}) (*struct{}, error) {
 		return nil, t.client.Offerings.Delete(t.Ctx, t.project, args[0])
 	},
 }
 
-var DeletePackageFromOfferingBinding = actionBinding[struct{}, api.DeletedObject]{
+var DeletePackageFromOfferingBinding = actionBinding[struct{}, struct{}]{
 	binding: binding{ID: "delete-package-from-offering", Method: "DELETE", Summary: "Delete a package", Args: []string{"package_id"}},
 
-	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
+	Call: func(t operationTarget, args []string, input struct{}) (*struct{}, error) {
 		return nil, t.client.Packages.Delete(t.Ctx, t.project, args[0])
 	},
 }
 
-var DeleteProductBinding = actionBinding[struct{}, api.DeletedObject]{
+var DeleteProductBinding = actionBinding[struct{}, struct{}]{
 	binding: binding{ID: "delete-product", Method: "DELETE", Summary: "Delete a product", Args: []string{"product_id"}},
 
-	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
+	Call: func(t operationTarget, args []string, input struct{}) (*struct{}, error) {
 		return nil, t.client.Products.Delete(t.Ctx, t.project, args[0])
 	},
 }
 
-var DeleteWebhookIntegrationBinding = actionBinding[struct{}, api.DeletedObject]{
+var DeleteWebhookIntegrationBinding = actionBinding[struct{}, struct{}]{
 	binding: binding{ID: "delete-webhook-integration", Method: "DELETE", Summary: "Delete a webhook integration", Args: []string{"webhook_integration_id"}},
 
-	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
+	Call: func(t operationTarget, args []string, input struct{}) (*struct{}, error) {
 		return nil, t.client.Webhooks.Delete(t.Ctx, t.project, args[0])
 	},
 }
@@ -141,12 +139,12 @@ var GetPlayStoreOrAppStoreSubscriptionTransactionsBinding = listBinding[api.Subs
 }
 
 var GetProductStoreStateOperationBinding = actionBinding[struct{}, api.ProductStoreStateOperation]{
-	binding: binding{ID: "get-product-store-state-operation", Method: "GET", Summary: "Get a product store state operation", Args: []string{"product_id", "operation_id"}},
+	binding: binding{ID: "get-product-store-state-operation", Method: "GET", Summary: "Get a product store state operation", Args: []string{"product_id", "operation_id"}}, UUIDArgs: []int{1},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.ProductStoreStateOperation, error) {
 		id1, err := uuid.Parse(args[1])
 		if err != nil {
-			return nil, usageError{fmt.Errorf("<operation-id> must be a valid UUID")}
+			return nil, err
 		}
 		return t.client.GetProductStoreStateOperation(t.Ctx, t.project, args[0], id1)
 	},

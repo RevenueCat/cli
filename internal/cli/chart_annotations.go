@@ -70,6 +70,7 @@ func newAnnotationCreateCmd() *cobra.Command {
 		return validateAnnotation(p.StartDate, p.EndDate, p.Description)
 	}
 	create := apiCommand("create", op, operationPolicy{unconfirmedWrite: true})
+	create.Short = "Create a chart annotation"
 	create.Example = `  rc charts annotations create --start-date 2026-01-01 --description "Price change"`
 	annotationDates(create)
 	return create

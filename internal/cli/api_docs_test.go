@@ -23,6 +23,7 @@ func TestAPIDiscoveryOffline(t *testing.T) {
 		{[]string{"list", "--tag", "customer", "--json", "--format", ".data[].operationId"}, []string{"list-customer-events"}},
 		{[]string{"search", "Products store operation"}, []string{"get-product-store-state-operation", "rc products store operation"}},
 		{[]string{"search", "offerings list", "--json", "--format", ".data[].commands[]"}, []string{"rc offerings list"}},
+		{[]string{"search", "grant", "entitlements"}, []string{"grant-customer-entitlement"}},
 		{[]string{"search", "GET events customer"}, []string{"list-customer-events"}},
 		{[]string{"search", "CHART-ANNOTATION"}, []string{"list-chart-annotations", "delete-chart-annotation"}},
 		{[]string{"describe", "list-customer-events"}, []string{"GET /projects/{project_id}/customers/{customer_id}/events", "customer_information:customers:read", "sandbox", "production", "ListCustomerEvents"}},
@@ -175,6 +176,14 @@ func TestAPITypoNeverSendsRequest(t *testing.T) {
 		if cli.ExitCodeFor(err) != 2 || !strings.Contains(err.Error(), `unknown command "serach" for "rc api"; did you mean "search"?`) {
 			t.Fatalf("%v: %v", args, err)
 		}
+	}
+}
+
+func TestAPIExampleMissingDefault(t *testing.T) {
+	out, _, err := runCmd(t, "api", "example", "extend-subscription", "--json")
+	if cli.ExitCodeFor(err) != 2 || out != "" || !strings.Contains(err.Error(), "--variant") ||
+		!strings.Contains(err.Error(), "ExtendSubscriptionByDuration") || !strings.Contains(err.Error(), "ExtendSubscriptionUntilDate") {
+		t.Fatalf("got %q, %v", out, err)
 	}
 }
 
