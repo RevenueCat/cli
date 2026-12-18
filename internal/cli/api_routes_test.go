@@ -43,6 +43,42 @@ func (body routeBody) flags() []string {
 	return args
 }
 
+type routeParameter struct {
+	Ref      string `yaml:"$ref"`
+	In, Name string
+	Schema   struct{ Format string }
+}
+
+func pathValues(params []routeParameter, components map[string]routeParameter) map[string]string {
+	values := make(map[string]string)
+	for _, p := range params {
+		for depth := 0; p.Ref != "" && depth < len(components); depth++ {
+			p = components[strings.TrimPrefix(p.Ref, "#/components/parameters/")]
+		}
+		if p.In != "path" {
+			continue
+		}
+		value := p.Name
+		if p.Schema.Format == "uuid" {
+			value = "00000000-0000-4000-8000-000000000001"
+		}
+		values[p.Name] = value
+	}
+	return values
+}
+
+func TestRouteParameterFormats(t *testing.T) {
+	plan := routeParameter{In: "path", Name: "plan_id"}
+	plan.Schema.Format = "uuid"
+	got := pathValues([]routeParameter{
+		{Ref: "#/components/parameters/Plan"},
+		{In: "path", Name: "operation_id"},
+	}, map[string]routeParameter{"Plan": plan})
+	if got["operation_id"] != "operation_id" || got["plan_id"] != "00000000-0000-4000-8000-000000000001" {
+		t.Fatal(got)
+	}
+}
+
 // A read and a write can have the same Go signature. Verify what the service
 // actually sends against the synced contract, independently of the generator.
 func TestBoundCommandRoutes(t *testing.T) {
@@ -52,8 +88,9 @@ func TestBoundCommandRoutes(t *testing.T) {
 	}
 	var spec struct {
 		Paths map[string]map[string]struct {
-			ID   string `yaml:"operationId"`
-			Body struct {
+			ID         string `yaml:"operationId"`
+			Parameters []routeParameter
+			Body       struct {
 				Content map[string]struct {
 					Schema struct {
 						Ref string `yaml:"$ref"`
@@ -61,15 +98,20 @@ func TestBoundCommandRoutes(t *testing.T) {
 				}
 			} `yaml:"requestBody"`
 		}
-		Components struct{ Schemas map[string]routeBody }
+		Components struct {
+			Schemas    map[string]routeBody
+			Parameters map[string]routeParameter
+		}
 	}
 	if err := yaml.Unmarshal(data, &spec); err != nil {
 		t.Fatal(err)
 	}
 	routes := map[string]string{}
 	bodies := map[string]routeBody{}
+	values := map[string]map[string]string{}
 	for path, methods := range spec.Paths {
 		for verb, op := range methods {
+			values[op.ID] = pathValues(op.Parameters, spec.Components.Parameters)
 			routes[op.ID] = strings.ToUpper(verb) + " " + path
 			ref := op.Body.Content["application/json"].Schema.Ref
 			bodies[op.ID] = spec.Components.Schemas[strings.TrimPrefix(ref, "#/components/schemas/")]
@@ -91,9 +133,9 @@ func TestBoundCommandRoutes(t *testing.T) {
 				if !strings.HasPrefix(part, "{") {
 					continue
 				}
-				value := strings.Trim(part, "{}")
-				if value == "operation_id" {
-					value = "00000000-0000-4000-8000-000000000001"
+				value := values[id][strings.Trim(part, "{}")]
+				if value == "" {
+					t.Fatalf("missing path parameter %s for %s", part, id)
 				}
 				args = append(args, value)
 				want = strings.ReplaceAll(want, part, value)
