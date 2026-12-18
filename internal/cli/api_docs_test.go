@@ -67,10 +67,14 @@ func TestAPIDocsErrors(t *testing.T) {
 }
 
 func TestAPIRawWithDiscoverySubcommands(t *testing.T) {
-	for _, method := range []string{"GET", "POST", "PATCH", "PUT", "DELETE", "get"} {
+	for _, method := range []string{"GET", "POST", "PATCH", "PUT", "DELETE", "get", "HEAD", "options"} {
 		t.Run(method, func(t *testing.T) {
 			const path = "/unlisted?limit=1"
 			const response = `{"ok":true}`
+			want := response + "\n"
+			if method == "HEAD" {
+				want = ""
+			}
 			var body string
 			args := []string{"api", method, path}
 			if method == "POST" {
@@ -86,7 +90,7 @@ func TestAPIRawWithDiscoverySubcommands(t *testing.T) {
 			}))
 			defer srv.Close()
 			out, _, err := runProjectSetupCommand(t, srv.URL, args...)
-			if err != nil || out != response+"\n" {
+			if err != nil || out != want {
 				t.Fatalf("raw request: %q, %v", out, err)
 			}
 		})

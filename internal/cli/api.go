@@ -22,7 +22,7 @@ model and example. Raw requests also work for paths outside the bundled spec.
 Send a raw HTTP request to the RevenueCat v2 API. Auth headers are set
 automatically from your active profile.
 
-<method> is the HTTP verb: GET, POST, PUT, DELETE, PATCH.
+<method> is the HTTP verb: GET, HEAD, OPTIONS, POST, PUT, DELETE, PATCH.
 <path> is relative to https://api.revenuecat.com/v2, e.g.
   /projects/proj_abc/customers
 
@@ -39,7 +39,7 @@ Exit code reflects the HTTP status: non-2xx responses exit non-zero.`,
 			// Reject typos before checking raw request arity or loading credentials.
 			if len(args) > 0 {
 				switch strings.ToUpper(args[0]) {
-				case "GET", "POST", "PUT", "PATCH", "DELETE":
+				case "GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE":
 				default:
 					return unknownSubcommand(cmd, args[0])
 				}
