@@ -46,50 +46,40 @@ func audienceTarget(cmd *cobra.Command) (*Runtime, *api.Client, string, error) {
 }
 
 func newAudiencesListCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "list-audiences"),
-		Use:         "list",
-		Short:       "List Audiences",
-		Long:        `Lists the project's Audiences with their membership rules.`,
-		Example: `  rc audiences list
-  rc audiences list --json | jq '.data.items[] | {id, name}'`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt, client, projectID, err := audienceTarget(cmd)
-			if err != nil {
-				return err
+	cmd := bindOperation("list", ListAudiencesBinding, operationPolicy{})
+	cmd.Command.Args = nil
+	cmd.Command.Short = "List Audiences"
+	cmd.Command.Long = `Lists the project's Audiences with their membership rules.`
+	cmd.Command.Example = `  rc audiences list
+  rc audiences list --json | jq '.data.items[] | {id, name}'`
+	cmd.Render = func(t operationTarget, page *api.Page[api.Audience]) error {
+		rt, projectID := t.Runtime, t.project
+		if rt.CanPrompt() {
+			items := make([]tui.BrowserItem, len(page.Items))
+			for i, a := range page.Items {
+				items[i] = audienceToItem(projectID, a)
 			}
-			page, err := client.Audiences.List(cmd.Context(), projectID)
-			if err != nil {
-				return err
-			}
+			return tui.RunBrowserTable("Audiences", []string{"ID", "NAME", "RULES"}, items)
+		}
 
-			if rt.CanPrompt() {
-				items := make([]tui.BrowserItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = audienceToItem(projectID, a)
-				}
-				return tui.RunBrowserTable("Audiences", []string{"ID", "NAME", "RULES"}, items)
-			}
-
-			rows := make([][]string, 0, len(page.Items))
-			for _, a := range page.Items {
-				rows = append(rows, []string{a.ID, a.Name, audienceRulesSummary(a.Rules), formatMillis(int64(a.CreatedAt))})
-			}
-			// The audiences endpoint returns every audience in one response, so there are no paging flags.
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "NAME", "RULES", "CREATED"},
-				Rows:    rows,
-			})
-		},
+		rows := make([][]string, 0, len(page.Items))
+		for _, a := range page.Items {
+			rows = append(rows, []string{a.ID, a.Name, audienceRulesSummary(a.Rules), formatMillis(int64(a.CreatedAt))})
+		}
+		// The audiences endpoint returns every audience in one response, so there are no paging flags.
+		return renderList(rt, page, output.Table{
+			Columns: []string{"ID", "NAME", "RULES", "CREATED"},
+			Rows:    rows,
+		})
 	}
+	return cmd.Command
 }
 
 func newAudiencesShowCmd() *cobra.Command {
 	var stats, sample, usage bool
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "get-audience"),
-		Use:         "show [id]",
-		Short:       "Show an Audience",
+		Use:   "show [id]",
+		Short: "Show an Audience",
 		Long: `Shows an Audience's membership rules. Add --stats for its size and revenue,
 --sample for a sample of matching customers, and --usage for the targeting
 rules and experiments that use it. Omit the ID in a terminal to pick from a list.`,
@@ -129,6 +119,7 @@ rules and experiments that use it. Omit the ID in a terminal to pick from a list
 	cmd.Flags().BoolVar(&stats, "stats", false, "include size and revenue stats")
 	cmd.Flags().BoolVar(&sample, "sample", false, "include a sample of matching customers")
 	cmd.Flags().BoolVar(&usage, "usage", false, "include the targeting rules and experiments that use the Audience")
+	GetAudienceFlags{Expand: Handwritten("stats", "sample", "usage")}.Register(cmd)
 	return cmd
 }
 
@@ -254,7 +245,7 @@ func audienceToItem(projectID string, a api.Audience) tui.BrowserItem {
 }
 
 func audiencePickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
-	page, err := client.Audiences.List(ctx, projectID)
+	page, err := client.Audiences.GetAll(ctx, projectID)
 	if err != nil {
 		return nil, err
 	}
@@ -417,7 +408,7 @@ func newAudienceUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "update [id]",
 		Short:       "Rename an Audience or replace its membership rules",
-		Annotations: withOperations(requiresConfirmation(), "update-audience"),
+		Annotations: requiresConfirmation(),
 		Long:        "Omitted fields stay unchanged. Replacing rules can change live targeting. Check usage with rc audiences show <id> --usage. Confirmation is required. Pass --yes when running non-interactively.",
 		Example:     "  rc audiences update aud_abc --config audience.json --yes",
 		Args:        cobra.MaximumNArgs(1),
@@ -450,5 +441,6 @@ func newAudienceUpdateCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&config, "config", "", "JSON file with name or replacement rules, or - for stdin")
 	_ = cmd.MarkFlagRequired("config")
+	UpdateAudienceFlags{Name: Handwritten("config"), Rules: Handwritten("config")}.Register(cmd)
 	return cmd
 }

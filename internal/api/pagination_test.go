@@ -195,7 +195,7 @@ func TestListReturnsOnlyFirstPage(t *testing.T) {
 		"": `{"items":[{"id":"aud1"}],"next_page":"/v2/projects/p/audiences?starting_after=aud1"}`,
 	}, "")
 	c := api.NewClient(api.Options{APIKey: "sk_test", BaseURL: srv.URL})
-	page, err := c.Audiences.List(context.Background(), "p")
+	page, err := c.Audiences.GetAll(context.Background(), "p")
 	if err != nil {
 		t.Fatal(err)
 	}

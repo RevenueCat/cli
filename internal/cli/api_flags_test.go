@@ -114,3 +114,35 @@ func TestInvalidFlagChoicesFailAtConstruction(t *testing.T) {
 	}
 	Ignore().requireIgnore("metadata")
 }
+
+func TestWorkflowFlagSources(t *testing.T) {
+	cmd := &cobra.Command{Use: "transfer"}
+	cmd.Flags().String("config", "", "JSON input")
+	TransferCustomerDataFlags{TargetCustomerID: Rename("to").Help("destination"), AppIds: Handwritten("config")}.Register(cmd)
+	if cmd.Flags().Lookup("target-customer-id") != nil || cmd.Flags().Lookup("app-ids") != nil || cmd.Flags().Lookup("to").Usage != "destination" {
+		t.Fatal(cmd.Flags().FlagUsages())
+	}
+	if err := cmd.ValidateRequiredFlags(); err != nil {
+		t.Fatalf("workflow must be able to prompt: %v", err)
+	}
+	if got := cmd.Annotations[manualOperationsAnnotation]; got != "transfer-customer-data" {
+		t.Fatal(got)
+	}
+}
+
+func TestWorkflowFlagSourceErrors(t *testing.T) {
+	for want, flags := range map[string]TransferCustomerDataFlags{
+		"cannot ignore required field": {TargetCustomerID: Ignore(), AppIds: Ignore()},
+		"missing --config":             {TargetCustomerID: Handwritten("config"), AppIds: Ignore()},
+		"choose Handwritten or Ignore": {TargetCustomerID: Default(), AppIds: Default()},
+	} {
+		t.Run(want, func(t *testing.T) {
+			defer func() {
+				if got := recover(); !strings.Contains(fmt.Sprint(got), want) {
+					t.Fatalf("panic = %v, want %q", got, want)
+				}
+			}()
+			flags.Register(&cobra.Command{Use: "transfer"})
+		})
+	}
+}

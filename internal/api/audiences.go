@@ -20,7 +20,7 @@ const (
 	AudienceExpandUsedBy         = GetAudienceParamsExpandUsedBy
 )
 
-func (s *AudiencesService) List(ctx context.Context, projectID string) (*Page[Audience], error) {
+func (s *AudiencesService) GetAll(ctx context.Context, projectID string) (*Page[Audience], error) {
 	return s.c.ListAudiences(ctx, projectID)
 }
 

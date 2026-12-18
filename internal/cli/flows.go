@@ -46,6 +46,7 @@ func newFlowsListCmd() *cobra.Command {
 	cmd.SetRows([]string{"ID", "NAME", "TYPE", "PUBLISHED", "CREATED"}, func(f api.Flow) []string {
 		return []string{f.ID, f.Name, f.Type, flowPublishState(f), formatMillis(int64(f.CreatedAt))}
 	})
+	ListFlowsFlags{Type: Handwritten("type"), ExcludeType: Handwritten("exclude-type")}.Register(cmd.Command)
 	return cmd.Command
 }
 

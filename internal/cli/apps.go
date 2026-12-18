@@ -593,55 +593,33 @@ func publicSDKKeyType(key string) string {
 
 func newAppsStoreKitConfigCmd() *cobra.Command {
 	var outputPath string
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "get-app-storekit-config"),
-		Use:         "storekit-config [app-id]",
-		Aliases:     []string{"storekit"},
-		Short:       "Export an app's StoreKit configuration",
-		Long: `Exports the StoreKit configuration file for an App Store app — the Products,
+	cmd := bindOperation("storekit-config", GetAppStorekitConfigBinding, operationPolicy{}).WithPicker(resourcePicker("app", appPickerItems))
+	cmd.Command.Use = "storekit-config [app-id]"
+	cmd.Command.Aliases = []string{"storekit"}
+	cmd.Command.Short = "Export an app's StoreKit configuration"
+	cmd.Command.Long = `Exports the StoreKit configuration file for an App Store app — the Products,
 prices, and subscription groups Xcode uses to run StoreKit testing without the
 sandbox. Prints JSON to stdout, or writes it with --output. Omit the app ID in a
-terminal to pick from a list.`,
-		Example: `  rc apps storekit-config app_x
-  rc apps storekit-config app_x --output Products.storekit`,
-		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
+terminal to pick from a list.`
+	cmd.Command.Example = `  rc apps storekit-config app_x
+  rc apps storekit-config app_x --output Products.storekit`
+	cmd.Render = func(t operationTarget, cfg *api.StoreKitConfigFile) error {
+		if outputPath != "" {
+			b, err := json.MarshalIndent(cfg.Contents, "", "  ")
 			if err != nil {
 				return err
 			}
-			client, err := rt.API()
-			if err != nil {
+			b = append(b, '\n')
+			if err := os.WriteFile(outputPath, b, 0o600); err != nil {
 				return err
 			}
-			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				return appPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			cfg, err := client.Apps.StoreKitConfig(cmd.Context(), projectID, appID)
-			if err != nil {
-				return err
-			}
-			if outputPath != "" {
-				b, err := json.MarshalIndent(cfg.Contents, "", "  ")
-				if err != nil {
-					return err
-				}
-				b = append(b, '\n')
-				if err := os.WriteFile(outputPath, b, 0o600); err != nil {
-					return err
-				}
-				rt.Out.Success(fmt.Sprintf("Wrote %s", outputPath))
-				return rt.Out.Render(map[string]any{"ok": true, "app_id": appID, "path": outputPath})
-			}
-			return rt.Out.RenderJSON(cfg)
-		},
+			t.Out.Success(fmt.Sprintf("Wrote %s", outputPath))
+			return t.Out.Render(map[string]any{"ok": true, "app_id": t.id, "path": outputPath})
+		}
+		return t.Out.RenderJSON(cfg)
 	}
-	cmd.Flags().StringVarP(&outputPath, "output", "o", "", "write StoreKit JSON contents to a file")
-	return cmd
+	cmd.Command.Flags().StringVarP(&outputPath, "output", "o", "", "write StoreKit JSON contents to a file")
+	return cmd.Command
 }
 
 func ptrIfSet(v string) *string {

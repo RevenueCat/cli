@@ -6,7 +6,7 @@ import (
 
 type MetricsService struct{ c *Client }
 
-// Overview is not paginated; it returns a fixed bundle of project-wide KPIs.
-func (s *MetricsService) Overview(ctx context.Context, projectID string) (*OverviewMetrics, error) {
+// GetOverview is not paginated; it returns a fixed bundle of project-wide KPIs.
+func (s *MetricsService) GetOverview(ctx context.Context, projectID string) (*OverviewMetrics, error) {
 	return s.c.GetOverviewMetrics(ctx, projectID, nil)
 }

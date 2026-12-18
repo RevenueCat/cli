@@ -67,40 +67,35 @@ func newAdsUnitsListCmd() *cobra.Command {
 			Empty:   "no ad units",
 		}, nil
 	}
+	ListAdUnitsFlags{
+		DisplayName: Handwritten("name"),
+		Mediator:    Handwritten("mediator"),
+		AdFormat:    Handwritten("ad-format"),
+	}.Register(cmd.Command)
 	return cmd.Command
 }
 
 func newAdsUnitsRefreshCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "refresh-ad-units"),
-		Use:         "refresh",
-		Short:       "Sync ad units from AdMob now",
-		Long: `Syncs the project's ad units from AdMob. Use it when an ad unit you just
-created in AdMob is missing from rc ads units list.`,
-		Example: `  rc ads units refresh`,
-		Args:    cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			err = client.Ads.RefreshUnits(cmd.Context(), projectID)
-			var apiErr *api.APIError
-			if errors.As(err, &apiErr) && apiErr.Status == http.StatusUnprocessableEntity {
-				return WithHint(err, "Check the AdMob connection: "+dashboardURL(projectID, "integrations"))
-			}
-			if err != nil {
-				return err
-			}
-			rt.Out.Success("Refreshed ad units from AdMob")
-			return rt.Out.Render(map[string]any{"ok": true})
-		},
+	op := RefreshAdUnitsBinding
+	refresh := op.Call
+	op.Call = func(t operationTarget, args []string, input struct{}) (*api.ListAdUnits, error) {
+		result, err := refresh(t, args, input)
+		var apiErr *api.APIError
+		if errors.As(err, &apiErr) && apiErr.Status == http.StatusUnprocessableEntity {
+			return nil, WithHint(err, "Check the AdMob connection: "+dashboardURL(t.project, "integrations"))
+		}
+		return result, err
 	}
+	cmd := bindOperation("refresh", op, operationPolicy{unconfirmedWrite: true})
+	cmd.Command.Short = "Sync ad units from AdMob now"
+	cmd.Command.Long = `Syncs the project's ad units from AdMob. Use it when an ad unit you just
+created in AdMob is missing from rc ads units list.`
+	cmd.Command.Example = `  rc ads units refresh`
+	cmd.Render = func(t operationTarget, _ *api.ListAdUnits) error {
+		t.Out.Success("Refreshed ad units from AdMob")
+		return t.Out.Render(map[string]any{"ok": true})
+	}
+	return cmd.Command
 }
 
 func newAdsRewardsCmd() *cobra.Command {
@@ -367,9 +362,8 @@ func newAdsRewardsCreateCmd() *cobra.Command {
 	var duration time.Duration
 	var amount int
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "create-entitlement-ad-reward", "create-virtual-currency-ad-reward"),
-		Use:         "create",
-		Short:       "Create an ad reward",
+		Use:   "create",
+		Short: "Create an ad reward",
 		Long: `Creates an ad reward for a rewarded ad unit. Pass --entitlement and
 --duration to give an entitlement for a while, or --currency and --amount to
 give in-app currency. Customers get it the next time they watch the ad.
@@ -451,6 +445,18 @@ In a terminal, a missing ad unit, entitlement or currency opens a picker.`,
 	cmd.Flags().DurationVar(&duration, "duration", 0, "how long the entitlement lasts, at least 30m (e.g. 1h, 24h)")
 	cmd.Flags().StringVar(&currency, "currency", "", "code of the in-app currency to give")
 	cmd.Flags().IntVar(&amount, "amount", 0, "amount of in-app currency to give per ad")
+	CreateEntitlementAdRewardFlags{
+		Mediator:        Handwritten(),
+		AdUnitID:        Handwritten("ad-unit"),
+		EntitlementID:   Handwritten("entitlement"),
+		DurationSeconds: Handwritten("duration"),
+	}.Register(cmd)
+	CreateVirtualCurrencyAdRewardFlags{
+		Mediator:            Handwritten(),
+		AdUnitID:            Handwritten("ad-unit"),
+		VirtualCurrencyCode: Handwritten("currency"),
+		Amount:              Handwritten("amount"),
+	}.Register(cmd)
 	return cmd
 }
 
@@ -460,7 +466,7 @@ func newAdsRewardsUpdateCmd() *cobra.Command {
 	var amount int
 	cmd := &cobra.Command{
 		Use:         "update [id]",
-		Annotations: withOperations(requiresConfirmation(), "update-entitlement-ad-reward", "update-virtual-currency-ad-reward"),
+		Annotations: requiresConfirmation(),
 		Short:       "Update an ad reward",
 		Long: `Changes what an ad reward gives. Only the flags you pass change. Entitlement
 rewards take --entitlement and --duration; in-app currency rewards take
@@ -553,6 +559,8 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 	cmd.Flags().DurationVar(&duration, "duration", 0, "new entitlement duration, at least 30m (e.g. 1h, 24h)")
 	cmd.Flags().StringVar(&currency, "currency", "", "new in-app currency code")
 	cmd.Flags().IntVar(&amount, "amount", 0, "new amount of in-app currency per ad")
+	UpdateEntitlementAdRewardFlags{EntitlementID: Handwritten("entitlement"), DurationSeconds: Handwritten("duration")}.Register(cmd)
+	UpdateVirtualCurrencyAdRewardFlags{VirtualCurrencyCode: Handwritten("currency"), Amount: Handwritten("amount")}.Register(cmd)
 	return cmd
 }
 
@@ -607,8 +615,8 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 }
 
 func newAdsStatusCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "list-ads-onboarding", "get-admob-connection", "list-ad-integration-warnings", "list-ad-sandbox-events"),
+	cmd := &cobra.Command{
+		Annotations: withOperations(nil, "list-ads-onboarding", "get-admob-connection", "list-ad-integration-warnings"),
 		Use:         "status",
 		Short:       "Check whether your ads setup works",
 		Long: `Shows the ads setup of each app, the AdMob connection with its SSV callback
@@ -681,6 +689,8 @@ field for it.`,
 			return nil
 		},
 	}
+	ListAdSandboxEventsFlags{Limit: Handwritten()}.Register(cmd)
+	return cmd
 }
 
 // failsEverySection reports errors that the other sections would hit too: a

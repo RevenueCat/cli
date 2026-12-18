@@ -15,16 +15,18 @@ import (
 )
 
 func newExperimentsCreateCmd() *cobra.Command {
-	var name, control, treatment, primaryMetric, config string
+	var primaryMetric, config string
 	var enrollment int
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "create-experiment"),
-		Use:         "create",
-		Short:       "Create a draft experiment",
-		Long:        "Creates a draft comparing two Offerings. Use --config for audience_id (an audience ID, or omit/null to target all eligible customers), placements, offering_c_id/offering_d_id, secondary_metrics, enrollment_mode, and experiment_duration_settings. Run rc schema experiments create for config fields and accepted values. Creating a draft does not enroll customers.",
+		Use:   "create",
+		Short: "Create a draft experiment",
+		Long:  "Creates a draft comparing two Offerings. Use --config for audience_id (an audience ID, or omit/null to target all eligible customers), placements, offering_c_id/offering_d_id, secondary_metrics, enrollment_mode, and experiment_duration_settings. Run rc schema experiments create for config fields and accepted values. Creating a draft does not enroll customers.",
 		Example: `  rc experiments create --name "New paywall" --control ofrng_a --treatment ofrng_b --enrollment 50 --primary-metric initial_conversion_rate
   echo '{"display_name":"New paywall","offering_a_id":"ofrng_a","offering_b_id":"ofrng_b","enrollment_percentage":50,"audience_id":"aud_123","primary_metric":"initial_conversion_rate"}' | rc experiments create --config - --json --no-input`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			treatment, _ := cmd.Flags().GetString("treatment")
+			control, _ := cmd.Flags().GetString("control")
+			name, _ := cmd.Flags().GetString("name")
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -146,12 +148,26 @@ func newExperimentsCreateCmd() *cobra.Command {
 			return renderExperimentShow(rt, experiment)
 		},
 	}
-	cmd.Flags().StringVar(&name, "name", "", "experiment display name")
-	cmd.Flags().StringVar(&control, "control", "", "control Offering ID")
-	cmd.Flags().StringVar(&treatment, "treatment", "", "treatment Offering ID")
 	cmd.Flags().IntVar(&enrollment, "enrollment", 0, "percentage of eligible customers to enroll (1–100)")
 	addPrimaryMetricFlag(cmd, &primaryMetric, "primary metric, such as initial_conversion_rate; rc schema experiments create lists all values")
 	cmd.Flags().StringVar(&config, "config", "", "JSON config file; use - for stdin")
+	CreateExperimentFlags{
+		DisplayName:                Rename("name").Help("experiment display name"),
+		EnrollmentPercentage:       Handwritten("enrollment", "config"),
+		OfferingAId:                Rename("control").Help("control Offering ID"),
+		OfferingBId:                Rename("treatment").Help("treatment Offering ID"),
+		OfferingCId:                Handwritten("config"),
+		OfferingDId:                Handwritten("config"),
+		TargetingConditions:        Ignore(),
+		AudienceID:                 Handwritten("config"),
+		Placements:                 Handwritten("config"),
+		Notes:                      Handwritten("config"),
+		ExperimentType:             Handwritten("config"),
+		PrimaryMetric:              Handwritten("primary-metric", "config"),
+		SecondaryMetrics:           Handwritten("config"),
+		EnrollmentMode:             Handwritten("config"),
+		ExperimentDurationSettings: Handwritten("config"),
+	}.Register(cmd)
 	return cmd
 }
 
@@ -159,7 +175,7 @@ func newExperimentsUpdateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
 		Use:         "update [id]",
-		Annotations: withOperations(requiresConfirmationWhen("Only when the experiment is running."), "update-experiment"),
+		Annotations: requiresConfirmationWhen("Only when the experiment is running."),
 		Short:       "Update an experiment",
 		Long:        "Partially updates an experiment from a JSON object. Only supplied fields change. Running experiments accept only enrollment_percentage, which applies to the current iteration, and require confirmation. Paused experiments cannot be edited. Run rc schema experiments update to inspect config fields.",
 		Example:     `  echo '{"display_name":"Updated test"}' | rc experiments update exp123 --config - --no-input`,
@@ -223,6 +239,23 @@ func newExperimentsUpdateCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&config, "config", "", "JSON object of fields to update; use - for stdin")
+	UpdateExperimentFlags{
+		DisplayName:                Handwritten("config"),
+		EnrollmentPercentage:       Handwritten("config"),
+		OfferingAId:                Handwritten("config"),
+		OfferingBId:                Handwritten("config"),
+		OfferingCId:                Handwritten("config"),
+		OfferingDId:                Handwritten("config"),
+		TargetingConditions:        Handwritten("config"),
+		AudienceID:                 Handwritten("config"),
+		Placements:                 Handwritten("config"),
+		Notes:                      Handwritten("config"),
+		ExperimentType:             Handwritten("config"),
+		PrimaryMetric:              Handwritten("config"),
+		SecondaryMetrics:           Handwritten("config"),
+		EnrollmentMode:             Handwritten("config"),
+		ExperimentDurationSettings: Handwritten("config"),
+	}.Register(cmd)
 	return cmd
 }
 

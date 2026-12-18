@@ -47,48 +47,26 @@ You can send that request with rc api POST. A store plan ID is a different ID.`
 
 func newProductsStoreListCmd() *cobra.Command {
 	var status string
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "list-product-store-state-plans"),
-		Use:         "list",
-		Short:       "List Product store-state plans",
-		Long: `Lists the project's persisted store-state plans so a lost plan ID can be
+	cmd := filteredList(ListProductStoreStatePlansBinding, func(t operationTarget, opts api.ListOptions) (*api.ListProductStoreStatePlans, error) {
+		return t.client.StoreStatePlans.List(t.Ctx, t.project, api.StoreStatePlanListOptions{ListOptions: opts, Status: status})
+	})
+	cmd.Command.Args = cobra.NoArgs
+	cmd.Command.Short = "List Product store-state plans"
+	cmd.Command.Long = `Lists the project's persisted store-state plans so a lost plan ID can be
 recovered in a later session. Filter with --status (draft, planned, applied,
-apply_errored, discarded, ...).`,
-		Example: `  rc products store list
-  rc products store list --status planned --json --no-input`,
-		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.StoreStatePlans.List(cmd.Context(), projectID, api.StoreStatePlanListOptions{ListOptions: opts, Status: status})
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, plan := range page.Items {
-				changes := ""
-				if plan.Summary != nil {
-					changes = fmt.Sprintf("%d create, %d modify", plan.Summary.ProductsAdded, plan.Summary.ProductsModified)
-				}
-				rows = append(rows, []string{plan.ID.String(), string(plan.Status), changes})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"PLAN ID", "STATUS", "CHANGES"},
-				Rows:    rows,
-			})
-		},
-	}
-	cmd.Flags().StringVar(&status, "status", "", "filter by plan status")
-	addListFlags(cmd, &opts)
-	return cmd
+apply_errored, discarded, ...).`
+	cmd.Command.Example = `  rc products store list
+  rc products store list --status planned --json --no-input`
+	cmd.SetRows([]string{"PLAN ID", "STATUS", "CHANGES"}, func(plan api.ListProductStoreStatePlansItemsItem) []string {
+		changes := ""
+		if plan.Summary != nil {
+			changes = fmt.Sprintf("%d create, %d modify", plan.Summary.ProductsAdded, plan.Summary.ProductsModified)
+		}
+		return []string{plan.ID.String(), string(plan.Status), changes}
+	})
+	cmd.Command.Flags().StringVar(&status, "status", "", "filter by plan status")
+	ListProductStoreStatePlansFlags{Status: Handwritten("status")}.Register(cmd.Command)
+	return cmd.Command
 }
 
 func newProductsStoreSyncCmd() *cobra.Command {

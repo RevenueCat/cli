@@ -37,30 +37,19 @@ func resolveFlowTarget(cmd *cobra.Command, args []string) (rt *Runtime, client *
 }
 
 func newFlowsShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "get-flow"),
-		Use:         "show [id]", Aliases: []string{"get"}, Short: "Show a Flow's editable draft", Args: cobra.MaximumNArgs(1),
-		Example: `  rc flows show wf_abc
-  rc flows show wf_abc --json`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
-			if err != nil {
-				return err
-			}
-			draft, err := client.Flows.Get(cmd.Context(), projectID, flowID, api.FlowExpandSteps)
-			if err != nil {
-				return err
-			}
-			return rt.Out.Render(draft)
-		},
-	}
+	cmd := apiShow(GetFlowBinding).WithPicker(resourcePicker("flow", flowPickerItems))
+	cmd.Command.Aliases = []string{"get"}
+	cmd.Command.Short = "Show a Flow's editable draft"
+	cmd.Command.Example = `  rc flows show wf_abc
+  rc flows show wf_abc --json`
+	GetFlowFlags{Expand: Handwritten()}.Register(cmd.Command)
+	return cmd.Command
 }
 
 func newFlowsExportCmd() *cobra.Command {
 	var path string
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "get-flow"),
-		Use:         "export [id]", Short: "Export an editable Flow update to a JSON file", Args: cobra.MaximumNArgs(1),
+		Use: "export [id]", Short: "Export an editable Flow update to a JSON file", Args: cobra.MaximumNArgs(1),
 		Long: "Writes the current revision, settings, and updated_steps for use with flows update --config. Steps omitted from updated_steps are preserved. Add IDs to deleted_step_ids to remove them.",
 		Example: `  rc flows export wf_abc --output flow.json
   rc flows update wf_abc --config flow.json`,
@@ -90,6 +79,7 @@ func newFlowsExportCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&path, "output", "", "write the editable update to this file")
 	_ = cmd.MarkFlagRequired("output")
+	GetFlowFlags{Expand: Handwritten()}.Register(cmd)
 	return cmd
 }
 
@@ -221,8 +211,7 @@ func flowValidationRows(v *api.FlowValidation) [][]string {
 func newFlowsValidateCmd() *cobra.Command {
 	var revision int
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "validate-flow"),
-		Use:         "validate [id]", Short: "Validate a saved Flow draft", Args: cobra.MaximumNArgs(1),
+		Use: "validate [id]", Short: "Validate a saved Flow draft", Args: cobra.MaximumNArgs(1),
 		Long: "Returns flow issues and step issues for the saved draft. Returns a nonzero exit status when the draft is invalid. Does not save or publish.",
 		Example: `  rc flows validate wf_abc
   rc flows validate wf_abc --revision 4`,
@@ -262,6 +251,7 @@ func newFlowsValidateCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().IntVar(&revision, "revision", 0, "require this draft revision")
+	ValidateFlowFlags{Revision: Handwritten("revision")}.Register(cmd)
 	return cmd
 }
 
@@ -269,7 +259,7 @@ func newFlowsPublishCmd() *cobra.Command {
 	var revision int
 	cmd := &cobra.Command{
 		Use: "publish [id]", Short: "Publish a Flow draft", Args: cobra.MaximumNArgs(1),
-		Annotations: withOperations(requiresConfirmation(), "publish-flow"),
+		Annotations: requiresConfirmation(),
 		Long: `Publishes the saved draft, making it live for customers immediately.
 
 This changes what customers see. Validate the draft and get the user's approval
@@ -306,6 +296,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 		},
 	}
 	cmd.Flags().IntVar(&revision, "revision", 0, "publish only if the draft is at this revision")
+	PublishFlowFlags{Revision: Handwritten("revision")}.Register(cmd)
 	return cmd
 }
 

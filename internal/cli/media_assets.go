@@ -78,10 +78,9 @@ func newMediaAssetsListCmd() *cobra.Command {
 }
 
 func newMediaAssetsUploadCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "create-media-asset"),
-		Use:         "upload <file>",
-		Short:       "Upload an image to the project Media Gallery",
+	cmd := &cobra.Command{
+		Use:   "upload <file>",
+		Short: "Upload an image to the project Media Gallery",
 		Long: `Uploads an image to the project Media Gallery for use in paywalls.
 
 The upload response includes the asset URL. Use that URL to place the image
@@ -118,4 +117,10 @@ it goes ("use https://assets.pawwalls.com/… as the hero image").`,
 			return rt.Out.Render(asset)
 		},
 	}
+	CreateMediaAssetFlags{
+		Filename:       Handwritten(),
+		ContentType:    Handwritten(),
+		FileDataBase64: Handwritten(),
+	}.Register(cmd)
+	return cmd
 }

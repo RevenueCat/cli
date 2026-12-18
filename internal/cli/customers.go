@@ -376,10 +376,9 @@ func splitKV(s string) (string, string, bool) {
 }
 
 func newCustomerTransferCmd() *cobra.Command {
-	var to string
 	cmd := &cobra.Command{
 		Use:         "transfer <source-customer-id> --to <dest-customer-id>",
-		Annotations: withOperations(requiresConfirmation(), "transfer-customer-data"),
+		Annotations: requiresConfirmation(),
 		Short:       "Transfer subscriptions and purchases between Customers",
 		Long: `Transfers all subscriptions and Non-Subscription Purchases from a source
 Customer to a destination Customer. Useful for merging duplicate Customer
@@ -393,6 +392,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
   rc customers transfer cus_old --to cus_new --yes --json`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			to, _ := cmd.Flags().GetString("to")
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -415,7 +415,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			return rt.Out.Render(map[string]any{"ok": true, "from": args[0], "to": to})
 		},
 	}
-	cmd.Flags().StringVar(&to, "to", "", "destination customer ID (required)")
+	TransferCustomerDataFlags{TargetCustomerID: Rename("to").Help("destination customer ID (required)"), AppIds: Ignore()}.Register(cmd)
 	return cmd
 }
 
@@ -488,11 +488,9 @@ Confirmation: no prompt.`,
 }
 
 func newCustomerRestoreGoogleCmd() *cobra.Command {
-	var orderID string
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "restore-purchase-by-order-id"),
-		Use:         "restore-google <customer-id> --order-id <order-id>",
-		Short:       "Restore a Google Play purchase for a Customer",
+		Use:   "restore-google <customer-id> --order-id <order-id>",
+		Short: "Restore a Google Play purchase for a Customer",
 		Long: `Re-syncs a Google Play purchase to a Customer using its Google Play
 order ID. Useful when a purchase was made on-device but didn't reach
 RevenueCat (network failure, app uninstall mid-purchase, etc.).
@@ -503,6 +501,7 @@ Confirmation: no prompt — idempotent (re-running with the same order ID is saf
 		Example: `  rc customers restore-google cus_abc --order-id GPA.1234-5678-9012-34567`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			orderID, _ := cmd.Flags().GetString("order-id")
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -522,7 +521,7 @@ Confirmation: no prompt — idempotent (re-running with the same order ID is saf
 			return rt.Out.Render(map[string]any{"ok": true, "customer_id": args[0]})
 		},
 	}
-	cmd.Flags().StringVar(&orderID, "order-id", "", "Google Play order ID, e.g. GPA.1234-5678-9012-34567")
+	RestorePurchaseByOrderIDFlags{OrderID: Default().Help("Google Play order ID, e.g. GPA.1234-5678-9012-34567")}.Register(cmd)
 	return cmd
 }
 
@@ -539,6 +538,7 @@ payload still say virtual_currencies.`
 	cmd.SetRows([]string{"CURRENCY", "NAME", "BALANCE"}, func(b api.VirtualCurrencyBalance) []string {
 		return []string{b.CurrencyCode, derefStr(b.Name), strconv.Itoa(b.Balance)}
 	})
+	ListVirtualCurrenciesBalancesFlags{IncludeEmptyBalances: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }
 
@@ -567,6 +567,7 @@ func newCustomerEventsCmd() *cobra.Command {
 		}
 		return table, nil
 	}
+	ListCustomerEventsFlags{Environment: Handwritten("sandbox")}.Register(cmd.Command)
 	return cmd.Command
 }
 
@@ -578,9 +579,8 @@ const (
 func newCustomerAdsCmd() *cobra.Command {
 	var sandbox bool
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "get-customer-ad-stats", "list-customer-ad-reward-grants", "list-customer-events"),
-		Use:         "ads <customer-id>",
-		Short:       "Show a Customer's ad stats and ad rewards",
+		Use:   "ads <customer-id>",
+		Short: "Show a Customer's ad stats and ad rewards",
 		Long: `Shows the Customer's lifetime ad stats (impressions, clicks, ad revenue), the
 latest Entitlements they were granted for watching rewarded ads (expired ones
 included), and the In-App Currency they earned from rewarded ads in their latest
@@ -641,6 +641,9 @@ and --json adds a <section>_error field for it.`,
 		},
 	}
 	cmd.Flags().BoolVar(&sandbox, "sandbox", false, "show stats and currency rewards from sandbox instead of production")
+	ListCustomerEventsFlags{Environment: Handwritten("sandbox")}.Register(cmd)
+	ListCustomerAdRewardGrantsFlags{Limit: Handwritten()}.Register(cmd)
+	GetCustomerAdStatsFlags{Environment: Handwritten("sandbox")}.Register(cmd)
 	return cmd
 }
 
@@ -843,8 +846,8 @@ pass --json for machine-readable output or --no-input to disable the browser.`
 }
 
 func newCustomerShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(map[string]string{interactiveAnnotation: "list-customer-active-entitlements"}, "get-customer", "list-purchases", "list-subscriptions"),
+	cmd := &cobra.Command{
+		Annotations: map[string]string{interactiveAnnotation: "list-customer-active-entitlements"},
 		Use:         "show <customer-id>",
 		Short:       "Show a complete view of a Customer",
 		Long: `Composes the Customer record (which already embeds active Entitlements),
@@ -889,6 +892,10 @@ with drill-down. Use --json for the raw merged document.`,
 			return rt.Out.RenderCard(customerCard(customer, subs, purs, raw))
 		},
 	}
+	ListPurchasesFlags{Environment: Ignore(), Expand: Ignore()}.Register(cmd)
+	ListSubscriptionsFlags{Environment: Ignore(), Expand: Ignore()}.Register(cmd)
+	GetCustomerFlags{Expand: Ignore()}.Register(cmd)
+	return cmd
 }
 
 var grantDurationOptions = []huh.Option[string]{
@@ -907,7 +914,7 @@ func newCustomerGrantCmd() *cobra.Command {
 	var duration string
 	cmd := &cobra.Command{
 		Use:         "grant <customer-id> [entitlement-id]",
-		Annotations: withOperations(requiresConfirmation(), "grant-customer-entitlement"),
+		Annotations: requiresConfirmation(),
 		Short:       "Grant a promotional Entitlement to a Customer",
 		Long: `Grants a promotional Entitlement to a Customer for a fixed duration.
 
@@ -975,13 +982,14 @@ pick from the list interactively.`,
 		},
 	}
 	cmd.Flags().StringVar(&duration, "duration", "", "duration: daily|three_day|weekly|monthly|two_month|three_month|six_month|yearly|lifetime")
+	GrantCustomerEntitlementFlags{EntitlementID: Handwritten(), ExpiresAt: Handwritten("duration")}.Register(cmd)
 	return cmd
 }
 
 func newCustomerRevokeCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "revoke <customer-id> [entitlement-id]",
-		Annotations: withOperations(requiresConfirmation(), "revoke-customer-granted-entitlement"),
+		Annotations: requiresConfirmation(),
 		Short:       "Revoke a promotional Entitlement from a Customer",
 		Long: `Revokes a previously-granted promotional Entitlement. Only affects
 promotional grants made through ` + "`rc customers grant`" + ` — store
@@ -1035,6 +1043,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			return rt.Out.Render(map[string]any{"ok": true})
 		},
 	}
+	RevokeCustomerGrantedEntitlementFlags{EntitlementID: Handwritten()}.Register(cmd)
 	return cmd
 }
 
