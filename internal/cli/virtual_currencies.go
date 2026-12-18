@@ -74,7 +74,8 @@ func newCurrencyShowCmd() *cobra.Command {
 func newCurrencyCreateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
-		Use: "create", Short: "Create an In-App Currency", Args: cobra.NoArgs,
+		Annotations: withOperations(nil, "create-virtual-currency"),
+		Use:         "create", Short: "Create an In-App Currency", Args: cobra.NoArgs,
 		Long: `Provide a unique code (1-10 letters, digits or underscores) and a display name. Optionally include a description and
 product_grants. Each grant requires product_ids and amount and can include
 trial_amount and expire_at_cycle_end.`,
@@ -101,12 +102,6 @@ trial_amount and expire_at_cycle_end.`,
 	}
 	cmd.Flags().StringVar(&config, "config", "", "currency JSON file, or - for stdin")
 	_ = cmd.MarkFlagRequired("config")
-	CreateVirtualCurrencyFlags{
-		Code:          Handwritten("config"),
-		Name:          Handwritten("config"),
-		Description:   Handwritten("config"),
-		ProductGrants: Handwritten("config"),
-	}.Register(cmd)
 	return cmd
 }
 
@@ -114,7 +109,7 @@ func newCurrencyUpdateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
 		Use: "update [code]", Short: "Edit an In-App Currency", Args: cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "update-virtual-currency"),
 		Long: `Send only the name, description or product_grants to change. The code is fixed.
 Omit name or description to keep it. A description cannot be cleared.
 Omit product_grants for a metadata-only edit. Sending an array replaces all
@@ -178,11 +173,6 @@ product grants and resets custom schedules. Use [] or null to remove all grants.
 	}
 	cmd.Flags().StringVar(&config, "config", "", "currency changes as a JSON file, or - for stdin")
 	_ = cmd.MarkFlagRequired("config")
-	UpdateVirtualCurrencyFlags{
-		Name:          Handwritten("config"),
-		Description:   Handwritten("config"),
-		ProductGrants: Handwritten("config"),
-	}.Register(cmd)
 	return cmd
 }
 

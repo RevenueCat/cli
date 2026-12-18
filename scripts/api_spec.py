@@ -102,7 +102,7 @@ def success_model(spec, op):
     raise ValueError("no JSON success model")
 
 
-def binding_shape(spec, op, *, filters=False, workflow=False):
+def binding_shape(spec, op, *, filters=False):
     """Check eligibility once for the generator and the quality report."""
     if filters and "x-rc-page-item" not in op:
         raise ValueError("filters require a cursor list")
@@ -142,9 +142,8 @@ def binding_shape(spec, op, *, filters=False, workflow=False):
     elif not filters:
         if any(meta.get("required") for _, _, meta in fields):
             raise ValueError("required query parameter needs a handwritten command")
-        # Adapters leave optional queries to the service. Workflows can declare their sources.
-        if not workflow:
-            return result, []
+        # Service methods own optional queries unless the binding opts into flags.
+        return result, []
     inputs = []
     for name, schema, meta in fields:
         required = bool(meta.get("required"))

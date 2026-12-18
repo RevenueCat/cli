@@ -42,30 +42,6 @@ class BindingTest(unittest.TestCase):
             overlay.write_text(json.dumps({"Replace": {str(original): str(candidate)}}))
             subprocess.run(["go", "build", "-overlay", str(overlay), "./internal/cli"], cwd=root, check=True)
 
-    def test_workflow_keeps_query_handling_in_the_service(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            bindings = Path(tmp) / "bindings.txt"
-            target = Path(tmp) / "bindings.go"
-            bindings.write_text("get-flow Flows.GetWithSteps workflow\n")
-            generate(self.spec, bindings, target)
-            source = target.read_text()
-            self.assertIn("func (flags GetFlowFlags) Register(", source)
-            self.assertIn("flags.Expand", source)
-            self.assertIn("t.client.Flows.GetWithSteps(", source)
-            self.assertNotIn("input.Expand", source)
-
-    def test_workflow_rejects_duplicate_or_empty_flag_choices(self):
-        for line, error in [
-            ("list-customers Customers.ListWithFilters filters workflow", "duplicate"),
-            ("update-app Apps.Update workflow", "duplicate"),
-            ("delete-app workflow", "no flag choices"),
-        ]:
-            with self.subTest(line=line), tempfile.TemporaryDirectory() as tmp:
-                bindings = Path(tmp) / "bindings.txt"
-                bindings.write_text(line)
-                with self.assertRaisesRegex(ValueError, error):
-                    generate(self.spec, bindings, Path(tmp) / "bindings.go")
-
     def test_handwritten_request_models_stay_custom(self):
         for key in ("create-flow", "update-flow", "update-paywall"):
             with self.subTest(key=key):

@@ -65,7 +65,6 @@ apply_errored, discarded, ...).`
 		return []string{plan.ID.String(), string(plan.Status), changes}
 	})
 	cmd.Command.Flags().StringVar(&status, "status", "", "filter by plan status")
-	ListProductStoreStatePlansFlags{Status: Handwritten("status")}.Register(cmd.Command)
 	return cmd.Command
 }
 

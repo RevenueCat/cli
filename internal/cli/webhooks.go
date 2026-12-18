@@ -197,11 +197,11 @@ func newWebhooksCreateCmd() *cobra.Command {
 }
 
 func newWebhooksUpdateCmd() *cobra.Command {
-	var urlStr string
+	var name, urlStr string
 	var filters webhookFlags
 	cmd := &cobra.Command{
 		Use:         "update [id]",
-		Annotations: requiresConfirmationWhen("When changing delivery status with --status."),
+		Annotations: withOperations(requiresConfirmationWhen("When changing delivery status with --status."), "update-webhook-integration"),
 		Short:       "Update a webhook",
 		Long: `Update only the fields you specify. Use all to clear the app or environment filter.
 Use --event-type recommended to restore defaults, which exclude experiment events.
@@ -214,7 +214,6 @@ Omit the ID in a terminal to pick from a list.`,
   rc webhooks update wh_abc --status active --yes`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			name, _ := cmd.Flags().GetString("name")
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
 			if err != nil {
@@ -258,16 +257,8 @@ Omit the ID in a terminal to pick from a list.`,
 		},
 	}
 	filters.bind(cmd)
+	cmd.Flags().StringVar(&name, "name", "", "new display name")
 	cmd.Flags().StringVar(&urlStr, "url", "", "new URL")
-	UpdateWebhookIntegrationFlags{
-		Name:                Default().Help("new display name"),
-		URL:                 Handwritten("url"),
-		AuthorizationHeader: Ignore(),
-		Environment:         Handwritten("environment"),
-		EventTypes:          Handwritten("event-type"),
-		AppID:               Handwritten("app-id"),
-		Status:              Handwritten("status"),
-	}.Register(cmd)
 	return cmd
 }
 

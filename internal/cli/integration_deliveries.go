@@ -19,14 +19,13 @@ func newIntegrationDeliveriesCmd() *cobra.Command {
 
 func newIntegrationDeliveriesListCmd() *cobra.Command {
 	var opts api.ListOptions
-	var eventID string
+	var status, template, eventID string
 	cmd := &cobra.Command{
-		Use: "list [id]", Short: "List recent deliveries for an integration", Args: cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "list-integration-event-deliveries"),
+		Use:         "list [id]", Short: "List recent deliveries for an integration", Args: cobra.MaximumNArgs(1),
 		Long:    "Lists newest activity first. Defaults to the last seven days. Choose up to 31 days in the last 18 months, in UTC.",
 		Example: "  rc integrations deliveries list intg_x --status failed --limit 10",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			template, _ := cmd.Flags().GetString("template")
-			status, _ := cmd.Flags().GetString("status")
 			var filters api.ListIntegrationEventDeliveriesParams
 			if status != "" {
 				v := api.ListIntegrationEventDeliveriesParamsStatus(status)
@@ -73,17 +72,12 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 			return renderList(rt, page, output.Table{Columns: []string{"EVENT", "TEMPLATE", "STATUS", "ATTEMPTS", "LAST ATTEMPT"}, Rows: rows})
 		},
 	}
+	cmd.Flags().StringVar(&status, "status", "", "succeeded, failed, retrying or skipped")
+	cmd.Flags().StringVar(&template, "template", "", "vendor template")
 	cmd.Flags().StringVar(&eventID, "event-id", "", "event UUID (cannot be combined with dates or a cursor)")
 	cmd.Flags().String("start-date", "", "first day in UTC (YYYY-MM-DD)")
 	cmd.Flags().String("end-date", "", "last day in UTC (YYYY-MM-DD)")
 	addListFlags(cmd, &opts)
-	ListIntegrationEventDeliveriesFlags{
-		EventID:   Handwritten("event-id"),
-		Status:    Default().Help("succeeded, failed, retrying or skipped"),
-		Template:  Default().Help("vendor template"),
-		StartDate: Handwritten("start-date"),
-		EndDate:   Handwritten("end-date"),
-	}.Register(cmd)
 	return cmd
 }
 

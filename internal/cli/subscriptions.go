@@ -41,7 +41,6 @@ func newSubsShowCmd() *cobra.Command {
 	cmd.Browser("Subscription", func(t operationTarget, v api.Subscription) tui.BrowserItem {
 		return subscriptionToItem(t.Ctx, t.client, t.project, v.CustomerID, v)
 	})
-	GetSubscriptionFlags{Expand: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }
 
@@ -54,7 +53,6 @@ func newSubsTransactionsCmd() *cobra.Command {
 	cmd.SetRows([]string{"ID", "PURCHASED AT"}, func(t api.SubscriptionTransaction) []string {
 		return []string{t.ID, formatMillis(t.PurchasedAt)}
 	})
-	GetPlayStoreOrAppStoreSubscriptionTransactionsFlags{Sort: Ignore(), Direction: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }
 

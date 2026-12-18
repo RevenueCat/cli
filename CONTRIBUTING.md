@@ -136,31 +136,6 @@ routes. Choosing `Default()` everywhere and refreshing the snapshot can pass
 both checks. Review the diff in `internal/cli/testdata/api_flags.golden`
 and keep only intended changes.
 
-### Choose flags for a handwritten workflow
-
-Append `workflow` to the operation in `codegen/bindings.txt` and run `make gen`.
-For example, `create-offering workflow` keeps the existing prompts and metadata
-file parsing. Register the choices after defining the file flag.
-
-```go
-CreateOfferingFlags{
-    LookupKey:   Default().Help("identifier apps use to fetch the Offering; unique, can't be changed (required)"),
-    DisplayName: Default().Help("label shown in the dashboard; unique (required)"),
-    Metadata:    Handwritten("metadata-file"),
-}.Register(cmd)
-```
-
-`.Register(cmd)` adds generated flags and checks that named handwritten flags
-exist. The command still reads the flags, validates input, prompts for missing
-values and builds the request. Test the outgoing data, including omitted
-flags. Use `Handwritten()` for values supplied in Go, such as positional IDs
-or results of an earlier request. Use `Ignore()` for unused optional fields.
-Required API fields cannot be ignored, even when Cobra can prompt for them.
-
-For a service that already handles optional query parameters, keep the
-method before `workflow`, as in `get-flow Flows.GetWithSteps workflow`.
-Use `.Binding()` when the generated adapter can read and send the flags itself.
-
 ### When to use ordinary Go
 
 Keep the binding DSL limited to selecting one API operation and choosing

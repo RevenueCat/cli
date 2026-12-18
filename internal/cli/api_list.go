@@ -15,12 +15,10 @@ const operationAnnotation = "rc:operation"
 // apiList keeps overrides local to one Cobra instance. A command may change
 // the Cobra fields directly, including RunE for a completely custom workflow.
 type apiList[T any] struct {
-	Command     *cobra.Command
-	resolveID   idResolver
-	AfterRender func(operationTarget, []T)
-	opts        api.ListOptions
-	Table       func([]T) (output.Table, error)
-	browse      func(operationTarget, []T) error
+	Command   *cobra.Command
+	resolveID idResolver
+	Table     func([]T) (output.Table, error)
+	browse    func(operationTarget, []T) error
 }
 
 // WithPicker lets a list resolve an omitted resource ID in a terminal.
@@ -63,7 +61,8 @@ func fromAPI[T, P any](op listBinding[T, P]) *apiList[T] {
 		cmd.Command.Use += " <" + flagName(op.Args[0]) + ">"
 		cmd.Command.Args = cobra.ExactArgs(1)
 	}
-	addListFlags(cmd.Command, &cmd.opts)
+	var opts api.ListOptions
+	addListFlags(cmd.Command, &opts)
 	read := op.Flags.bind(cmd.Command, op.Validate)
 	cmd.Command.RunE = func(c *cobra.Command, args []string) error {
 		params, err := read()
@@ -88,7 +87,7 @@ func fromAPI[T, P any](op listBinding[T, P]) *apiList[T] {
 		}
 
 		target := operationTarget{Runtime: rt, client: client, project: project, id: id}
-		page, err := op.Fetch(target, cmd.opts, params)
+		page, err := op.Fetch(target, opts, params)
 		if err != nil {
 			return err
 		}
@@ -107,13 +106,7 @@ func fromAPI[T, P any](op listBinding[T, P]) *apiList[T] {
 				table = output.Table{Columns: []string{"RESULTS"}, Rows: [][]string{{fmt.Sprintf("%d items (use --json for details)", len(page.Items))}}}
 			}
 		}
-		if err := renderList(rt, page, table); err != nil {
-			return err
-		}
-		if cmd.AfterRender != nil {
-			cmd.AfterRender(target, page.Items)
-		}
-		return nil
+		return renderList(rt, page, table)
 	}
 	return cmd
 }

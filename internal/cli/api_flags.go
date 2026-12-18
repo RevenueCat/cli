@@ -14,14 +14,12 @@ const (
 	generatedFlag flagMode = iota + 1
 	ignoredFlag
 	customFlag
-	handwrittenFlag
 )
 
 type flagChoice struct {
 	mode       flagMode
 	name, help string
 	register   func(*cobra.Command)
-	sources    []string
 }
 
 func Default() flagChoice { return flagChoice{mode: generatedFlag} }
@@ -117,50 +115,4 @@ func bindFlag[T any](cmd *cobra.Command, choice flagChoice, field, usage string,
 	default:
 		panic(fmt.Sprintf("%s: choose Default, Rename, Ignore or Custom for %s", cmd.Annotations[operationAnnotation], field))
 	}
-}
-
-// Handwritten links an input to the flags consumed by a workflow. With no
-// names the value comes from Go, e.g. a positional ID or a previous request.
-func Handwritten(names ...string) flagChoice {
-	return flagChoice{mode: handwrittenFlag, sources: names}
-}
-
-const workflowAnnotation = "rc:workflow-inputs"
-
-func trackWorkflow(cmd *cobra.Command, id string) {
-	if cmd.Annotations == nil {
-		cmd.Annotations = map[string]string{}
-	}
-	if cmd.Annotations[operationAnnotation] != id {
-		ids := strings.Fields(cmd.Annotations[manualOperationsAnnotation])
-		cmd.Annotations = withOperations(cmd.Annotations, append(ids, id)...)
-	}
-	cmd.Annotations[workflowAnnotation] = strings.TrimSpace(cmd.Annotations[workflowAnnotation] + " " + id)
-}
-
-func (c flagChoice) checkSource(cmd *cobra.Command, field string, required bool) {
-	switch c.mode {
-	case ignoredFlag:
-		if required {
-			panic("cannot ignore required field " + field)
-		}
-	case handwrittenFlag:
-		for _, name := range c.sources {
-			if cmd.LocalNonPersistentFlags().Lookup(name) == nil {
-				panic(fmt.Sprintf("%s: missing --%s for %s", cmd.Name(), name, field))
-			}
-		}
-	default:
-		panic(fmt.Sprintf("%s: choose Handwritten or Ignore for %s", cmd.Name(), field))
-	}
-}
-
-// Workflow commands own validation, prompts and the request. An API-required
-// property may come from a form, so it need not be a required Cobra flag.
-func workflowFlag[T any](cmd *cobra.Command, choice flagChoice, field, usage string, required bool, register func(string, T, string) *T, get func(string) (T, error)) {
-	if choice.mode == handwrittenFlag || choice.mode == ignoredFlag {
-		choice.checkSource(cmd, field, required)
-		return
-	}
-	bindFlag(cmd, choice, field, usage, false, register, get)
 }

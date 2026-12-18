@@ -39,7 +39,7 @@ func newDiscountCodesCreateCmd() *cobra.Command {
 Send up to 10,000 distinct codes in one request. Each code must contain
 1 to 255 ASCII letters, digits or underscores. Confirm or pass --yes.`,
 		Args:        cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "create-discount-codes"),
 		Example: `  rc discounts codes create discnt123 --code SPRING_1 --code SPRING_2 --yes
   echo '{"codes":["SPRING_3","SPRING_4"]}' | rc discounts codes create discnt123 --config - --yes --json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -78,7 +78,6 @@ Send up to 10,000 distinct codes in one request. Each code must contain
 	cmd.Flags().StringVar(&config, "config", "", "JSON file containing a codes array, or - for stdin (up to 4 MiB)")
 	cmd.MarkFlagsMutuallyExclusive("config", "code")
 	cmd.MarkFlagsOneRequired("config", "code")
-	CreateDiscountCodesFlags{Codes: Handwritten("code", "config")}.Register(cmd)
 	return cmd
 }
 

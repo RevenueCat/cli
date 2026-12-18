@@ -102,7 +102,6 @@ func newIntegrationsListCmd() *cobra.Command {
 		}
 		return output.Table{Columns: []string{"ID", "VENDOR", "NAME", "STATUS"}, Rows: rows}, nil
 	}
-	ListIntegrationsFlags{Vendor: Handwritten("vendor")}.Register(cmd.Command)
 	return cmd.Command
 }
 

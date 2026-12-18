@@ -45,7 +45,8 @@ func customerCenterTarget(cmd *cobra.Command) (*Runtime, *api.Client, string, er
 func newCustomerCenterShowCmd() *cobra.Command {
 	var locales []string
 	cmd := &cobra.Command{
-		Use: "show", Aliases: []string{"get"}, Short: "Show the Customer Center configuration", Args: cobra.NoArgs,
+		Annotations: withOperations(nil, "get-project-customer-center"),
+		Use:         "show", Aliases: []string{"get"}, Short: "Show the Customer Center configuration", Args: cobra.NoArgs,
 		Long: "Shows the configuration. Strings are in the default locale only; pass --locale to get other locales instead.",
 		Example: `  rc customer-center show --locale en
   rc customer-center show --json | jq '.data.support'`,
@@ -62,7 +63,6 @@ func newCustomerCenterShowCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringSliceVar(&locales, "locale", nil, "include strings in these locales instead of the default locale; each must be in localization.supported (repeatable)")
-	GetProjectCustomerCenterFlags{Locales: Handwritten("locale")}.Register(cmd)
 	return cmd
 }
 

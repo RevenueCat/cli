@@ -94,8 +94,9 @@ func newFlowsEditCmd() *cobra.Command {
 		timeout: aiEditTimeout,
 	}
 	cmd := &cobra.Command{
-		Use:   "edit [flow-id] [--step-ids <step-id>[,<step-id>...]]",
-		Short: "Edit a Flow's screens and how they connect from a prompt using RevenueCat's AI Editor",
+		Annotations: withOperations(nil, "get-flow"),
+		Use:         "edit [flow-id] [--step-ids <step-id>[,<step-id>...]]",
+		Short:       "Edit a Flow's screens and how they connect from a prompt using RevenueCat's AI Editor",
 		Long: `Applies a natural-language edit to a Flow and saves the result onto the
 Flow draft (revision-guarded). It edits the screens (design, copy and images)
 and how they connect: where each button leads, the order of the screens, and
@@ -144,7 +145,6 @@ prompting guidance.`,
 	}
 	addAIEditorFlags(cmd, &opts)
 	cmd.Flags().StringSliceVar(&stepIDs, "step-ids", nil, "screens the request is about, comma-separated or repeated (default: the whole flow)")
-	GetFlowFlags{Expand: Handwritten()}.Register(cmd)
 	return cmd
 }
 

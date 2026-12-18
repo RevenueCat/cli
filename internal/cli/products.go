@@ -120,7 +120,6 @@ func newProductsListCmd() *cobra.Command {
 		}
 		return []string{p.ID, derefStr(p.DisplayName), string(p.Type), p.StoreIdentifier, dur, string(p.State)}
 	})
-	ListProductsFlags{AppID: Handwritten("app-id"), Expand: Ignore()}.Register(cmd.Command)
 	return cmd.Command
 }
 
@@ -320,7 +319,7 @@ update existing Test Store prices. Amounts are decimal major units, not micros.`
 func newProductsPricesSetCmd() *cobra.Command {
 	var rawPrices []string
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "update-product-price"),
+		Annotations: withOperations(nil, "create-product-prices", "update-product-price"),
 		Use:         "set [product-id]",
 		Short:       "Create or update Test Store Product prices",
 		Long: `Sets exact Test Store Product prices by currency. Missing currencies are
@@ -379,7 +378,6 @@ Values use ISO 4217 currency and decimal major units: --price USD=9.99.`,
 	}
 	cmd.Flags().StringSliceVar(&rawPrices, "price", nil, "price as CURRENCY=AMOUNT, repeatable (required)")
 	_ = cmd.MarkFlagRequired("price")
-	CreateProductPricesFlags{Prices: Handwritten("price")}.Register(cmd)
 	return cmd
 }
 
@@ -446,8 +444,9 @@ func formatPriceMicros(amount int64) string {
 func newProductsShowCmd() *cobra.Command {
 	var withStoreState bool
 	cmd := &cobra.Command{
-		Use:   "show [id]",
-		Short: "Show a Product",
+		Annotations: withOperations(nil, "get-product", "get-product-store-state"),
+		Use:         "show [id]",
+		Short:       "Show a Product",
 		Long: `Shows a RevenueCat Product. Omit the ID in a terminal to pick from a list.
 
 Pass --store-state to also read the Product's live state from its store:
@@ -502,8 +501,6 @@ few seconds.`,
 		},
 	}
 	cmd.Flags().BoolVar(&withStoreState, "store-state", false, "also read live prices, availability, and review metadata from the store")
-	GetProductFlags{Expand: Ignore()}.Register(cmd)
-	GetProductStoreStateFlags{Refresh: Ignore()}.Register(cmd)
 	return cmd
 }
 

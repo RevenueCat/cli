@@ -147,34 +147,6 @@ func (flags {name}Flags) Binding() {kind} {{
 }}"""
 
 
-def workflow_flags(spec, op, imports):
-    """Register flags without replacing a workflow's existing RunE or request construction."""
-    name = go_type_name(op["operationId"])
-    _, fields = binding_shape(spec, op, filters="x-rc-page-item" in op, workflow=True)
-    if not fields:
-        raise ValueError("workflow has no flag choices")
-    imports.add("github.com/spf13/cobra")
-    props = ", ".join(go_type_name(f["name"]) for f in fields)
-    lines = []
-    for field in fields:
-        key = json.dumps(field["name"])
-        prop = go_type_name(field["name"])
-        required = "true" if field.get("required") else "false"
-        if "unsupported" in field:
-            lines.append(f'flags.{prop}.checkSource(cmd,{key},false)')
-            continue
-        flag = FLAGS[field["kind"]]
-        help_text = json.dumps(field["help"].replace("`", ""))
-        lines.append(f'workflowFlag(cmd,flags.{prop},{key},{help_text},{required},cmd.Flags().{flag},cmd.Flags().Get{flag})')
-    body = "\n".join(lines)
-    return f"""type {name}Flags struct {{ {props} flagChoice }}
-
-func (flags {name}Flags) Register(cmd *cobra.Command) {{
-    trackWorkflow(cmd, {json.dumps(op["operationId"])})
-    {body}
-}}"""
-
-
 def generate(spec, selected, target):
     ops = operations_for(spec)
     blocks = []
@@ -189,13 +161,6 @@ def generate(spec, selected, target):
             raise ValueError(f"Unknown or duplicate binding: {key}")
         seen.add(key)
         try:
-            if options[-1:] == ["workflow"]:
-                options.pop()
-                if len(options) > 1 or (options and "requestBody" in ops[key]):
-                    raise ValueError("workflow cannot duplicate generated flags")
-                blocks.append(workflow_flags(spec, ops[key], imports))
-                if not options:
-                    continue
             blocks.append(adapter(spec, ops[key], *options, imports=imports))
         except (ValueError, KeyError, TypeError) as error:
             raise ValueError(f"{key}: {error}") from error

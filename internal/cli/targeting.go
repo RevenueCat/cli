@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
+	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
 )
 
@@ -24,27 +25,47 @@ func newTargetingCmd() *cobra.Command {
 
 func newTargetingListCmd() *cobra.Command {
 	var state string
-	cmd := filteredList(ListTargetingRulesBinding, func(t operationTarget, opts api.ListOptions) (*api.Page[api.TargetingRule], error) {
-		return t.client.TargetingRules.List(t.Ctx, t.project, api.ListTargetingRulesOptions{State: state, ListOptions: opts})
-	})
-	cmd.Command.Short = "List targeting rules"
-	cmd.Command.Long = "Returns rules in API order. Active Offering rules are listed in evaluation order; the first match wins. The API does not return absolute rule positions. Use --state active and --cursor to inspect subsequent pages before reordering."
-	cmd.Command.Example = "  rc targeting list --state active\n  rc targeting list --json"
-	cmd.SetRows([]string{"ID", "NAME", "TYPE", "STATE", "SERVES"}, func(rule api.TargetingRule) []string {
-		serves := rule.OfferingID
-		if rule.RuleType == "checkpoint" {
-			serves = rule.FlowID
-		}
-		return []string{rule.ID, rule.DisplayName, rule.RuleType, rule.State, serves}
-	})
-	cmd.AfterRender = func(t operationTarget, _ []api.TargetingRule) {
-		if state == "" || state == "active" {
-			t.Out.Info("Active Offering rules are listed in evaluation order; the first match wins.")
-		}
+	var opts api.ListOptions
+	cmd := &cobra.Command{
+		Annotations: withOperations(nil, "list-targeting-rules"),
+		Use:         "list",
+		Short:       "List targeting rules",
+		Long:        "Returns rules in API order. Active Offering rules are listed in evaluation order; the first match wins. The API does not return absolute rule positions. Use --state active and --cursor to inspect subsequent pages before reordering.",
+		Example:     "  rc targeting list --state active\n  rc targeting list --json",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			rt := RuntimeFrom(cmd.Context())
+			projectID, err := requireProject(rt)
+			if err != nil {
+				return err
+			}
+			client, err := rt.API()
+			if err != nil {
+				return err
+			}
+			page, err := client.TargetingRules.List(cmd.Context(), projectID, api.ListTargetingRulesOptions{State: state, ListOptions: opts})
+			if err != nil {
+				return err
+			}
+			rows := make([][]string, 0, len(page.Items))
+			for _, rule := range page.Items {
+				serves := rule.OfferingID
+				if rule.RuleType == "checkpoint" {
+					serves = rule.FlowID
+				}
+				rows = append(rows, []string{rule.ID, rule.DisplayName, rule.RuleType, rule.State, serves})
+			}
+			if err := renderList(rt, page, output.Table{Columns: []string{"ID", "NAME", "TYPE", "STATE", "SERVES"}, Rows: rows}); err != nil {
+				return err
+			}
+			if state == "" || state == "active" {
+				rt.Out.Info("Active Offering rules are listed in evaluation order; the first match wins.")
+			}
+			return nil
+		},
 	}
-	cmd.Command.Flags().StringVar(&state, "state", "", "filter by active, scheduled (checkpoint only), or inactive; future-scheduled Offering rules are active")
-	ListTargetingRulesFlags{State: Handwritten("state"), FlowID: Ignore(), CheckpointID: Ignore(), Expand: Ignore()}.Register(cmd.Command)
-	return cmd.Command
+	cmd.Flags().StringVar(&state, "state", "", "filter by active, scheduled (checkpoint only), or inactive; future-scheduled Offering rules are active")
+	addListFlags(cmd, &opts)
+	return cmd
 }
 
 func targetingPickerItems(cmd *cobra.Command, client *api.Client, projectID string) ([]PickerItem, error) {
@@ -339,7 +360,7 @@ func newTargetingUpdateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
 		Use:         "update [id]",
-		Annotations: requiresConfirmationWhen("Only when the rule is active or scheduled, or the update makes it so."),
+		Annotations: withOperations(requiresConfirmationWhen("Only when the rule is active or scheduled, or the update makes it so."), "update-targeting-rule"),
 		Short:       "Update a targeting rule",
 		Long:        "Partially updates a targeting rule. Offering rules accept position, state, display_name, offering_id, audience_id, conditions, schedule, or placements. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. Run rc schema targeting update for config fields and accepted values. Active or scheduled rules, and transitions into those states, require confirmation. Checkpoint targeting rules accept state, display_name, audience_id, flow_id, checkpoints, schedule, and frequency_cap. Omit frequency_cap to keep it, set null to clear it, or provide one rolling cap to replace it.",
 		Example: `  echo '{"state":"active","position":1}' | rc targeting update trle_123 --config - --yes --no-input
@@ -432,21 +453,6 @@ func newTargetingUpdateCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&config, "config", "", "JSON object of fields to update; use - for stdin")
-	UpdateTargetingRuleFlags{
-		Position:      Handwritten("config"),
-		State:         Handwritten("config"),
-		DisplayName:   Handwritten("config"),
-		OfferingID:    Handwritten("config"),
-		AudienceID:    Handwritten("config"),
-		AudienceRules: Handwritten("config"),
-		Conditions:    Handwritten("config"),
-		Schedule:      Handwritten("config"),
-		Placements:    Handwritten("config"),
-		FlowID:        Handwritten("config"),
-		FrequencyCap:  Handwritten("config"),
-		Checkpoints:   Handwritten("config"),
-		DiscardDraft:  Handwritten("config"),
-	}.Register(cmd)
 	return cmd
 }
 

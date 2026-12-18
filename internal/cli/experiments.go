@@ -83,7 +83,6 @@ func newExperimentsListCmd() *cobra.Command {
 
 		return output.Table{Columns: columns, Rows: rows}, nil
 	}
-	ListExperimentsFlags{Status: Handwritten("status")}.Register(cmd.Command)
 	return cmd.Command
 }
 
@@ -102,11 +101,12 @@ func experimentPickerItems(cmd *cobra.Command, client *api.Client, projectID str
 func newExperimentsShowCmd() *cobra.Command {
 	var iterationID string
 	cmd := &cobra.Command{
-		Use:     "show [id]",
-		Short:   "Show an experiment",
-		Long:    "Shows an experiment. Its variants, audience, enrollment, and placements are from the current iteration, if the experiment has one. Use --iteration with an ID from rc experiments iterations to show an earlier iteration.",
-		Example: "  rc experiments show exp123 --json\n  rc experiments show exp123 --iteration expiter123",
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "get-experiment"),
+		Use:         "show [id]",
+		Short:       "Show an experiment",
+		Long:        "Shows an experiment. Its variants, audience, enrollment, and placements are from the current iteration, if the experiment has one. Use --iteration with an ID from rc experiments iterations to show an earlier iteration.",
+		Example:     "  rc experiments show exp123 --json\n  rc experiments show exp123 --iteration expiter123",
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			var err error
@@ -143,7 +143,6 @@ func newExperimentsShowCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&iterationID, "iteration", "", iterationFlagUsage)
-	GetExperimentFlags{IterationID: Handwritten("iteration"), Expand: Handwritten()}.Register(cmd)
 	return cmd
 }
 
@@ -171,11 +170,12 @@ func experimentIterationID(cmd *cobra.Command, value string) (string, error) {
 func newExperimentsResultsCmd() *cobra.Command {
 	var opts api.ExperimentResultsOptions
 	cmd := &cobra.Command{
-		Use:     "results [id]",
-		Short:   "Compare experiment variants and metrics",
-		Long:    "Shows the results of the current iteration, or of the iteration that --iteration selects (IDs from rc experiments iterations). Each iteration has its own results. For an experiment without iterations, the results cover all enrollments. Human output shows total-segment metrics; use --json for all sections, product segments, and statistics.",
-		Example: "  rc experiments results exp123\n  rc experiments results exp123 --iteration expiter123 --json",
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "get-experiment-results"),
+		Use:         "results [id]",
+		Short:       "Compare experiment variants and metrics",
+		Long:        "Shows the results of the current iteration, or of the iteration that --iteration selects (IDs from rc experiments iterations). Each iteration has its own results. For an experiment without iterations, the results cover all enrollments. Human output shows total-segment metrics; use --json for all sections, product segments, and statistics.",
+		Example:     "  rc experiments results exp123\n  rc experiments results exp123 --iteration expiter123 --json",
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			platform, knownPlatform := experimentResultsPlatform(opts.Platform)
@@ -233,15 +233,6 @@ func newExperimentsResultsCmd() *cobra.Command {
 	cmd.Flags().StringVar(&opts.ExposureStatus, "exposure-status", "", "filter by exposed or not_exposed; omit for all enrolled customers")
 	cmd.Flags().StringVar(&opts.Currency, "currency", "", "display currency for monetary metrics")
 	cmd.Flags().StringVar(&opts.IterationID, "iteration", "", iterationFlagUsage)
-	GetExperimentResultsFlags{
-		Platform:       Handwritten("platform"),
-		Country:        Handwritten("country"),
-		ExposureStatus: Handwritten("exposure-status"),
-		Currency:       Handwritten("currency"),
-		Segment:        Ignore(),
-		ProductFilter:  Ignore(),
-		IterationID:    Handwritten("iteration"),
-	}.Register(cmd)
 	return cmd
 }
 

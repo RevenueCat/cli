@@ -69,7 +69,7 @@ def inspect(spec):
         cursor = "x-rc-page-item" in op
         unsupported = []
         try:
-            _, fields = binding_shape(spec, op, filters=cursor, workflow=True)
+            _, fields = binding_shape(spec, op, filters=cursor)
         except ValueError as error:
             shape, reason = "custom", str(error)
         else:

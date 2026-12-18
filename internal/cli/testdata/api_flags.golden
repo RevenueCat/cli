@@ -1,15 +1,3 @@
-rc ads rewards create
-  --ad-unit string default="" required=false ID of a rewarded ad unit (see rc ads units list)
-  --amount int default="0" required=false amount of in-app currency to give per ad
-  --currency string default="" required=false code of the in-app currency to give
-  --duration duration default="0s" required=false how long the entitlement lasts, at least 30m (e.g. 1h, 24h)
-  --entitlement string default="" required=false entitlement ID or lookup key to give
-rc ads rewards update [id]
-  --amount int default="0" required=false new amount of in-app currency per ad
-  --currency string default="" required=false new in-app currency code
-  --duration duration default="0s" required=false new entitlement duration, at least 30m (e.g. 1h, 24h)
-  --entitlement string default="" required=false new entitlement ID or lookup key
-rc ads status
 rc ads units list
   --ad-format stringSlice default="[]" required=false only these formats: app_open, banner, interstitial, native, rewarded, rewarded_interstitial, other (repeatable)
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
@@ -24,12 +12,6 @@ rc apps storekit-config [app-id]
 rc apps update [id]
   --name string default="" required=false new name
 rc audiences list
-rc audiences show [id]
-  --sample bool default="false" required=false include a sample of matching customers
-  --stats bool default="false" required=false include size and revenue stats
-  --usage bool default="false" required=false include the targeting rules and experiments that use the Audience
-rc audiences update [id]
-  --config string default="" required=true JSON file with name or replacement rules, or - for stdin
 rc audit
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --end-date string default="" required=false last day to include (YYYY-MM-DD)
@@ -52,10 +34,6 @@ rc charts annotations update <id>
 rc checkpoints list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-rc customer-center show
-  --locale stringSlice default="[]" required=false include strings in these locales instead of the default locale; each must be in localization.supported (repeatable)
-rc customers ads <customer-id>
-  --sandbox bool default="false" required=false show stats and currency rewards from sandbox instead of production
 rc customers aliases <customer-id>
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
@@ -70,38 +48,20 @@ rc customers events <customer-id>
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
   --sandbox bool default="false" required=false show sandbox events instead of production events
-rc customers grant <customer-id> [entitlement-id]
-  --duration string default="" required=false duration: daily|three_day|weekly|monthly|two_month|three_month|six_month|yearly|lifetime
 rc customers list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
   --search string default="" required=false match an exact email, App User ID, store transaction ID or Apple order ID
-rc customers restore-google <customer-id> --order-id <order-id>
-  --order-id string default="" required=false Google Play order ID, e.g. GPA.1234-5678-9012-34567
-rc customers revoke <customer-id> [entitlement-id]
-rc customers show <customer-id>
-rc customers transfer <source-customer-id> --to <dest-customer-id>
-  --to string default="" required=false destination customer ID (required)
-rc discounts codes create [discount-id]
-  --code stringArray default="[]" required=false redemption code (repeatable)
-  --config string default="" required=false JSON file containing a codes array, or - for stdin (up to 4 MiB)
 rc discounts codes list [discount-id]
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-rc discounts create
-  --config string default="" required=true discount JSON file, or - for stdin
 rc discounts disable [discount-id]
 rc discounts enable [discount-id]
 rc discounts list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
 rc discounts show [discount-id]
-rc discounts update [discount-id]
-  --config string default="" required=true discount changes as a JSON file, or - for stdin
 rc entitlements archive [id]
-rc entitlements create
-  --display-name string default="" required=false display name (required)
-  --lookup-key string default="" required=false lookup key (required)
 rc entitlements delete [id]
 rc entitlements list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
@@ -111,71 +71,22 @@ rc entitlements products [id]
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
 rc entitlements restore [id]
 rc entitlements show [id]
-rc entitlements update [id]
-  --display-name string default="" required=false new display name (required)
-rc experiments create
-  --config string default="" required=false JSON config file; use - for stdin
-  --control string default="" required=false control Offering ID
-  --enrollment int default="0" required=false percentage of eligible customers to enroll (1–100)
-  --name string default="" required=false experiment display name
-  --primary-metric string default="" required=false primary metric, such as initial_conversion_rate; rc schema experiments create lists all values
-  --treatment string default="" required=false treatment Offering ID
-rc experiments duplicate [id]
-  --audience-id string default="" required=false audience for the new draft (default: the source's saved audience); rc audiences list shows the IDs
-  --name string default="" required=false name for the new draft (default: Copy of <source name>)
-  --primary-metric string default="" required=false primary metric for the new draft (default: the source's primary metric); rc schema experiments create lists all values
-rc experiments iterations [id]
-  --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
-  --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
 rc experiments list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
   --status string default="" required=false filter by draft, running, paused, or stopped
-rc experiments results [id]
-  --country string default="" required=false filter by ISO country code (for example, US)
-  --currency string default="" required=false display currency for monetary metrics
-  --exposure-status string default="" required=false filter by exposed or not_exposed; omit for all enrolled customers
-  --iteration string default="" required=false iteration ID from rc experiments iterations (default: the current iteration)
-  --platform string default="" required=false filter by iOS, Android, macOS, tvOS, watchOS, visionOS, Amazon, Roku, or Web (case-insensitive; app_store/play_store aliases); other values pass through with a warning
-rc experiments show [id]
-  --iteration string default="" required=false iteration ID from rc experiments iterations (default: the current iteration)
-rc experiments update [id]
-  --config string default="" required=false JSON object of fields to update; use - for stdin
 rc flows duplicate [id]
   --name string default="" required=false name of the duplicate
-rc flows edit [flow-id] [--step-ids <step-id>[,<step-id>...]]
-  --attachment stringArray default="[]" required=false design reference file: images (png/jpeg/webp) attach visually, text files (DESIGN.md, style guides) travel with the direction
-  --base-url string default="https://astra.revenuecat.com" required=false RevenueCat's AI Editor endpoint (or RC_PAYWALL_AI_BASE_URL)
-  --context string default="" required=false product/audience/brand context sent alongside the direction
-  --image stringArray default="[]" required=false reference image to attach (png/jpeg/webp, max 3)
-  --prompt string default="" required=false natural-language direction (or RC_PAYWALL_PROMPT)
-  --step-ids stringSlice default="[]" required=false screens the request is about, comma-separated or repeated (default: the whole flow)
-  --timeout duration default="16m0s" required=false maximum time to wait
-rc flows export [id]
-  --output string default="" required=true write the editable update to this file
 rc flows list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --exclude-type stringSlice default="[]" required=false every type except these (repeatable)
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
   --type stringSlice default="[]" required=false only these types: paywall, web-funnel, general (repeatable)
-rc flows publish [id]
-  --revision int default="0" required=false publish only if the draft is at this revision
 rc flows show [id]
 rc flows unpublish [id]
-rc flows validate [id]
-  --revision int default="0" required=false require this draft revision
 rc fonts list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-rc fonts upload <file>
-rc integrations deliveries list [id]
-  --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
-  --end-date string default="" required=false last day in UTC (YYYY-MM-DD)
-  --event-id string default="" required=false event UUID (cannot be combined with dates or a cursor)
-  --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-  --start-date string default="" required=false first day in UTC (YYYY-MM-DD)
-  --status string default="" required=false succeeded, failed, retrying or skipped
-  --template string default="" required=false vendor template
 rc integrations list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
@@ -189,19 +100,9 @@ rc invoices for <customer-id>
 rc media-assets list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-rc media-assets upload <file>
 rc metrics
 rc offerings archive [id]
-rc offerings create
-  --display-name string default="" required=false label shown in the dashboard; unique (required)
-  --lookup-key string default="" required=false identifier apps use to fetch the Offering; unique, can't be changed (required)
-  --metadata-file string default="" required=false metadata as a JSON object from a file or - for stdin
 rc offerings delete [id]
-rc offerings duplicate [id]
-  --display-name string default="" required=false label of the copy shown in the dashboard; unique (required)
-  --lookup-key string default="" required=false identifier apps use to fetch the copy; unique, can't be changed (required)
-  --no-paywall bool default="false" required=false copy only the Packages, not the paywall, default Flow, or RC Billing checkout configuration
-  --paywall-name string default="" required=false name of the copied paywall (default: "<source name> (copy)")
 rc offerings list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
@@ -209,19 +110,8 @@ rc offerings packages [offering-id]
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
 rc offerings restore [id]
-rc offerings set-current [id]
 rc offerings show [id]
-rc offerings update [id]
-  --display-name string default="" required=false new display name
-  --metadata-file string default="" required=false replace metadata with a JSON object from a file or - for stdin ({} clears it)
-rc offerings verify [id]
-rc packages
-rc packages create [offering-id]
-  --display-name string default="" required=false display name (required)
-  --lookup-key string default="" required=false lookup key (required)
-  --position int default="0" required=false position within the offering (1-32767, 1 is first, omit to append)
 rc packages delete [package-id]
-rc packages list
 rc packages products [package-id]
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
@@ -229,14 +119,6 @@ rc packages show [package-id]
 rc packages update [package-id]
   --display-name string default="" required=false new display name
   --position int default="0" required=false position within the offering (1-32767, 1 is first, omit to keep the current position)
-rc paywalls edit [paywall-id] [--session <file>]
-  --attachment stringArray default="[]" required=false design reference file: images (png/jpeg/webp) attach visually, text files (DESIGN.md, style guides) travel with the direction
-  --base-url string default="https://astra.revenuecat.com" required=false RevenueCat's AI Editor endpoint (or RC_PAYWALL_AI_BASE_URL)
-  --context string default="" required=false product/audience/brand context sent alongside the direction
-  --image stringArray default="[]" required=false reference image to attach (png/jpeg/webp, max 3)
-  --prompt string default="" required=false natural-language direction (or RC_PAYWALL_PROMPT)
-  --session string default="" required=false editor session file (default: in the CLI data dir, per project and paywall)
-  --timeout duration default="16m0s" required=false maximum time to wait
 rc paywalls list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
@@ -250,21 +132,13 @@ rc products list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
 rc products prices [product-id]
-rc products prices set [product-id]
-  --price stringSlice default="[]" required=true price as CURRENCY=AMOUNT, repeatable (required)
 rc products push [id]
 rc products restore [id]
-rc products show [id]
-  --store-state bool default="false" required=false also read live prices, availability, and review metadata from the store
 rc products store list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
   --status string default="" required=false filter by plan status
 rc products store operation <product-id> <operation-id>
-rc products store screenshot [product-id]
-  --file string default="" required=false screenshot image to upload (.png or .jpg)
-  --plan-only bool default="false" required=false create and review the persisted plan without applying it
-  --timeout duration default="5m0s" required=false maximum time to wait for planning and apply
 rc purchases entitlements <id>
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
@@ -277,33 +151,16 @@ rc subscriptions show <id>
 rc subscriptions transactions <id>
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-rc targeting list
-  --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
-  --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-  --state string default="" required=false filter by active, scheduled (checkpoint only), or inactive; future-scheduled Offering rules are active
 rc targeting show [id]
-rc targeting update [id]
-  --config string default="" required=false JSON object of fields to update; use - for stdin
 rc virtual-currencies archive [code]
-rc virtual-currencies create
-  --config string default="" required=true currency JSON file, or - for stdin
 rc virtual-currencies delete [code]
 rc virtual-currencies list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
 rc virtual-currencies restore [code]
 rc virtual-currencies show [code]
-rc virtual-currencies update [code]
-  --config string default="" required=true currency changes as a JSON file, or - for stdin
 rc webhooks delete [id]
 rc webhooks list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
 rc webhooks show [id]
-rc webhooks update [id]
-  --app-id string default="" required=false app ID or all for all apps
-  --environment string default="" required=false production, sandbox or all for both
-  --event-type stringSlice default="[]" required=false replace event types (repeatable, e.g. initial_purchase,renewal) or recommended for defaults (excludes experiment events)
-  --name string default="" required=false new display name
-  --status string default="" required=false active or disabled (events skipped while disabled are never replayed)
-  --url string default="" required=false new URL
