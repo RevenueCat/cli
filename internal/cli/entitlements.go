@@ -122,15 +122,12 @@ Confirmation: no prompt.`,
 }
 
 func newEntitlementsProductsCmd() *cobra.Command {
-	cmd := fromAPI(GetProductsFromEntitlementBinding)
-	cmd.Command.Use = "products [id]"
+	cmd := fromAPI(GetProductsFromEntitlementBinding).WithPicker("products [id]", resourcePicker("entitlement", entitlementPickerItems))
 	cmd.Command.Short = "List Products attached to an Entitlement"
 	cmd.Command.Long = `Lists the Products whose purchase grants this Entitlement. Omit the ID in
 a terminal to pick from a list.`
 	cmd.Command.Example = `  rc entitlements products entl_pro
   rc entitlements products entl_pro --json | jq '.data.items[].store_identifier'`
-	cmd.Command.Args = cobra.MaximumNArgs(1)
-	cmd.ResolveID = resourcePicker("entitlement", entitlementPickerItems)
 	cmd.SetRows([]string{"ID", "DISPLAY NAME", "STORE ID", "TYPE"}, func(p api.Product) []string {
 		return []string{p.ID, derefStr(p.DisplayName), p.StoreIdentifier, string(p.Type)}
 	})

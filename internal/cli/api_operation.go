@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/google/uuid"
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
@@ -79,6 +80,16 @@ func bindOperation[P, T any](verb string, op actionBinding[P, T], policy operati
 	if len(op.Args) == 0 {
 		cmd.Command.Args = cobra.NoArgs
 	}
+	if len(op.UUIDArgs) != 0 {
+		cmd.Command.Args = cobra.MatchAll(cmd.Command.Args, func(_ *cobra.Command, args []string) error {
+			for _, i := range op.UUIDArgs {
+				if err := uuid.Validate(args[i]); err != nil {
+					return usageError{fmt.Errorf("<%s> must be a valid UUID", flagName(op.Args[i]))}
+				}
+			}
+			return nil
+		})
+	}
 	for _, name := range op.Args {
 		cmd.Command.Use += " <" + flagName(name) + ">"
 	}
@@ -142,7 +153,7 @@ func (cmd *apiAction[T]) WithPicker(resolve idResolver) *apiAction[T] {
 }
 
 // catalogDelete retains the historical {ok, id} response and success message.
-func catalogDelete(op actionBinding[struct{}, api.DeletedObject], noun string, items pickerItems, question func(operationTarget) string) *cobra.Command {
+func catalogDelete(op actionBinding[struct{}, struct{}], noun string, items pickerItems, question func(operationTarget) string) *cobra.Command {
 	if question == nil {
 		question = func(t operationTarget) string { return fmt.Sprintf("Delete %s %q?", noun, t.id) }
 	}
@@ -150,7 +161,7 @@ func catalogDelete(op actionBinding[struct{}, api.DeletedObject], noun string, i
 		confirm: question,
 		success: func(id string) string { return "Deleted " + id },
 	}).WithPicker(resourcePicker(noun, items))
-	cmd.Render = func(t operationTarget, _ *api.DeletedObject) error {
+	cmd.Render = func(t operationTarget, _ *struct{}) error {
 		return t.Out.Render(map[string]any{"ok": true, "id": t.id})
 	}
 	return cmd.Command

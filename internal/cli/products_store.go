@@ -7,7 +7,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
@@ -38,14 +37,10 @@ that exact plan. Files are optional; pass --file - to read CSV or JSON stdin.`,
 
 func newProductsStoreOperationCmd() *cobra.Command {
 	cmd := apiRead("operation", GetProductStoreStateOperationBinding)
-	// Validate before resolving credentials or a default project.
-	cmd.Args = cobra.MatchAll(cmd.Args, func(_ *cobra.Command, args []string) error {
-		if err := uuid.Validate(args[1]); err != nil {
-			return usageError{fmt.Errorf("<operation-id> must be a valid UUID")}
-		}
-		return nil
-	})
-	cmd.Long = "Show the status of a store state operation for a product. Pass the product ID and operation UUID returned by the store API."
+	cmd.Long = `Show the status of a store state operation for a product.
+Use the operation UUID from the operation_id field returned by
+POST /projects/{project_id}/products/{product_id}/store_state.
+You can send that request with rc api POST. A store plan ID is a different ID.`
 	cmd.Example = "  rc products store operation prod_x 00000000-0000-4000-8000-000000000001 --json"
 	return cmd
 }

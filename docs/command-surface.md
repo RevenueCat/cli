@@ -94,10 +94,7 @@ The CLI reports spec quality separately from endpoint coverage.
 
 CLI code opts in to a generated, typed list operation. The command owns naming,
 aliases, examples, pickers, filters and terminal rendering. Pagination, project
-selection and JSON use the same helpers as handwritten commands. The first
-adopters are `discounts list`, `discounts codes list` and `customers events`.
-The same helper powers lists such as paywalls, customer aliases, balances,
-invoices and subscription entitlements. Generating a binding does not register
+selection and JSON use the same helpers as handwritten commands. Generating a binding does not register
 a command. Offering, entitlement, webhook and product lists still open
 their interactive tables under a TTY. Related lists retain ID pickers.
 Flow, ad unit and integration filters retain their existing flag names and
