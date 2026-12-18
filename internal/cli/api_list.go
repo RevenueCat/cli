@@ -16,9 +16,17 @@ const operationAnnotation = "rc:operation"
 // the Cobra fields directly, including RunE for a completely custom workflow.
 type apiList[T any] struct {
 	Command   *cobra.Command
-	ResolveID idResolver
+	resolveID idResolver
 	Table     func([]T) (output.Table, error)
 	browse    func(operationTarget, []T) error
+}
+
+// WithPicker lets a list resolve an omitted resource ID in a terminal.
+func (cmd *apiList[T]) WithPicker(use string, resolve idResolver) *apiList[T] {
+	cmd.Command.Use = use
+	cmd.Command.Args = cobra.MaximumNArgs(1)
+	cmd.resolveID = resolve
+	return cmd
 }
 
 // Browser preserves the interactive view independently of the plain table.
@@ -44,7 +52,6 @@ func (cmd *apiList[T]) SetRows(columns []string, row func(T) []string) {
 	}
 }
 
-// fromAPI opts a single generated read into the command tree.
 func fromAPI[T, P any](op listBinding[T, P]) *apiList[T] {
 	cmd := &apiList[T]{Command: &cobra.Command{
 		Use: "list", Short: op.Summary,
@@ -72,8 +79,8 @@ func fromAPI[T, P any](op listBinding[T, P]) *apiList[T] {
 			return err
 		}
 		id := argAt(args, 0)
-		if cmd.ResolveID != nil {
-			id, err = cmd.ResolveID(c, rt, client, project, id)
+		if cmd.resolveID != nil {
+			id, err = cmd.resolveID(c, rt, client, project, id)
 			if err != nil {
 				return err
 			}

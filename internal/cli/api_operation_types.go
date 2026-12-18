@@ -39,6 +39,7 @@ type binding struct {
 
 type actionBinding[P, T any] struct {
 	binding
+	UUIDArgs []int
 	Flags    inputFlags[P]
 	Validate func(P) error
 	Call     func(operationTarget, []string, P) (*T, error)

@@ -99,16 +99,10 @@ def adapter(spec, op, method="", mode="", *, imports):
     params = "struct{}"
     args = ["t.Ctx", "t.project"]
     setup = ""
-    for i, param in enumerate(ids):
-        value = "t.id" if item else f"args[{i}]"
-        if param["schema"].get("format") == "uuid":
-            imports.update(("fmt", "github.com/google/uuid"))
-            setup += f'''id{i}, err := uuid.Parse({value})
-            if err != nil {{return nil,usageError{{fmt.Errorf("<{param["name"].replace("_","-")}> must be a valid UUID")}}}}
-            '''
-            value = f"id{i}"
-        args.append(value)
+    uuid_args = []
     if item:
+        if ids:
+            args.append("t.id")
         args.append("opts")
         if mode == "filters":
             params = f"api.{name}Params"
@@ -116,15 +110,24 @@ def adapter(spec, op, method="", mode="", *, imports):
         kind = f"listBinding[api.{item},{params}]"
         callback = f"Fetch:func(t operationTarget,opts api.ListOptions,input {params})(*api.Page[api.{item}],error)"
     else:
-        result = "api." + go_type_name(response)
+        for i, param in enumerate(ids):
+            if param["schema"].get("format") == "uuid":
+                imports.add("github.com/google/uuid")
+                uuid_args.append(str(i))
+                setup += f"id{i},err := uuid.Parse(args[{i}])\nif err!=nil{{return nil,err}}\n"
+                args.append(f"id{i}")
+            else:
+                args.append(f"args[{i}]")
+        result = "struct{}" if mode == "error" else "api." + go_type_name(response)
         if "requestBody" in op:
             params = model(op["requestBody"])
             args.append("input")
         kind = f"actionBinding[{params},{result}]"
         callback = f"Call:func(t operationTarget,args []string,input {params})(*{result},error)"
+    uuid_field = "UUIDArgs:[]int{" + ",".join(uuid_args) + "}," if uuid_args else ""
     prefix = "nil, " if mode == "error" else ""
     literal = f'''{kind}{{
-    binding:{meta},
+    binding:{meta},{uuid_field}
     {input_flags(params, fields, imports)}
     {callback}{{
         {setup}return {prefix}t.client.{method}({", ".join(args)})

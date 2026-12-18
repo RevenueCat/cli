@@ -117,7 +117,9 @@ func matchesOperation(op apispec.Summary, paths, terms []string) bool {
 	}
 	words := searchWords(text)
 	for _, term := range terms {
-		if !slices.Contains(words, term) && !slices.Contains(words, term+"s") {
+		if !slices.ContainsFunc(words, func(word string) bool {
+			return word == term || word == term+"s" || term == word+"s"
+		}) {
 			return false
 		}
 	}
@@ -184,10 +186,14 @@ func exampleAPIOperation(cmd *cobra.Command, args []string) error {
 	}
 	variant, _ := cmd.Flags().GetString("variant")
 	body := c.Example(op, variant)
+	variants := c.Variants(op)
 	if body == nil {
+		if len(variants) > 0 {
+			return usageError{fmt.Errorf("no complete example for %s. Choose --variant from: %s", op.ID, strings.Join(variants, ", "))}
+		}
 		return usageError{fmt.Errorf("no complete example for %s. Run rc api describe %s --json", op.ID, op.ID)}
 	}
-	if variants := c.Variants(op); variant == "" && len(variants) > 1 {
+	if variant == "" && len(variants) > 1 {
 		rt.Out.Hint("Choose a request example with --variant: " + strings.Join(variants, ", "))
 	}
 	return rt.Out.RenderJSON(body)

@@ -71,7 +71,7 @@ row per item, as in `newCustomerAliasesCmd`. For a custom empty state or a
 renderer that can fail, set `cmd.Table` directly. The default human view
 prints a count. `cmd.Browser` supplies a separate interactive table for
 terminal users. Use `filteredList` for typed query values
-and `cmd.ResolveID` for a picker. See `newCustomerEventsCmd` for a flag
+and `cmd.WithPicker("list [id]", resolve)` for a picker. See `newCustomerEventsCmd` for a flag
 override. These commands register their operation ID automatically.
 
 For a flat operation already in the synced spec, add its operation ID and service method to
@@ -201,6 +201,7 @@ git status --short internal/api/testdata/v2/
 | `make check` | Check formatting, run vet and race tests, then lint if installed |
 | `make gen` | Regenerate Go types, the API client, CLI bindings and the offline catalog |
 | `make api-coverage` | Report unmapped operations and compare contracts with `BASE` (default `HEAD`) |
+| `make test-spec` | Run the Python tests for generation, quality and coverage |
 | `make api-quality` | Report spec documentation gaps and binding limitations |
 | `make tidy` | `go mod tidy` |
 

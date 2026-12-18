@@ -50,7 +50,7 @@ install-hooks:
 # Keep the code generator and the advisory report on the same YAML loader.
 SPEC_PYTHON = $(shell if python3 -c "import yaml" 2>/dev/null; then echo python3; else echo /tmp/pyyaml-env/bin/python3; fi)
 
-.PHONY: spec-deps api-quality
+.PHONY: spec-deps api-quality test-spec
 spec-deps:
 	@if ! $(SPEC_PYTHON) -c "import yaml" 2>/dev/null; then \
 		python3 -m venv /tmp/pyyaml-env && /tmp/pyyaml-env/bin/pip install -q pyyaml; \
@@ -62,6 +62,9 @@ gen: spec-deps ## Regenerate API types, client, CLI bindings and offline catalog
 	for config in oapi-codegen.yaml oapi-codegen-client.yaml; do \
 		go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen --config $$config "$$tmp/spec.yaml"; \
 	done
+
+test-spec: spec-deps ## Test the spec tooling with the generator's Python environment
+	$(SPEC_PYTHON) -m unittest discover -s scripts -p 'test_*.py'
 
 api-quality: spec-deps ## Show documentation gaps and binding limitations (FORMAT=json for agents)
 	@$(SPEC_PYTHON) scripts/api_quality.py $(if $(filter json,$(FORMAT)),--json)

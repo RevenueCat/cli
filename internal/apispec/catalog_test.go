@@ -57,6 +57,19 @@ func TestCatalog(t *testing.T) {
 	}
 }
 
+func TestUnresolvedSchema(t *testing.T) {
+	c := Catalog{}
+	var op Operation
+	if err := json.Unmarshal([]byte(`{"requestBody":{"content":{"application/json":{"schema":{
+		"$ref":"#/components/schemas/Missing","oneOf":[{"$ref":"#/components/schemas/Fallback","example":"value"}]
+	}}}}}`), &op); err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Variants(op)) != 0 || c.Example(op, "Fallback") != nil || c.Example(op, "") != nil {
+		t.Fatal("unresolved reference advertised an unusable example")
+	}
+}
+
 func TestIncompleteExamples(t *testing.T) {
 	c := Catalog{}
 	for _, raw := range []string{
