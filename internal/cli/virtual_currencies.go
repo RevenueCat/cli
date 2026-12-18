@@ -18,9 +18,9 @@ func newVirtualCurrenciesCmd() *cobra.Command {
 	}
 	cmd.AddCommand(
 		newCurrenciesListCmd(), newCurrencyShowCmd(), newCurrencyCreateCmd(), newCurrencyUpdateCmd(),
-		bindCommand(newCurrencyActionCmd("archive", "Archive an In-App Currency"), "archive-virtual-currency"),
-		bindCommand(newCurrencyActionCmd("restore", "Restore an archived In-App Currency"), "unarchive-virtual-currency"),
-		bindCommand(newCurrencyActionCmd("delete", "Permanently delete an unused In-App Currency"), "delete-virtual-currency"),
+		newCurrencyActionCmd("archive", "Archive an In-App Currency", ArchiveVirtualCurrencyBinding),
+		newCurrencyActionCmd("restore", "Restore an archived In-App Currency", UnarchiveVirtualCurrencyBinding),
+		newCurrencyActionCmd("delete", "Permanently delete an unused In-App Currency", DeleteVirtualCurrencyBinding),
 	)
 	return cmd
 }
@@ -63,28 +63,12 @@ func newCurrenciesListCmd() *cobra.Command {
 }
 
 func newCurrencyShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "get-virtual-currency"),
-		Use:         "show [code]",
-		Aliases:     []string{"get"},
-		Short:       "Show an In-App Currency and its product grants",
-		Args:        cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, svc, project, err := currencyTarget(cmd)
-			if err != nil {
-				return err
-			}
-			code, err := currencyCode(cmd, rt, svc, project, args)
-			if err != nil {
-				return err
-			}
-			v, err := svc.Get(cmd.Context(), project, code)
-			if err != nil {
-				return err
-			}
-			return renderCurrency(rt, v)
-		},
-	}
+	cmd := apiShow(GetVirtualCurrencyBinding).WithPicker(resolveCurrencyCode)
+	cmd.Command.Use = "show [code]"
+	cmd.Command.Aliases = []string{"get"}
+	cmd.Command.Short = "Show an In-App Currency and its product grants"
+	cmd.Render = func(t operationTarget, v *api.VirtualCurrency) error { return renderCurrency(t.Runtime, v) }
+	return cmd.Command
 }
 
 func newCurrencyCreateCmd() *cobra.Command {
@@ -192,40 +176,23 @@ product grants and resets custom schedules. Use [] or null to remove all grants.
 	return cmd
 }
 
-func newCurrencyActionCmd(verb, short string) *cobra.Command {
-	return &cobra.Command{
-		Use: verb + " [code]", Short: short, Args: cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, svc, project, err := currencyTarget(cmd)
-			if err != nil {
-				return err
-			}
-			code, err := currencyCode(cmd, rt, svc, project, args)
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("%s %q in project %q?", short, code, project)); err != nil {
-				return err
-			}
-			var result any
-			switch verb {
-			case "archive":
-				result, err = svc.Archive(cmd.Context(), project, code)
-			case "restore":
-				result, err = svc.Restore(cmd.Context(), project, code)
-			case "delete":
-				result, err = svc.Delete(cmd.Context(), project, code)
-			}
-			if err != nil {
-				return err
-			}
-			if v, ok := result.(*api.VirtualCurrency); ok {
-				return renderCurrency(rt, v)
-			}
-			return rt.Out.Render(result)
-		},
+func resolveCurrencyCode(cmd *cobra.Command, rt *Runtime, client *api.Client, project, id string) (string, error) {
+	return currencyCode(cmd, rt, client.Currencies, project, []string{id})
+}
+
+func newCurrencyActionCmd[T any](verb, short string, op actionBinding[struct{}, T]) *cobra.Command {
+	cmd := bindOperation(verb, op, operationPolicy{confirm: func(t operationTarget) string {
+		return fmt.Sprintf("%s %q in project %q?", short, t.id, t.project)
+	}}).WithPicker(resolveCurrencyCode)
+	cmd.Command.Use = verb + " [code]"
+	cmd.Command.Short = short
+	cmd.Render = func(t operationTarget, result *T) error {
+		if v, ok := any(result).(*api.VirtualCurrency); ok {
+			return renderCurrency(t.Runtime, v)
+		}
+		return t.Out.Render(result)
 	}
+	return cmd.Command
 }
 
 func renderCurrency(rt *Runtime, v *api.VirtualCurrency) error {

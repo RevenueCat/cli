@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -223,51 +224,22 @@ func filterAppsByStoreIdentifier(apps []api.App, bundleID, packageName string) [
 }
 
 func newAppsShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "get-app"),
-		Use:         "show [id]",
-		Short:       "Show an app",
-		Long:        `Shows an app's platform type, store configuration, and credential status. Omit the ID in a terminal to pick from a list.`,
-		Example:     "  rc apps show app_x\n  rc apps show                 # pick interactively",
-		Args:        cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
-				if err != nil {
-					return nil, err
-				}
-				items := make([]PickerItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
-				}
-				return items, nil
-			})
-			if err != nil {
-				return err
-			}
-			a, err := client.Apps.Get(cmd.Context(), projectID, appID)
-			if err != nil {
-				return err
-			}
-			if rt.CanPrompt() {
-				item := appToItem(projectID, *a)
-				err := tui.RunBrowser("App", []tui.BrowserItem{item})
-				appleSetupHintForApps(rt, []api.App{*a})
-				return err
-			}
+	cmd := apiShow(GetAppBinding).WithPicker(resourcePicker("app", appPickerItems))
+	cmd.Command.Short = "Show an app"
+	cmd.Command.Long = `Shows an app's platform type, store configuration, and credential status. Omit the ID in a terminal to pick from a list.`
+	cmd.Command.Example = "  rc apps show app_x\n  rc apps show                 # pick interactively"
+	cmd.Render = func(t operationTarget, a *api.App) error {
+		rt, projectID := t.Runtime, t.project
+		if rt.CanPrompt() {
+			item := appToItem(projectID, *a)
+			err := tui.RunBrowser("App", []tui.BrowserItem{item})
 			appleSetupHintForApps(rt, []api.App{*a})
-			return rt.Out.Render(a)
-		},
+			return err
+		}
+		appleSetupHintForApps(rt, []api.App{*a})
+		return rt.Out.Render(a)
 	}
+	return cmd.Command
 }
 
 func newAppsCreateCmd() *cobra.Command {
@@ -439,103 +411,53 @@ func validAppType(appType string) bool {
 	}
 }
 
-func newAppsUpdateCmd() *cobra.Command {
-	var name string
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "update-app"),
-		Use:         "update [id]",
-		Short:       "Update an app",
-		Long:        `Updates an app's name. Only the flags you pass change; omit the ID in a terminal to pick from a list.`,
-		Example:     `  rc apps update app_x --name "Acme iOS (prod)"`,
-		Args:        cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
-				if err != nil {
-					return nil, err
-				}
-				items := make([]PickerItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
-				}
-				return items, nil
-			})
-			if err != nil {
-				return err
-			}
-			body := api.UpdateAppRequest{}
-			if cmd.Flags().Changed("name") {
-				body.Name = &name
-			}
-			a, err := client.Apps.Update(cmd.Context(), projectID, appID, body)
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Updated %s", a.ID))
-			return rt.Out.Render(a)
-		},
+func appPickerItems(ctx context.Context, client *api.Client, projectID string) ([]PickerItem, error) {
+	page, err := pickerPage(client.Apps.List(ctx, projectID, pickerListOptions))
+	if err != nil {
+		return nil, err
 	}
-	cmd.Flags().StringVar(&name, "name", "", "new name")
-	return cmd
+	items := make([]PickerItem, len(page.Items))
+	for i, a := range page.Items {
+		items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
+	}
+	return items, nil
+}
+
+func newAppsUpdateCmd() *cobra.Command {
+	op := UpdateAppFlags{
+		Name:        Default().Help("new name"),
+		Amazon:      Ignore(),
+		AppStore:    Ignore(),
+		MacAppStore: Ignore(),
+		PlayStore:   Ignore(),
+		Stripe:      Ignore(),
+		RcBilling:   Ignore(),
+		Roku:        Ignore(),
+		Paddle:      Ignore(),
+	}.Binding()
+	cmd := bindOperation("update", op, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("app", appPickerItems))
+	cmd.Command.Short = "Update an app"
+	cmd.Command.Long = `Updates an app's name. Only the flags you pass change; omit the ID in a terminal to pick from a list.`
+	cmd.Command.Example = `  rc apps update app_x --name "Acme iOS (prod)"`
+	cmd.Render = func(t operationTarget, a *api.App) error {
+		t.Out.Success(fmt.Sprintf("Updated %s", a.ID))
+		return t.Out.Render(a)
+	}
+	return cmd.Command
 }
 
 func newAppsDeleteCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:         "delete [id]",
-		Annotations: withOperations(requiresConfirmation(), "delete-app"),
-		Short:       "Delete an app",
-		Long: `Permanently deletes an app from the project. Disconnects RevenueCat
+	cmd := catalogDelete(DeleteAppBinding, "app", appPickerItems, nil)
+	cmd.Short = "Delete an app"
+	cmd.Long = `Permanently deletes an app from the project. Disconnects RevenueCat
 from the underlying store integration; existing customer data is retained
 but no longer associated with this app.
 
 Reversibility: irreversible.
 
-Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc apps delete app_old --yes`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
-				if err != nil {
-					return nil, err
-				}
-				items := make([]PickerItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
-				}
-				return items, nil
-			})
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Delete app %q?", appID)); err != nil {
-				return err
-			}
-			if err := client.Apps.Delete(cmd.Context(), projectID, appID); err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Deleted %s", appID))
-			return rt.Out.Render(map[string]any{"ok": true, "id": appID})
-		},
-	}
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
+	cmd.Example = `  rc apps delete app_old --yes`
+	return cmd
 }
 
 // ── browser helpers ──────────────────────────────────────────────────────────
@@ -609,15 +531,7 @@ These are client-side public keys, not secret RevenueCat API keys.`,
 				return err
 			}
 			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
-				if err != nil {
-					return nil, err
-				}
-				items := make([]PickerItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
-				}
-				return items, nil
+				return appPickerItems(cmd.Context(), client, projectID)
 			})
 			if err != nil {
 				return err
@@ -679,63 +593,33 @@ func publicSDKKeyType(key string) string {
 
 func newAppsStoreKitConfigCmd() *cobra.Command {
 	var outputPath string
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "get-app-storekit-config"),
-		Use:         "storekit-config [app-id]",
-		Aliases:     []string{"storekit"},
-		Short:       "Export an app's StoreKit configuration",
-		Long: `Exports the StoreKit configuration file for an App Store app — the Products,
+	cmd := bindOperation("storekit-config", GetAppStorekitConfigBinding, operationPolicy{}).WithPicker(resourcePicker("app", appPickerItems))
+	cmd.Command.Use = "storekit-config [app-id]"
+	cmd.Command.Aliases = []string{"storekit"}
+	cmd.Command.Short = "Export an app's StoreKit configuration"
+	cmd.Command.Long = `Exports the StoreKit configuration file for an App Store app — the Products,
 prices, and subscription groups Xcode uses to run StoreKit testing without the
 sandbox. Prints JSON to stdout, or writes it with --output. Omit the app ID in a
-terminal to pick from a list.`,
-		Example: `  rc apps storekit-config app_x
-  rc apps storekit-config app_x --output Products.storekit`,
-		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
+terminal to pick from a list.`
+	cmd.Command.Example = `  rc apps storekit-config app_x
+  rc apps storekit-config app_x --output Products.storekit`
+	cmd.Render = func(t operationTarget, cfg *api.StoreKitConfigFile) error {
+		if outputPath != "" {
+			b, err := json.MarshalIndent(cfg.Contents, "", "  ")
 			if err != nil {
 				return err
 			}
-			client, err := rt.API()
-			if err != nil {
+			b = append(b, '\n')
+			if err := os.WriteFile(outputPath, b, 0o600); err != nil {
 				return err
 			}
-			appID, err := requireID(rt, argAt(args, 0), "app", func() ([]PickerItem, error) {
-				page, err := pickerPage(client.Apps.List(cmd.Context(), projectID, pickerListOptions))
-				if err != nil {
-					return nil, err
-				}
-				items := make([]PickerItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = PickerItem{ID: a.ID, Label: fmt.Sprintf("%s  (%s)", a.Name, string(a.Type))}
-				}
-				return items, nil
-			})
-			if err != nil {
-				return err
-			}
-			cfg, err := client.Apps.StoreKitConfig(cmd.Context(), projectID, appID)
-			if err != nil {
-				return err
-			}
-			if outputPath != "" {
-				b, err := json.MarshalIndent(cfg.Contents, "", "  ")
-				if err != nil {
-					return err
-				}
-				b = append(b, '\n')
-				if err := os.WriteFile(outputPath, b, 0o600); err != nil {
-					return err
-				}
-				rt.Out.Success(fmt.Sprintf("Wrote %s", outputPath))
-				return rt.Out.Render(map[string]any{"ok": true, "app_id": appID, "path": outputPath})
-			}
-			return rt.Out.RenderJSON(cfg)
-		},
+			t.Out.Success(fmt.Sprintf("Wrote %s", outputPath))
+			return t.Out.Render(map[string]any{"ok": true, "app_id": t.id, "path": outputPath})
+		}
+		return t.Out.RenderJSON(cfg)
 	}
-	cmd.Flags().StringVarP(&outputPath, "output", "o", "", "write StoreKit JSON contents to a file")
-	return cmd
+	cmd.Command.Flags().StringVarP(&outputPath, "output", "o", "", "write StoreKit JSON contents to a file")
+	return cmd.Command
 }
 
 func ptrIfSet(v string) *string {

@@ -59,12 +59,9 @@ func (s *ProductsService) Update(ctx context.Context, projectID, id string, body
 	return s.c.UpdateProduct(ctx, projectID, id, nil, body)
 }
 
-func (s *ProductsService) ListPrices(ctx context.Context, projectID, productID string) ([]Price, error) {
-	out, err := s.c.ListPrices(ctx, projectID, productID)
-	if err != nil {
-		return nil, err
-	}
-	return *out, nil
+// ListPrices returns the complete price array. This endpoint has no cursor.
+func (s *ProductsService) ListPrices(ctx context.Context, projectID, productID string) (*Prices, error) {
+	return s.c.ListPrices(ctx, projectID, productID)
 }
 
 func (s *ProductsService) CreateTestStorePrices(ctx context.Context, projectID, productID string, body ProductPricesCreate) ([]TestStorePrice, error) {

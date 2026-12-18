@@ -104,11 +104,18 @@ func newPaywallsListCmd() *cobra.Command {
 }
 
 func newPaywallsPublishCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:         "publish [id]",
-		Annotations: withOperations(requiresConfirmation(), "publish-paywall"),
-		Short:       "Publish the current Paywall draft",
-		Long: `Publishes the current draft and makes its components available to RevenueCat SDKs.
+	op := PublishPaywallBinding
+	call := op.Call
+	op.Call = func(t operationTarget, args []string, input struct{}) (*api.Paywall, error) {
+		result, err := call(t, args, input)
+		if err != nil {
+			return nil, wrapPaywallActionGateError(err, "publish")
+		}
+		return result, nil
+	}
+	cmd := bindOperation("publish", op, operationPolicy{confirm: func(t operationTarget) string { return fmt.Sprintf("Publish paywall %q?", t.id) }}).WithPicker(resourcePicker("paywall", paywallPickerItems))
+	cmd.Command.Short = "Publish the current Paywall draft"
+	cmd.Command.Long = `Publishes the current draft and makes its components available to RevenueCat SDKs.
 
 This changes what customers see. Review the preview screenshot and the
 dashboard builder URL, and get the user's approval before publishing.
@@ -118,79 +125,40 @@ a default_flow_id), publish that Flow with rc flows publish <default_flow_id>
 instead: publishing only the paywall leaves the Flow's other screens
 unpublished.
 
-Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc paywalls publish pw_abc
-  rc paywalls publish pw_abc --yes --no-input --json`,
-		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			paywallID, err := requireID(rt, argAt(args, 0), "paywall", func() ([]PickerItem, error) {
-				return paywallPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Publish paywall %q?", paywallID)); err != nil {
-				return err
-			}
-			paywall, err := client.Paywalls.Publish(cmd.Context(), projectID, paywallID)
-			if err != nil {
-				return wrapPaywallActionGateError(err, "publish")
-			}
-			rt.Out.Success(fmt.Sprintf("Published %s", paywall.ID))
-			return rt.Out.Render(paywall)
-		},
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
+	cmd.Command.Example = `  rc paywalls publish pw_abc
+  rc paywalls publish pw_abc --yes --no-input --json`
+	cmd.Render = func(t operationTarget, result *api.Paywall) error {
+		t.Out.Success(fmt.Sprintf("Published %s", result.ID))
+		return t.Out.Render(result)
 	}
+	return cmd.Command
 }
 
 func newPaywallsUnpublishCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:         "unpublish [id]",
-		Annotations: withOperations(requiresConfirmation(), "unpublish-paywall"),
-		Short:       "Unpublish a Paywall",
-		Long: `Removes the published paywall so RevenueCat SDKs stop serving it to customers.
+	op := UnpublishPaywallBinding
+	call := op.Call
+	op.Call = func(t operationTarget, args []string, input struct{}) (*api.Paywall, error) {
+		result, err := call(t, args, input)
+		if err != nil {
+			return nil, wrapPaywallActionGateError(err, "unpublish")
+		}
+		return result, nil
+	}
+	cmd := bindOperation("unpublish", op, operationPolicy{confirm: func(t operationTarget) string { return fmt.Sprintf("Unpublish paywall %q?", t.id) }}).WithPicker(resourcePicker("paywall", paywallPickerItems))
+	cmd.Command.Short = "Unpublish a Paywall"
+	cmd.Command.Long = `Removes the published paywall so RevenueCat SDKs stop serving it to customers.
 
 Unpublishing can be blocked when the paywall's offering is used by an active experiment.
 
-Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc paywalls unpublish pw_abc
-  rc paywalls unpublish pw_abc --yes --no-input --json`,
-		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			paywallID, err := requireID(rt, argAt(args, 0), "paywall", func() ([]PickerItem, error) {
-				return paywallPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Unpublish paywall %q?", paywallID)); err != nil {
-				return err
-			}
-			paywall, err := client.Paywalls.Unpublish(cmd.Context(), projectID, paywallID)
-			if err != nil {
-				return wrapPaywallActionGateError(err, "unpublish")
-			}
-			rt.Out.Success(fmt.Sprintf("Unpublished %s", paywall.ID))
-			return rt.Out.Render(paywall)
-		},
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
+	cmd.Command.Example = `  rc paywalls unpublish pw_abc
+  rc paywalls unpublish pw_abc --yes --no-input --json`
+	cmd.Render = func(t operationTarget, result *api.Paywall) error {
+		t.Out.Success(fmt.Sprintf("Unpublished %s", result.ID))
+		return t.Out.Render(result)
 	}
+	return cmd.Command
 }
 
 func newPaywallsAttachCmd() *cobra.Command {

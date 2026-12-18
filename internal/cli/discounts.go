@@ -22,7 +22,7 @@ func newDiscountsCmd() *cobra.Command {
 	codes.AddCommand(newDiscountCodesListCmd(), newDiscountCodesCreateCmd(), newDiscountCodesDeleteCmd())
 	cmd.AddCommand(newDiscountsListCmd(), newDiscountsShowCmd(),
 		newDiscountsCreateCmd(), newDiscountsUpdateCmd(),
-		bindCommand(newDiscountStatusCmd(true), "enable-discount"), bindCommand(newDiscountStatusCmd(false), "disable-discount"), codes)
+		newDiscountStatusCmd(true), newDiscountStatusCmd(false), codes)
 	return cmd
 }
 
@@ -234,37 +234,15 @@ Confirm the change or pass --yes.`,
 }
 
 func newDiscountStatusCmd(enable bool) *cobra.Command {
-	verb, action := "disable", "Disable"
+	verb, action, op := "disable", "Disable", DisableDiscountBinding
 	if enable {
-		verb, action = "enable", "Enable"
+		verb, action, op = "enable", "Enable", EnableDiscountBinding
 	}
-	return &cobra.Command{
-		Use:         verb + " [discount-id]",
-		Short:       action + " a Web Billing discount",
-		Args:        cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
-		Example:     "  rc discounts " + verb + " discnt123 --yes",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, s, project, err := discountTarget(cmd)
-			if err != nil {
-				return err
-			}
-			id, err := discountID(cmd, rt, s, project, argAt(args, 0))
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("%s discount %q in project %q?", action, id, project)); err != nil {
-				return err
-			}
-			setStatus := s.Disable
-			if enable {
-				setStatus = s.Enable
-			}
-			d, err := setStatus(cmd.Context(), project, id)
-			if err != nil {
-				return err
-			}
-			return rt.Out.Render(d)
-		},
-	}
+	cmd := bindOperation(verb, op, operationPolicy{confirm: func(t operationTarget) string {
+		return fmt.Sprintf("%s discount %q in project %q?", action, t.id, t.project)
+	}}).WithPicker(resolveDiscountID)
+	cmd.Command.Use = verb + " [discount-id]"
+	cmd.Command.Short = action + " a Web Billing discount"
+	cmd.Command.Example = "  rc discounts " + verb + " discnt123 --yes"
+	return cmd.Command
 }

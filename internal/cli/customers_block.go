@@ -13,33 +13,17 @@ import (
 )
 
 func newCustomersBlockedCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "list-blocked-customers"),
-		Use:         "blocked",
-		Short:       "List blocked App User IDs",
-		Example:     "  rc customers blocked --json",
-		Args:        cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			list, err := client.Customers.Blocked(cmd.Context(), projectID)
-			if err != nil {
-				return err
-			}
-			table := output.Table{Columns: []string{"APP USER ID", "BLOCKED AT"}, Raw: list, Empty: "No blocked customers"}
-			for _, id := range slices.Sorted(maps.Keys(list.AdditionalProperties)) {
-				table.Rows = append(table.Rows, []string{id, formatMillis(int64(list.AdditionalProperties[id].UpdatedAtMs))})
-			}
-			return rt.Out.RenderTable(table)
-		},
+	cmd := bindOperation("blocked", ListBlockedCustomersBinding, operationPolicy{})
+	cmd.Command.Short = "List blocked App User IDs"
+	cmd.Command.Example = "  rc customers blocked --json"
+	cmd.Render = func(t operationTarget, list *api.ListBlockedCustomers) error {
+		table := output.Table{Columns: []string{"APP USER ID", "BLOCKED AT"}, Raw: list, Empty: "No blocked customers"}
+		for _, id := range slices.Sorted(maps.Keys(list.AdditionalProperties)) {
+			table.Rows = append(table.Rows, []string{id, formatMillis(int64(list.AdditionalProperties[id].UpdatedAtMs))})
+		}
+		return t.Out.RenderTable(table)
 	}
+	return cmd.Command
 }
 
 func newCustomerBlockCmd(block bool) *cobra.Command {

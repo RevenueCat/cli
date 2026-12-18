@@ -69,30 +69,12 @@ func newSubsEntitlementsCmd() *cobra.Command {
 }
 
 func newSubsManagementURLCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "get-authorized-subscription-management-url"),
-		Use:         "management-url <id>",
-		Short:       "Get a Subscription's store management URL",
-		Long:        `Returns the store-specific URL where the Customer manages this subscription (App Store, Play Store, or Web Billing). Send it to a Customer who wants to update or cancel on their own.`,
-		Example:     "  rc subscriptions management-url sub_x\n  rc subscriptions management-url sub_x --json | jq -r '.data.management_url'",
-		Args:        cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			mu, err := client.Subscriptions.ManagementURL(cmd.Context(), projectID, args[0])
-			if err != nil {
-				return err
-			}
-			return rt.Out.Render(mu)
-		},
-	}
+	cmd := apiRead("management-url", GetAuthorizedSubscriptionManagementURLBinding)
+	cmd.Use = "management-url <id>"
+	cmd.Short = "Get a Subscription's store management URL"
+	cmd.Long = `Returns the store-specific URL where the Customer manages this subscription (App Store, Play Store, or Web Billing). Send it to a Customer who wants to update or cancel on their own.`
+	cmd.Example = "  rc subscriptions management-url sub_x\n  rc subscriptions management-url sub_x --json | jq -r '.data.management_url'"
+	return cmd
 }
 
 func newSubsCancelCmd() *cobra.Command {

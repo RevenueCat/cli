@@ -44,83 +44,39 @@ then reference the Entitlement in your app to gate premium features.`,
 }
 
 func newEntitlementsArchiveCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "archive-entitlement"),
-		Use:         "archive [id]",
-		Short:       "Archive an Entitlement",
-		Long: `Archives an Entitlement, removing it from new Offerings while preserving
+	cmd := bindOperation("archive", ArchiveEntitlementBinding, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("entitlement", entitlementPickerItems))
+	cmd.Command.Short = "Archive an Entitlement"
+	cmd.Command.Long = `Archives an Entitlement, removing it from new Offerings while preserving
 historical access for existing subscribers. Omit the ID in a terminal to pick
 from a list.
 
 Reversibility: use ` + "`rc entitlements restore <id>`" + ` to undo.
 
-Confirmation: no prompt — this is a soft, reversible state change.`,
-		Example: `  rc entitlements archive entl_pro`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			entID, err := requireID(rt, argAt(args, 0), "entitlement", func() ([]PickerItem, error) {
-				return entitlementPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			e, err := client.Entitlements.Archive(cmd.Context(), projectID, entID)
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Archived %s", e.ID))
-			return rt.Out.Render(e)
-		},
+Confirmation: no prompt — this is a soft, reversible state change.`
+	cmd.Command.Example = `  rc entitlements archive entl_pro`
+	cmd.Render = func(t operationTarget, result *api.Entitlement) error {
+		t.Out.Success(fmt.Sprintf("Archived %s", result.ID))
+		return t.Out.Render(result)
 	}
+	return cmd.Command
 }
 
 func newEntitlementsRestoreCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "unarchive-entitlement"),
-		Use:         "restore [id]",
-		Short:       "Restore an archived Entitlement",
-		Long: `Restores a previously-archived Entitlement so it can be added to new
+	cmd := bindOperation("restore", UnarchiveEntitlementBinding, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("entitlement", entitlementPickerItems))
+	cmd.Command.Short = "Restore an archived Entitlement"
+	cmd.Command.Long = `Restores a previously-archived Entitlement so it can be added to new
 Offerings again. Inverse of ` + "`rc entitlements archive`" + `. Omit the ID in a
 terminal to pick from a list.
 
 Reversibility: re-archive with ` + "`rc entitlements archive <id>`" + `.
 
-Confirmation: no prompt.`,
-		Example: `  rc entitlements restore entl_pro`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			entID, err := requireID(rt, argAt(args, 0), "entitlement", func() ([]PickerItem, error) {
-				return entitlementPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			e, err := client.Entitlements.Restore(cmd.Context(), projectID, entID)
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Restored %s", e.ID))
-			return rt.Out.Render(e)
-		},
+Confirmation: no prompt.`
+	cmd.Command.Example = `  rc entitlements restore entl_pro`
+	cmd.Render = func(t operationTarget, result *api.Entitlement) error {
+		t.Out.Success(fmt.Sprintf("Restored %s", result.ID))
+		return t.Out.Render(result)
 	}
+	return cmd.Command
 }
 
 func newEntitlementsProductsCmd() *cobra.Command {

@@ -71,36 +71,26 @@ func newAdsUnitsListCmd() *cobra.Command {
 }
 
 func newAdsUnitsRefreshCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "refresh-ad-units"),
-		Use:         "refresh",
-		Short:       "Sync ad units from AdMob now",
-		Long: `Syncs the project's ad units from AdMob. Use it when an ad unit you just
-created in AdMob is missing from rc ads units list.`,
-		Example: `  rc ads units refresh`,
-		Args:    cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			err = client.Ads.RefreshUnits(cmd.Context(), projectID)
-			var apiErr *api.APIError
-			if errors.As(err, &apiErr) && apiErr.Status == http.StatusUnprocessableEntity {
-				return WithHint(err, "Check the AdMob connection: "+dashboardURL(projectID, "integrations"))
-			}
-			if err != nil {
-				return err
-			}
-			rt.Out.Success("Refreshed ad units from AdMob")
-			return rt.Out.Render(map[string]any{"ok": true})
-		},
+	op := RefreshAdUnitsBinding
+	refresh := op.Call
+	op.Call = func(t operationTarget, args []string, input struct{}) (*api.ListAdUnits, error) {
+		result, err := refresh(t, args, input)
+		var apiErr *api.APIError
+		if errors.As(err, &apiErr) && apiErr.Status == http.StatusUnprocessableEntity {
+			return nil, WithHint(err, "Check the AdMob connection: "+dashboardURL(t.project, "integrations"))
+		}
+		return result, err
 	}
+	cmd := bindOperation("refresh", op, operationPolicy{unconfirmedWrite: true})
+	cmd.Command.Short = "Sync ad units from AdMob now"
+	cmd.Command.Long = `Syncs the project's ad units from AdMob. Use it when an ad unit you just
+created in AdMob is missing from rc ads units list.`
+	cmd.Command.Example = `  rc ads units refresh`
+	cmd.Render = func(t operationTarget, _ *api.ListAdUnits) error {
+		t.Out.Success("Refreshed ad units from AdMob")
+		return t.Out.Render(map[string]any{"ok": true})
+	}
+	return cmd.Command
 }
 
 func newAdsRewardsCmd() *cobra.Command {
