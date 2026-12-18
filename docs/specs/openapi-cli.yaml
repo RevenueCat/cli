@@ -3485,7 +3485,8 @@ paths:
           example: 19b8de26-77c1-49f1-aa18-019a391603e2
       - name: environment
         in: query
-        description: Filter by environment, omit to include both.
+        description: Filter by environment. Omit to include both, unless the endpoint's
+          description says otherwise.
         schema:
           type: string
           enum:
@@ -3672,6 +3673,12 @@ paths:
   /projects/{project_id}/customers/{customer_id}/events:
     get:
       summary: Get a list of the customer's events
+      description: 'Returns the customer''s events, newest first. Omitting `environment`
+        returns production events only, the same as `environment=production`. To get
+        sandbox events, pass `environment=sandbox`. This endpoint requires the following
+        permission(s): <code>customer_information:customers:read</code>. This endpoint
+        belongs to the <strong>Customer Information</strong> domain, which has a default
+        rate limit of <strong>480 requests per minute</strong>.'
       operationId: list-customer-events
       x-revenuecat-rate-limiting-domain: customer_information
       x-scopes:
@@ -3698,7 +3705,8 @@ paths:
           example: 19b8de26-77c1-49f1-aa18-019a391603e2
       - name: environment
         in: query
-        description: Filter by environment, omit to include both.
+        description: Filter by environment. Omit to include both, unless the endpoint's
+          description says otherwise.
         schema:
           type: string
           enum:
@@ -3734,9 +3742,6 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'This endpoint requires the following permission(s): <code>customer_information:customers:read</code>.
-        This endpoint belongs to the <strong>Customer Information</strong> domain,
-        which has a default rate limit of <strong>480 requests per minute</strong>.'
   /projects/{project_id}/customers/{customer_id}/invoices:
     get:
       summary: Get a list of the customer's invoices
@@ -3827,7 +3832,8 @@ paths:
           example: 19b8de26-77c1-49f1-aa18-019a391603e2
       - name: environment
         in: query
-        description: Filter by environment, omit to include both.
+        description: Filter by environment. Omit to include both, unless the endpoint's
+          description says otherwise.
         schema:
           type: string
           enum:
@@ -3912,7 +3918,8 @@ paths:
           example: 19b8de26-77c1-49f1-aa18-019a391603e2
       - name: environment
         in: query
-        description: Filter by environment, omit to include both.
+        description: Filter by environment. Omit to include both, unless the endpoint's
+          description says otherwise.
         schema:
           type: string
           enum:
@@ -5880,55 +5887,6 @@ paths:
         to the <strong>Project Configuration</strong> domain, which has a default
         rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/flows/{flow_id}:
-    delete:
-      summary: Delete a Flow
-      description: 'Deletes a Flow. A published Flow is deleted along with its published
-        version, and the paywalls only this Flow uses are deleted too. Experiments
-        that run on the Flow are stopped. Deleting is refused while the Flow is used
-        by an active or scheduled Checkpoint rule, or is the target of an experiment
-        variant in a published Flow. Deleting cannot be undone. This endpoint requires
-        the following permission(s): <code>project_configuration:workflows:read_write</code>,
-        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
-      operationId: delete-flow
-      x-revenuecat-rate-limiting-domain: project_configuration
-      x-scopes:
-      - project_configuration:workflows:read_write
-      - project_configuration:offerings:read_write
-      - project_configuration:experiments:read_write
-      tags:
-      - Flow
-      parameters:
-      - name: project_id
-        description: ID of the project
-        required: true
-        in: path
-        schema:
-          type: string
-          maxLength: 255
-          example: proj1ab2c3d4
-      - name: flow_id
-        description: ID of the Flow
-        required: true
-        in: path
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 255
-          example: wf1a2b3c4d5e6f7g8
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeletedFlow'
-          headers:
-            RevenueCat-Rate-Limit-Current-Usage:
-              $ref: '#/components/headers/RateLimitCurrentUsage'
-            RevenueCat-Rate-Limit-Current-Limit:
-              $ref: '#/components/headers/RateLimitCurrentLimit'
     get:
       summary: Get a Flow
       operationId: get-flow
@@ -6139,51 +6097,6 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-  /projects/{project_id}/flows/{flow_id}/actions/unpublish:
-    post:
-      summary: Unpublish a Flow
-      operationId: unpublish-flow
-      x-revenuecat-rate-limiting-domain: project_configuration
-      x-scopes:
-      - project_configuration:workflows:read_write
-      - project_configuration:offerings:read_write
-      - project_configuration:experiments:read_write
-      tags:
-      - Flow
-      parameters:
-      - name: project_id
-        description: ID of the project
-        required: true
-        in: path
-        schema:
-          type: string
-          maxLength: 255
-          example: proj1ab2c3d4
-      - name: flow_id
-        description: ID of the Flow
-        required: true
-        in: path
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 255
-          example: wf1a2b3c4d5e6f7g8
-      responses:
-        '200':
-          description: The unpublished Flow
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Flow'
-          headers:
-            RevenueCat-Rate-Limit-Current-Usage:
-              $ref: '#/components/headers/RateLimitCurrentUsage'
-            RevenueCat-Rate-Limit-Current-Limit:
-              $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'This endpoint requires the following permission(s): <code>project_configuration:workflows:read_write</code>,
-        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/flows/{flow_id}/actions/validate:
     post:
       summary: Validate a Flow draft
@@ -10097,9 +10010,12 @@ paths:
         which has a default rate limit of <strong>480 requests per minute</strong>.'
   /projects/{project_id}/subscriptions/{subscription_id}/actions/cancel:
     post:
-      summary: Cancel an active Web Billing subscription
-      description: "Cancel an active Web Billing subscription. The customer will lose
-        access to the associated entitlements at the end of the current period.\n
+      summary: Cancel an active Web Billing or Play Store subscription
+      description: "Cancel an active Web Billing or Play Store subscription. The subscription
+        stops renewing and nothing is refunded: the customer keeps access to the associated
+        entitlements until the end of the current period.\n\nA subscription that is
+        already cancelled or expired is returned unchanged.\n\nOther stores are not
+        supported. To refund a Play Store subscription, refund its transaction instead.\n
         This endpoint requires the following permission(s): <code>customer_information:subscriptions:read_write</code>.
         This endpoint belongs to the <strong>Customer Information</strong> domain,
         which has a default rate limit of <strong>480 requests per minute</strong>."
@@ -10525,6 +10441,7 @@ paths:
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
       - project_configuration:targeting_rules:read_write
+      - customer_information:customers:read
       tags:
       - Targeting Rule
       parameters:
@@ -10554,9 +10471,10 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>,
+        <code>customer_information:customers:read</code>. This endpoint belongs to
+        the <strong>Project Configuration</strong> domain, which has a default rate
+        limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/targeting_rules/{targeting_rule_id}:
     delete:
       summary: Delete a Targeting rule
@@ -10647,13 +10565,15 @@ paths:
         change takes the new value in the draft too. Setting a field the draft changes
         to another value returns a 409: the user can publish or discard the draft
         in the Dashboard, or retry with `discard_draft` set to true to discard it.
-        This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
+        This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>,
+        <code>customer_information:customers:read</code>. This endpoint belongs to
+        the <strong>Project Configuration</strong> domain, which has a default rate
+        limit of <strong>60 requests per minute</strong>.'
       operationId: update-targeting-rule
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
       - project_configuration:targeting_rules:read_write
+      - customer_information:customers:read
       tags:
       - Targeting Rule
       parameters:
@@ -14707,6 +14627,33 @@ components:
         required:
         - window_seconds
       additionalProperties: true
+    CheckpointFrequencyCapEverInput:
+      additionalProperties: false
+      properties:
+        max:
+          exclusiveMinimum: 0
+          title: Max
+          type: integer
+        mode:
+          const: ever
+          title: Mode
+          type: string
+      required:
+      - max
+      - mode
+      title: CheckpointFrequencyCapEver
+      type: object
+    CheckpointFrequencyCapInput:
+      discriminator:
+        mapping:
+          ever: '#/components/schemas/CheckpointFrequencyCapEverInput'
+          period: '#/components/schemas/CheckpointFrequencyCapPeriodInput'
+          session: '#/components/schemas/CheckpointFrequencyCapSessionInput'
+        propertyName: mode
+      oneOf:
+      - $ref: '#/components/schemas/CheckpointFrequencyCapPeriodInput'
+      - $ref: '#/components/schemas/CheckpointFrequencyCapSessionInput'
+      - $ref: '#/components/schemas/CheckpointFrequencyCapEverInput'
     CheckpointFrequencyCapPeriod:
       description: Limits deliveries within a rolling time window.
       type: object
@@ -14733,6 +14680,28 @@ components:
           multipleOf: 60
           example: 86400
       additionalProperties: true
+    CheckpointFrequencyCapPeriodInput:
+      additionalProperties: false
+      properties:
+        max:
+          exclusiveMinimum: 0
+          title: Max
+          type: integer
+        mode:
+          const: period
+          title: Mode
+          type: string
+        window_seconds:
+          minimum: 60
+          multipleOf: 60
+          title: Window Seconds
+          type: integer
+      required:
+      - max
+      - mode
+      - window_seconds
+      title: CheckpointFrequencyCapPeriod
+      type: object
     CheckpointFrequencyCapSession:
       description: Limits deliveries within a session.
       type: object
@@ -14755,6 +14724,22 @@ components:
         required:
         - window_seconds
       additionalProperties: true
+    CheckpointFrequencyCapSessionInput:
+      additionalProperties: false
+      properties:
+        max:
+          exclusiveMinimum: 0
+          title: Max
+          type: integer
+        mode:
+          const: session
+          title: Mode
+          type: string
+      required:
+      - max
+      - mode
+      title: CheckpointFrequencyCapSession
+      type: object
     ClevertapIntegration:
       type: object
       description: An integration of a project with CleverTap.
@@ -15594,20 +15579,15 @@ components:
           maxLength: 255
           example: wf1a2b3c4d5e6f7g8
         frequency_cap:
-          description: 'Limits how often the rule can deliver its Flow to a matching
-            customer. Omit for no delivery limit. On create, this field accepts a
-            single rolling cap (`mode: period`) with a positive integer `max` and
-            a positive `window_seconds` in whole-minute increments.'
+          description: Limits deliveries per customer. Set a positive integer `max`
+            per app session (`session`), since installation (`ever`), or in a rolling
+            window (`period`). Only `period` takes `window_seconds`, required in whole-minute
+            increments. Send one limit or omit this field for no limit.
           type: array
           minItems: 1
           maxItems: 1
           items:
-            $ref: '#/components/schemas/CheckpointFrequencyCapPeriod'
-            propertyNames:
-              enum:
-              - max
-              - mode
-              - window_seconds
+            $ref: '#/components/schemas/CheckpointFrequencyCapInput'
           example:
           - max: 3
             mode: period
@@ -18747,29 +18727,6 @@ components:
           description: 'How the dates in the attributes of an event are written: as
             ISO 8601 text or as seconds since the Unix epoch. `"iso"` on create unless
             sent.'
-    DeletedFlow:
-      type: object
-      required:
-      - object
-      - id
-      - deleted_at
-      title: DeletedFlow
-      properties:
-        object:
-          description: String representing the object's type. Objects of the same
-            type share the same value.
-          enum:
-          - flow
-          type: string
-        id:
-          description: The ID of the deleted Flow.
-          type: string
-          example: wf1a2b3c4d5e6f7g8
-        deleted_at:
-          description: The date when the Flow was deleted in ms since epoch.
-          type: integer
-          format: int64
-          example: 1658399423658
     DeletedObject:
       type: object
       required:
@@ -26515,6 +26472,12 @@ components:
         rules:
           description: Frozen Audience rules captured from the Audience at pin time.
           $ref: '#/components/schemas/AudienceRules'
+        rules_changed:
+          description: Only on the experiment's `pinned_audience`. `true` when the
+            saved Audience in `audience_id` has other rules now than when they were
+            pinned. `false` for custom rules and for a deleted Audience.
+          type: boolean
+          example: false
     PlanProductStoreStatePlanRequest:
       type: object
       additionalProperties: false
@@ -32183,9 +32146,8 @@ components:
           maxLength: 255
           example: wf1a2b3c4d5e6f7g8
         frequency_cap:
-          description: The published delivery cap returned by list, get, and update
-            for `checkpoint` rules. Null means the rule has no published cap. Omitted
-            if the stored cap is unavailable.
+          description: The published delivery cap for a `checkpoint` rule. Null means
+            the rule has no published cap. Omitted if the stored cap is unavailable.
           type:
           - array
           - 'null'
@@ -33876,24 +33838,19 @@ components:
           maxLength: 255
           example: wf1a2b3c4d5e6f7g8
         frequency_cap:
-          description: 'Limits how often this rule can show its Flow to a matching
-            customer. For example, `max: 3` and `window_seconds: 86400` let the rule
-            show its Flow up to three times in any 24-hour period. Send one limit
-            to replace the current one, omit this field to keep it, or send null to
-            remove it. If a Dashboard draft changes the limit, publish or discard
-            it before updating this field, or set `discard_draft`.'
+          description: Limits deliveries per customer. Set a positive integer `max`
+            per app session (`session`), since installation (`ever`), or in a rolling
+            window (`period`). Only `period` takes `window_seconds`, required in whole-minute
+            increments. Send one limit to replace the current one, omit this field
+            to keep it, or send null to remove it. If a Dashboard draft changes the
+            limit, publish or discard it before updating this field, or set `discard_draft`.
           type:
           - array
           - 'null'
           minItems: 1
           maxItems: 1
           items:
-            $ref: '#/components/schemas/CheckpointFrequencyCapPeriod'
-            propertyNames:
-              enum:
-              - max
-              - mode
-              - window_seconds
+            $ref: '#/components/schemas/CheckpointFrequencyCapInput'
           example:
           - max: 3
             mode: period
@@ -36028,8 +35985,13 @@ components:
           maxLength: 256
     SplitmetricsIntegrationSettingsInputEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: false
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       properties:
         initial_purchase_event:
           $ref: '#/components/schemas/SplitmetricsIntegrationSettingsInputEventsInitialPurchaseEvent'
@@ -36177,8 +36139,13 @@ components:
           description: Whether the event is sent.
     SplitmetricsIntegrationSettingsEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: true
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       required:
       - initial_purchase_event
       - trial_started_event
@@ -45233,8 +45200,13 @@ components:
           description: Whether the event is sent.
     BranchIntegrationSettingsInputEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: false
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       properties:
         initial_purchase_event:
           $ref: '#/components/schemas/BranchIntegrationSettingsInputEventsInitialPurchaseEvent'
@@ -45382,8 +45354,13 @@ components:
           description: Whether the event is sent.
     BranchIntegrationSettingsEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: true
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       required:
       - initial_purchase_event
       - trial_started_event
