@@ -40,8 +40,12 @@ in `internal/api` when it exists. For simple operations, opt in through
 `codegen/bindings.txt` and `make gen`. Use `fromAPI` for cursor lists,
 `apiShow` for single reads and `catalogDelete` for confirmed deletes.
 Override Cobra help, examples and rendering in the resource constructor.
-Use a handwritten action when a form or workflow owns most of the logic.
 The generator never registers commands or chooses their names.
+
+**Keep the DSL small.** Use it to bind one API operation and choose its flags.
+Keep business rules, conditionals, value transformations and multi-endpoint
+workflows in ordinary Go. If a command needs any of these, use a Go callback
+or a handwritten Cobra action instead of extending the DSL.
 
 **Choose each generated flag deliberately.** Start with the flags the task
 needs and preserve existing names and help. Set every field in `...Flags`

@@ -125,6 +125,19 @@ routes. Choosing `Default()` everywhere and refreshing the snapshot can pass
 both checks. Review the diff in `internal/cli/testdata/api_flags.golden`
 and keep only intended changes.
 
+### When to use ordinary Go
+
+Keep the binding DSL limited to selecting one API operation and choosing
+its flags. Keep business rules, conditional behavior, value transformations
+and multi-endpoint workflows in Go.
+
+- **Use a callback** when the binding still fits. [Chart annotations](./internal/cli/chart_annotations.go)
+  use `op.Validate` to check that the end date doesn't precede the start date.
+- **Write a Cobra action** when the command needs to build a different
+  request or coordinate multiple calls. [`rc offerings duplicate`](./internal/cli/offerings.go)
+  translates `--no-paywall` into `include_paywall: false`. `Rename()` alone
+  would send the opposite value.
+
 ### Pickers, rendering and handwritten workflows
 
 For optional resource IDs, `bindOperation(...).WithPicker(...)` accepts a
