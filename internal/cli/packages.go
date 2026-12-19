@@ -16,9 +16,10 @@ import (
 
 func newPackagesCmd() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "packages",
-		Aliases: []string{"package", "pkg"},
-		Short:   "Manage Packages within Offerings",
+		Annotations: withOperations(nil, "list-offerings", "list-packages"),
+		Use:         "packages",
+		Aliases:     []string{"package", "pkg"},
+		Short:       "Manage Packages within Offerings",
 		Long: `A Package groups equivalent Products across platforms under one identifier
 (such as $rc_monthly or $rc_annual) so a paywall can offer the right Product on
 each store. Packages live inside an Offering. Run bare to list every Package in
@@ -43,8 +44,9 @@ the project.`,
 
 func newPackagesListCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "list",
-		Short: "List all Packages across all Offerings",
+		Annotations: withOperations(nil, "list-offerings", "list-packages"),
+		Use:         "list",
+		Short:       "List all Packages across all Offerings",
 		Long: `Lists every Package in the active project, grouped across all Offerings.
 Each row includes the Offering ID so you know where the Package lives.
 
@@ -163,8 +165,9 @@ func newPackagesCreateCmd() *cobra.Command {
 	var lookupKey, displayName string
 	var position int
 	cmd := &cobra.Command{
-		Use:   "create [offering-id]",
-		Short: "Create a Package in an Offering",
+		Annotations: withOperations(nil, "create-packages"),
+		Use:         "create [offering-id]",
+		Short:       "Create a Package in an Offering",
 		Long: `Creates a Package inside an Offering. Use a standard lookup key such as
 $rc_monthly or $rc_annual so SDKs and paywalls resolve it automatically. Omit
 the Offering ID in a terminal to pick from a list. Attach Products afterward
@@ -218,9 +221,10 @@ func newPackagesUpdateCmd() *cobra.Command {
 	var displayName string
 	var position int
 	cmd := &cobra.Command{
-		Use:   "update [package-id]",
-		Short: "Update a Package",
-		Long:  `Changes the display name or moves a Package within its Offering. Omit the ID in a terminal to pick from a list.`,
+		Annotations: withOperations(nil, "update-package"),
+		Use:         "update [package-id]",
+		Short:       "Update a Package",
+		Long:        `Changes the display name or moves a Package within its Offering. Omit the ID in a terminal to pick from a list.`,
 		Example: `  rc packages update pkg_x --display-name "Monthly"
   rc packages update pkg_x --position 1`,
 		Args: cobra.MaximumNArgs(1),
@@ -316,8 +320,9 @@ func allPackagePickerItems(ctx context.Context, client *api.Client, projectID st
 func newPackagesAttachCmd() *cobra.Command {
 	var eligibility []string
 	cmd := &cobra.Command{
-		Use:   "attach <package-id> <product-id> [product-id...]",
-		Short: "Attach Products to a Package",
+		Annotations: withOperations(nil, "attach-products-to-package"),
+		Use:         "attach <package-id> <product-id> [product-id...]",
+		Short:       "Attach Products to a Package",
 		Long: `Attaches one or more Products to a Package. Positional arguments are the
 Package ID followed by every Product ID to attach. Products default to the
 "all" eligibility criteria, which applies to every supported SDK version.
@@ -388,8 +393,9 @@ func packageProducts(ids, eligibility []string) ([]api.PackageProductIDAssociati
 
 func newPackagesDetachCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "detach <package-id> <product-id> [product-id...]",
-		Short: "Detach Products from a Package",
+		Annotations: withOperations(nil, "detach-products-from-package"),
+		Use:         "detach <package-id> <product-id> [product-id...]",
+		Short:       "Detach Products from a Package",
 		Long: `Detaches one or more Products from a Package. Positional arguments are the
 Package ID followed by every Product ID to detach.`,
 		Example: `  rc packages detach pkg_x prod_legacy --json --no-input`,

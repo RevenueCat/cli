@@ -12,11 +12,12 @@ import (
 func newExperimentsIterationsCmd() *cobra.Command {
 	var opts api.ListOptions
 	cmd := &cobra.Command{
-		Use:     "iterations [id]",
-		Short:   "List an experiment's iterations",
-		Long:    "Lists an experiment's iterations, newest first, with the changes from the previous iteration. A new iteration starts when a variant is added or removed, or when the audience changes. Each iteration has its own results. Pass an iteration ID to show or results with --iteration. An experiment without iterations has an empty list. Use --limit for more than the default and --cursor to continue.",
-		Example: "  rc experiments iterations exp123\n  rc experiments iterations exp123 --json",
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "list-experiment-iterations"),
+		Use:         "iterations [id]",
+		Short:       "List an experiment's iterations",
+		Long:        "Lists an experiment's iterations, newest first, with the changes from the previous iteration. A new iteration starts when a variant is added or removed, or when the audience changes. Each iteration has its own results. Pass an iteration ID to show or results with --iteration. An experiment without iterations has an empty list. Use --limit for more than the default and --cursor to continue.",
+		Example:     "  rc experiments iterations exp123\n  rc experiments iterations exp123 --json",
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)

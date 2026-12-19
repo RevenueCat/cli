@@ -271,7 +271,40 @@ rc schema <cmd>          # flags, args, and examples for any command
 
 Commands marked `"requires_confirmation": true` ask before acting. Under `--no-input` or `--json` they refuse unless you pass `--yes`, so get approval first.
 
-Hit any API endpoint not yet in the CLI surface:
+Explore the API v2 operations and models bundled with this CLI version offline.
+These commands work without an API key. Use `--json` for structured output.
+
+```bash
+rc api list --tag Customer
+rc api list --unmapped
+rc api search audience
+rc api search "products store operation"  # includes the matching CLI command
+rc api describe list-customer-events
+rc api models
+rc api model CustomerEvent
+rc api example create-audience
+rc api example preview-audience --variant AudiencePreviewById
+```
+
+`rc api describe <operation-id> --json` includes the OpenAPI operation, method
+and path, plus related CLI commands. Follow a schema reference like `#/components/schemas/CustomerEvent`
+with `rc api model CustomerEvent`. Model and example commands print plain JSON
+by default. With `--json` the result is under `data`.
+
+`rc api example` uses a documented request example when available. For
+named examples, the first alphabetical name is the default. Use `--variant`
+to select another one. Otherwise the CLI builds a body from published
+examples for required fields, or available properties if every field is
+optional. It fails if the spec lacks enough information. Replace placeholder
+values and check field types before sending a request.
+
+The catalog covers the operations in the CLI’s synced API v2 spec. It
+includes success responses and may simplify model unions. A listed command
+may cover only part of an operation. Use
+`rc api list --unmapped` to find operations without a stable, non-interactive command.
+Experimental and interactive paths appear separately in `experimentalCommands`
+and `interactiveCommands`. `rc api describe` lists available example variants.
+Raw requests work with any v2 path, including paths outside the catalog.
 
 ```bash
 rc api GET /projects/proj_abc/customers

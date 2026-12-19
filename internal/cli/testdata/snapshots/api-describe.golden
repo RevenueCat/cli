@@ -1,0 +1,21 @@
+$ rc api describe list-customer-events
+▍ Get a list of the customer's events
+  GET /projects/{project_id}/customers/{customer_id}/events
+
+CLI commands
+     rc customers ads
+     rc customers events
+
+Permissions
+     customer_information:customers:read
+
+Parameters
+  PARAMETER       IN     TYPE                  REQUIRED
+  project_id      path   string                yes     
+  customer_id     path   string                yes     
+  environment     query  [sandbox production]  no      
+  starting_after  query  string                no      
+  limit           query  integer default 20    no      
+
+JSON models
+  200:  ListCustomerEvents

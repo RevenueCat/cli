@@ -22,7 +22,7 @@ func newDiscountsCmd() *cobra.Command {
 	codes.AddCommand(newDiscountCodesListCmd(), newDiscountCodesCreateCmd(), newDiscountCodesDeleteCmd())
 	cmd.AddCommand(newDiscountsListCmd(), newDiscountsShowCmd(),
 		newDiscountsCreateCmd(), newDiscountsUpdateCmd(),
-		newDiscountStatusCmd(true), newDiscountStatusCmd(false), codes)
+		bindCommand(newDiscountStatusCmd(true), "enable-discount"), bindCommand(newDiscountStatusCmd(false), "disable-discount"), codes)
 	return cmd
 }
 
@@ -130,9 +130,10 @@ func newDiscountCodesListCmd() *cobra.Command {
 func newDiscountsCreateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
-		Use:   "create",
-		Short: "Create a Web Billing discount",
-		Args:  cobra.NoArgs,
+		Annotations: withOperations(nil, "create-discount"),
+		Use:         "create",
+		Short:       "Create a Web Billing discount",
+		Args:        cobra.NoArgs,
 		Long: `Read a JSON object with identifier, customer_facing_name, type, duration_mode
 and eligibility. Use type "percentage" with percentage (1 to 100) or
 "fixed_amount" with fixed_amounts such as {"USD":{"currency":"USD","amount":5}}.
@@ -184,7 +185,7 @@ func newDiscountsUpdateCmd() *cobra.Command {
 		Use:         "update [discount-id]",
 		Short:       "Edit a Web Billing discount",
 		Args:        cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "update-discount-offer"),
 		Long: `Send only the fields to change. Use the same JSON fields as create except
 identifier. Include type when updating percentage or fixed_amounts and
 duration_mode when updating time_window. Omit product_identifiers to keep

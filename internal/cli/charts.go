@@ -83,8 +83,9 @@ func newChartsShowCmd() *cobra.Command {
 	var filterFlags []string
 	var segment string
 	cmd := &cobra.Command{
-		Use:   "show <chart-name>",
-		Short: "Show data for a named chart",
+		Annotations: withOperations(nil, "get-chart-data"),
+		Use:         "show <chart-name>",
+		Short:       "Show data for a named chart",
 		Long: fmt.Sprintf(`Show data for a named chart. The chart name is validated client-side
 against a fixed enum (the API enforces the same enum server-side; we validate
 locally to avoid a 400 round-trip and to provide shell completion).
@@ -188,6 +189,7 @@ func renderChartSegments(rt *Runtime, data *api.ChartData) error {
 
 func newChartsOptionsCmd() *cobra.Command {
 	return &cobra.Command{
+		Annotations:       withOperations(nil, "get-chart-options"),
 		Use:               "options <chart-name>",
 		Short:             "Show a chart's filters and segments",
 		Long:              `Lists the filters and segments a chart accepts, so you know what to pass to 'rc charts show --filter'.`,

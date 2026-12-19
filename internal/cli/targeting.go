@@ -27,10 +27,11 @@ func newTargetingListCmd() *cobra.Command {
 	var state string
 	var opts api.ListOptions
 	cmd := &cobra.Command{
-		Use:     "list",
-		Short:   "List targeting rules",
-		Long:    "Returns rules in API order. Active Offering rules are listed in evaluation order; the first match wins. The API does not return absolute rule positions. Use --state active and --cursor to inspect subsequent pages before reordering.",
-		Example: "  rc targeting list --state active\n  rc targeting list --json",
+		Annotations: withOperations(nil, "list-targeting-rules"),
+		Use:         "list",
+		Short:       "List targeting rules",
+		Long:        "Returns rules in API order. Active Offering rules are listed in evaluation order; the first match wins. The API does not return absolute rule positions. Use --state active and --cursor to inspect subsequent pages before reordering.",
+		Example:     "  rc targeting list --state active\n  rc targeting list --json",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -81,10 +82,11 @@ func targetingPickerItems(cmd *cobra.Command, client *api.Client, projectID stri
 
 func newTargetingShowCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:     "show [id]",
-		Short:   "Show a targeting rule",
-		Example: "  rc targeting show trle123 --json",
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "get-targeting-rule"),
+		Use:         "show [id]",
+		Short:       "Show a targeting rule",
+		Example:     "  rc targeting show trle123 --json",
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -114,7 +116,7 @@ func newTargetingCreateCmd() *cobra.Command {
 	var name, offering, state, config string
 	cmd := &cobra.Command{
 		Use:         "create",
-		Annotations: requiresConfirmationWhen("Only when the rule is created active or scheduled."),
+		Annotations: withOperations(requiresConfirmationWhen("Only when the rule is created active or scheduled."), "create-targeting-rule"),
 		Short:       "Create a targeting rule",
 		Long:        "Creates an inactive Offering rule by default. Without audience_id or conditions, a legacy rule matches everyone. Use --config for audience_id, conditions, schedule, placements, position, or a checkpoint rule with flow_id and checkpoints. For a rolling cap on a Checkpoint rule, set frequency_cap. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. The scheduled state is only for checkpoint rules and requires schedule.start_date. Run rc schema targeting create for config fields and accepted values. Active or scheduled rules require confirmation.",
 		Example: `  rc targeting create --name "Default paywall" --offering ofrng_default
@@ -380,7 +382,7 @@ func newTargetingUpdateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
 		Use:         "update [id]",
-		Annotations: requiresConfirmationWhen("Only when the rule is active or scheduled, or the update makes it so."),
+		Annotations: withOperations(requiresConfirmationWhen("Only when the rule is active or scheduled, or the update makes it so."), "update-targeting-rule"),
 		Short:       "Update a targeting rule",
 		Long:        "Partially updates a targeting rule. Offering rules accept position, state, display_name, offering_id, audience_id, conditions, schedule, or placements. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. Run rc schema targeting update for config fields and accepted values. Active or scheduled rules, and transitions into those states, require confirmation. Checkpoint targeting rules accept state, display_name, audience_id, flow_id, checkpoints, schedule, and frequency_cap. Omit frequency_cap to keep it, set null to clear it, or provide one rolling cap to replace it.",
 		Example: `  echo '{"state":"active","position":1}' | rc targeting update trle_123 --config - --yes --no-input
@@ -552,7 +554,7 @@ func newTargetingDeleteCmd() *cobra.Command {
 	var force bool
 	cmd := &cobra.Command{
 		Use:         "delete [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "delete-targeting-rule"),
 		Short:       "Delete a targeting rule",
 		Long:        "Permanently deletes a targeting rule. Active or scheduled rules require --force in addition to confirmation or --yes because deleting them may change which Offering customers see.",
 		Args:        cobra.MaximumNArgs(1),

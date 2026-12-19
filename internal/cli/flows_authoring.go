@@ -38,7 +38,8 @@ func resolveFlowTarget(cmd *cobra.Command, args []string) (rt *Runtime, client *
 
 func newFlowsShowCmd() *cobra.Command {
 	return &cobra.Command{
-		Use: "show [id]", Aliases: []string{"get"}, Short: "Show a Flow's editable draft", Args: cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "get-flow"),
+		Use:         "show [id]", Aliases: []string{"get"}, Short: "Show a Flow's editable draft", Args: cobra.MaximumNArgs(1),
 		Example: `  rc flows show wf_abc
   rc flows show wf_abc --json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -58,7 +59,8 @@ func newFlowsShowCmd() *cobra.Command {
 func newFlowsExportCmd() *cobra.Command {
 	var path string
 	cmd := &cobra.Command{
-		Use: "export [id]", Short: "Export an editable Flow update to a JSON file", Args: cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "get-flow"),
+		Use:         "export [id]", Short: "Export an editable Flow update to a JSON file", Args: cobra.MaximumNArgs(1),
 		Long: "Writes the current revision, settings, and updated_steps for use with flows update --config. Steps omitted from updated_steps are preserved. Add IDs to deleted_step_ids to remove them.",
 		Example: `  rc flows export wf_abc --output flow.json
   rc flows update wf_abc --config flow.json`,
@@ -105,7 +107,8 @@ func renderFlowSaved(rt *Runtime, flow *api.Flow) error {
 func newFlowsUpdateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
-		Use: "update [id]", Short: "Save changes to a Flow draft", Args: cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "update-flow"),
+		Use:         "update [id]", Short: "Save changes to a Flow draft", Args: cobra.MaximumNArgs(1),
 		Long: "Saves settings and step changes atomically. The config must include the revision from flows export or flows show. Omitted steps are preserved; deleted_step_ids removes steps explicitly. A stale revision fails without saving. Does not publish. For prompt-based edits, use rc flows edit.",
 		Example: `  rc flows update wf_abc --config flow.json
   cat flow.json | rc flows update wf_abc --config -`,
@@ -143,7 +146,8 @@ func newFlowsUpdateCmd() *cobra.Command {
 func newFlowsCreateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
-		Use: "create", Short: "Create an unpublished Flow from JSON", Args: cobra.NoArgs,
+		Annotations: withOperations(nil, "create-flow"),
+		Use:         "create", Short: "Create an unpublished Flow from JSON", Args: cobra.NoArgs,
 		Long: "Creates a draft with display_name, type (paywall, web-funnel or general; both required), optional settings, and steps keyed by step ID. A paywall Flow needs single_step_fallback_id, the purchase screen: its paywall's Offering is where the Flow is served, and SDKs without Flow support show that screen. Does not publish. To design the screens from a prompt instead of writing steps, create the Flow with only display_name and type, then run rc flows edit <flow-id> --prompt.",
 		Example: `  rc flows create --config flow.json
   cat flow.json | rc flows create --config -
@@ -181,7 +185,8 @@ func newFlowsCreateCmd() *cobra.Command {
 func newFlowsDuplicateCmd() *cobra.Command {
 	var name string
 	cmd := &cobra.Command{
-		Use: "duplicate [id]", Short: "Duplicate a Flow into an unpublished draft", Args: cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "duplicate-flow"),
+		Use:         "duplicate [id]", Short: "Duplicate a Flow into an unpublished draft", Args: cobra.MaximumNArgs(1),
 		Example: `  rc flows duplicate wf_abc --name "Onboarding copy"`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
@@ -221,7 +226,8 @@ func flowValidationRows(v *api.FlowValidation) [][]string {
 func newFlowsValidateCmd() *cobra.Command {
 	var revision int
 	cmd := &cobra.Command{
-		Use: "validate [id]", Short: "Validate a saved Flow draft", Args: cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "validate-flow"),
+		Use:         "validate [id]", Short: "Validate a saved Flow draft", Args: cobra.MaximumNArgs(1),
 		Long: "Returns flow issues and step issues for the saved draft. Returns a nonzero exit status when the draft is invalid. Does not save or publish.",
 		Example: `  rc flows validate wf_abc
   rc flows validate wf_abc --revision 4`,
@@ -268,7 +274,7 @@ func newFlowsPublishCmd() *cobra.Command {
 	var revision int
 	cmd := &cobra.Command{
 		Use: "publish [id]", Short: "Publish a Flow draft", Args: cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "publish-flow"),
 		Long: `Publishes the saved draft, making it live for customers immediately.
 
 This changes what customers see. Validate the draft and get the user's approval
@@ -311,7 +317,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 func newFlowsUnpublishCmd() *cobra.Command {
 	return &cobra.Command{
 		Use: "unpublish [id]", Short: "Unpublish a Flow", Args: cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "unpublish-flow"),
 		Long: `Takes a published Flow offline so customers stop seeing it. The draft is kept,
 and you can publish it again with rc flows publish.
 
@@ -343,7 +349,7 @@ func newFlowsDeleteCmd() *cobra.Command {
 	var force bool
 	cmd := &cobra.Command{
 		Use: "delete [id]", Short: "Delete a Flow", Args: cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "delete-flow"),
 		Long: `Permanently deletes a Flow, including its draft and published versions.
 Experiments running on the Flow are stopped.
 

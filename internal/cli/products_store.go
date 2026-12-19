@@ -49,8 +49,9 @@ func newProductsStoreListCmd() *cobra.Command {
 	var status string
 	var opts api.ListOptions
 	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List Product store-state plans",
+		Annotations: withOperations(nil, "list-product-store-state-plans"),
+		Use:         "list",
+		Short:       "List Product store-state plans",
 		Long: `Lists the project's persisted store-state plans so a lost plan ID can be
 recovered in a later session. Filter with --status (draft, planned, applied,
 apply_errored, discarded, ...).`,
@@ -96,7 +97,7 @@ func newProductsStoreSyncCmd() *cobra.Command {
 	var timeout time.Duration
 	cmd := &cobra.Command{
 		Use:         "sync [app-id]",
-		Annotations: requiresConfirmationWhen("Unless --plan-only is set, non-interactive runs require --yes before saving and interactive runs ask before applying changes."),
+		Annotations: withOperations(requiresConfirmationWhen("Unless --plan-only is set, non-interactive runs require --yes before saving and interactive runs ask before applying changes."), "create-product-store-state-plan", "plan-product-store-state-plan", "apply-product-store-state-plan"),
 		Short:       "Gather desired state, review its plan, and optionally apply it",
 		Long: `Runs the complete human workflow in one rc process: gather desired state
 interactively or from CSV/JSON, persist it as a RevenueCat plan, wait for its
@@ -164,8 +165,9 @@ func newProductsStorePlanCmd() *cobra.Command {
 	var input storeStateInputOptions
 	var timeout time.Duration
 	cmd := &cobra.Command{
-		Use:   "plan [app-id]",
-		Short: "Create and review a persisted Product store-state plan",
+		Annotations: withOperations(nil, "create-product-store-state-plan", "plan-product-store-state-plan"),
+		Use:         "plan [app-id]",
+		Short:       "Create and review a persisted Product store-state plan",
 		Long: `Creates a server-side RevenueCat plan containing the complete desired
 state and computed diff. The returned plan ID remains usable after this rc
 process exits. Apply that exact reviewed plan with:
@@ -217,11 +219,12 @@ fills missing territory prices from a base territory during apply.`,
 
 func newProductsStoreShowCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:     "show <plan-id>",
-		Short:   "Show a persisted Product store-state plan",
-		Long:    `Fetches a persisted plan by ID and prints its diff, warnings, and per-Product apply status. Read-only; makes no changes.`,
-		Example: `  rc products store show 3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01 --json --no-input`,
-		Args:    cobra.ExactArgs(1),
+		Annotations: withOperations(nil, "get-product-store-state-plan"),
+		Use:         "show <plan-id>",
+		Short:       "Show a persisted Product store-state plan",
+		Long:        `Fetches a persisted plan by ID and prints its diff, warnings, and per-Product apply status. Read-only; makes no changes.`,
+		Example:     `  rc products store show 3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01 --json --no-input`,
+		Args:        cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -246,7 +249,7 @@ func newProductsStoreApplyCmd() *cobra.Command {
 	var timeout time.Duration
 	cmd := &cobra.Command{
 		Use:         "apply <plan-id>",
-		Annotations: requiresConfirmationWhen("Only when the plan has changes to apply."),
+		Annotations: withOperations(requiresConfirmationWhen("Only when the plan has changes to apply."), "apply-product-store-state-plan"),
 		Short:       "Apply an already-reviewed Product store-state plan",
 		Long: `Fetches the persisted plan, displays its exact diff and warnings, and
 applies it to the store after confirmation. Automation must
@@ -299,7 +302,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 func newProductsStoreDiscardCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "discard <plan-id>",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "discard-product-store-state-plan"),
 		Short:       "Discard a Product store-state plan without applying it",
 		Long: `Discards a persisted plan so it can no longer be applied. Nothing is
 written to the store.

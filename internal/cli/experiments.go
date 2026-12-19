@@ -33,10 +33,11 @@ func newExperimentsListCmd() *cobra.Command {
 	var status string
 	var opts api.ListOptions
 	cmd := &cobra.Command{
-		Use:     "list",
-		Short:   "List experiments",
-		Long:    "Variants and the ITERATION number are from each experiment's current iteration. Use --limit for more than the default and --cursor to continue; JSON includes pagination.next_cursor.",
-		Example: "  rc experiments list --status running\n  rc experiments list --cursor exp123 --json",
+		Annotations: withOperations(nil, "list-experiments"),
+		Use:         "list",
+		Short:       "List experiments",
+		Long:        "Variants and the ITERATION number are from each experiment's current iteration. Use --limit for more than the default and --cursor to continue; JSON includes pagination.next_cursor.",
+		Example:     "  rc experiments list --status running\n  rc experiments list --cursor exp123 --json",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -120,11 +121,12 @@ func experimentPickerItems(cmd *cobra.Command, client *api.Client, projectID str
 func newExperimentsShowCmd() *cobra.Command {
 	var iterationID string
 	cmd := &cobra.Command{
-		Use:     "show [id]",
-		Short:   "Show an experiment",
-		Long:    "Shows an experiment. Its variants, audience, enrollment, and placements are from the current iteration, if the experiment has one. Use --iteration with an ID from rc experiments iterations to show an earlier iteration.",
-		Example: "  rc experiments show exp123 --json\n  rc experiments show exp123 --iteration expiter123",
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "get-experiment"),
+		Use:         "show [id]",
+		Short:       "Show an experiment",
+		Long:        "Shows an experiment. Its variants, audience, enrollment, and placements are from the current iteration, if the experiment has one. Use --iteration with an ID from rc experiments iterations to show an earlier iteration.",
+		Example:     "  rc experiments show exp123 --json\n  rc experiments show exp123 --iteration expiter123",
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			var err error
@@ -188,11 +190,12 @@ func experimentIterationID(cmd *cobra.Command, value string) (string, error) {
 func newExperimentsResultsCmd() *cobra.Command {
 	var opts api.ExperimentResultsOptions
 	cmd := &cobra.Command{
-		Use:     "results [id]",
-		Short:   "Compare experiment variants and metrics",
-		Long:    "Shows the results of the current iteration, or of the iteration that --iteration selects (IDs from rc experiments iterations). Each iteration has its own results. For an experiment without iterations, the results cover all enrollments. Human output shows total-segment metrics; use --json for all sections, product segments, and statistics.",
-		Example: "  rc experiments results exp123\n  rc experiments results exp123 --iteration expiter123 --json",
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "get-experiment-results"),
+		Use:         "results [id]",
+		Short:       "Compare experiment variants and metrics",
+		Long:        "Shows the results of the current iteration, or of the iteration that --iteration selects (IDs from rc experiments iterations). Each iteration has its own results. For an experiment without iterations, the results cover all enrollments. Human output shows total-segment metrics; use --json for all sections, product segments, and statistics.",
+		Example:     "  rc experiments results exp123\n  rc experiments results exp123 --iteration expiter123 --json",
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			platform, knownPlatform := experimentResultsPlatform(opts.Platform)

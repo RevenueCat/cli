@@ -18,9 +18,9 @@ func newVirtualCurrenciesCmd() *cobra.Command {
 	}
 	cmd.AddCommand(
 		newCurrenciesListCmd(), newCurrencyShowCmd(), newCurrencyCreateCmd(), newCurrencyUpdateCmd(),
-		newCurrencyActionCmd("archive", "Archive an In-App Currency"),
-		newCurrencyActionCmd("restore", "Restore an archived In-App Currency"),
-		newCurrencyActionCmd("delete", "Permanently delete an unused In-App Currency"),
+		bindCommand(newCurrencyActionCmd("archive", "Archive an In-App Currency"), "archive-virtual-currency"),
+		bindCommand(newCurrencyActionCmd("restore", "Restore an archived In-App Currency"), "unarchive-virtual-currency"),
+		bindCommand(newCurrencyActionCmd("delete", "Permanently delete an unused In-App Currency"), "delete-virtual-currency"),
 	)
 	return cmd
 }
@@ -64,10 +64,11 @@ func newCurrenciesListCmd() *cobra.Command {
 
 func newCurrencyShowCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:     "show [code]",
-		Aliases: []string{"get"},
-		Short:   "Show an In-App Currency and its product grants",
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "get-virtual-currency"),
+		Use:         "show [code]",
+		Aliases:     []string{"get"},
+		Short:       "Show an In-App Currency and its product grants",
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt, svc, project, err := currencyTarget(cmd)
 			if err != nil {
@@ -89,7 +90,8 @@ func newCurrencyShowCmd() *cobra.Command {
 func newCurrencyCreateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
-		Use: "create", Short: "Create an In-App Currency", Args: cobra.NoArgs,
+		Annotations: withOperations(nil, "create-virtual-currency"),
+		Use:         "create", Short: "Create an In-App Currency", Args: cobra.NoArgs,
 		Long: `Provide a unique code (1-10 letters, digits or underscores) and a display name. Optionally include a description and
 product_grants. Each grant requires product_ids and amount and can include
 trial_amount and expire_at_cycle_end.`,
@@ -123,7 +125,7 @@ func newCurrencyUpdateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
 		Use: "update [code]", Short: "Edit an In-App Currency", Args: cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "update-virtual-currency"),
 		Long: `Send only the name, description or product_grants to change. The code is fixed.
 Omit name or description to keep it. A description cannot be cleared.
 Omit product_grants for a metadata-only edit. Sending an array replaces all

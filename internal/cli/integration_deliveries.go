@@ -21,7 +21,8 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 	var opts api.ListOptions
 	var status, template, eventID string
 	cmd := &cobra.Command{
-		Use: "list [id]", Short: "List recent deliveries for an integration", Args: cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "list-integration-event-deliveries"),
+		Use:         "list [id]", Short: "List recent deliveries for an integration", Args: cobra.MaximumNArgs(1),
 		Long:    "Lists newest activity first. Defaults to the last seven days. Choose up to 31 days in the last 18 months, in UTC.",
 		Example: "  rc integrations deliveries list intg_x --status failed --limit 10",
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -83,7 +84,8 @@ func newIntegrationDeliveriesListCmd() *cobra.Command {
 func newIntegrationDeliveriesShowCmd() *cobra.Command {
 	var includeResponseBody bool
 	cmd := &cobra.Command{
-		Use: "show <integration-id> <event-id>", Short: "Inspect delivery attempts for one event", Args: cobra.ExactArgs(2),
+		Annotations: withOperations(nil, "get-integration-event-deliveries"),
+		Use:         "show <integration-id> <event-id>", Short: "Inspect delivery attempts for one event", Args: cobra.ExactArgs(2),
 		Long:    "Shows each delivery attempt across templates. Requires customer read permission. Request bodies and headers are omitted. Use --include-response-body to inspect vendor replies, which may contain sensitive data.",
 		Example: "  rc integrations deliveries show intg_x 3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01",
 		RunE: func(cmd *cobra.Command, args []string) error {

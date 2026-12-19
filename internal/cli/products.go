@@ -45,8 +45,9 @@ price, and push Products.`,
 
 func newProductsArchiveCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "archive [id]",
-		Short: "Archive a Product",
+		Annotations: withOperations(nil, "archive-product"),
+		Use:         "archive [id]",
+		Short:       "Archive a Product",
 		Long: `Archives a Product. Existing subscribers keep their access; new attaches
 are blocked. Omit the ID in a terminal to pick from a list.
 
@@ -83,8 +84,9 @@ Confirmation: no prompt — soft, reversible state change.`,
 
 func newProductsRestoreCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "restore [id]",
-		Short: "Restore an archived Product",
+		Annotations: withOperations(nil, "unarchive-product"),
+		Use:         "restore [id]",
+		Short:       "Restore an archived Product",
 		Long: `Restores a previously-archived Product. Inverse of
 ` + "`rc products archive`" + `. Omit the ID in a terminal to pick from a list.
 
@@ -122,7 +124,7 @@ Confirmation: no prompt.`,
 func newProductsPushCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "push [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "create-product-in-store"),
 		Short:       "Push a Product's configuration to its store",
 		Long: `Pushes a Product's current configuration up to the underlying store
 (App Store, Play Store, Stripe, etc.). Required after editing pricing or
@@ -189,8 +191,9 @@ func newProductsListCmd() *cobra.Command {
 func newProductsCreateCmd() *cobra.Command {
 	var storeID, productType, appID, displayName, title, duration string
 	cmd := &cobra.Command{
-		Use:   "create",
-		Short: "Create a Product",
+		Annotations: withOperations(nil, "create-product"),
+		Use:         "create",
+		Short:       "Create a Product",
 		Long: `Creates a Product in the project catalog.
 
 --store-id is the Product identifier on the platform store; it must match the
@@ -362,8 +365,9 @@ func isTestStoreApp(app *api.App) bool {
 
 func newProductsPricesCmd() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "prices [product-id]",
-		Short: "List Test Store or Web Billing Product prices",
+		Annotations: withOperations(nil, "list-prices"),
+		Use:         "prices [product-id]",
+		Short:       "List Test Store or Web Billing Product prices",
 		Long: `Lists configured prices for a Test Store or Web Billing Product. Omit the
 ID in a terminal to pick from a list.
 
@@ -392,8 +396,9 @@ update existing Test Store prices. Amounts are decimal major units, not micros.`
 func newProductsPricesSetCmd() *cobra.Command {
 	var rawPrices []string
 	cmd := &cobra.Command{
-		Use:   "set [product-id]",
-		Short: "Create or update Test Store Product prices",
+		Annotations: withOperations(nil, "create-product-prices", "update-product-price"),
+		Use:         "set [product-id]",
+		Short:       "Create or update Test Store Product prices",
 		Long: `Sets exact Test Store Product prices by currency. Missing currencies are
 created through the Test Store price API; existing currencies are updated.
 Running the same command again is safe and makes no unnecessary writes. Omit the
@@ -516,8 +521,9 @@ func formatPriceMicros(amount int64) string {
 func newProductsShowCmd() *cobra.Command {
 	var withStoreState bool
 	cmd := &cobra.Command{
-		Use:   "show [id]",
-		Short: "Show a Product",
+		Annotations: withOperations(nil, "get-product", "get-product-store-state"),
+		Use:         "show [id]",
+		Short:       "Show a Product",
 		Long: `Shows a RevenueCat Product. Omit the ID in a terminal to pick from a list.
 
 Pass --store-state to also read the Product's live state from its store:
@@ -578,11 +584,12 @@ few seconds.`,
 func newProductsUpdateCmd() *cobra.Command {
 	var displayName string
 	cmd := &cobra.Command{
-		Use:     "update [id]",
-		Short:   "Update a Product",
-		Long:    `Updates a Product's display name. Omit the ID in a terminal to pick from a list.`,
-		Example: `  rc products update prod_x --display-name "Premium Monthly"`,
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "update-product"),
+		Use:         "update [id]",
+		Short:       "Update a Product",
+		Long:        `Updates a Product's display name. Omit the ID in a terminal to pick from a list.`,
+		Example:     `  rc products update prod_x --display-name "Premium Monthly"`,
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)

@@ -56,9 +56,9 @@ spec-deps:
 		python3 -m venv /tmp/pyyaml-env && /tmp/pyyaml-env/bin/pip install -q pyyaml; \
 	fi
 
-gen: spec-deps ## Regenerate API types, client and CLI bindings
+gen: spec-deps ## Regenerate API types, client, CLI bindings and offline catalog
 	@set -e; tmp=$$(mktemp -d); trap 'rm -f "$$tmp/spec.yaml"; rmdir "$$tmp"' EXIT; \
-	$(SPEC_PYTHON) scripts/preprocess-spec.py docs/specs/openapi-cli.yaml "$$tmp/spec.yaml" codegen/bindings.txt internal/cli/api_operations_gen.go; \
+	$(SPEC_PYTHON) scripts/preprocess-spec.py docs/specs/openapi-cli.yaml "$$tmp/spec.yaml" codegen/bindings.txt internal/cli/api_operations_gen.go internal/apispec/catalog.json.gz; \
 	for config in oapi-codegen.yaml oapi-codegen-client.yaml; do \
 		go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen --config $$config "$$tmp/spec.yaml"; \
 	done
@@ -71,3 +71,7 @@ api-quality: spec-deps ## Show documentation gaps and binding limitations (FORMA
 
 preview: ## Render output snapshots to SVGs in docs/previews (brew install charmbracelet/tap/freeze)
 	./scripts/preview.sh
+
+.PHONY: api-coverage
+api-coverage: ## Compare generated API contracts to BASE (default HEAD) and list missing commands
+	@go run ./cmd/rc api list --json | python3 scripts/api_coverage.py

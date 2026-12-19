@@ -45,8 +45,9 @@ then reference the Entitlement in your app to gate premium features.`,
 
 func newEntitlementsArchiveCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "archive [id]",
-		Short: "Archive an Entitlement",
+		Annotations: withOperations(nil, "archive-entitlement"),
+		Use:         "archive [id]",
+		Short:       "Archive an Entitlement",
 		Long: `Archives an Entitlement, removing it from new Offerings while preserving
 historical access for existing subscribers. Omit the ID in a terminal to pick
 from a list.
@@ -84,8 +85,9 @@ Confirmation: no prompt — this is a soft, reversible state change.`,
 
 func newEntitlementsRestoreCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "restore [id]",
-		Short: "Restore an archived Entitlement",
+		Annotations: withOperations(nil, "unarchive-entitlement"),
+		Use:         "restore [id]",
+		Short:       "Restore an archived Entitlement",
 		Long: `Restores a previously-archived Entitlement so it can be added to new
 Offerings again. Inverse of ` + "`rc entitlements archive`" + `. Omit the ID in a
 terminal to pick from a list.
@@ -136,8 +138,9 @@ a terminal to pick from a list.`
 
 func newEntitlementsAttachCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "attach <id> <product-id> [product-id...]",
-		Short: "Attach Products to an Entitlement",
+		Annotations: withOperations(nil, "attach-products-to-entitlement"),
+		Use:         "attach <id> <product-id> [product-id...]",
+		Short:       "Attach Products to an Entitlement",
 		Long: `Attaches one or more Products to an Entitlement. The Entitlement then
 grants access to any Customer who purchases any of the listed Products. The
 first argument accepts an Entitlement ID or lookup key.`,
@@ -169,8 +172,9 @@ first argument accepts an Entitlement ID or lookup key.`,
 
 func newEntitlementsDetachCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "detach <id> <product-id> [product-id...]",
-		Short: "Detach Products from an Entitlement",
+		Annotations: withOperations(nil, "detach-products-from-entitlement"),
+		Use:         "detach <id> <product-id> [product-id...]",
+		Short:       "Detach Products from an Entitlement",
 		Long: `Detaches one or more Products from an Entitlement so their purchase no
 longer grants it. The first argument accepts an Entitlement ID or lookup key.`,
 		Example: `  rc entitlements detach entl_pro prod_legacy --json`,
@@ -227,8 +231,9 @@ func newEntitlementsShowCmd() *cobra.Command {
 func newEntitlementsCreateCmd() *cobra.Command {
 	var lookupKey, displayName string
 	cmd := &cobra.Command{
-		Use:   "create",
-		Short: "Create an Entitlement",
+		Annotations: withOperations(nil, "create-entitlement"),
+		Use:         "create",
+		Short:       "Create an Entitlement",
 		Long: `Creates an Entitlement in the project catalog. Attach Products afterward
 with ` + "`rc entitlements attach`" + `. Prompts for the lookup key and display name
 when run interactively.`,
@@ -268,11 +273,12 @@ when run interactively.`,
 func newEntitlementsUpdateCmd() *cobra.Command {
 	var displayName string
 	cmd := &cobra.Command{
-		Use:     "update [id]",
-		Short:   "Update an Entitlement",
-		Long:    `Updates an Entitlement's display name. Omit the ID in a terminal to pick from a list.`,
-		Example: `  rc entitlements update entl_pro --display-name "Pro Access"`,
-		Args:    cobra.MaximumNArgs(1),
+		Annotations: withOperations(nil, "update-entitlement"),
+		Use:         "update [id]",
+		Short:       "Update an Entitlement",
+		Long:        `Updates an Entitlement's display name. Omit the ID in a terminal to pick from a list.`,
+		Example:     `  rc entitlements update entl_pro --display-name "Pro Access"`,
+		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			if displayName == "" {

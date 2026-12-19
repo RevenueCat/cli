@@ -75,8 +75,8 @@ one Customer are aliases.`,
 	cmd.AddCommand(
 		newCustomerListCmd(),
 		newCustomersBlockedCmd(),
-		newCustomerBlockCmd(true),
-		newCustomerBlockCmd(false),
+		bindCommand(newCustomerBlockCmd(true), "block-customer"),
+		bindCommand(newCustomerBlockCmd(false), "unblock-customer"),
 		newCustomerShowCmd(),
 		newCustomerEventsCmd(),
 		newCustomerGrantCmd(),
@@ -325,8 +325,9 @@ reserved keys like $email and any custom keys you set.`
 func newCustomerSetAttributeCmd() *cobra.Command {
 	var sets []string
 	cmd := &cobra.Command{
-		Use:   "set-attribute <customer-id>",
-		Short: "Set Customer Attributes",
+		Annotations: withOperations(nil, "set-customer-attributes"),
+		Use:         "set-attribute <customer-id>",
+		Short:       "Set Customer Attributes",
 		Long: `Sets Customer Attributes (metadata) on a Customer. Pass --set key=value
 once per attribute. Existing attributes with the same key are overwritten;
 others are preserved.`,
@@ -378,7 +379,7 @@ func newCustomerTransferCmd() *cobra.Command {
 	var to string
 	cmd := &cobra.Command{
 		Use:         "transfer <source-customer-id> --to <dest-customer-id>",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "transfer-customer-data"),
 		Short:       "Transfer subscriptions and purchases between Customers",
 		Long: `Transfers all subscriptions and Non-Subscription Purchases from a source
 Customer to a destination Customer. Useful for merging duplicate Customer
@@ -421,8 +422,9 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 func newCustomerOverrideOfferingCmd() *cobra.Command {
 	var offering string
 	cmd := &cobra.Command{
-		Use:   "override-offering <customer-id> --offering <id>",
-		Short: "Assign an Offering override to a Customer",
+		Annotations: withOperations(nil, "assign-customer-offering"),
+		Use:         "override-offering <customer-id> --offering <id>",
+		Short:       "Assign an Offering override to a Customer",
 		Long: `Forces a specific Offering to be shown to one Customer regardless of
 which Offering is currently the project default. Common for A/B tests or
 support overrides. Use 'rc customers clear-override' to remove.`,
@@ -455,8 +457,9 @@ support overrides. Use 'rc customers clear-override' to remove.`,
 
 func newCustomerClearOverrideCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "clear-override <customer-id>",
-		Short: "Clear a Customer's Offering override",
+		Annotations: withOperations(nil, "assign-customer-offering"),
+		Use:         "clear-override <customer-id>",
+		Short:       "Clear a Customer's Offering override",
 		Long: `Removes any Offering override set via ` + "`rc customers override-offering`" + `.
 The Customer will see whichever Offering is the project default.
 
@@ -487,8 +490,9 @@ Confirmation: no prompt.`,
 func newCustomerRestoreGoogleCmd() *cobra.Command {
 	var orderID string
 	cmd := &cobra.Command{
-		Use:   "restore-google <customer-id> --order-id <order-id>",
-		Short: "Restore a Google Play purchase for a Customer",
+		Annotations: withOperations(nil, "restore-purchase-by-order-id"),
+		Use:         "restore-google <customer-id> --order-id <order-id>",
+		Short:       "Restore a Google Play purchase for a Customer",
 		Long: `Re-syncs a Google Play purchase to a Customer using its Google Play
 order ID. Useful when a purchase was made on-device but didn't reach
 RevenueCat (network failure, app uninstall mid-purchase, etc.).
@@ -574,8 +578,9 @@ const (
 func newCustomerAdsCmd() *cobra.Command {
 	var sandbox bool
 	cmd := &cobra.Command{
-		Use:   "ads <customer-id>",
-		Short: "Show a Customer's ad stats and ad rewards",
+		Annotations: withOperations(nil, "get-customer-ad-stats", "list-customer-ad-reward-grants", "list-customer-events"),
+		Use:         "ads <customer-id>",
+		Short:       "Show a Customer's ad stats and ad rewards",
 		Long: `Shows the Customer's lifetime ad stats (impressions, clicks, ad revenue), the
 latest Entitlements they were granted for watching rewarded ads (expired ones
 included), and the In-App Currency they earned from rewarded ads in their latest
@@ -815,8 +820,9 @@ func newCustomerListCmd() *cobra.Command {
 	var search string
 	var opts api.ListOptions
 	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List Customers in the active project",
+		Annotations: withOperations(nil, "list-customers"),
+		Use:         "list",
+		Short:       "List Customers in the active project",
 		Long: `Lists Customers, paginated. In TTY mode launches an interactive browser;
 pass --json for machine-readable output or --no-input to disable the browser.`,
 		Example: `  rc customers list
@@ -869,8 +875,9 @@ pass --json for machine-readable output or --no-input to disable the browser.`,
 
 func newCustomerShowCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "show <customer-id>",
-		Short: "Show a complete view of a Customer",
+		Annotations: withOperations(map[string]string{interactiveAnnotation: "list-customer-active-entitlements"}, "get-customer", "list-purchases", "list-subscriptions"),
+		Use:         "show <customer-id>",
+		Short:       "Show a complete view of a Customer",
 		Long: `Composes the Customer record (which already embeds active Entitlements),
 subscriptions, and Non-Subscription Purchases into one envelope — the CLI's
 take on the Customer Profile. In TTY mode launches an interactive detail view
@@ -931,7 +938,7 @@ func newCustomerGrantCmd() *cobra.Command {
 	var duration string
 	cmd := &cobra.Command{
 		Use:         "grant <customer-id> [entitlement-id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "grant-customer-entitlement"),
 		Short:       "Grant a promotional Entitlement to a Customer",
 		Long: `Grants a promotional Entitlement to a Customer for a fixed duration.
 
@@ -1005,7 +1012,7 @@ pick from the list interactively.`,
 func newCustomerRevokeCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "revoke <customer-id> [entitlement-id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "revoke-customer-granted-entitlement"),
 		Short:       "Revoke a promotional Entitlement from a Customer",
 		Long: `Revokes a previously-granted promotional Entitlement. Only affects
 promotional grants made through ` + "`rc customers grant`" + ` — store
