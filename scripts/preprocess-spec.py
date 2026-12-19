@@ -1,60 +1,38 @@
 #!/usr/bin/env python3
 """Preprocess the CLI's vendored v2 spec for oapi-codegen.
 
-The spec arrives already trimmed and reshaped for client generation. This
-maps list envelopes ({items, next_page, ...}) onto Page[T], which is Go-specific.
+Map list envelopes to Go Page[T] and generate only the CLI adapters
+selected in the bindings file.
 
-Usage: python3 scripts/preprocess-spec.py INPUT OUTPUT
+Usage: python3 scripts/preprocess-spec.py INPUT OUTPUT BINDINGS GO_OUTPUT
 """
 
-import re
+from pathlib import Path
 import sys
 import yaml
 
-Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+from cli_bindings import generate
+from api_spec import SpecLoader, map_list_envelopes_to_page, mark_project_lists
+
 Dumper = getattr(yaml, "CSafeDumper", yaml.SafeDumper)
 
 
-# Mirrors oapi-codegen's ToCamelCaseWithInitialisms so x-go-type names match
-# the generated type names.
-INITIALISMS = set(
-    "ACL API ASCII CPU CSS DNS EOF GUID HTML HTTP HTTPS ID IP JSON QPS RAM RPC SLA SMTP "
-    "SQL SSH TCP TLS TTL UDP UI GID UID UUID URI URL UTF8 VM XML XMPP XSRF XSS SIP RTP "
-    "AMQP DB TS".split()
-)
-
-
-def go_type_name(schema_name):
-    words = re.findall(r"[A-Z][a-z0-9]*|[a-z0-9]+", schema_name)
-    return "".join(w.upper() if w.upper() in INITIALISMS else w[:1].upper() + w[1:] for w in words)
-
-
-def map_list_envelopes_to_page(spec):
-    """Point every Stripe-style list envelope at the generic Page[T] (client.go),
-    so list operations return *Page[Item] and share the drain helpers."""
-    prefix = "#/components/schemas/"
-    for schema in spec.get("components", {}).get("schemas", {}).values():
-        props = schema.get("properties") or {}
-        items = props.get("items") or {}
-        ref = (items.get("items") or {}).get("$ref", "")
-        if "next_page" not in props or items.get("type") != "array" or not ref.startswith(prefix):
-            continue
-        schema["x-go-type"] = f"Page[{go_type_name(ref[len(prefix):])}]"
-
-
 def main():
-    if len(sys.argv) != 3:
-        print(f"Usage: {sys.argv[0]} INPUT OUTPUT", file=sys.stderr)
+    if len(sys.argv) != 5:
+        print(f"Usage: {sys.argv[0]} INPUT OUTPUT BINDINGS GO_OUTPUT", file=sys.stderr)
         sys.exit(1)
 
-    input_path, output_path = sys.argv[1], sys.argv[2]
-    with open(input_path) as f:
-        spec = yaml.load(f, Loader=Loader)
+    input_path, output_path = sys.argv[1:3]
 
+    with open(input_path) as f:
+        spec = yaml.load(f, Loader=SpecLoader)
     map_list_envelopes_to_page(spec)
 
     with open(output_path, "w") as f:
         yaml.dump(spec, f, Dumper=Dumper, allow_unicode=True, sort_keys=False, default_flow_style=False)
+
+    mark_project_lists(spec)
+    generate(spec, Path(sys.argv[3]), Path(sys.argv[4]))
 
 
 if __name__ == "__main__":

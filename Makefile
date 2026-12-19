@@ -47,21 +47,27 @@ install-hooks:
 		PATH="$(shell go env GOPATH)/bin:$$PATH" lefthook install; \
 	fi
 
-gen: ## Regenerate API types and client from docs/specs/openapi-cli.yaml
-	@if python3 -c "import yaml" 2>/dev/null; then \
-		PYTHON=python3; \
-	else \
-		PYTHON=/tmp/pyyaml-env/bin/python3; \
-		if [ ! -x $$PYTHON ]; then \
-			echo "Installing pyyaml into /tmp/pyyaml-env ..."; \
-			python3 -m venv /tmp/pyyaml-env && /tmp/pyyaml-env/bin/pip install -q pyyaml; \
-		fi; \
-	fi; \
-	$$PYTHON scripts/preprocess-spec.py docs/specs/openapi-cli.yaml /tmp/v2-clean.yaml
-	go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen \
-		--config oapi-codegen.yaml /tmp/v2-clean.yaml
-	go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen \
-		--config oapi-codegen-client.yaml /tmp/v2-clean.yaml
+# Keep the code generator and the advisory report on the same YAML loader.
+SPEC_PYTHON = $(shell if python3 -c "import yaml" 2>/dev/null; then echo python3; else echo /tmp/pyyaml-env/bin/python3; fi)
+
+.PHONY: spec-deps api-quality test-spec
+spec-deps:
+	@if ! $(SPEC_PYTHON) -c "import yaml" 2>/dev/null; then \
+		python3 -m venv /tmp/pyyaml-env && /tmp/pyyaml-env/bin/pip install -q pyyaml; \
+	fi
+
+gen: spec-deps ## Regenerate API types, client and CLI bindings
+	@set -e; tmp=$$(mktemp -d); trap 'rm -f "$$tmp/spec.yaml"; rmdir "$$tmp"' EXIT; \
+	$(SPEC_PYTHON) scripts/preprocess-spec.py docs/specs/openapi-cli.yaml "$$tmp/spec.yaml" codegen/bindings.txt internal/cli/api_operations_gen.go; \
+	for config in oapi-codegen.yaml oapi-codegen-client.yaml; do \
+		go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen --config $$config "$$tmp/spec.yaml"; \
+	done
+
+test-spec: spec-deps ## Test the spec tooling with the generator's Python environment
+	$(SPEC_PYTHON) -m unittest discover -s scripts -p 'test_*.py'
+
+api-quality: spec-deps ## Show documentation gaps and binding limitations (FORMAT=json for agents)
+	@$(SPEC_PYTHON) scripts/api_quality.py $(if $(filter json,$(FORMAT)),--json)
 
 preview: ## Render output snapshots to SVGs in docs/previews (brew install charmbracelet/tap/freeze)
 	./scripts/preview.sh

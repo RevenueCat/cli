@@ -28,6 +28,31 @@ go build -o /tmp/rc ./cmd/rc
 /tmp/rc --version
 ```
 
+## API discovery and command coverage
+
+`make gen` reads `docs/specs/openapi-cli.yaml` for both the Go client and
+CLI command adapters. If an operation is missing, add its ID to
+the backend's CLI spec sync and let it regenerate the spec. Don't edit the
+synced file by hand. The CLI's `codegen/bindings.txt` maps opted-in
+operation IDs to existing Go service methods. For example,
+`list-offerings Offerings.List` generates a typed list adapter. Use `custom`
+for a list with handwritten filters, `filters` for generated cursor-list query flags,
+or `error` for a delete method returning only an error. Flat request bodies
+get typed flags automatically. A non-list query with required fields needs a
+handwritten command. Optional expansions stay in the service. For a direct
+action with no query, supply just its ID to select the matching generated
+client method. Reuse existing read methods such as `Audiences.List` or
+`Metrics.Overview`.
+Run `make gen` and review the adapter diff. Commands still opt in separately.
+
+Run `make api-quality` on either a spec change or a CLI change.
+`make api-quality FORMAT=json` emits one row per synced operation. Shape
+checks use the same field rules as the generator.
+A flat shape can still need handwritten validation, consent or orchestration.
+A custom shape is an adapter limitation. Findings are advisory in the CLI
+PR summary. A missing default request example can still have named variants.
+Review response codes without a body and numeric precision with the API owner.
+
 ## Running against the real API
 
 Use env vars and an isolated config dir so dev runs don't touch your real profile:
