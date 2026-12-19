@@ -6,7 +6,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
 )
 
@@ -32,69 +31,26 @@ it grants, or refund it. For recurring subscriptions use 'rc subscriptions'.`,
 }
 
 func newPurchasesShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:     "show <id>",
-		Short:   "Show a Purchase",
-		Long:    `Shows a Non-Subscription Purchase: its Product, store, purchase time, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`,
-		Example: "  rc purchases show pur_abc\n  rc purchases show pur_abc --json | jq '.data.store'",
-		Args:    cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			p, err := client.Purchases.Get(cmd.Context(), projectID, args[0])
-			if err != nil {
-				return err
-			}
-			if rt.CanPrompt() {
-				item := purchaseToItem(cmd.Context(), client, projectID, p.CustomerID, *p)
-				return tui.RunBrowser("Purchase", []tui.BrowserItem{item})
-			}
-			return rt.Out.Render(p)
-		},
-	}
+	cmd := apiShow(GetPurchaseBinding)
+	cmd.Command.Short = "Show a Purchase"
+	cmd.Command.Long = `Shows a Non-Subscription Purchase: its Product, store, purchase time, and the Customer (App User ID) it belongs to. In a terminal this opens the interactive browser.`
+	cmd.Command.Example = "  rc purchases show pur_abc\n  rc purchases show pur_abc --json | jq '.data.store'"
+	cmd.Browser("Purchase", func(t operationTarget, v api.Purchase) tui.BrowserItem {
+		return purchaseToItem(t.Ctx, t.client, t.project, v.CustomerID, v)
+	})
+	return cmd.Command
 }
 
 func newPurchasesEntitlementsCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:     "entitlements <id>",
-		Short:   "List Entitlements granted by a Purchase",
-		Long:    `Lists the Entitlements a Non-Subscription Purchase grants the Customer — lifetime access, for example.`,
-		Example: "  rc purchases entitlements pur_abc\n  rc purchases entitlements pur_abc --json | jq '.data.items[].lookup_key'",
-		Args:    cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Purchases.Entitlements(cmd.Context(), projectID, args[0], opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, e := range page.Items {
-				rows = append(rows, []string{e.ID, e.LookupKey, e.DisplayName})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "LOOKUP KEY", "DISPLAY NAME"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(ListPurchaseEntitlementsBinding)
+	cmd.Command.Use = "entitlements <id>"
+	cmd.Command.Short = "List Entitlements granted by a Purchase"
+	cmd.Command.Long = `Lists the Entitlements a Non-Subscription Purchase grants the Customer — lifetime access, for example.`
+	cmd.Command.Example = "  rc purchases entitlements pur_abc\n  rc purchases entitlements pur_abc --json | jq '.data.items[].lookup_key'"
+	cmd.SetRows([]string{"ID", "LOOKUP KEY", "DISPLAY NAME"}, func(e api.Entitlement) []string {
+		return []string{e.ID, e.LookupKey, e.DisplayName}
+	})
+	return cmd.Command
 }
 
 func newPurchasesRefundCmd() *cobra.Command {

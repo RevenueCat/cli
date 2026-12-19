@@ -9,7 +9,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 	"github.com/revenuecat/cli/internal/tui"
 )
 
@@ -36,48 +35,16 @@ has a name and a delivery URL, scoped to the project.`,
 }
 
 func newWebhooksListCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List webhooks",
-		Long:  `Lists the webhook integrations configured for the project, with each delivery URL, environment and status.`,
-		Example: `  rc webhooks list
-  rc webhooks list --json | jq '.data.items[].url'`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Webhooks.List(cmd.Context(), projectID, opts)
-			if err != nil {
-				return err
-			}
-
-			if rt.CanPrompt() {
-				items := make([]tui.BrowserItem, len(page.Items))
-				for i, w := range page.Items {
-					items[i] = webhookToItem(projectID, w)
-				}
-				return tui.RunBrowserTable("Webhooks", []string{"ID", "NAME", "URL", "ENVIRONMENT", "STATUS"}, items)
-			}
-
-			rows := make([][]string, 0, len(page.Items))
-			for _, w := range page.Items {
-				rows = append(rows, []string{w.ID, w.Name, w.URL, webhookScope(w.Environment), string(w.Status), formatMillis(w.CreatedAt)})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "NAME", "URL", "ENVIRONMENT", "STATUS", "CREATED"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(ListWebhookIntegrationsBinding)
+	cmd.Command.Short = "List webhooks"
+	cmd.Command.Long = `Lists the webhook integrations configured for the project, with each delivery URL, environment and status.`
+	cmd.Command.Example = `  rc webhooks list
+  rc webhooks list --json | jq '.data.items[].url'`
+	cmd.Browser("Webhooks", []string{"ID", "NAME", "URL", "ENVIRONMENT", "STATUS"}, func(t operationTarget, w api.WebhookIntegration) tui.BrowserItem { return webhookToItem(t.project, w) })
+	cmd.SetRows([]string{"ID", "NAME", "URL", "ENVIRONMENT", "STATUS", "CREATED"}, func(w api.WebhookIntegration) []string {
+		return []string{w.ID, w.Name, w.URL, webhookScope(w.Environment), string(w.Status), formatMillis(w.CreatedAt)}
+	})
+	return cmd.Command
 }
 
 // ── browser helpers ──────────────────────────────────────────────────────────
@@ -115,39 +82,12 @@ func webhookToItem(projectID string, w api.WebhookIntegration) tui.BrowserItem {
 }
 
 func newWebhooksShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:     "show [id]",
-		Short:   "Show a webhook",
-		Long:    `Shows a webhook's delivery URL, app, environment, event types and status. Omit the ID in a terminal to pick from a list.`,
-		Example: "  rc webhooks show wh_abc\n  rc webhooks show                 # pick interactively",
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			webhookID, err := requireID(rt, argAt(args, 0), "webhook", func() ([]PickerItem, error) {
-				return webhookPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			w, err := client.Webhooks.Get(cmd.Context(), projectID, webhookID)
-			if err != nil {
-				return err
-			}
-			if rt.CanPrompt() {
-				item := webhookToItem(projectID, *w)
-				return tui.RunBrowser("Webhook", []tui.BrowserItem{item})
-			}
-			return rt.Out.Render(w)
-		},
-	}
+	cmd := apiShow(GetWebhookIntegrationBinding).WithPicker(resourcePicker("webhook", webhookPickerItems))
+	cmd.Command.Short = "Show a webhook"
+	cmd.Command.Long = `Shows a webhook's delivery URL, app, environment, event types and status. Omit the ID in a terminal to pick from a list.`
+	cmd.Command.Example = "  rc webhooks show wh_abc\n  rc webhooks show                 # pick interactively"
+	cmd.Browser("Webhook", func(t operationTarget, v api.WebhookIntegration) tui.BrowserItem { return webhookToItem(t.project, v) })
+	return cmd.Command
 }
 
 type webhookFlags struct {
@@ -322,44 +262,16 @@ Omit the ID in a terminal to pick from a list.`,
 }
 
 func newWebhooksDeleteCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:         "delete [id]",
-		Annotations: requiresConfirmation(),
-		Short:       "Delete a webhook",
-		Long: `Permanently deletes a webhook integration. Future events stop being
+	cmd := catalogDelete(DeleteWebhookIntegrationBinding, "webhook", webhookPickerItems, nil)
+	cmd.Short = "Delete a webhook"
+	cmd.Long = `Permanently deletes a webhook integration. Future events stop being
 delivered to the configured URL.
 
 Reversibility: irreversible. Re-create the webhook if you need it back.
 
-Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc webhooks delete wh_old --yes`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			webhookID, err := requireID(rt, argAt(args, 0), "webhook", func() ([]PickerItem, error) {
-				return webhookPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Delete webhook %q?", webhookID)); err != nil {
-				return err
-			}
-			if err := client.Webhooks.Delete(cmd.Context(), projectID, webhookID); err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Deleted %s", webhookID))
-			return rt.Out.Render(map[string]any{"ok": true, "id": webhookID})
-		},
-	}
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
+	cmd.Example = `  rc webhooks delete wh_old --yes`
+	return cmd
 }
 
 // ── picker helpers ───────────────────────────────────────────────────────────

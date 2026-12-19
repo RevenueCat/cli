@@ -35,11 +35,14 @@ internal/cli/   ← user-intent commands. Composes api/ calls into UX.
 endpoints to build one composite view; the `api/` package never knows that
 command exists.
 
-When you add functionality, ask: "is this a new API endpoint, or a new user
-intent?" If endpoint: add a method in `internal/api/<resource>.go`. If intent:
-add a command in `internal/cli/<resource>.go` that composes existing API
-methods. **Do not** auto-generate commands from API endpoints. Do not mirror
-REST shape in command names.
+Choose the user intent and command path first. Reuse the typed service
+in `internal/api` when it exists. For simple operations, opt in through
+`codegen/bindings.txt` and `make gen`. Use `fromAPI` for cursor lists,
+`apiShow` for single reads and `catalogDelete` for confirmed deletes.
+Override Cobra help, examples and rendering in the resource constructor.
+Use a handwritten action when a form or workflow owns most of the logic.
+Check `TestBoundCommandFlags` after a sync and review any golden diff.
+The generator never registers commands or chooses their names.
 
 If you find yourself naming a command after the HTTP verb + path
 (`rc post-customer-entitlement`), stop. The right name is the user's intent
@@ -87,7 +90,7 @@ Every command must support both:
 
 To add e.g. `offerings`:
 
-1. **API layer** — create `internal/api/offerings.go`:
+1. **API layer** (only if no suitable method exists) — create `internal/api/offerings.go`:
    ```go
    type OfferingsService struct{ c *Client }
    type Offering struct { ID string `json:"id"` /* ... */ }

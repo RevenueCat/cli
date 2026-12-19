@@ -164,55 +164,26 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 }
 
 func newProductsListCmd() *cobra.Command {
-	var appID string
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List Products",
-		Long:  `Lists the Products in the active project, with each store identifier, type, and state. Filter to one app with --app-id.`,
-		Example: `  rc products list
+	var opts api.ProductListOptions
+	cmd := filteredList(ListProductsBinding, func(t operationTarget, o api.ListOptions) (*api.Page[api.Product], error) {
+		opts.ListOptions = o
+		return t.client.Products.List(t.Ctx, t.project, opts)
+	})
+	cmd.Command.Short = "List Products"
+	cmd.Command.Long = `Lists the Products in the active project, with each store identifier, type, and state. Filter to one app with --app-id.`
+	cmd.Command.Example = `  rc products list
   rc products list --app-id app_x
-  rc products list --json | jq '.data.items[] | select(.type == "subscription")'`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Products.List(cmd.Context(), projectID, api.ProductListOptions{ListOptions: opts, AppID: appID})
-			if err != nil {
-				return err
-			}
-
-			if rt.CanPrompt() {
-				items := make([]tui.BrowserItem, len(page.Items))
-				for i, p := range page.Items {
-					items[i] = productToItem(p)
-				}
-				return tui.RunBrowserTable("Products", []string{"ID", "DISPLAY NAME", "TYPE", "STORE ID", "STATE"}, items)
-			}
-
-			rows := make([][]string, 0, len(page.Items))
-			for _, p := range page.Items {
-				dur := ""
-				if p.Subscription != nil && p.Subscription.Duration != nil {
-					dur = formatISODuration(*p.Subscription.Duration)
-				}
-				rows = append(rows, []string{p.ID, derefStr(p.DisplayName), string(p.Type), p.StoreIdentifier, dur, string(p.State)})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "DISPLAY NAME", "TYPE", "STORE ID", "DURATION", "STATE"},
-				Rows:    rows,
-			})
-		},
-	}
-	cmd.Flags().StringVar(&appID, "app-id", "", "filter by app ID")
-	addListFlags(cmd, &opts)
-	return cmd
+  rc products list --json | jq '.data.items[] | select(.type == "subscription")'`
+	cmd.Browser("Products", []string{"ID", "DISPLAY NAME", "TYPE", "STORE ID", "STATE"}, func(t operationTarget, p api.Product) tui.BrowserItem { return productToItem(p) })
+	cmd.Command.Flags().StringVar(&opts.AppID, "app-id", "", "filter by app ID")
+	cmd.SetRows([]string{"ID", "DISPLAY NAME", "TYPE", "STORE ID", "DURATION", "STATE"}, func(p api.Product) []string {
+		dur := ""
+		if p.Subscription != nil && p.Subscription.Duration != nil {
+			dur = formatISODuration(*p.Subscription.Duration)
+		}
+		return []string{p.ID, derefStr(p.DisplayName), string(p.Type), p.StoreIdentifier, dur, string(p.State)}
+	})
+	return cmd.Command
 }
 
 func newProductsCreateCmd() *cobra.Command {
@@ -645,45 +616,17 @@ func newProductsUpdateCmd() *cobra.Command {
 }
 
 func newProductsDeleteCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:         "delete [id]",
-		Annotations: requiresConfirmation(),
-		Short:       "Delete a Product",
-		Long: `Permanently deletes a Product from the project. Omit the ID in a terminal
+	cmd := catalogDelete(DeleteProductBinding, "product", productPickerItems, nil)
+	cmd.Short = "Delete a Product"
+	cmd.Long = `Permanently deletes a Product from the project. Omit the ID in a terminal
 to pick from a list.
 
 Reversibility: irreversible. Prefer ` + "`rc products archive`" + ` for
 reversible removal.
 
-Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc products delete prod_x --yes`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			productID, err := requireID(rt, argAt(args, 0), "product", func() ([]PickerItem, error) {
-				return productPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Delete product %q?", productID)); err != nil {
-				return err
-			}
-			if err := client.Products.Delete(cmd.Context(), projectID, productID); err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Deleted %s", productID))
-			return rt.Out.Render(map[string]any{"ok": true, "id": productID})
-		},
-	}
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
+	cmd.Example = `  rc products delete prod_x --yes`
+	return cmd
 }
 
 // ── picker helpers ───────────────────────────────────────────────────────────

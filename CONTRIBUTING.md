@@ -53,6 +53,32 @@ A custom shape is an adapter limitation. Findings are advisory in the CLI
 PR summary. A missing default request example can still have named variants.
 Review response codes without a body and numeric precision with the API owner.
 
+For a project-scoped cursor list, register a generated binding explicitly.
+For example, `cmd := fromAPI(ListDiscountsBinding)` supplies project
+resolution, cursor flags, typed fetching and JSON pagination. Set Cobra help
+and examples on `cmd.Command`, then return `cmd.Command`. Use `cmd.SetRows` to format one
+row per item, as in `newCustomerAliasesCmd`. For a custom empty state or a
+renderer that can fail, set `cmd.Table` directly. The default human view
+prints a count. `cmd.Browser` supplies a separate interactive table for
+terminal users. Use `filteredList` for typed query values
+and `cmd.WithPicker("list [id]", resolve)` for a picker. See `newCustomerEventsCmd` for a flag
+override. These commands register their operation ID automatically.
+
+For a flat operation already in the synced spec, add its operation ID and service method to
+`codegen/bindings.txt` and run `make gen`. Register
+the binding explicitly, for example `apiRead("operation", GetProductStoreStateOperationBinding)`.
+The CLI derives required flags,
+dates, enum choices and positional IDs from the generated binding.
+For writes, `apiCommand` takes an explicit consent policy. Deletes always
+require a confirmation prompt. Add each gate to `consentGuardCases`.
+See `chart_annotations.go` for help overrides and write policies.
+
+For optional resource IDs, `bindOperation(...).WithPicker(...)` accepts a
+picker that can resolve an omitted ID. Use a handwritten action for interactive forms. A typed `Render` callback controls the response.
+See `entitlements.go` for a mix of bindings and handwritten actions. For deletes that return
+`{ok, id}`, use `catalogDelete` with the resource picker and an optional
+custom question. The default question includes the resolved ID.
+
 ## Running against the real API
 
 Use env vars and an isolated config dir so dev runs don't touch your real profile:

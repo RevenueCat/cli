@@ -294,77 +294,32 @@ func simulatedStoreFetchToken() (string, error) {
 }
 
 func newCustomerAliasesCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "aliases <customer-id>",
-		Short: "List a Customer's aliases",
-		Long: `Lists the App User IDs that resolve to one Customer. Aliases accumulate
+	cmd := fromAPI(ListCustomerAliasesBinding)
+	cmd.Command.Use = "aliases <customer-id>"
+	cmd.Command.Short = "List a Customer's aliases"
+	cmd.Command.Long = `Lists the App User IDs that resolve to one Customer. Aliases accumulate
 when the same person is identified under different App User IDs (anonymous
-then logged-in, across devices, after a transfer).`,
-		Example: `  rc customers aliases cus_abc
-  rc customers aliases cus_abc --json | jq '.data.items[].id'`,
-		Args: cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Customers.Aliases(cmd.Context(), projectID, args[0], opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, a := range page.Items {
-				rows = append(rows, []string{a.ID, formatMillis(a.CreatedAt)})
-			}
-			return renderList(rt, page, output.Table{Columns: []string{"ID", "CREATED"}, Rows: rows})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+then logged-in, across devices, after a transfer).`
+	cmd.Command.Example = `  rc customers aliases cus_abc
+  rc customers aliases cus_abc --json | jq '.data.items[].id'`
+	cmd.SetRows([]string{"ID", "CREATED"}, func(a api.CustomerAlias) []string {
+		return []string{a.ID, formatMillis(a.CreatedAt)}
+	})
+	return cmd.Command
 }
 
 func newCustomerAttributesCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "attributes <customer-id>",
-		Short: "List a Customer's attributes",
-		Long: `Lists the Customer Attributes (metadata) stored on a Customer, including
-reserved keys like $email and any custom keys you set.`,
-		Example: `  rc customers attributes cus_abc
-  rc customers attributes cus_abc --json | jq '.data'`,
-		Args: cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			attrs, err := client.Customers.Attributes(cmd.Context(), projectID, args[0], opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(attrs.Items))
-			for _, a := range attrs.Items {
-				rows = append(rows, []string{a.Name, derefStr(a.Value), formatMillis(a.UpdatedAt)})
-			}
-			return renderList(rt, attrs, output.Table{
-				Columns: []string{"NAME", "VALUE", "UPDATED"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(ListCustomerAttributesBinding)
+	cmd.Command.Use = "attributes <customer-id>"
+	cmd.Command.Short = "List a Customer's attributes"
+	cmd.Command.Long = `Lists the Customer Attributes (metadata) stored on a Customer, including
+reserved keys like $email and any custom keys you set.`
+	cmd.Command.Example = `  rc customers attributes cus_abc
+  rc customers attributes cus_abc --json | jq '.data'`
+	cmd.SetRows([]string{"NAME", "VALUE", "UPDATED"}, func(a api.CustomerAttribute) []string {
+		return []string{a.Name, derefStr(a.Value), formatMillis(a.UpdatedAt)}
+	})
+	return cmd.Command
 }
 
 func newCustomerSetAttributeCmd() *cobra.Command {
@@ -568,41 +523,19 @@ Confirmation: no prompt — idempotent (re-running with the same order ID is saf
 }
 
 func newCustomerBalancesCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use: "balances <customer-id>",
-		// "wallet" was the original name; kept for muscle memory and old scripts.
-		Aliases: []string{"wallet"},
-		Short:   "Show a Customer's In-App Currency balances",
-		Long: `Shows the Customer's per-currency In-App Currency balances for the project.
+	cmd := fromAPI(ListVirtualCurrenciesBalancesBinding)
+	cmd.Command.Use = "balances <customer-id>"
+	cmd.Command.Aliases = []string{"wallet"}
+	cmd.Command.Short = "Show a Customer's In-App Currency balances"
+	cmd.Command.Long = `Shows the Customer's per-currency In-App Currency balances for the project.
 In-App Currency was formerly called Virtual Currency; the v2 API endpoint and
-payload still say virtual_currencies.`,
-		Example: `  rc customers balances cus_abc
-  rc customers balances cus_abc --json | jq '.data.items[]'`,
-		Args: cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Customers.VirtualCurrencies(cmd.Context(), projectID, args[0], opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, b := range page.Items {
-				rows = append(rows, []string{b.CurrencyCode, derefStr(b.Name), strconv.Itoa(b.Balance)})
-			}
-			return renderList(rt, page, output.Table{Columns: []string{"CURRENCY", "NAME", "BALANCE"}, Rows: rows})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+payload still say virtual_currencies.`
+	cmd.Command.Example = `  rc customers balances cus_abc
+  rc customers balances cus_abc --json | jq '.data.items[]'`
+	cmd.SetRows([]string{"CURRENCY", "NAME", "BALANCE"}, func(b api.VirtualCurrencyBalance) []string {
+		return []string{b.CurrencyCode, derefStr(b.Name), strconv.Itoa(b.Balance)}
+	})
+	return cmd.Command
 }
 
 func customerEventTime(e api.CustomerEvent) time.Time {
@@ -614,42 +547,23 @@ func customerEventTime(e api.CustomerEvent) time.Time {
 
 func newCustomerEventsCmd() *cobra.Command {
 	var sandbox bool
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "events <customer-id>",
-		Short: "List a Customer's event history",
-		Long:  "Lists production events by default. Times use the event timestamp when available and the creation time otherwise. Use --json to include event bodies.",
-		Example: `  rc customers events cus_abc --limit 20
-  rc customers events cus_abc --sandbox --json`,
-		Args: cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Customers.Events(cmd.Context(), projectID, args[0], sandbox, opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, e := range page.Items {
-				rows = append(rows, []string{customerEventTime(e).Format("2006-01-02 15:04:05"), e.Type, derefStr(e.AppID), e.ID})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"TIME (UTC)", "TYPE", "APP ID", "EVENT ID"},
-				Rows:    rows,
-				Empty:   "no customer events",
-			})
-		},
+	cmd := filteredList(ListCustomerEventsBinding, func(t operationTarget, o api.ListOptions) (*api.Page[api.CustomerEvent], error) {
+		return t.client.Customers.Events(t.Ctx, t.project, t.id, sandbox, o)
+	})
+	cmd.Command.Use = "events <customer-id>"
+	cmd.Command.Short = "List a Customer's event history"
+	cmd.Command.Long = "Lists production events by default. Times use the event timestamp when available and the creation time otherwise. Use --json to include event bodies."
+	cmd.Command.Example = `  rc customers events cus_abc --limit 20
+  rc customers events cus_abc --sandbox --json`
+	cmd.Command.Flags().BoolVar(&sandbox, "sandbox", false, "show sandbox events instead of production events")
+	cmd.Table = func(items []api.CustomerEvent) (output.Table, error) {
+		table := output.Table{Columns: []string{"TIME (UTC)", "TYPE", "APP ID", "EVENT ID"}, Empty: "no customer events"}
+		for _, e := range items {
+			table.Rows = append(table.Rows, []string{customerEventTime(e).Format("2006-01-02 15:04:05"), e.Type, derefStr(e.AppID), e.ID})
+		}
+		return table, nil
 	}
-	addListFlags(cmd, &opts)
-	cmd.Flags().BoolVar(&sandbox, "sandbox", false, "show sandbox events instead of production events")
-	return cmd
+	return cmd.Command
 }
 
 const (
