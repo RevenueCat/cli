@@ -7,39 +7,47 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var CreateChartAnnotationBinding = actionBinding[api.CreateChartAnnotationRequest, api.ChartAnnotation]{
-	binding: binding{ID: "create-chart-annotation", Method: "POST", Summary: "Create a chart annotation", Args: []string{}},
-	Flags: func(cmd *cobra.Command) func() (api.CreateChartAnnotationRequest, error) {
-		flagDescription := cmd.Flags().String("description", "", "Human-readable description of the event this annotation represents.")
-		_ = cmd.MarkFlagRequired("description")
-		cmd.Flags().String("start-date", "", "The start date of the annotated period (ISO 8601 date format).")
-		_ = cmd.MarkFlagRequired("start-date")
-		cmd.Flags().String("end-date", "", "The end date of the annotated period (ISO 8601 date format), or null for a single-day event.")
-		return func() (api.CreateChartAnnotationRequest, error) {
-			var input api.CreateChartAnnotationRequest
-			if cmd.Flags().Changed("description") {
-				input.Description = *flagDescription
-			}
-			if cmd.Flags().Changed("start-date") {
-				value, err := parseDateFlag(cmd, "start-date")
-				if err != nil {
+type CreateChartAnnotationFlags struct{ Description, StartDate, EndDate flagChoice }
+
+func (flags CreateChartAnnotationFlags) Binding() actionBinding[api.CreateChartAnnotationRequest, api.ChartAnnotation] {
+	return actionBinding[api.CreateChartAnnotationRequest, api.ChartAnnotation]{
+		binding: binding{ID: "create-chart-annotation", Method: "POST", Summary: "Create a chart annotation", Args: []string{}},
+		Flags: func(cmd *cobra.Command) func() (api.CreateChartAnnotationRequest, error) {
+			flagDescription := bindFlag(cmd, flags.Description, "description", "Human-readable description of the event this annotation represents.", true, cmd.Flags().String, cmd.Flags().GetString)
+			flagStartDate := bindFlag(cmd, flags.StartDate, "start_date", "The start date of the annotated period (ISO 8601 date format).", true, cmd.Flags().String, cmd.Flags().GetString)
+			flagEndDate := bindFlag(cmd, flags.EndDate, "end_date", "The end date of the annotated period (ISO 8601 date format), or null for a single-day event.", false, cmd.Flags().String, cmd.Flags().GetString)
+			return func() (api.CreateChartAnnotationRequest, error) {
+				var input api.CreateChartAnnotationRequest
+				if raw, err := flagDescription.read(); err != nil {
 					return input, err
+				} else if raw != nil {
+					input.Description = *raw
 				}
-				input.StartDate = *value
-			}
-			if cmd.Flags().Changed("end-date") {
-				value, err := parseDateFlag(cmd, "end-date")
-				if err != nil {
+				if raw, err := flagStartDate.read(); err != nil {
 					return input, err
+				} else if raw != nil {
+					value, err := parseDateValue(flagStartDate.name, *raw)
+					if err != nil {
+						return input, err
+					}
+					input.StartDate = *value
 				}
-				input.EndDate = value
+				if raw, err := flagEndDate.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					value, err := parseDateValue(flagEndDate.name, *raw)
+					if err != nil {
+						return input, err
+					}
+					input.EndDate = value
+				}
+				return input, nil
 			}
-			return input, nil
-		}
-	},
-	Call: func(t operationTarget, args []string, input api.CreateChartAnnotationRequest) (*api.ChartAnnotation, error) {
-		return t.client.Charts.CreateAnnotation(t.Ctx, t.project, input)
-	},
+		},
+		Call: func(t operationTarget, args []string, input api.CreateChartAnnotationRequest) (*api.ChartAnnotation, error) {
+			return t.client.Charts.CreateAnnotation(t.Ctx, t.project, input)
+		},
+	}
 }
 
 var DeleteChartAnnotationBinding = actionBinding[struct{}, api.DeletedObject]{
@@ -192,33 +200,41 @@ var GetWebhookIntegrationBinding = actionBinding[struct{}, api.WebhookIntegratio
 
 var ListAdUnitsBinding = binding{ID: "list-ad-units", Method: "GET", Summary: "List ad units", Args: []string{}}
 
-var ListChartAnnotationsBinding = listBinding[api.ChartAnnotation, api.ListChartAnnotationsParams]{
-	binding: binding{ID: "list-chart-annotations", Method: "GET", Summary: "Get chart annotations", Args: []string{}},
-	Flags: func(cmd *cobra.Command) func() (api.ListChartAnnotationsParams, error) {
-		cmd.Flags().String("start-date", "", "Start date for the data range (ISO 8601 format)")
-		cmd.Flags().String("end-date", "", "End date for the data range (ISO 8601 format)")
-		return func() (api.ListChartAnnotationsParams, error) {
-			var input api.ListChartAnnotationsParams
-			if cmd.Flags().Changed("start-date") {
-				value, err := parseDateFlag(cmd, "start-date")
-				if err != nil {
+type ListChartAnnotationsFlags struct{ StartDate, EndDate flagChoice }
+
+func (flags ListChartAnnotationsFlags) Binding() listBinding[api.ChartAnnotation, api.ListChartAnnotationsParams] {
+	return listBinding[api.ChartAnnotation, api.ListChartAnnotationsParams]{
+		binding: binding{ID: "list-chart-annotations", Method: "GET", Summary: "Get chart annotations", Args: []string{}},
+		Flags: func(cmd *cobra.Command) func() (api.ListChartAnnotationsParams, error) {
+			flagStartDate := bindFlag(cmd, flags.StartDate, "start_date", "Start date for the data range (ISO 8601 format)", false, cmd.Flags().String, cmd.Flags().GetString)
+			flagEndDate := bindFlag(cmd, flags.EndDate, "end_date", "End date for the data range (ISO 8601 format)", false, cmd.Flags().String, cmd.Flags().GetString)
+			return func() (api.ListChartAnnotationsParams, error) {
+				var input api.ListChartAnnotationsParams
+				if raw, err := flagStartDate.read(); err != nil {
 					return input, err
+				} else if raw != nil {
+					value, err := parseDateValue(flagStartDate.name, *raw)
+					if err != nil {
+						return input, err
+					}
+					input.StartDate = value
 				}
-				input.StartDate = value
-			}
-			if cmd.Flags().Changed("end-date") {
-				value, err := parseDateFlag(cmd, "end-date")
-				if err != nil {
+				if raw, err := flagEndDate.read(); err != nil {
 					return input, err
+				} else if raw != nil {
+					value, err := parseDateValue(flagEndDate.name, *raw)
+					if err != nil {
+						return input, err
+					}
+					input.EndDate = value
 				}
-				input.EndDate = value
+				return input, nil
 			}
-			return input, nil
-		}
-	},
-	Fetch: func(t operationTarget, opts api.ListOptions, input api.ListChartAnnotationsParams) (*api.Page[api.ChartAnnotation], error) {
-		return t.client.Charts.Annotations(t.Ctx, t.project, opts, input)
-	},
+		},
+		Fetch: func(t operationTarget, opts api.ListOptions, input api.ListChartAnnotationsParams) (*api.Page[api.ChartAnnotation], error) {
+			return t.client.Charts.Annotations(t.Ctx, t.project, opts, input)
+		},
+	}
 }
 
 var ListCheckpointsBinding = listBinding[api.Checkpoint, struct{}]{
@@ -373,37 +389,45 @@ var ListWebhookIntegrationsBinding = listBinding[api.WebhookIntegration, struct{
 	},
 }
 
-var UpdateChartAnnotationBinding = actionBinding[api.UpdateChartAnnotationRequest, api.ChartAnnotation]{
-	binding: binding{ID: "update-chart-annotation", Method: "POST", Summary: "Update a chart annotation", Args: []string{"annotation_id"}},
-	Flags: func(cmd *cobra.Command) func() (api.UpdateChartAnnotationRequest, error) {
-		flagDescription := cmd.Flags().String("description", "", "Human-readable description of the event this annotation represents.")
-		_ = cmd.MarkFlagRequired("description")
-		cmd.Flags().String("start-date", "", "The start date of the annotated period (ISO 8601 date format).")
-		_ = cmd.MarkFlagRequired("start-date")
-		cmd.Flags().String("end-date", "", "The end date of the annotated period (ISO 8601 date format), or null for a single-day event.")
-		return func() (api.UpdateChartAnnotationRequest, error) {
-			var input api.UpdateChartAnnotationRequest
-			if cmd.Flags().Changed("description") {
-				input.Description = *flagDescription
-			}
-			if cmd.Flags().Changed("start-date") {
-				value, err := parseDateFlag(cmd, "start-date")
-				if err != nil {
+type UpdateChartAnnotationFlags struct{ Description, StartDate, EndDate flagChoice }
+
+func (flags UpdateChartAnnotationFlags) Binding() actionBinding[api.UpdateChartAnnotationRequest, api.ChartAnnotation] {
+	return actionBinding[api.UpdateChartAnnotationRequest, api.ChartAnnotation]{
+		binding: binding{ID: "update-chart-annotation", Method: "POST", Summary: "Update a chart annotation", Args: []string{"annotation_id"}},
+		Flags: func(cmd *cobra.Command) func() (api.UpdateChartAnnotationRequest, error) {
+			flagDescription := bindFlag(cmd, flags.Description, "description", "Human-readable description of the event this annotation represents.", true, cmd.Flags().String, cmd.Flags().GetString)
+			flagStartDate := bindFlag(cmd, flags.StartDate, "start_date", "The start date of the annotated period (ISO 8601 date format).", true, cmd.Flags().String, cmd.Flags().GetString)
+			flagEndDate := bindFlag(cmd, flags.EndDate, "end_date", "The end date of the annotated period (ISO 8601 date format), or null for a single-day event.", false, cmd.Flags().String, cmd.Flags().GetString)
+			return func() (api.UpdateChartAnnotationRequest, error) {
+				var input api.UpdateChartAnnotationRequest
+				if raw, err := flagDescription.read(); err != nil {
 					return input, err
+				} else if raw != nil {
+					input.Description = *raw
 				}
-				input.StartDate = *value
-			}
-			if cmd.Flags().Changed("end-date") {
-				value, err := parseDateFlag(cmd, "end-date")
-				if err != nil {
+				if raw, err := flagStartDate.read(); err != nil {
 					return input, err
+				} else if raw != nil {
+					value, err := parseDateValue(flagStartDate.name, *raw)
+					if err != nil {
+						return input, err
+					}
+					input.StartDate = *value
 				}
-				input.EndDate = value
+				if raw, err := flagEndDate.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					value, err := parseDateValue(flagEndDate.name, *raw)
+					if err != nil {
+						return input, err
+					}
+					input.EndDate = value
+				}
+				return input, nil
 			}
-			return input, nil
-		}
-	},
-	Call: func(t operationTarget, args []string, input api.UpdateChartAnnotationRequest) (*api.ChartAnnotation, error) {
-		return t.client.Charts.UpdateAnnotation(t.Ctx, t.project, args[0], input)
-	},
+		},
+		Call: func(t operationTarget, args []string, input api.UpdateChartAnnotationRequest) (*api.ChartAnnotation, error) {
+			return t.client.Charts.UpdateAnnotation(t.Ctx, t.project, args[0], input)
+		},
+	}
 }

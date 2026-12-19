@@ -106,24 +106,25 @@ rc charts show mrr
 | Area | Commands |
 |---|---|
 | **Setup** | `setup` (guided) · `setup apple` · `setup google` |
-| **Customers** | `show` · `list` · `grant` · `revoke` · `transfer` · `aliases` · `attributes` · `simulate-purchase` |
+| **Customers** | `show` · `list` · `grant` · `revoke` · `transfer` · `events` · `aliases` · `attributes` · `simulate-purchase` |
 | **Subscriptions** | `show` · `cancel` · `extend` · `refund` · `transactions` |
 | **Entitlements** | `list` · `show` · `create` · `update` · `attach` · `detach` |
 | **Offerings** | `list` · `show` · `verify` · `preview` · `create` · `duplicate` · `update` · `set-current` · `archive` |
 | **Packages** | `list` (across all offerings) · `show` · `products` · `create` · `update` · `delete` · `attach` · `detach` |
-| **Products** | `list` · `show` · `create` · `archive` · `restore` · `delete` · `store sync` |
-| **Paywalls** | `list` · `show` · `create` · `generate` (AI) · `edit` (AI) · `rewind` · `publish` · `unpublish` · `attach` · `detach` · `delete` |
-| **Charts & metrics** | Interactive bar/line charts · daily/weekly/monthly/quarterly/yearly |
+| **Products** | `list` · `show` · `create` · `archive` · `restore` · `delete` · `store sync` · `store operation` |
+| **Paywalls** | `list` · `show` · `generate` (AI) · `edit` (AI) · `rewind` · `publish` · `unpublish` · `attach` · `detach` · `delete` |
+| **Charts & metrics** | Interactive bar/line charts (daily through yearly) · `annotations list` · `annotations create` · `annotations update` · `annotations delete` |
 | **Apps** | `list` · `show` · `create` · `update` · `delete` · `apple check` |
 | **Audit log** | `rc audit` with `--limit`, `--start-date` and `--end-date` |
 | **Webhooks** | `list` · `show` · `create` · `update` · `delete` |
 
 ```bash
-rc --help          # see everything
+rc --help           # standard commands
+rc --all --help     # include experimental commands
 rc customers --help # see subcommands for any noun
 ```
 
-Every list returns up to 100 items by default. `--limit N` (up to 1000) returns more; `--json` output includes `pagination.next_cursor` to continue with `--cursor`:
+Paginated API lists return up to 100 items by default. `--limit N` (up to 1000) returns more; `--json` output includes `pagination.next_cursor` to continue with `--cursor`:
 
 ```bash
 rc products list --limit 500 --json | jq '.pagination'
@@ -254,10 +255,12 @@ The returned JSON points the agent to verify the email and use the AI Toolkit
 
 ## Scripting and agents
 
-Every command supports `--json` for stable, machine-readable output:
+Use `--json` for machine-readable output. Put it before dynamically supplied
+flags so an unknown flag produces a JSON error on stderr. If parsing stops
+before `--json`, the error is plain text.
 
 ```bash
-rc customers list --json | jq '.data.items[].id'
+rc --json customers list | jq '.data.items[].id'
 rc customers show cus_abc --json
 RC_API_KEY=sk_... rc entitlements list --json --no-input
 ```
@@ -265,8 +268,9 @@ RC_API_KEY=sk_... rc entitlements list --json --no-input
 Discover the full surface programmatically:
 
 ```bash
-rc commands --json       # full command tree with capabilities
-rc schema <cmd>          # flags, args, and examples for any command
+rc commands --json                          # command tree and capabilities
+rc commands --schemas --json                # include flags, arguments and examples
+rc schema charts annotations create --json  # one command
 ```
 
 Commands marked `"requires_confirmation": true` ask before acting. Under `--no-input` or `--json` they refuse unless you pass `--yes`, so get approval first.
@@ -305,6 +309,8 @@ may cover only part of an operation. Use
 Experimental and interactive paths appear separately in `experimentalCommands`
 and `interactiveCommands`. `rc api describe` lists available example variants.
 Raw requests work with any v2 path, including paths outside the catalog.
+`rc api <method> <path>` writes the response body directly to stdout, even
+for HTTP errors. Check the exit code before using the response.
 
 ```bash
 rc api GET /projects/proj_abc/customers
@@ -349,6 +355,8 @@ toolkit discovers every command with `rc commands --json` and
 | `--json` | Machine-readable output |
 | `--no-input` | Fail rather than prompt (for scripts/CI) |
 | `--profile <name>` | Config profile (precedence: flag → `$RC_PROFILE` → `rc profiles use` → `"default"`) |
+| `--project-id <id>` | Override `RC_PROJECT_ID`, the nearest `.revenuecat.json` and the profile default |
+| `--quiet, -q` | Suppress non-essential output |
 | `--api-key <key>` | Override the profile's credential (precedence: flag → `$RC_API_KEY` → OAuth login → stored key) |
 | `--yes, -y` | Skip confirmation prompts |
 | `--all` | Also show experimental (unreleased) commands in help |
@@ -399,27 +407,19 @@ to drop the `X-RC-CLI-*` headers. Requests still go through, just unlabeled.
 | 4 | Authentication / authorization |
 | 5 | Not found |
 | 6 | Rate limited |
+| 130 | Interactive prompt cancelled |
 
 ## Releasing
 
-Releases are fully automated via GoReleaser. To cut a release:
-
-1. Make sure `main` is green on CI.
-2. Tag the commit:
-   ```bash
-   git tag v0.1.0 && git push --tags
-   ```
-3. GitHub Actions runs GoReleaser, which:
-   - Cross-compiles for macOS, Linux, and Windows (amd64 + arm64)
-   - Creates a GitHub release with binaries and checksums
-   - Updates the [homebrew-tap](https://github.com/RevenueCat/homebrew-tap) formula automatically
-
-**Prerequisites** (one-time setup):
-- Add a `HOMEBREW_TAP_GITHUB_TOKEN` secret to this repo with write access to `RevenueCat/homebrew-tap`
+The [release workflow](./.github/workflows/release.yml) publishes binaries,
+updates Homebrew and publishes npm packages. See [Cutting a release](./CONTRIBUTING.md#cutting-a-release).
 
 ## Contributing
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for dev setup, testing, and how to send a PR.
+
+When adding a command or syncing OpenAPI, [choose which API fields become flags](./CONTRIBUTING.md#choose-which-api-fields-become-flags).
+Expose only the inputs users need for the command.
 
 For deeper conventions (architecture, agent-friendly patterns, where things live), see [AGENTS.md](./AGENTS.md).
 

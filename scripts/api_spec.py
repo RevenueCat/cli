@@ -1,5 +1,7 @@
 """OpenAPI shape checks shared by code generation and the CLI quality report."""
 
+from functools import cache
+from pathlib import Path
 import re
 import yaml
 
@@ -25,8 +27,16 @@ INITIALISMS = set(
 
 
 def go_type_name(schema_name):
-    words = re.findall(r"[A-Z][a-z0-9]*|[a-z0-9]+", schema_name)
-    return "".join(w.upper() if w.upper() in INITIALISMS else w[:1].upper() + w[1:] for w in words)
+    # Split after capitalization so "offering_a_id" keeps the Go spelling OfferingAId.
+    camel = re.sub(r"(?<![A-Za-z])[a-z]", lambda m: m[0].upper(), schema_name)
+    words = re.findall(r"[A-Z0-9]+(?:[a-z0-9]+|$)", re.sub("[^a-zA-Z0-9]", "", camel))
+    return "".join(w.upper() if w.upper() in INITIALISMS else w for w in words)
+
+
+@cache
+def handwritten_models():
+    config = Path(__file__).resolve().parents[1] / "oapi-codegen.yaml"
+    return set(yaml.safe_load(config.read_text())["output-options"].get("exclude-schemas", []))
 
 
 def map_list_envelopes_to_page(spec):
@@ -140,9 +150,12 @@ def binding_shape(spec, op, *, filters=False):
         ref = media.get("schema", {}).get("$ref", "")
         if not ref.startswith("#/components/schemas/"):
             raise ValueError("expected a referenced JSON request model")
-        body = spec["components"]["schemas"].get(ref.split("/")[-1], {})
+        name = ref.split("/")[-1]
+        if name in handwritten_models():
+            raise ValueError(f"handwritten request model {name}")
+        body = spec["components"]["schemas"].get(name, {})
         if not body.get("properties") or any(k in body for k in ("oneOf", "allOf", "anyOf")):
-            raise ValueError(f"expected a flat request body ({ref.split('/')[-1]})")
+            raise ValueError(f"expected a request body with named properties ({name})")
         for name, schema in body["properties"].items():
             fields.append((name, schema, dict(schema, required=name in body.get("required", []))))
     elif not filters:
@@ -152,24 +165,44 @@ def binding_shape(spec, op, *, filters=False):
         return result, []
     inputs = []
     for name, schema, meta in fields:
-        kind = schema.get("type")
-        if kind == ["string", "null"]:
-            kind = "string"
-        if kind == "array" and schema.get("items", {}).get("type") == "string":
-            kind = "strings"
-            schema = schema["items"]
-        if kind not in ("string", "strings", "boolean", "integer"):
-            reason = kind or schema.get("$ref", "composite schema")
-            raise ValueError(f"unsupported field {name} ({reason})")
-        fmt = schema.get("format")
-        if fmt == "date" and kind == "string":
-            kind = "date"
-        elif fmt in ("int32", "int64") and kind == "integer":
-            kind = fmt
-        elif fmt:
-            raise ValueError(f"unsupported format {name} ({fmt})")
-        if schema.get("enum") and kind not in ("string", "strings"):
-            raise ValueError(f"unsupported enum {name} ({kind})")
-        inputs.append(dict(name=name, kind=kind, required=bool(meta.get("required")),
-                           help=meta.get("description", ""), choices=schema.get("enum", [])))
+        required = bool(meta.get("required"))
+        try:
+            kind, choices = flag_type(name, schema)
+        except ValueError as error:
+            if required:
+                raise
+            # Keep the field in the choice struct without emitting a flag or assignment.
+            inputs.append(dict(name=name, unsupported=str(error)))
+            continue
+        inputs.append(dict(name=name, kind=kind, required=required,
+                           help=meta.get("description", ""), choices=choices))
     return result, inputs
+
+
+def flag_type(name, schema):
+    if any(k in schema for k in ("$ref", "oneOf", "allOf", "anyOf")):
+        raise ValueError(f"unsupported field {name} (referenced or composite schema)")
+    kind = schema.get("type")
+    if kind == ["string", "null"]:
+        kind = "string"
+    if kind == "array" and schema.get("items", {}).get("type") == "string":
+        kind = "strings"
+        schema = schema["items"]
+    if kind not in ("string", "strings", "boolean", "integer"):
+        reason = kind or "unknown type"
+        raise ValueError(f"unsupported field {name} ({reason})")
+    fmt = schema.get("format")
+    if fmt == "date" and kind == "string":
+        kind = "date"
+    elif fmt in ("int32", "int64") and kind == "integer":
+        kind = fmt
+    elif fmt:
+        raise ValueError(f"unsupported format {name} ({fmt})")
+    choices = schema.get("enum", [])
+    if choices:
+        # A nullable string can be omitted. JSON null is not a literal CLI choice.
+        if schema.get("type") == ["string", "null"]:
+            choices = [v for v in choices if v is not None]
+        if kind not in ("string", "strings") or not choices or not all(isinstance(v, str) for v in choices):
+            raise ValueError(f"unsupported enum {name} ({kind})")
+    return kind, choices

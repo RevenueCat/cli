@@ -34,7 +34,7 @@ class SpecQualityTest(unittest.TestCase):
         self.assertIn("api.Item", self.render())
 
     def test_flat_fields_and_documentation_are_independent(self):
-        self.assertIn('MarkFlagRequired("name")', self.render())
+        self.assertIn('bindFlag(cmd,flags.Name,"name","Name",true,', self.render())
         self.assertEqual(next(inspect(self.spec))["review"], [])
         self.model["properties"]["name"] = {"type": "string"}
         row = next(inspect(self.spec))
@@ -48,6 +48,20 @@ class SpecQualityTest(unittest.TestCase):
         self.assertTrue(has_example(schemas, field))
         self.assertTrue(has_example(schemas, {"properties": {"optional": field}}))
         self.assertFalse(has_example(schemas, {"oneOf": [field]}))
+
+    def test_unsupported_optional_fields_need_an_explicit_ignore(self):
+        for schema in ({"type": "object", "properties": {"text": {"type": "string"}}},
+                       {"$ref": "#/components/schemas/Item"}, {"type": "array", "items": {"type": "object"}},
+                       {"oneOf": [{"type": "string"}, {"type": "integer"}]}):
+            with self.subTest(schema=schema):
+                self.model["properties"]["config"] = schema
+                code = self.render()
+                self.assertIn('flags.Config.requireIgnore("config")', code)
+                self.assertNotIn("input.Config", code)
+                self.assertIn("input.Name", code)
+                row = next(inspect(self.spec))
+                self.assertEqual(row["shape"], "partial")
+                self.assertTrue(any("config" in note and "Ignore()" in note for note in row["review"]))
 
     def test_custom_reason_matches_generator(self):
         self.model["properties"]["name"] = {"type": "object"}
