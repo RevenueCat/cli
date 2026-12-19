@@ -21,7 +21,7 @@ jobs:
         run: |
           make gen
           for f in internal/api/types_gen.go internal/api/client_gen.go internal/cli/api_operations_gen.go; do
-            if ! git diff --exit-code -- "$f"; then
+            if ! git ls-files --error-unmatch -- "$f" >/dev/null || ! git diff --exit-code -- "$f"; then
               echo "::error::$f is out of date. Run 'make gen' and commit the result."
               exit 1
             fi
