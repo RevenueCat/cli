@@ -18,7 +18,7 @@ func newSchemaCmd(root *cobra.Command) *cobra.Command {
 		Long: `Print a machine-readable description of a command. Includes:
   - command name, aliases, short and long descriptions
   - positional argument hints (parsed from the Use field)
-  - flag schema (name, shorthand, type, default, description)
+  - flag schema (name, shorthand, type, default, description, required when enforced by Cobra)
   - example invocations (if defined)
   - subcommand names
 
@@ -102,13 +102,17 @@ func commandSchema(c *cobra.Command) map[string]any {
 		if _, ok := f.Annotations[annotationNoDefault]; ok {
 			def = ""
 		}
-		flags = append(flags, map[string]any{
+		flag := map[string]any{
 			"name":        f.Name,
 			"shorthand":   f.Shorthand,
 			"type":        f.Value.Type(),
 			"default":     def,
 			"description": f.Usage,
-		})
+		}
+		if required := f.Annotations[cobra.BashCompOneRequiredFlag]; len(required) > 0 && required[0] == "true" {
+			flag["required"] = true
+		}
+		flags = append(flags, flag)
 	}
 	c.Flags().VisitAll(addFlag)
 	c.InheritedFlags().VisitAll(addFlag)

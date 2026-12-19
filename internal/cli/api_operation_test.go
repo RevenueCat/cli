@@ -9,9 +9,12 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/revenuecat/cli/internal/cli"
 )
 
 func TestCommandRequestsAndResponses(t *testing.T) {
+	const opID = "00000000-0000-0000-0000-000000000001"
 	const project = "/projects/proj"
 	for _, tc := range []struct {
 		command, method, path, body, response, want string
@@ -24,6 +27,7 @@ func TestCommandRequestsAndResponses(t *testing.T) {
 		{"webhooks delete wh_1 --yes", "DELETE", project + "/integrations/webhooks/wh_1", "", `{"deleted":true}`, "wh_1"},
 		{"packages delete pkg_1 --yes", "DELETE", project + "/packages/pkg_1", "", `{"deleted":true}`, "pkg_1"},
 		{"packages show pkg_1", "GET", project + "/packages/pkg_1?expand=product", "", `{"id":"pkg_1"}`, "pkg_1"},
+		{"products store operation prod_1 " + opID, "GET", project + "/products/prod_1/store_state/" + opID, "", `{"id":"00000000-0000-0000-0000-000000000001","product_id":"prod_1","status":"succeeded"}`, "succeeded"},
 	} {
 		t.Run(tc.command, func(t *testing.T) {
 			wantURL, err := url.Parse(tc.path)
@@ -89,5 +93,19 @@ func TestCommandInvalidInput(t *testing.T) {
 		if _, _, err := runProjectSetupCommand(t, srv.URL, append(strings.Fields(line), "--no-input")...); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: got %v, want %s", line, err, want)
 		}
+	}
+}
+
+func TestStoreOperationWithoutProfile(t *testing.T) {
+	_, _, err := runCmd(t, "products", "store", "operation", "prod_1", "not-a-uuid", "--no-input")
+	if cli.ExitCodeFor(err) != 2 || !strings.Contains(err.Error(), "<operation-id> must be a valid UUID") {
+		t.Fatalf("unexpected error %v", err)
+	}
+}
+
+func TestStoreOperationHelp(t *testing.T) {
+	help, _, err := runCmd(t, "products", "store", "operation", "--help")
+	if err != nil || !strings.Contains(help, "operation_id") || !strings.Contains(help, "rc api POST") || !strings.Contains(help, "rc products store operation prod_x") {
+		t.Fatalf("help: %s (%v)", help, err)
 	}
 }
