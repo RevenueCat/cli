@@ -177,7 +177,7 @@ See [Cutting a release](./CONTRIBUTING.md#cutting-a-release).
 
 | Thing | File |
 |---|---|
-| Synced API operations | `docs/specs/openapi-cli.yaml` (synced from Khepri) |
+| Synced API operations | `docs/specs/openapi-cli.yaml` (synced from the API v2 spec) |
 | Typed service methods | `internal/api/<resource>.go` |
 | Generated command bindings | Edit `codegen/bindings.txt` and run `make gen` |
 | New command | `internal/cli/<resource>.go` (register in `root.go`) |
