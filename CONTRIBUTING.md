@@ -31,9 +31,9 @@ go build -o /tmp/rc ./cmd/rc
 ## API discovery and command coverage
 
 `make gen` reads `docs/specs/openapi-cli.yaml` for both the Go client and
-CLI command adapters, and builds the offline API catalog. Khepri's existing spec sync selects operations via
-`cli_operations.txt`. To include a missing operation, add its ID there and
-let the sync regenerate the CLI spec. The CLI's `codegen/bindings.txt` maps opted-in
+CLI command adapters, and builds the offline API catalog. If an operation is missing, add its ID to
+the backend's CLI spec sync and let it regenerate the spec. Don't edit the
+synced file by hand. The CLI's `codegen/bindings.txt` maps opted-in
 operation IDs to existing Go service methods. For example,
 `list-offerings Offerings.List` generates a typed list adapter. Use `custom`
 for a list with handwritten filters, `filters` for generated cursor-list query flags,
