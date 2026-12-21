@@ -68,8 +68,9 @@ type verifiedEntitlement struct {
 
 func newOfferingsVerifyCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "verify [id]",
-		Short: "Verify the full configuration served by an Offering",
+		Annotations: withOperations(nil, "get-offering", "list-packages", "list-prices", "list-paywalls", "list-entitlements"),
+		Use:         "verify [id]",
+		Short:       "Verify the full configuration served by an Offering",
 		Long: `Builds one read-only graph of an Offering: its Packages, attached Products
 and prices, matching Entitlements, and attached paywall publication state. The
 issues array calls out missing links that would break a purchase flow. Omit the
@@ -256,7 +257,7 @@ ID in a terminal to pick from a list.`,
 func newOfferingsSetCurrentCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "set-current [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "update-offering"),
 		Short:       "Make an Offering the current Offering",
 		Long: `Makes this the project's current Offering. Apps that request the current
 Offering from a RevenueCat SDK receive it. Omit the ID in a terminal to pick
@@ -301,8 +302,9 @@ Reversibility: set a different Offering as current to change it back.`,
 
 func newOfferingsArchiveCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "archive [id]",
-		Short: "Archive an Offering",
+		Annotations: withOperations(nil, "archive-offering"),
+		Use:         "archive [id]",
+		Short:       "Archive an Offering",
 		Long: `Archives an Offering so it stops being served to new Customers while
 existing subscribers keep their access. Omit the ID in a terminal to pick from
 a list.
@@ -340,8 +342,9 @@ Confirmation: no prompt — soft, reversible state change.`,
 
 func newOfferingsRestoreCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "restore [id]",
-		Short: "Restore an archived Offering",
+		Annotations: withOperations(nil, "unarchive-offering"),
+		Use:         "restore [id]",
+		Short:       "Restore an archived Offering",
 		Long: `Restores a previously-archived Offering. Inverse of
 ` + "`rc offerings archive`" + `. Omit the ID in a terminal to pick from a list.
 
@@ -446,8 +449,9 @@ func offeringMetadata(cmd *cobra.Command, path string) (*api.OfferingMetadata, e
 func newOfferingsCreateCmd() *cobra.Command {
 	var lookupKey, displayName, metadataFile string
 	cmd := &cobra.Command{
-		Use:   "create",
-		Short: "Create an Offering",
+		Annotations: withOperations(nil, "create-offering"),
+		Use:         "create",
+		Short:       "Create an Offering",
 		Long: `Creates an Offering in the active project. Add Packages afterward with
 ` + "`rc packages create`" + `. Prompts for the lookup key and display name when run
 interactively.`,
@@ -489,8 +493,9 @@ func newOfferingsDuplicateCmd() *cobra.Command {
 	var lookupKey, displayName, paywallName string
 	var noPaywall bool
 	cmd := &cobra.Command{
-		Use:   "duplicate [id]",
-		Short: "Duplicate an Offering and its Packages",
+		Annotations: withOperations(nil, "duplicate-offering"),
+		Use:         "duplicate [id]",
+		Short:       "Duplicate an Offering and its Packages",
 		Long: `Copies an Offering into a new one with the given lookup key and display name.
 The copy's Packages attach the same Products. Its paywall is copied as an
 unpublished draft, along with its RC Billing checkout configuration. When the
@@ -562,9 +567,10 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 func newOfferingsUpdateCmd() *cobra.Command {
 	var displayName, metadataFile string
 	cmd := &cobra.Command{
-		Use:   "update [id]",
-		Short: "Update an Offering",
-		Long:  `Updates an Offering's display name or replaces its metadata. Omit the ID in a terminal to pick from a list. To make an Offering current, use ` + "`rc offerings set-current`" + `.`,
+		Annotations: withOperations(nil, "update-offering"),
+		Use:         "update [id]",
+		Short:       "Update an Offering",
+		Long:        `Updates an Offering's display name or replaces its metadata. Omit the ID in a terminal to pick from a list. To make an Offering current, use ` + "`rc offerings set-current`" + `.`,
 		Example: `  rc offerings update ofrng_default --display-name "Default"
   rc offerings update ofrng_default --metadata-file metadata.json`,
 		Args: cobra.MaximumNArgs(1),

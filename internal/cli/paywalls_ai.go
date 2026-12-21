@@ -122,8 +122,9 @@ func newPaywallsGenerateCmd() *cobra.Command {
 		timeout:    aiEditTimeout,
 	}
 	cmd := &cobra.Command{
-		Use:   "generate",
-		Short: "Generate a Paywall draft with RevenueCat's AI Editor",
+		Annotations: withOperations(nil, "create-paywall"),
+		Use:         "generate",
+		Short:       "Generate a Paywall draft with RevenueCat's AI Editor",
 		Long: `Creates a draft paywall and designs it from a natural-language prompt using
 RevenueCat's AI Editor — the same engine behind the dashboard's AI mode.
 
@@ -261,7 +262,7 @@ func newPaywallsEditCmd() *cobra.Command {
 	}
 	cmd := &cobra.Command{
 		Use:         "edit [paywall-id] [--session <file>]",
-		Annotations: requiresConfirmationWhen("Only when resuming a --session whose draft changed on the server."),
+		Annotations: withOperations(requiresConfirmationWhen("Only when resuming a --session whose draft changed on the server."), "get-paywall", "update-paywall"),
 		Short:       "Edit Paywalls from a prompt using RevenueCat's AI Editor",
 		Long: `Applies a natural-language edit to a paywall.
 

@@ -47,9 +47,10 @@ func audienceTarget(cmd *cobra.Command) (*Runtime, *api.Client, string, error) {
 
 func newAudiencesListCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "list",
-		Short: "List Audiences",
-		Long:  `Lists the project's Audiences with their membership rules.`,
+		Annotations: withOperations(nil, "list-audiences"),
+		Use:         "list",
+		Short:       "List Audiences",
+		Long:        `Lists the project's Audiences with their membership rules.`,
 		Example: `  rc audiences list
   rc audiences list --json | jq '.data.items[] | {id, name}'`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -86,8 +87,9 @@ func newAudiencesListCmd() *cobra.Command {
 func newAudiencesShowCmd() *cobra.Command {
 	var stats, sample, usage bool
 	cmd := &cobra.Command{
-		Use:   "show [id]",
-		Short: "Show an Audience",
+		Annotations: withOperations(nil, "get-audience"),
+		Use:         "show [id]",
+		Short:       "Show an Audience",
 		Long: `Shows an Audience's membership rules. Add --stats for its size and revenue,
 --sample for a sample of matching customers, and --usage for the targeting
 rules and experiments that use it. Omit the ID in a terminal to pick from a list.`,
@@ -296,11 +298,12 @@ func addAudiencePreview(card *output.Card, stats *api.AudiencePreviewStats, samp
 
 func newAudienceFiltersCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:     "filters <field>...",
-		Short:   "Show known values for Audience rule fields",
-		Long:    "Use the option ID as the condition value. Pass customAttribute for all known custom attributes or customAttribute:<key> for one.",
-		Example: "  rc audiences filters mediaSource customAttribute:plan",
-		Args:    cobra.MinimumNArgs(1),
+		Annotations: withOperations(nil, "get-audience-filter-options"),
+		Use:         "filters <field>...",
+		Short:       "Show known values for Audience rule fields",
+		Long:        "Use the option ID as the condition value. Pass customAttribute for all known custom attributes or customAttribute:<key> for one.",
+		Example:     "  rc audiences filters mediaSource customAttribute:plan",
+		Args:        cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt, client, project, err := audienceTarget(cmd)
 			if err != nil {
@@ -329,11 +332,12 @@ const audienceConfigExample = `{"name":"Germany","rules":{"groups":[{"conditions
 func newAudiencePreviewCmd() *cobra.Command {
 	var config, sortBy, sortDirection string
 	cmd := &cobra.Command{
-		Use:     "preview",
-		Short:   "Preview Audience stats and sample customers without saving",
-		Long:    "Pass rules in the same JSON as create. The name is optional and ignored.",
-		Example: "  echo '" + audienceConfigExample + "' | rc audiences preview --config -",
-		Args:    cobra.NoArgs,
+		Annotations: withOperations(nil, "preview-audience"),
+		Use:         "preview",
+		Short:       "Preview Audience stats and sample customers without saving",
+		Long:        "Pass rules in the same JSON as create. The name is optional and ignored.",
+		Example:     "  echo '" + audienceConfigExample + "' | rc audiences preview --config -",
+		Args:        cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			var params api.PreviewAudienceParams
 			if cmd.Flags().Changed("sort-by") {
@@ -380,11 +384,12 @@ func newAudiencePreviewCmd() *cobra.Command {
 func newAudienceCreateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
-		Use:     "create",
-		Short:   "Save an Audience with a name and membership rules",
-		Long:    "Customers match if all conditions in any group match. Check the same file with rc audiences preview before saving.",
-		Example: "  echo '" + audienceConfigExample + "' | rc audiences create --config -",
-		Args:    cobra.NoArgs,
+		Annotations: withOperations(nil, "create-audience"),
+		Use:         "create",
+		Short:       "Save an Audience with a name and membership rules",
+		Long:        "Customers match if all conditions in any group match. Check the same file with rc audiences preview before saving.",
+		Example:     "  echo '" + audienceConfigExample + "' | rc audiences create --config -",
+		Args:        cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			var input api.CreateAudienceRequest
 			if err := readJSONConfigForRequest(config, &input, maxConfigBytes); err != nil {
@@ -412,7 +417,7 @@ func newAudienceUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "update [id]",
 		Short:       "Rename an Audience or replace its membership rules",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "update-audience"),
 		Long:        "Omitted fields stay unchanged. Replacing rules can change live targeting. Check usage with rc audiences show <id> --usage. Confirmation is required. Pass --yes when running non-interactively.",
 		Example:     "  rc audiences update aud_abc --config audience.json --yes",
 		Args:        cobra.MaximumNArgs(1),

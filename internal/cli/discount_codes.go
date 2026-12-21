@@ -39,7 +39,7 @@ func newDiscountCodesCreateCmd() *cobra.Command {
 Send up to 10,000 distinct codes in one request. Each code must contain
 1 to 255 ASCII letters, digits or underscores. Confirm or pass --yes.`,
 		Args:        cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "create-discount-codes"),
 		Example: `  rc discounts codes create discnt123 --code SPRING_1 --code SPRING_2 --yes
   echo '{"codes":["SPRING_3","SPRING_4"]}' | rc discounts codes create discnt123 --config - --yes --json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -87,7 +87,7 @@ func newDiscountCodesDeleteCmd() *cobra.Command {
 		Short:       "Remove one code without deleting its discount",
 		Example:     "  rc discounts codes delete discnt123 SPRING_1 --yes",
 		Args:        cobra.ExactArgs(2),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "delete-discount-code"),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := validateDiscountCodes(args[1:]); err != nil {
 				return err

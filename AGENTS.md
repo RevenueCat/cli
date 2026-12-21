@@ -116,8 +116,8 @@ To add e.g. `offerings`:
   for the fourth before extracting.
 - Don't add a dependency without checking if `stdlib` covers it.
 - Don't auto-generate commands. `make gen` updates `internal/api/types_gen.go`,
-  `internal/api/client_gen.go` and the opted-in bindings in `internal/cli/api_operations_gen.go`.
-  CI checks all three files.
+  `internal/api/client_gen.go`, the opted-in bindings in `internal/cli/api_operations_gen.go`
+  and the offline catalog in `internal/apispec/catalog.json.gz`. CI checks all four files.
 - Don't put CLI concerns (flags, prompts, color) in `internal/api/`.
 - Don't put HTTP concerns (URLs, headers, retries) in `internal/cli/`.
 

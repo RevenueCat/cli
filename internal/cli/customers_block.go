@@ -14,10 +14,11 @@ import (
 
 func newCustomersBlockedCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:     "blocked",
-		Short:   "List blocked App User IDs",
-		Example: "  rc customers blocked --json",
-		Args:    cobra.NoArgs,
+		Annotations: withOperations(nil, "list-blocked-customers"),
+		Use:         "blocked",
+		Short:       "List blocked App User IDs",
+		Example:     "  rc customers blocked --json",
+		Args:        cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)

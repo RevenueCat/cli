@@ -45,7 +45,8 @@ func customerCenterTarget(cmd *cobra.Command) (*Runtime, *api.Client, string, er
 func newCustomerCenterShowCmd() *cobra.Command {
 	var locales []string
 	cmd := &cobra.Command{
-		Use: "show", Aliases: []string{"get"}, Short: "Show the Customer Center configuration", Args: cobra.NoArgs,
+		Annotations: withOperations(nil, "get-project-customer-center"),
+		Use:         "show", Aliases: []string{"get"}, Short: "Show the Customer Center configuration", Args: cobra.NoArgs,
 		Long: "Shows the configuration. Strings are in the default locale only; pass --locale to get other locales instead.",
 		Example: `  rc customer-center show --locale en
   rc customer-center show --json | jq '.data.support'`,
@@ -70,7 +71,7 @@ func newCustomerCenterUpdateCmd() *cobra.Command {
 	var locales []string
 	cmd := &cobra.Command{
 		Use: "update", Short: "Save changes to the Customer Center configuration", Args: cobra.NoArgs,
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "update-project-customer-center"),
 		Long: `Sends the sections in the config; sections it leaves out are unchanged. Each
 section sent replaces the stored one, except localization.localized_strings,
 which is merged by key and locale (null removes a key or a translation).

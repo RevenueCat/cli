@@ -70,11 +70,12 @@ func newSubsEntitlementsCmd() *cobra.Command {
 
 func newSubsManagementURLCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:     "management-url <id>",
-		Short:   "Get a Subscription's store management URL",
-		Long:    `Returns the store-specific URL where the Customer manages this subscription (App Store, Play Store, or Web Billing). Send it to a Customer who wants to update or cancel on their own.`,
-		Example: "  rc subscriptions management-url sub_x\n  rc subscriptions management-url sub_x --json | jq -r '.data.management_url'",
-		Args:    cobra.ExactArgs(1),
+		Annotations: withOperations(nil, "get-authorized-subscription-management-url"),
+		Use:         "management-url <id>",
+		Short:       "Get a Subscription's store management URL",
+		Long:        `Returns the store-specific URL where the Customer manages this subscription (App Store, Play Store, or Web Billing). Send it to a Customer who wants to update or cancel on their own.`,
+		Example:     "  rc subscriptions management-url sub_x\n  rc subscriptions management-url sub_x --json | jq -r '.data.management_url'",
+		Args:        cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -97,7 +98,7 @@ func newSubsManagementURLCmd() *cobra.Command {
 func newSubsCancelCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "cancel <id>",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "cancel-subscription"),
 		Short:       "Cancel a Subscription",
 		Long: `Cancels a subscription so it stops renewing at the end of the current period.
 Web Billing only — App Store and Play Store subscriptions must be
@@ -135,8 +136,9 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 func newSubsExtendCmd() *cobra.Command {
 	var days int
 	cmd := &cobra.Command{
-		Use:   "extend <id> --days <n>",
-		Short: "Extend a Subscription's current period",
+		Annotations: withOperations(nil, "extend-subscription"),
+		Use:         "extend <id> --days <n>",
+		Short:       "Extend a Subscription's current period",
 		Long: `Extends a subscription's current period by a whole number of days, pushing
 back the next renewal. Used for support gestures — a free month after an
 outage, say. Entitlement access lasts through the new period end.`,
@@ -171,7 +173,7 @@ outage, say. Entitlement access lasts through the new period end.`,
 func newSubsRefundCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "refund <id>",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "refund-subscription"),
 		Short:       "Refund a Subscription's latest payment",
 		Long: `Refunds the most recent payment on a subscription and emits a CANCELLATION.
 Only Google Play and Web Billing purchases can be refunded directly;

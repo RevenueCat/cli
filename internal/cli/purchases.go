@@ -56,7 +56,7 @@ func newPurchasesEntitlementsCmd() *cobra.Command {
 func newPurchasesRefundCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "refund <id>",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "refund-purchase"),
 		Short:       "Refund a Non-Subscription Purchase",
 		Long: `Refunds a Non-Subscription Purchase and emits a CANCELLATION, removing any
 Entitlement access it granted. Only Google Play and Web Billing

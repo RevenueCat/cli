@@ -18,9 +18,10 @@ func newExperimentsCreateCmd() *cobra.Command {
 	var name, control, treatment, primaryMetric, config string
 	var enrollment int
 	cmd := &cobra.Command{
-		Use:   "create",
-		Short: "Create a draft experiment",
-		Long:  "Creates a draft comparing two Offerings. Use --config for audience_id (an audience ID, or omit/null to target all eligible customers), placements, offering_c_id/offering_d_id, secondary_metrics, enrollment_mode, and experiment_duration_settings. Run rc schema experiments create for config fields and accepted values. Creating a draft does not enroll customers.",
+		Annotations: withOperations(nil, "create-experiment"),
+		Use:         "create",
+		Short:       "Create a draft experiment",
+		Long:        "Creates a draft comparing two Offerings. Use --config for audience_id (an audience ID, or omit/null to target all eligible customers), placements, offering_c_id/offering_d_id, secondary_metrics, enrollment_mode, and experiment_duration_settings. Run rc schema experiments create for config fields and accepted values. Creating a draft does not enroll customers.",
 		Example: `  rc experiments create --name "New paywall" --control ofrng_a --treatment ofrng_b --enrollment 50 --primary-metric initial_conversion_rate
   echo '{"display_name":"New paywall","offering_a_id":"ofrng_a","offering_b_id":"ofrng_b","enrollment_percentage":50,"audience_id":"aud_123","primary_metric":"initial_conversion_rate"}' | rc experiments create --config - --json --no-input`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -158,7 +159,7 @@ func newExperimentsUpdateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
 		Use:         "update [id]",
-		Annotations: requiresConfirmationWhen("Only when the experiment is running."),
+		Annotations: withOperations(requiresConfirmationWhen("Only when the experiment is running."), "update-experiment"),
 		Short:       "Update an experiment",
 		Long:        "Partially updates an experiment from a JSON object. Only supplied fields change. Running experiments accept only enrollment_percentage, which applies to the current iteration, and require confirmation. Paused experiments cannot be edited. Run rc schema experiments update to inspect config fields.",
 		Example:     `  echo '{"display_name":"Updated test"}' | rc experiments update exp123 --config - --no-input`,
@@ -228,7 +229,7 @@ func newExperimentsUpdateCmd() *cobra.Command {
 func newExperimentsStartCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "start [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "start-experiment"),
 		Short:       "Start a draft experiment",
 		Long:        "Starts enrollment for the experiment after showing its current configuration. Requires confirmation or --yes.",
 		Args:        cobra.MaximumNArgs(1),
@@ -324,7 +325,7 @@ func showExperimentEnrollmentState(rt *Runtime, current *api.Experiment, lead st
 func newExperimentsPauseCmd() *cobra.Command {
 	return &cobra.Command{
 		Use: "pause [id]", Short: "Pause an experiment", Long: "Pauses enrollment after showing the current experiment configuration. Requires confirmation or --yes.", Args: cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "pause-experiment"),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -367,7 +368,7 @@ func newExperimentsPauseCmd() *cobra.Command {
 func newExperimentsResumeCmd() *cobra.Command {
 	return &cobra.Command{
 		Use: "resume [id]", Short: "Resume enrollment in a paused experiment", Args: cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "resume-experiment"),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -410,7 +411,7 @@ func newExperimentsResumeCmd() *cobra.Command {
 func newExperimentsStopCmd() *cobra.Command {
 	return &cobra.Command{
 		Use: "stop [id]", Short: "Permanently stop an experiment", Args: cobra.MaximumNArgs(1),
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "stop-experiment"),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
 			projectID, err := requireProject(rt)
@@ -449,7 +450,7 @@ func newExperimentsStopCmd() *cobra.Command {
 func newExperimentsDeleteCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "delete [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "delete-experiment"),
 		Short:       "Delete a draft experiment",
 		Long:        "Permanently deletes a draft experiment. Requires confirmation or --yes.",
 		Args:        cobra.MaximumNArgs(1),

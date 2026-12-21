@@ -126,6 +126,17 @@ rc version
 rc update [--check] [--yes] [--json]                      # check the current install channel; upgrade Homebrew or global npm with consent
 rc completion <shell>
 
+# API v2
+# Search matches all words, including words in mapped command names. Quotes and the leading `rc` are optional.
+# --unmapped includes experimental and interactive-only operations.
+rc api <method> <path> [--body <json|@file|@->]          # raw request, including paths outside the bundled spec
+rc api list [--tag <tag>] [--unmapped]                  # offline operation index and command mappings
+rc api search <term...>                                 # search operation IDs, paths, tags, summaries and CLI commands
+rc api describe <operation-id>                          # parameters, permissions, request and response models
+rc api models                                           # offline component schema index
+rc api model <name>                                     # full OpenAPI component schema
+rc api example <operation-id> [--variant <name>]        # JSON request example or named request variant
+
 # Project / workspace
 rc projects                                              # alias: list
 rc projects list

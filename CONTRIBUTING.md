@@ -31,7 +31,7 @@ go build -o /tmp/rc ./cmd/rc
 ## API discovery and command coverage
 
 `make gen` reads `docs/specs/openapi-cli.yaml` for both the Go client and
-CLI command adapters. If an operation is missing, add its ID to
+CLI command adapters, and builds the offline API catalog. If an operation is missing, add its ID to
 the backend's CLI spec sync and let it regenerate the spec. Don't edit the
 synced file by hand. The CLI's `codegen/bindings.txt` maps opted-in
 operation IDs to existing Go service methods. For example,
@@ -44,6 +44,15 @@ action with no query, supply just its ID to select the matching generated
 client method. Reuse existing read methods such as `Audiences.List` or
 `Metrics.Overview`.
 Run `make gen` and review the adapter diff. Commands still opt in separately.
+
+Run `make api-coverage` after regeneration to see unmapped operations and
+contract changes since HEAD. Use `make api-coverage BASE=origin/main` for
+a branch comparison. The PR summary compares against the first parent of the
+PR merge commit. The first run on a base without a catalog reports coverage
+only. Later comparisons follow referenced schemas, including changes to
+fields named `description` or `example`, and skip documentation-only edits. An unmapped operation is a review candidate.
+A mapping means a command uses the operation, possibly inside a workflow.
+It does not guarantee that every request variant or option is available.
 
 Run `make api-quality` on either a spec change or a CLI change.
 `make api-quality FORMAT=json` emits one row per synced operation. Shape
@@ -78,6 +87,13 @@ picker that can resolve an omitted ID. Use a handwritten action for interactive 
 See `entitlements.go` for a mix of bindings and handwritten actions. For deletes that return
 `{ok, id}`, use `catalogDelete` with the resource picker and an optional
 custom question. The default question includes the resolved ID.
+
+Keep complex requests and workflows in ordinary Cobra commands. Record
+their primary operation IDs on the command, e.g. `Annotations: withOperations(nil, "update-offering")`.
+Pass any existing annotations in place of `nil` to preserve consent. Only stable,
+non-interactive mappings count toward agent coverage. `experimentalCommands`
+and `interactiveCommands` are reported separately. Tests check command paths and operation IDs. Add an HTTP fixture
+test to verify the actual request and output.
 
 ## Running against the real API
 

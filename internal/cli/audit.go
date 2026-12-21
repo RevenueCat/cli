@@ -12,8 +12,9 @@ import (
 func newAuditCmd() *cobra.Command {
 	var opts api.ListOptions
 	cmd := &cobra.Command{
-		Use:   "audit",
-		Short: "List recent audit log entries",
+		Annotations: withOperations(nil, "list-audit-logs"),
+		Use:         "audit",
+		Short:       "List recent audit log entries",
 		Long: `Lists audit log entries for the project, newest first. Each entry
 records the actor (user or API key), action type, and target. Useful for
 compliance review and debugging "who changed this?" questions.`,

@@ -155,9 +155,10 @@ func newWebhooksCreateCmd() *cobra.Command {
 	var name, urlStr string
 	var filters webhookFlags
 	cmd := &cobra.Command{
-		Use:   "create",
-		Short: "Create a webhook",
-		Long:  `Creates a webhook: RevenueCat POSTs event notifications to the given URL as subscription and purchase events occur. Prompts for the name and URL when run interactively.`,
+		Annotations: withOperations(nil, "create-webhook-integration"),
+		Use:         "create",
+		Short:       "Create a webhook",
+		Long:        `Creates a webhook: RevenueCat POSTs event notifications to the given URL as subscription and purchase events occur. Prompts for the name and URL when run interactively.`,
 		Example: `  rc webhooks create --name "Backend sync" --url https://api.example.com/revenuecat
   rc webhooks create --name "Sandbox" --url https://api.example.com/test --app-id app_123 --environment sandbox --event-type initial_purchase,renewal`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -200,7 +201,7 @@ func newWebhooksUpdateCmd() *cobra.Command {
 	var filters webhookFlags
 	cmd := &cobra.Command{
 		Use:         "update [id]",
-		Annotations: requiresConfirmationWhen("When changing delivery status with --status."),
+		Annotations: withOperations(requiresConfirmationWhen("When changing delivery status with --status."), "update-webhook-integration"),
 		Short:       "Update a webhook",
 		Long: `Update only the fields you specify. Use all to clear the app or environment filter.
 Use --event-type recommended to restore defaults, which exclude experiment events.

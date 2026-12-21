@@ -79,8 +79,9 @@ func newMediaAssetsListCmd() *cobra.Command {
 
 func newMediaAssetsUploadCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "upload <file>",
-		Short: "Upload an image to the project Media Gallery",
+		Annotations: withOperations(nil, "create-media-asset"),
+		Use:         "upload <file>",
+		Short:       "Upload an image to the project Media Gallery",
 		Long: `Uploads an image to the project Media Gallery for use in paywalls.
 
 The upload response includes the asset URL. Use that URL to place the image

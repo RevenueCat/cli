@@ -23,7 +23,7 @@ func newProductsStoreScreenshotCmd() *cobra.Command {
 	var timeout time.Duration
 	cmd := &cobra.Command{
 		Use:         "screenshot [product-id]",
-		Annotations: requiresConfirmationWhen("Unless --plan-only is set, non-interactive runs require --yes before uploading and interactive runs ask before applying changes."),
+		Annotations: withOperations(requiresConfirmationWhen("Unless --plan-only is set, non-interactive runs require --yes before uploading and interactive runs ask before applying changes."), "create-product-store-state-review-screenshot"),
 		Short:       "Attach a real App Review screenshot to an App Store Product",
 		Long: `Uploads a paywall screenshot to RevenueCat and attaches it to the Product
 through a store-state plan, replacing the automatic placeholder. Omit the

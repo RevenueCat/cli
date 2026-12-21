@@ -72,8 +72,9 @@ func newAdsUnitsListCmd() *cobra.Command {
 
 func newAdsUnitsRefreshCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "refresh",
-		Short: "Sync ad units from AdMob now",
+		Annotations: withOperations(nil, "refresh-ad-units"),
+		Use:         "refresh",
+		Short:       "Sync ad units from AdMob now",
 		Long: `Syncs the project's ad units from AdMob. Use it when an ad unit you just
 created in AdMob is missing from rc ads units list.`,
 		Example: `  rc ads units refresh`,
@@ -288,8 +289,9 @@ func adRewardCard(r adReward) output.Card {
 
 func newAdsRewardsListCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "list",
-		Short: "List ad rewards",
+		Annotations: withOperations(nil, "list-entitlement-ad-rewards", "list-virtual-currency-ad-rewards"),
+		Use:         "list",
+		Short:       "List ad rewards",
 		Long: `Lists the project's entitlement and in-app currency ad rewards in one table.
 A project has at most 100 ad rewards, so the list is never paginated.`,
 		Example: `  rc ads rewards list
@@ -328,9 +330,10 @@ A project has at most 100 ad rewards, so the list is never paginated.`,
 
 func newAdsRewardsShowCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "show [id]",
-		Short: "Show an ad reward",
-		Long:  `Shows an ad reward's ad unit and what it gives. Omit the ID in a terminal to pick from a list.`,
+		Annotations: withOperations(nil, "get-entitlement-ad-reward", "get-virtual-currency-ad-reward"),
+		Use:         "show [id]",
+		Short:       "Show an ad reward",
+		Long:        `Shows an ad reward's ad unit and what it gives. Omit the ID in a terminal to pick from a list.`,
 		Example: `  rc ads rewards show adrwent3f9a1c2e7b4d8f60
   rc ads rewards show                 # pick interactively`,
 		Args: cobra.MaximumNArgs(1),
@@ -364,8 +367,9 @@ func newAdsRewardsCreateCmd() *cobra.Command {
 	var duration time.Duration
 	var amount int
 	cmd := &cobra.Command{
-		Use:   "create",
-		Short: "Create an ad reward",
+		Annotations: withOperations(nil, "create-entitlement-ad-reward", "create-virtual-currency-ad-reward"),
+		Use:         "create",
+		Short:       "Create an ad reward",
 		Long: `Creates an ad reward for a rewarded ad unit. Pass --entitlement and
 --duration to give an entitlement for a while, or --currency and --amount to
 give in-app currency. Customers get it the next time they watch the ad.
@@ -456,7 +460,7 @@ func newAdsRewardsUpdateCmd() *cobra.Command {
 	var amount int
 	cmd := &cobra.Command{
 		Use:         "update [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "update-entitlement-ad-reward", "update-virtual-currency-ad-reward"),
 		Short:       "Update an ad reward",
 		Long: `Changes what an ad reward gives. Only the flags you pass change. Entitlement
 rewards take --entitlement and --duration; in-app currency rewards take
@@ -555,7 +559,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 func newAdsRewardsDeleteCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:         "delete [id]",
-		Annotations: requiresConfirmation(),
+		Annotations: withOperations(requiresConfirmation(), "delete-entitlement-ad-reward", "delete-virtual-currency-ad-reward"),
 		Short:       "Delete an ad reward",
 		Long: `Deletes an ad reward. Customers stop getting it when they watch the ad.
 
@@ -604,8 +608,9 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 
 func newAdsStatusCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "status",
-		Short: "Check whether your ads setup works",
+		Annotations: withOperations(nil, "list-ads-onboarding", "get-admob-connection", "list-ad-integration-warnings", "list-ad-sandbox-events"),
+		Use:         "status",
+		Short:       "Check whether your ads setup works",
 		Long: `Shows the ads setup of each app, the AdMob connection with its SSV callback
 URL, integration warnings, and the latest sandbox ad events in the project.
 

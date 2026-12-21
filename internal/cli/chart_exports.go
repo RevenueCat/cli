@@ -49,7 +49,7 @@ Check progress with 'rc charts export-status <chart-name> <export-id>'.`,
 		Example: `  rc charts export revenue --yes --json
   echo '{"start_date":"2026-01-01","end_date":"2026-01-31","filters":[{"name":"store","values":["app_store"]}]}' | rc charts export revenue --config - --yes`,
 		Args:        cobra.ExactArgs(1),
-		Annotations: annotations,
+		Annotations: withOperations(annotations, "create-chart-subscriber-list-export"),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			name := args[0]
 			params := &api.CreateChartSubscriberListExportParams{}
@@ -101,7 +101,7 @@ read customer data until it expires. Check again to refresh the URL. If a
 successful job no longer has a file, queue a new export.`,
 		Example:     `  rc charts export-status revenue 3f2a9c1e-8b4d-4e7a-9c21-5d6b7e8f9a01 --wait 2m --json`,
 		Args:        cobra.ExactArgs(2),
-		Annotations: map[string]string{annotationSurface: surfaceExperimental},
+		Annotations: withOperations(map[string]string{annotationSurface: surfaceExperimental}, "get-chart-subscriber-list-export"),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := uuid.Parse(args[1])
 			if err != nil {
