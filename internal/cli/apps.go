@@ -425,7 +425,7 @@ func appPickerItems(ctx context.Context, client *api.Client, projectID string) (
 
 func newAppsUpdateCmd() *cobra.Command {
 	op := UpdateAppFlags{
-		Name:        Default().Help("new name"),
+		Name:        Default(),
 		Amazon:      Ignore(),
 		AppStore:    Ignore(),
 		MacAppStore: Ignore(),

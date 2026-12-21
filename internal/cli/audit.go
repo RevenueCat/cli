@@ -8,8 +8,8 @@ import (
 
 func newAuditCmd() *cobra.Command {
 	op := ListAuditLogsFlags{
-		StartDate: Default().Help("first day to include (YYYY-MM-DD)"),
-		EndDate:   Default().Help("last day to include (YYYY-MM-DD)"),
+		StartDate: Default(),
+		EndDate:   Default(),
 	}.Binding()
 	op.Validate = func(input api.ListAuditLogsParams) error { return dateRange(input.StartDate, input.EndDate) }
 	cmd := fromAPI(op)

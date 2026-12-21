@@ -36,8 +36,8 @@ func validateAnnotation(start types.Date, end *types.Date, description string) e
 
 func newAnnotationListCmd() *cobra.Command {
 	op := ListChartAnnotationsFlags{
-		StartDate: Default().Help("first day (YYYY-MM-DD)"),
-		EndDate:   Default().Help("last day (YYYY-MM-DD)"),
+		StartDate: Default(),
+		EndDate:   Default(),
 	}.Binding()
 	op.Validate = func(p api.ListChartAnnotationsParams) error { return dateRange(p.StartDate, p.EndDate) }
 	list := fromAPI(op)
@@ -60,9 +60,9 @@ func newAnnotationListCmd() *cobra.Command {
 
 func newAnnotationCreateCmd() *cobra.Command {
 	op := CreateChartAnnotationFlags{
-		StartDate:   Default().Help("first day (YYYY-MM-DD)"),
-		EndDate:     Default().Help("last day (YYYY-MM-DD)"),
-		Description: Default().Help("event description"),
+		StartDate:   Default(),
+		EndDate:     Default().Help("end date (YYYY-MM-DD), omit for a single-day event"),
+		Description: Default(),
 	}.Binding()
 	op.Validate = func(p api.CreateChartAnnotationRequest) error {
 		return validateAnnotation(p.StartDate, p.EndDate, p.Description)
@@ -75,9 +75,9 @@ func newAnnotationCreateCmd() *cobra.Command {
 
 func newAnnotationUpdateCmd() *cobra.Command {
 	op := UpdateChartAnnotationFlags{
-		StartDate:   Default().Help("first day (YYYY-MM-DD)"),
-		EndDate:     Default().Help("last day (YYYY-MM-DD)"),
-		Description: Default().Help("event description"),
+		StartDate:   Default(),
+		EndDate:     Default().Help("end date (YYYY-MM-DD), omit for a single-day event"),
+		Description: Default(),
 	}.Binding()
 	op.Validate = func(p api.UpdateChartAnnotationRequest) error {
 		return validateAnnotation(p.StartDate, p.EndDate, p.Description)

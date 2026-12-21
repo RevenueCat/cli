@@ -173,7 +173,7 @@ func newFlowsCreateCmd() *cobra.Command {
 
 func newFlowsDuplicateCmd() *cobra.Command {
 	op := DuplicateFlowFlags{
-		DisplayName: Rename("name").Help("name of the duplicate"),
+		DisplayName: Rename("name"),
 	}.Binding()
 	// Like an omitted name, --name= lets the server name the copy.
 	duplicate := op.Call

@@ -10,27 +10,27 @@ rc apps show [id]
 rc apps storekit-config [app-id]
   --output string default="" required=false write StoreKit JSON contents to a file
 rc apps update [id]
-  --name string default="" required=false new name
+  --name string default="" required=false The name of the app
 rc audiences list
 rc audit
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
-  --end-date string default="" required=false last day to include (YYYY-MM-DD)
+  --end-date string default="" required=false End date for the data range (ISO 8601 format)
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-  --start-date string default="" required=false first day to include (YYYY-MM-DD)
+  --start-date string default="" required=false Start date for the data range (ISO 8601 format)
 rc charts annotations create
-  --description string default="" required=true event description
-  --end-date string default="" required=false last day (YYYY-MM-DD)
-  --start-date string default="" required=true first day (YYYY-MM-DD)
+  --description string default="" required=true Human-readable description of the event this annotation represents.
+  --end-date string default="" required=false end date (YYYY-MM-DD), omit for a single-day event
+  --start-date string default="" required=true The start date of the annotated period (ISO 8601 date format).
 rc charts annotations delete <id>
 rc charts annotations list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
-  --end-date string default="" required=false last day (YYYY-MM-DD)
+  --end-date string default="" required=false End date for the data range (ISO 8601 format)
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-  --start-date string default="" required=false first day (YYYY-MM-DD)
+  --start-date string default="" required=false Start date for the data range (ISO 8601 format)
 rc charts annotations update <id>
-  --description string default="" required=true event description
-  --end-date string default="" required=false last day (YYYY-MM-DD)
-  --start-date string default="" required=true first day (YYYY-MM-DD)
+  --description string default="" required=true Human-readable description of the event this annotation represents.
+  --end-date string default="" required=false end date (YYYY-MM-DD), omit for a single-day event
+  --start-date string default="" required=true The start date of the annotated period (ISO 8601 date format).
 rc checkpoints list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
@@ -51,7 +51,7 @@ rc customers events <customer-id>
 rc customers list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-  --search string default="" required=false match an exact email, App User ID, store transaction ID or Apple order ID
+  --search string default="" required=false Search term used to find matching customers within the project. The term is matched against, in order: the $email attribute (exact match), the customer's app user IDs, store transaction identifiers (Apple, Google Play and Amazon), and Apple order IDs. Email searches are paginated; all other identifier searches return a single page of matches.
 rc discounts codes list [discount-id]
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
@@ -76,7 +76,7 @@ rc experiments list
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
   --status string default="" required=false filter by draft, running, paused, or stopped
 rc flows duplicate [id]
-  --name string default="" required=false name of the duplicate
+  --name string default="" required=false Name of the duplicate Flow.
 rc flows list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --exclude-type stringSlice default="[]" required=false every type except these (repeatable)
@@ -117,7 +117,7 @@ rc packages products [package-id]
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
 rc packages show [package-id]
 rc packages update [package-id]
-  --display-name string default="" required=false new display name
+  --display-name string default="" required=false The display name of the package
   --position int default="0" required=false position within the offering (1-32767, 1 is first, omit to keep the current position)
 rc paywalls list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call

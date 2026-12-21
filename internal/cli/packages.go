@@ -220,7 +220,7 @@ with ` + "`rc packages attach`" + `.`,
 
 func newPackagesUpdateCmd() *cobra.Command {
 	op := UpdatePackageFlags{
-		DisplayName: Default().Help("new display name"),
+		DisplayName: Default(),
 		Position: Custom(func(c *cobra.Command) {
 			addPackagePositionFlag(c, "keep the current position")
 		}),

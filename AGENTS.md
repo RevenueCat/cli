@@ -48,10 +48,13 @@ workflows in ordinary Go. If a command needs any of these, use a Go callback
 or a handwritten Cobra action instead of extending the DSL.
 
 **Choose each generated flag deliberately.** Start with the flags the task
-needs and preserve existing names and help. Set every field in `...Flags`
+needs and preserve existing flag names. Set every field in `...Flags`
 before calling `.Binding()`. Never fill in `Default()` just to pass lint.
-Use it when the generated name fits. Use `Ignore()` for new optional fields
-outside the task. Flag any new required field that would break existing usage.
+Use it when the generated name fits. Keep the OpenAPI description with
+`Default()` or `Rename()`. Use `.Help()` only for CLI-specific guidance, such
+as omitting a flag for a single-day annotation. Fix shared wording in the spec.
+Use `Ignore()` for new optional fields outside the task. Flag any new required
+field that would break existing usage.
 Check `--help`, `rc schema` and the `TestBoundCommandFlags` snapshot diff
 against the intended changes. See [flag choices](./CONTRIBUTING.md#choose-which-api-fields-become-flags).
 
@@ -177,7 +180,7 @@ See [Cutting a release](./CONTRIBUTING.md#cutting-a-release).
 
 | Thing | File |
 |---|---|
-| Synced API operations | `docs/specs/openapi-cli.yaml` (synced from Khepri) |
+| Synced API operations | `docs/specs/openapi-cli.yaml` (synced from the API v2 spec) |
 | Typed service methods | `internal/api/<resource>.go` |
 | Generated command bindings | Edit `codegen/bindings.txt` and run `make gen` |
 | New command | `internal/cli/<resource>.go` (register in `root.go`) |

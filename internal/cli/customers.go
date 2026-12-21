@@ -817,7 +817,7 @@ func pickProjectInteractive(ctx context.Context, rt *Runtime) (string, error) {
 }
 
 func newCustomerListCmd() *cobra.Command {
-	op := ListCustomersFlags{Search: Default().Help("match an exact email, App User ID, store transaction ID or Apple order ID")}.Binding()
+	op := ListCustomersFlags{Search: Default()}.Binding()
 	op.Validate = func(p api.ListCustomersParams) error {
 		if p.Search != nil && strings.TrimSpace(*p.Search) == "" {
 			return usageError{errors.New("--search must not be empty")}
