@@ -5,19 +5,19 @@ rc ads units list
   --mediator stringSlice default="[]" required=false only these mediation platforms: admob (repeatable)
   --name string default="" required=false only ad units whose name contains this text, ignoring case
 rc charts annotations create
-  --description string default="" required=true event description
-  --end-date string default="" required=false last day (YYYY-MM-DD)
-  --start-date string default="" required=true first day (YYYY-MM-DD)
+  --description string default="" required=true Human-readable description of the event this annotation represents.
+  --end-date string default="" required=false end date (YYYY-MM-DD), omit for a single-day event
+  --start-date string default="" required=true The start date of the annotated period (ISO 8601 date format).
 rc charts annotations delete <id>
 rc charts annotations list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
-  --end-date string default="" required=false last day (YYYY-MM-DD)
+  --end-date string default="" required=false End date for the data range (ISO 8601 format)
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-  --start-date string default="" required=false first day (YYYY-MM-DD)
+  --start-date string default="" required=false Start date for the data range (ISO 8601 format)
 rc charts annotations update <id>
-  --description string default="" required=true event description
-  --end-date string default="" required=false last day (YYYY-MM-DD)
-  --start-date string default="" required=true first day (YYYY-MM-DD)
+  --description string default="" required=true Human-readable description of the event this annotation represents.
+  --end-date string default="" required=false end date (YYYY-MM-DD), omit for a single-day event
+  --start-date string default="" required=true The start date of the annotated period (ISO 8601 date format).
 rc checkpoints list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)

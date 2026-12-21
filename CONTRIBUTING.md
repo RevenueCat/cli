@@ -93,20 +93,24 @@ See `chart_annotations.go` for help overrides and write policies.
 ### Choose which API fields become flags
 
 Start with the flags a user needs for the task. A spec sync alone is no reason
-to add a public flag. Keep existing names and help stable when migrating a
-command. For example, the chart annotation list keeps both date flags.
+to add a public flag. Preserve existing flag names when migrating a command.
+Use the OpenAPI description for both `--help` and `rc schema` so improvements
+to the spec reach both on the next sync. For example, the chart annotation
+list uses the spec descriptions for both dates.
 
 ```go
 op := ListChartAnnotationsFlags{
-    StartDate: Default().Help("first day (YYYY-MM-DD)"),
-    EndDate:   Default().Help("last day (YYYY-MM-DD)"),
+    StartDate: Default(),
+    EndDate:   Default(),
 }.Binding()
 list := fromAPI(op)
 ```
 
 - `Default()` uses the API field name in kebab case and the spec description.
 - `Rename("from")` changes the CLI spelling. The API still receives `start_date`.
-- Chain `.Help("...")` on either choice to pin the help text.
+- Use `.Help("...")` with either choice only when CLI usage needs a different
+  explanation. For a single-day annotation the API accepts `null`, but CLI
+  users omit `--end-date`. Fix descriptions that apply to all clients in the spec.
 - `Ignore()` skips an optional field. An unsupported optional field such
   as a nested object requires this choice. If the command needs to expose
   that object, build the request in Go. Unsupported required inputs still
@@ -123,7 +127,7 @@ Suppose a spec sync adds two optional fields to `create-chart-annotation`,
 a color with `--color`, add these two lines to `CreateChartAnnotationFlags`.
 
 ```go
-AnnotationColor: Rename("color").Help("Color to display"),
+AnnotationColor: Rename("color"),
 InternalSource:  Ignore(),
 ```
 
