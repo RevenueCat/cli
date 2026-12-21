@@ -82,35 +82,27 @@ func integrationID(cmd *cobra.Command, rt *Runtime, s *api.IntegrationsService, 
 }
 
 func newIntegrationsListCmd() *cobra.Command {
-	var opts api.ListOptions
 	var vendor string
-	cmd := &cobra.Command{
-		Use: "list", Short: "List project integrations", Args: cobra.NoArgs,
-		Example: "  rc integrations list --vendor adjust --json",
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt, s, project, err := integrationTarget(cmd)
+	cmd := filteredList(ListIntegrationsBinding, func(t operationTarget, o api.ListOptions) (*api.Page[api.Integration], error) {
+		return t.client.Integrations.List(t.Ctx, t.project, vendor, o)
+	})
+	cmd.Command.Args = cobra.NoArgs
+	cmd.Command.Short = "List project integrations"
+	cmd.Command.Example = "  rc integrations list --vendor adjust --json"
+	cmd.Command.Flags().StringVar(&vendor, "vendor", "", "filter by vendor ID from rc integrations vendors list")
+	cmd.Table = func(items []api.Integration) (output.Table, error) {
+		rows := make([][]string, 0, len(items))
+		for _, item := range items {
+			v, err := viewIntegration(item)
 			if err != nil {
-				return err
+				return output.Table{}, err
 			}
-			page, err := s.List(cmd.Context(), project, vendor, opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, item := range page.Items {
-				v, err := viewIntegration(item)
-				if err != nil {
-					return err
-				}
 
-				rows = append(rows, []string{v.ID, v.Vendor, v.Name, v.Status})
-			}
-			return renderList(rt, page, output.Table{Columns: []string{"ID", "VENDOR", "NAME", "STATUS"}, Rows: rows})
-		},
+			rows = append(rows, []string{v.ID, v.Vendor, v.Name, v.Status})
+		}
+		return output.Table{Columns: []string{"ID", "VENDOR", "NAME", "STATUS"}, Rows: rows}, nil
 	}
-	cmd.Flags().StringVar(&vendor, "vendor", "", "filter by vendor ID from rc integrations vendors list")
-	addListFlags(cmd, &opts)
-	return cmd
+	return cmd.Command
 }
 
 func newIntegrationsShowCmd() *cobra.Command {
@@ -203,28 +195,14 @@ func renderIntegration(rt *Runtime, project string, i *api.Integration) error {
 }
 
 func newIntegrationVendorsListCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use: "list", Short: "List available integration vendors", Args: cobra.NoArgs,
-		Example: "  rc integrations vendors list",
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt, s, project, err := integrationTarget(cmd)
-			if err != nil {
-				return err
-			}
-			page, err := s.ListVendors(cmd.Context(), project, opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, v := range page.Items {
-				rows = append(rows, []string{string(v.Vendor), v.DisplayName})
-			}
-			return renderList(rt, page, output.Table{Columns: []string{"VENDOR", "NAME"}, Rows: rows})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(ListIntegrationVendorsBinding)
+	cmd.Command.Args = cobra.NoArgs
+	cmd.Command.Short = "List available integration vendors"
+	cmd.Command.Example = "  rc integrations vendors list"
+	cmd.SetRows([]string{"VENDOR", "NAME"}, func(v api.IntegrationVendor) []string {
+		return []string{string(v.Vendor), v.DisplayName}
+	})
+	return cmd.Command
 }
 
 func newIntegrationVendorsShowCmd() *cobra.Command {

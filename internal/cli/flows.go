@@ -7,7 +7,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 )
 
 func newFlowsCmd() *cobra.Command {
@@ -32,43 +31,22 @@ func newFlowsCmd() *cobra.Command {
 
 func newFlowsListCmd() *cobra.Command {
 	var opts api.FlowListOptions
-	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List Flows",
-		Long:  `Lists the project's Flows with their type and whether they are published.`,
-		Example: `  rc flows list
+	cmd := filteredList(ListFlowsBinding, func(t operationTarget, o api.ListOptions) (*api.Page[api.Flow], error) {
+		opts.ListOptions = o
+		return t.client.Flows.List(t.Ctx, t.project, opts)
+	})
+	cmd.Command.Short = "List Flows"
+	cmd.Command.Long = `Lists the project's Flows with their type and whether they are published.`
+	cmd.Command.Example = `  rc flows list
   rc flows list --type paywall --type web-funnel
-  rc flows list --exclude-type general --json | jq '.data.items[].name'`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Flows.List(cmd.Context(), projectID, opts)
-			if err != nil {
-				return err
-			}
-
-			rows := make([][]string, 0, len(page.Items))
-			for _, f := range page.Items {
-				rows = append(rows, []string{f.ID, f.Name, f.Type, flowPublishState(f), formatMillis(int64(f.CreatedAt))})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "NAME", "TYPE", "PUBLISHED", "CREATED"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts.ListOptions)
-	cmd.Flags().StringSliceVar(&opts.Type, "type", nil, "only these types: paywall, web-funnel, general (repeatable)")
-	cmd.Flags().StringSliceVar(&opts.ExcludeType, "exclude-type", nil, "every type except these (repeatable)")
-	cmd.MarkFlagsMutuallyExclusive("type", "exclude-type")
-	return cmd
+  rc flows list --exclude-type general --json | jq '.data.items[].name'`
+	cmd.Command.Flags().StringSliceVar(&opts.Type, "type", nil, "only these types: paywall, web-funnel, general (repeatable)")
+	cmd.Command.Flags().StringSliceVar(&opts.ExcludeType, "exclude-type", nil, "every type except these (repeatable)")
+	cmd.Command.MarkFlagsMutuallyExclusive("type", "exclude-type")
+	cmd.SetRows([]string{"ID", "NAME", "TYPE", "PUBLISHED", "CREATED"}, func(f api.Flow) []string {
+		return []string{f.ID, f.Name, f.Type, flowPublishState(f), formatMillis(int64(f.CreatedAt))}
+	})
+	return cmd.Command
 }
 
 func flowPublishState(f api.Flow) string {

@@ -12,7 +12,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 )
 
 var fontContentTypes = map[string]api.CreateFontRequestContentType{
@@ -56,39 +55,14 @@ func newFontsCmd() *cobra.Command {
 }
 
 func newFontsListCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List fonts uploaded to the project",
-		Example: `  rc fonts list
-  rc fonts list --json | jq '.data.items[].font_key'`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Fonts.List(cmd.Context(), projectID, opts)
-			if err != nil {
-				return err
-			}
-
-			rows := make([][]string, 0, len(page.Items))
-			for _, f := range page.Items {
-				rows = append(rows, []string{f.ID, f.Name, f.FamilyName, string(f.Style), strconv.Itoa(f.Weight), f.FontKey})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "NAME", "FAMILY", "STYLE", "WEIGHT", "FONT KEY"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(ListFontsBinding)
+	cmd.Command.Short = "List fonts uploaded to the project"
+	cmd.Command.Example = `  rc fonts list
+  rc fonts list --json | jq '.data.items[].font_key'`
+	cmd.SetRows([]string{"ID", "NAME", "FAMILY", "STYLE", "WEIGHT", "FONT KEY"}, func(f api.Font) []string {
+		return []string{f.ID, f.Name, f.FamilyName, string(f.Style), strconv.Itoa(f.Weight), f.FontKey}
+	})
+	return cmd.Command
 }
 
 func newFontsUploadCmd() *cobra.Command {

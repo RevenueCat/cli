@@ -9,7 +9,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 )
 
 func newPaywallsCmd() *cobra.Command {
@@ -90,42 +89,18 @@ func ensureAuthInteractive(cmd *cobra.Command) error {
 }
 
 func newPaywallsListCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List Paywalls",
-		Example: `  rc paywalls list
-  rc paywalls list --json | jq '.data.items[].id'`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.Paywalls.List(cmd.Context(), projectID, opts)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, p := range page.Items {
-				published := "—"
-				if p.PublishedAt != nil {
-					published = formatMillis(int64(*p.PublishedAt))
-				}
-				rows = append(rows, []string{p.ID, p.OfferingID, formatMillis(int64(p.CreatedAt)), published})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "OFFERING", "CREATED", "PUBLISHED"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(ListPaywallsBinding)
+	cmd.Command.Short = "List Paywalls"
+	cmd.Command.Example = `  rc paywalls list
+  rc paywalls list --json | jq '.data.items[].id'`
+	cmd.SetRows([]string{"ID", "OFFERING", "CREATED", "PUBLISHED"}, func(p api.Paywall) []string {
+		published := "—"
+		if p.PublishedAt != nil {
+			published = formatMillis(int64(*p.PublishedAt))
+		}
+		return []string{p.ID, p.OfferingID, formatMillis(int64(p.CreatedAt)), published}
+	})
+	return cmd.Command
 }
 
 func newPaywallsPublishCmd() *cobra.Command {
@@ -388,39 +363,15 @@ func formatPublishedAt(publishedAt *api.Millis) string {
 }
 
 func newPaywallsShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:   "show [id]",
-		Short: "Show a Paywall",
-		Long: `Prints paywall metadata: offering, timestamps, publish state.
+	cmd := apiShow(GetPaywallBinding).WithPicker(resourcePicker("paywall", paywallPickerItems))
+	cmd.Command.Short = "Show a Paywall"
+	cmd.Command.Long = `Prints paywall metadata: offering, timestamps, publish state.
 
 For design work, look at the session preview screenshot and the dashboard
-builder URL instead — show returns metadata, not visuals.`,
-		Example: `  rc paywalls show pw_abc
-  rc paywalls show pw_abc --json`,
-		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			paywallID, err := requireID(rt, argAt(args, 0), "paywall", func() ([]PickerItem, error) {
-				return paywallPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			p, err := client.Paywalls.Get(cmd.Context(), projectID, paywallID)
-			if err != nil {
-				return err
-			}
-			return rt.Out.Render(p)
-		},
-	}
+builder URL instead — show returns metadata, not visuals.`
+	cmd.Command.Example = `  rc paywalls show pw_abc
+  rc paywalls show pw_abc --json`
+	return cmd.Command
 }
 
 func newPaywallsDeleteCmd() *cobra.Command {

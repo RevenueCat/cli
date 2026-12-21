@@ -11,7 +11,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 )
 
 var mediaAssetContentTypes = map[string]string{
@@ -60,47 +59,22 @@ func newMediaAssetsCmd() *cobra.Command {
 }
 
 func newMediaAssetsListCmd() *cobra.Command {
-	var opts api.ListOptions
-	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List media assets in the project Media Gallery",
-		Example: `  rc media-assets list
-  rc media-assets list --json | jq '.data.items[].id'`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			page, err := client.MediaAssets.List(cmd.Context(), projectID, opts)
-			if err != nil {
-				return err
-			}
-
-			rows := make([][]string, 0, len(page.Items))
-			for _, a := range page.Items {
-				dimensions := ""
-				if a.OriginalWidth != nil && a.OriginalHeight != nil {
-					dimensions = fmt.Sprintf("%dx%d", *a.OriginalWidth, *a.OriginalHeight)
-				}
-				reference := a.ObjectName
-				if a.AssetBaseURL != nil {
-					reference = *a.AssetBaseURL + "/" + a.ObjectName
-				}
-				rows = append(rows, []string{a.ID, a.OriginalName, dimensions, string(a.AssetType), reference})
-			}
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "NAME", "DIMENSIONS", "TYPE", "REFERENCE"},
-				Rows:    rows,
-			})
-		},
-	}
-	addListFlags(cmd, &opts)
-	return cmd
+	cmd := fromAPI(ListMediaAssetsBinding)
+	cmd.Command.Short = "List media assets in the project Media Gallery"
+	cmd.Command.Example = `  rc media-assets list
+  rc media-assets list --json | jq '.data.items[].id'`
+	cmd.SetRows([]string{"ID", "NAME", "DIMENSIONS", "TYPE", "REFERENCE"}, func(a api.MediaAsset) []string {
+		dimensions := ""
+		if a.OriginalWidth != nil && a.OriginalHeight != nil {
+			dimensions = fmt.Sprintf("%dx%d", *a.OriginalWidth, *a.OriginalHeight)
+		}
+		reference := a.ObjectName
+		if a.AssetBaseURL != nil {
+			reference = *a.AssetBaseURL + "/" + a.ObjectName
+		}
+		return []string{a.ID, a.OriginalName, dimensions, string(a.AssetType), reference}
+	})
+	return cmd.Command
 }
 
 func newMediaAssetsUploadCmd() *cobra.Command {
