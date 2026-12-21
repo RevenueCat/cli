@@ -81,35 +81,13 @@ func targetingPickerItems(cmd *cobra.Command, client *api.Client, projectID stri
 }
 
 func newTargetingShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "get-targeting-rule"),
-		Use:         "show [id]",
-		Short:       "Show a targeting rule",
-		Example:     "  rc targeting show trle123 --json",
-		Args:        cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			id, err := requireID(rt, argAt(args, 0), "targeting rule", func() ([]PickerItem, error) {
-				return targetingPickerItems(cmd, client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			rule, err := client.TargetingRules.Get(cmd.Context(), projectID, id)
-			if err != nil {
-				return err
-			}
-			return renderTargetingShow(rt, rule)
-		},
-	}
+	cmd := apiShow(GetTargetingRuleBinding).WithPicker(func(c *cobra.Command, rt *Runtime, client *api.Client, project, id string) (string, error) {
+		return requireID(rt, id, "targeting rule", func() ([]PickerItem, error) { return targetingPickerItems(c, client, project) })
+	})
+	cmd.Command.Short = "Show a targeting rule"
+	cmd.Command.Example = "  rc targeting show trle123 --json"
+	cmd.Render = func(t operationTarget, rule *api.TargetingRule) error { return renderTargetingShow(t.Runtime, rule) }
+	return cmd.Command
 }
 
 func newTargetingCreateCmd() *cobra.Command {

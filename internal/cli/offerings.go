@@ -132,7 +132,7 @@ func verifyOffering(ctx context.Context, client *api.Client, projectID, offering
 			if priceErr != nil {
 				product.PriceError = priceErr.Error()
 			} else {
-				product.Prices = prices
+				product.Prices = *prices
 			}
 			entry.Products = append(entry.Products, product)
 		}
@@ -301,82 +301,38 @@ Reversibility: set a different Offering as current to change it back.`,
 }
 
 func newOfferingsArchiveCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "archive-offering"),
-		Use:         "archive [id]",
-		Short:       "Archive an Offering",
-		Long: `Archives an Offering so it stops being served to new Customers while
+	cmd := bindOperation("archive", ArchiveOfferingBinding, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("offering", offeringPickerItems))
+	cmd.Command.Short = "Archive an Offering"
+	cmd.Command.Long = `Archives an Offering so it stops being served to new Customers while
 existing subscribers keep their access. Omit the ID in a terminal to pick from
 a list.
 
 Reversibility: use ` + "`rc offerings restore <id>`" + ` to undo.
 
-Confirmation: no prompt — soft, reversible state change.`,
-		Example: `  rc offerings archive ofrng_default`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			offeringID, err := requireID(rt, argAt(args, 0), "offering", func() ([]PickerItem, error) {
-				return offeringPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			o, err := client.Offerings.Archive(cmd.Context(), projectID, offeringID)
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Archived %s", o.ID))
-			return rt.Out.Render(o)
-		},
+Confirmation: no prompt — soft, reversible state change.`
+	cmd.Command.Example = `  rc offerings archive ofrng_default`
+	cmd.Render = func(t operationTarget, result *api.Offering) error {
+		t.Out.Success(fmt.Sprintf("Archived %s", result.ID))
+		return t.Out.Render(result)
 	}
+	return cmd.Command
 }
 
 func newOfferingsRestoreCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "unarchive-offering"),
-		Use:         "restore [id]",
-		Short:       "Restore an archived Offering",
-		Long: `Restores a previously-archived Offering. Inverse of
+	cmd := bindOperation("restore", UnarchiveOfferingFlags{UnarchiveReferencedEntities: Ignore()}.Binding(), operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("offering", offeringPickerItems))
+	cmd.Command.Short = "Restore an archived Offering"
+	cmd.Command.Long = `Restores a previously-archived Offering. Inverse of
 ` + "`rc offerings archive`" + `. Omit the ID in a terminal to pick from a list.
 
 Reversibility: re-archive with ` + "`rc offerings archive <id>`" + `.
 
-Confirmation: no prompt.`,
-		Example: `  rc offerings restore ofrng_default`,
-		Args:    cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			offeringID, err := requireID(rt, argAt(args, 0), "offering", func() ([]PickerItem, error) {
-				return offeringPickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			o, err := client.Offerings.Restore(cmd.Context(), projectID, offeringID)
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Restored %s", o.ID))
-			return rt.Out.Render(o)
-		},
+Confirmation: no prompt.`
+	cmd.Command.Example = `  rc offerings restore ofrng_default`
+	cmd.Render = func(t operationTarget, result *api.Offering) error {
+		t.Out.Success(fmt.Sprintf("Restored %s", result.ID))
+		return t.Out.Render(result)
 	}
+	return cmd.Command
 }
 
 func newOfferingsListCmd() *cobra.Command {

@@ -4,6 +4,19 @@ rc ads units list
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
   --mediator stringSlice default="[]" required=false only these mediation platforms: admob (repeatable)
   --name string default="" required=false only ad units whose name contains this text, ignoring case
+rc ads units refresh
+rc apps delete [id]
+rc apps show [id]
+rc apps storekit-config [app-id]
+  --output string default="" required=false write StoreKit JSON contents to a file
+rc apps update [id]
+  --name string default="" required=false The name of the app
+rc audiences list
+rc audit
+  --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
+  --end-date string default="" required=false End date for the data range (ISO 8601 format)
+  --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+  --start-date string default="" required=false Start date for the data range (ISO 8601 format)
 rc charts annotations create
   --description string default="" required=true Human-readable description of the event this annotation represents.
   --end-date string default="" required=false end date (YYYY-MM-DD), omit for a single-day event
@@ -30,17 +43,25 @@ rc customers attributes <customer-id>
 rc customers balances <customer-id>
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc customers blocked
 rc customers events <customer-id>
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
   --sandbox bool default="false" required=false show sandbox events instead of production events
+rc customers list
+  --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
+  --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+  --search string default="" required=false Search term used to find matching customers within the project. The term is matched against, in order: the $email attribute (exact match), the customer's app user IDs, store transaction identifiers (Apple, Google Play and Amazon), and Apple order IDs. Email searches are paginated; all other identifier searches return a single page of matches.
 rc discounts codes list [discount-id]
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc discounts disable [discount-id]
+rc discounts enable [discount-id]
 rc discounts list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
 rc discounts show [discount-id]
+rc entitlements archive [id]
 rc entitlements delete [id]
 rc entitlements list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
@@ -48,12 +69,21 @@ rc entitlements list
 rc entitlements products [id]
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc entitlements restore [id]
 rc entitlements show [id]
+rc experiments list
+  --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
+  --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+  --status string default="" required=false filter by draft, running, paused, or stopped
+rc flows duplicate [id]
+  --name string default="" required=false Name of the duplicate Flow.
 rc flows list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --exclude-type stringSlice default="[]" required=false every type except these (repeatable)
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
   --type stringSlice default="[]" required=false only these types: paywall, web-funnel, general (repeatable)
+rc flows show [id]
+rc flows unpublish [id]
 rc fonts list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
@@ -70,6 +100,8 @@ rc invoices for <customer-id>
 rc media-assets list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc metrics
+rc offerings archive [id]
 rc offerings delete [id]
 rc offerings list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
@@ -77,21 +109,35 @@ rc offerings list
 rc offerings packages [offering-id]
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc offerings restore [id]
 rc offerings show [id]
 rc packages delete [package-id]
 rc packages products [package-id]
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
 rc packages show [package-id]
+rc packages update [package-id]
+  --display-name string default="" required=false The display name of the package
+  --position int default="0" required=false position within the offering (1-32767, 1 is first, omit to keep the current position)
 rc paywalls list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc paywalls publish [id]
 rc paywalls show [id]
+rc paywalls unpublish [id]
+rc products archive [id]
 rc products delete [id]
 rc products list
   --app-id string default="" required=false filter by app ID
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc products prices [product-id]
+rc products push [id]
+rc products restore [id]
+rc products store list
+  --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
+  --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+  --status string default="" required=false filter by plan status
 rc products store operation <product-id> <operation-id>
 rc purchases entitlements <id>
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
@@ -100,13 +146,19 @@ rc purchases show <id>
 rc subscriptions entitlements <id>
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc subscriptions management-url <id>
 rc subscriptions show <id>
 rc subscriptions transactions <id>
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc targeting show [id]
+rc virtual-currencies archive [code]
+rc virtual-currencies delete [code]
 rc virtual-currencies list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc virtual-currencies restore [code]
+rc virtual-currencies show [code]
 rc webhooks delete [id]
 rc webhooks list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call

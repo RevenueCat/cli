@@ -72,6 +72,10 @@ type FlowExpand = GetFlowParamsExpand
 // FlowExpandSteps adds the draft steps, settings and revision.
 const FlowExpandSteps = GetFlowParamsExpandSteps
 
+func (s *FlowsService) GetWithSteps(ctx context.Context, projectID, id string) (*Flow, error) {
+	return s.Get(ctx, projectID, id, FlowExpandSteps)
+}
+
 func (s *FlowsService) Get(ctx context.Context, projectID, id string, expand ...FlowExpand) (*Flow, error) {
 	var params *GetFlowParams
 	if len(expand) > 0 {

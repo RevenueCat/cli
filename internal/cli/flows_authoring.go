@@ -37,23 +37,12 @@ func resolveFlowTarget(cmd *cobra.Command, args []string) (rt *Runtime, client *
 }
 
 func newFlowsShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "get-flow"),
-		Use:         "show [id]", Aliases: []string{"get"}, Short: "Show a Flow's editable draft", Args: cobra.MaximumNArgs(1),
-		Example: `  rc flows show wf_abc
-  rc flows show wf_abc --json`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
-			if err != nil {
-				return err
-			}
-			draft, err := client.Flows.Get(cmd.Context(), projectID, flowID, api.FlowExpandSteps)
-			if err != nil {
-				return err
-			}
-			return rt.Out.Render(draft)
-		},
-	}
+	cmd := apiShow(GetFlowBinding).WithPicker(resourcePicker("flow", flowPickerItems))
+	cmd.Command.Aliases = []string{"get"}
+	cmd.Command.Short = "Show a Flow's editable draft"
+	cmd.Command.Example = `  rc flows show wf_abc
+  rc flows show wf_abc --json`
+	return cmd.Command
 }
 
 func newFlowsExportCmd() *cobra.Command {
@@ -183,30 +172,25 @@ func newFlowsCreateCmd() *cobra.Command {
 }
 
 func newFlowsDuplicateCmd() *cobra.Command {
-	var name string
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "duplicate-flow"),
-		Use:         "duplicate [id]", Short: "Duplicate a Flow into an unpublished draft", Args: cobra.MaximumNArgs(1),
-		Example: `  rc flows duplicate wf_abc --name "Onboarding copy"`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
-			if err != nil {
-				return err
-			}
-			var body api.DuplicateFlow
-			if name != "" {
-				body.DisplayName = &name
-			}
-			flow, err := client.Flows.Duplicate(cmd.Context(), projectID, flowID, body)
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Duplicated %s as %s", flowID, flow.ID))
-			return renderFlowSaved(rt, flow)
-		},
+	op := DuplicateFlowFlags{
+		DisplayName: Rename("name"),
+	}.Binding()
+	// Like an omitted name, --name= lets the server name the copy.
+	duplicate := op.Call
+	op.Call = func(t operationTarget, args []string, body api.DuplicateFlow) (*api.Flow, error) {
+		if body.DisplayName != nil && *body.DisplayName == "" {
+			body.DisplayName = nil
+		}
+		return duplicate(t, args, body)
 	}
-	cmd.Flags().StringVar(&name, "name", "", "name of the duplicate")
-	return cmd
+	cmd := bindOperation("duplicate", op, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("flow", flowPickerItems))
+	cmd.Command.Short = "Duplicate a Flow into an unpublished draft"
+	cmd.Command.Example = `  rc flows duplicate wf_abc --name "Onboarding copy"`
+	cmd.Render = func(t operationTarget, flow *api.Flow) error {
+		t.Out.Success(fmt.Sprintf("Duplicated %s as %s", t.id, flow.ID))
+		return renderFlowSaved(t.Runtime, flow)
+	}
+	return cmd.Command
 }
 
 // flowValidationRows lists flow-level issues first, then step issues ordered by step ID.
@@ -315,34 +299,31 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 }
 
 func newFlowsUnpublishCmd() *cobra.Command {
-	return &cobra.Command{
-		Use: "unpublish [id]", Short: "Unpublish a Flow", Args: cobra.MaximumNArgs(1),
-		Annotations: withOperations(requiresConfirmation(), "unpublish-flow"),
-		Long: `Takes a published Flow offline so customers stop seeing it. The draft is kept,
+	op := UnpublishFlowBinding
+	call := op.Call
+	op.Call = func(t operationTarget, args []string, input struct{}) (*api.Flow, error) {
+		result, err := call(t, args, input)
+		if err != nil {
+			return nil, withFlowInUseHint(err)
+		}
+		return result, nil
+	}
+	cmd := bindOperation("unpublish", op, operationPolicy{confirm: func(t operationTarget) string { return fmt.Sprintf("Unpublish flow %q?", t.id) }}).WithPicker(resourcePicker("flow", flowPickerItems))
+	cmd.Command.Short = "Unpublish a Flow"
+	cmd.Command.Long = `Takes a published Flow offline so customers stop seeing it. The draft is kept,
 and you can publish it again with rc flows publish.
 
 Unpublishing is refused while the Flow is used by an active or scheduled
 Checkpoint rule, or as an experiment target.
 
-Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`,
-		Example: `  rc flows unpublish wf_abc
-  rc flows unpublish wf_abc --yes --no-input --json`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Unpublish flow %q?", flowID)); err != nil {
-				return err
-			}
-			flow, err := client.Flows.Unpublish(cmd.Context(), projectID, flowID)
-			if err != nil {
-				return withFlowInUseHint(err)
-			}
-			rt.Out.Success(fmt.Sprintf("Unpublished %s", flow.ID))
-			return rt.Out.Render(flow)
-		},
+Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
+	cmd.Command.Example = `  rc flows unpublish wf_abc
+  rc flows unpublish wf_abc --yes --no-input --json`
+	cmd.Render = func(t operationTarget, result *api.Flow) error {
+		t.Out.Success(fmt.Sprintf("Unpublished %s", result.ID))
+		return t.Out.Render(result)
 	}
+	return cmd.Command
 }
 
 func newFlowsDeleteCmd() *cobra.Command {

@@ -46,42 +46,33 @@ func audienceTarget(cmd *cobra.Command) (*Runtime, *api.Client, string, error) {
 }
 
 func newAudiencesListCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "list-audiences"),
-		Use:         "list",
-		Short:       "List Audiences",
-		Long:        `Lists the project's Audiences with their membership rules.`,
-		Example: `  rc audiences list
-  rc audiences list --json | jq '.data.items[] | {id, name}'`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			rt, client, projectID, err := audienceTarget(cmd)
-			if err != nil {
-				return err
+	cmd := bindOperation("list", ListAudiencesBinding, operationPolicy{})
+	cmd.Command.Args = nil
+	cmd.Command.Short = "List Audiences"
+	cmd.Command.Long = `Lists the project's Audiences with their membership rules.`
+	cmd.Command.Example = `  rc audiences list
+  rc audiences list --json | jq '.data.items[] | {id, name}'`
+	cmd.Render = func(t operationTarget, page *api.Page[api.Audience]) error {
+		rt, projectID := t.Runtime, t.project
+		if rt.CanPrompt() {
+			items := make([]tui.BrowserItem, len(page.Items))
+			for i, a := range page.Items {
+				items[i] = audienceToItem(projectID, a)
 			}
-			page, err := client.Audiences.List(cmd.Context(), projectID)
-			if err != nil {
-				return err
-			}
+			return tui.RunBrowserTable("Audiences", []string{"ID", "NAME", "RULES"}, items)
+		}
 
-			if rt.CanPrompt() {
-				items := make([]tui.BrowserItem, len(page.Items))
-				for i, a := range page.Items {
-					items[i] = audienceToItem(projectID, a)
-				}
-				return tui.RunBrowserTable("Audiences", []string{"ID", "NAME", "RULES"}, items)
-			}
-
-			rows := make([][]string, 0, len(page.Items))
-			for _, a := range page.Items {
-				rows = append(rows, []string{a.ID, a.Name, audienceRulesSummary(a.Rules), formatMillis(int64(a.CreatedAt))})
-			}
-			// The audiences endpoint returns every audience in one response, so there are no paging flags.
-			return renderList(rt, page, output.Table{
-				Columns: []string{"ID", "NAME", "RULES", "CREATED"},
-				Rows:    rows,
-			})
-		},
+		rows := make([][]string, 0, len(page.Items))
+		for _, a := range page.Items {
+			rows = append(rows, []string{a.ID, a.Name, audienceRulesSummary(a.Rules), formatMillis(int64(a.CreatedAt))})
+		}
+		// The audiences endpoint returns every audience in one response, so there are no paging flags.
+		return renderList(rt, page, output.Table{
+			Columns: []string{"ID", "NAME", "RULES", "CREATED"},
+			Rows:    rows,
+		})
 	}
+	return cmd.Command
 }
 
 func newAudiencesShowCmd() *cobra.Command {

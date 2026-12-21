@@ -17,7 +17,7 @@ func newChartAnnotationsCmd() *cobra.Command {
 	return cmd
 }
 
-func annotationRange(start, end *types.Date) error {
+func dateRange(start, end *types.Date) error {
 	if start != nil && end != nil && start.After(end.Time) {
 		return usageError{fmt.Errorf("--end-date must be on or after --start-date")}
 	}
@@ -25,7 +25,7 @@ func annotationRange(start, end *types.Date) error {
 }
 
 func validateAnnotation(start types.Date, end *types.Date, description string) error {
-	if err := annotationRange(&start, end); err != nil {
+	if err := dateRange(&start, end); err != nil {
 		return err
 	}
 	if strings.TrimSpace(description) == "" {
@@ -39,7 +39,7 @@ func newAnnotationListCmd() *cobra.Command {
 		StartDate: Default(),
 		EndDate:   Default(),
 	}.Binding()
-	op.Validate = func(p api.ListChartAnnotationsParams) error { return annotationRange(p.StartDate, p.EndDate) }
+	op.Validate = func(p api.ListChartAnnotationsParams) error { return dateRange(p.StartDate, p.EndDate) }
 	list := fromAPI(op)
 	list.Command.Short = "List chart annotations"
 	list.Command.Example = "  rc charts annotations list --start-date 2026-01-01 --json"

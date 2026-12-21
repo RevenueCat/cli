@@ -7,7 +7,11 @@ import (
 type CustomersService struct{ c *Client }
 
 func (s *CustomersService) List(ctx context.Context, projectID, search string, opts ListOptions) (*Page[Customer], error) {
-	return listPages(ctx, opts, &ListCustomersParams{Search: optional(search)}, func(ctx context.Context, p *ListCustomersParams) (*Page[Customer], error) {
+	return s.ListWithFilters(ctx, projectID, opts, ListCustomersParams{Search: optional(search)})
+}
+
+func (s *CustomersService) ListWithFilters(ctx context.Context, projectID string, opts ListOptions, filters ListCustomersParams) (*Page[Customer], error) {
+	return listPages(ctx, opts, &filters, func(ctx context.Context, p *ListCustomersParams) (*Page[Customer], error) {
 		return s.c.ListCustomers(ctx, projectID, p)
 	})
 }

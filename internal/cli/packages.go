@@ -145,25 +145,23 @@ to pick from a list.`
 	return cmd.Command
 }
 
-func addPackagePositionFlag(cmd *cobra.Command, position *int, omission string) {
-	cmd.Flags().IntVar(position, "position", 0, "position within the offering (1-32767, 1 is first, omit to "+omission+")")
+func addPackagePositionFlag(cmd *cobra.Command, omission string) *int {
+	position := cmd.Flags().Int("position", 0, "position within the offering (1-32767, 1 is first, omit to "+omission+")")
 	// The internal zero value is invalid as an explicit position.
 	_ = cmd.Flags().SetAnnotation("position", annotationNoDefault, []string{"true"})
+	return position
 }
 
-func packagePosition(cmd *cobra.Command, position int) (*int, error) {
-	if !cmd.Flags().Changed("position") {
-		return nil, nil
+func validatePackagePosition(position *int) error {
+	if position != nil && (*position < 1 || *position > 32767) {
+		return usageError{fmt.Errorf("--position must be between 1 and 32767. Use --position 1 for the first package")}
 	}
-	if position < 1 || position > 32767 {
-		return nil, usageError{fmt.Errorf("--position must be between 1 and 32767. Use --position 1 for the first package")}
-	}
-	return &position, nil
+	return nil
 }
 
 func newPackagesCreateCmd() *cobra.Command {
 	var lookupKey, displayName string
-	var position int
+	var position *int
 	cmd := &cobra.Command{
 		Annotations: withOperations(nil, "create-packages"),
 		Use:         "create [offering-id]",
@@ -176,8 +174,11 @@ with ` + "`rc packages attach`" + `.`,
   rc packages create ofrng_default --lookup-key '$rc_annual' --display-name "Annual" --position 1`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			pos, err := packagePosition(cmd, position)
-			if err != nil {
+			var pos *int
+			if cmd.Flags().Changed("position") {
+				pos = position
+			}
+			if err := validatePackagePosition(pos); err != nil {
 				return err
 			}
 			rt := RuntimeFrom(cmd.Context())
@@ -213,56 +214,31 @@ with ` + "`rc packages attach`" + `.`,
 	}
 	cmd.Flags().StringVar(&lookupKey, "lookup-key", "", "lookup key (required)")
 	cmd.Flags().StringVar(&displayName, "display-name", "", "display name (required)")
-	addPackagePositionFlag(cmd, &position, "append")
+	position = addPackagePositionFlag(cmd, "append")
 	return cmd
 }
 
 func newPackagesUpdateCmd() *cobra.Command {
-	var displayName string
-	var position int
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "update-package"),
-		Use:         "update [package-id]",
-		Short:       "Update a Package",
-		Long:        `Changes the display name or moves a Package within its Offering. Omit the ID in a terminal to pick from a list.`,
-		Example: `  rc packages update pkg_x --display-name "Monthly"
-  rc packages update pkg_x --position 1`,
-		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pos, err := packagePosition(cmd, position)
-			if err != nil {
-				return err
-			}
-			rt := RuntimeFrom(cmd.Context())
-			projectID, err := requireProject(rt)
-			if err != nil {
-				return err
-			}
-			client, err := rt.API()
-			if err != nil {
-				return err
-			}
-			packageID, err := requireID(rt, argAt(args, 0), "package", func() ([]PickerItem, error) {
-				return allPackagePickerItems(cmd.Context(), client, projectID)
-			})
-			if err != nil {
-				return err
-			}
-			body := api.UpdatePackageRequest{Position: pos}
-			if cmd.Flags().Changed("display-name") {
-				body.DisplayName = &displayName
-			}
-			pkg, err := client.Packages.Update(cmd.Context(), projectID, packageID, body)
-			if err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Updated %s", pkg.ID))
-			return rt.Out.Render(pkg)
-		},
+	op := UpdatePackageFlags{
+		DisplayName: Default(),
+		Position: Custom(func(c *cobra.Command) {
+			addPackagePositionFlag(c, "keep the current position")
+		}),
+	}.Binding()
+	op.Validate = func(body api.UpdatePackageRequest) error {
+		return validatePackagePosition(body.Position)
 	}
-	cmd.Flags().StringVar(&displayName, "display-name", "", "new display name")
-	addPackagePositionFlag(cmd, &position, "keep the current position")
-	return cmd
+	cmd := bindOperation("update", op, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("package", allPackagePickerItems))
+	cmd.Command.Use = "update [package-id]"
+	cmd.Command.Short = "Update a Package"
+	cmd.Command.Long = `Changes the display name or moves a Package within its Offering. Omit the ID in a terminal to pick from a list.`
+	cmd.Command.Example = `  rc packages update pkg_x --display-name "Monthly"
+  rc packages update pkg_x --position 1`
+	cmd.Render = func(t operationTarget, pkg *api.Package) error {
+		t.Out.Success(fmt.Sprintf("Updated %s", pkg.ID))
+		return t.Out.Render(pkg)
+	}
+	return cmd.Command
 }
 
 func newPackagesDeleteCmd() *cobra.Command {
