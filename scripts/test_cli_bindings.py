@@ -1,11 +1,14 @@
+import json
 from pathlib import Path
+import subprocess
+import tempfile
 import unittest
 
 import yaml
 
 from api_quality import inspect
 from api_spec import SpecLoader, map_list_envelopes_to_page, mark_project_lists, operations_for
-from cli_bindings import adapter
+from cli_bindings import adapter, generate
 
 
 class BindingTest(unittest.TestCase):
@@ -20,6 +23,40 @@ class BindingTest(unittest.TestCase):
 
     def render(self, key, *args):
         return adapter(self.spec, self.ops[key], *args, imports=set())
+
+    def test_direct_bindings_compile_against_the_synced_client(self):
+        # Compile unselected candidates too, without shipping them or changing the working tree.
+        root = Path(__file__).resolve().parents[1]
+        selected = (root / "codegen/bindings.txt").read_text()
+        bound = {parts[0] for line in selected.splitlines() if (parts := line.partition("#")[0].split())}
+        direct = [key for key, op in self.ops.items()
+                  if key not in bound and self.report[key]["shape"] in ("flat", "partial")
+                  and all(p["in"] == "path" for p in op["parameters"])]
+        with tempfile.TemporaryDirectory() as tmp:
+            bindings = Path(tmp) / "bindings.txt"
+            bindings.write_text(selected + "\n" + "\n".join(direct))
+            candidate = Path(tmp) / "api_operations_gen.go"
+            generate(self.spec, bindings, candidate)
+            overlay = Path(tmp) / "overlay.json"
+            original = root / "internal/cli/api_operations_gen.go"
+            overlay.write_text(json.dumps({"Replace": {str(original): str(candidate)}}))
+            subprocess.run(["go", "build", "-overlay", str(overlay), "./internal/cli"], cwd=root, check=True)
+
+    def test_handwritten_request_models_stay_custom(self):
+        for key in ("create-flow", "update-flow", "update-paywall"):
+            with self.subTest(key=key):
+                self.assertEqual(self.report[key]["shape"], "custom")
+                with self.assertRaisesRegex(ValueError, "handwritten request model"):
+                    self.render(key)
+
+    def test_nullable_enum_keeps_only_string_choices(self):
+        for key in ("create-experiment", "update-experiment", "update-webhook-integration"):
+            with self.subTest(key=key):
+                code = self.render(key)
+                self.assertIn("slices.Contains", code)
+                self.assertNotIn(", null", code)
+        self.assertIn("input.OfferingAId=", self.render("create-experiment"))
+        self.assertIn("production, sandbox)", self.render("update-webhook-integration"))
 
     def test_referenced_parameters_work_for_lists_and_unselected_reads(self):
         for key in ("list-offerings", "get-integration-event-deliveries"):
@@ -76,8 +113,9 @@ class BindingTest(unittest.TestCase):
         changed = dict(op, parameters=[*op["parameters"], query])
         self.assertEqual(adapter(self.spec, changed, "Offerings.List", imports=set()),
                          self.render("list-offerings", "Offerings.List"))
-        with self.assertRaisesRegex(ValueError, "unsupported format event_id"):
-            adapter(self.spec, changed, "Offerings.List", "filters", imports=set())
+        code = adapter(self.spec, changed, "Offerings.List", "filters", imports=set())
+        self.assertIn('flags.EventID.requireIgnore("event_id")', code)
+        self.assertNotIn('input.EventID', code)
         query["required"] = True
         with self.assertRaisesRegex(ValueError, "required query parameter"):
             adapter(self.spec, changed, "Offerings.List", imports=set())
@@ -85,7 +123,7 @@ class BindingTest(unittest.TestCase):
     def test_list_classification_distinguishes_optional_filter_support(self):
         row = self.report["list-integration-event-deliveries"]
         self.assertEqual(row["shape"], "cursor list")
-        self.assertIn("handwritten filters needed: unsupported format event_id (uuid)", row["review"])
+        self.assertIn("unsupported format event_id (uuid)", row["unsupportedInputs"])
 
     def test_unsupported_modes_fail_generation(self):
         for opts in (("custom", "filters"), ("Offerings.List", "error")):

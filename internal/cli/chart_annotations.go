@@ -17,14 +17,6 @@ func newChartAnnotationsCmd() *cobra.Command {
 	return cmd
 }
 
-func annotationDates(cmd *cobra.Command) {
-	cmd.Flags().Lookup("start-date").Usage = "first day (YYYY-MM-DD)"
-	cmd.Flags().Lookup("end-date").Usage = "last day (YYYY-MM-DD)"
-	if f := cmd.Flags().Lookup("description"); f != nil {
-		f.Usage = "event description"
-	}
-}
-
 func annotationRange(start, end *types.Date) error {
 	if start != nil && end != nil && start.After(end.Time) {
 		return usageError{fmt.Errorf("--end-date must be on or after --start-date")}
@@ -43,7 +35,10 @@ func validateAnnotation(start types.Date, end *types.Date, description string) e
 }
 
 func newAnnotationListCmd() *cobra.Command {
-	op := ListChartAnnotationsBinding
+	op := ListChartAnnotationsFlags{
+		StartDate: Default(),
+		EndDate:   Default(),
+	}.Binding()
 	op.Validate = func(p api.ListChartAnnotationsParams) error { return annotationRange(p.StartDate, p.EndDate) }
 	list := fromAPI(op)
 	list.Command.Short = "List chart annotations"
@@ -60,24 +55,30 @@ func newAnnotationListCmd() *cobra.Command {
 		return table, nil
 	}
 	list.Command.Args = cobra.NoArgs
-	annotationDates(list.Command)
 	return list.Command
 }
 
 func newAnnotationCreateCmd() *cobra.Command {
-	op := CreateChartAnnotationBinding
+	op := CreateChartAnnotationFlags{
+		StartDate:   Default(),
+		EndDate:     Default().Help("end date (YYYY-MM-DD), omit for a single-day event"),
+		Description: Default(),
+	}.Binding()
 	op.Validate = func(p api.CreateChartAnnotationRequest) error {
 		return validateAnnotation(p.StartDate, p.EndDate, p.Description)
 	}
 	create := apiCommand("create", op, operationPolicy{unconfirmedWrite: true})
 	create.Short = "Create a chart annotation"
 	create.Example = `  rc charts annotations create --start-date 2026-01-01 --description "Price change"`
-	annotationDates(create)
 	return create
 }
 
 func newAnnotationUpdateCmd() *cobra.Command {
-	op := UpdateChartAnnotationBinding
+	op := UpdateChartAnnotationFlags{
+		StartDate:   Default(),
+		EndDate:     Default().Help("end date (YYYY-MM-DD), omit for a single-day event"),
+		Description: Default(),
+	}.Binding()
 	op.Validate = func(p api.UpdateChartAnnotationRequest) error {
 		return validateAnnotation(p.StartDate, p.EndDate, p.Description)
 	}
@@ -86,7 +87,6 @@ func newAnnotationUpdateCmd() *cobra.Command {
 	update.Short = "Replace an annotation's description and dates"
 	update.Long = "Replaces the description and dates. Omit --end-date to make the annotation a single-day event."
 	update.Example = `  rc charts annotations update ann_x --start-date 2026-01-01 --end-date 2026-01-07 --description "Launch week"`
-	annotationDates(update)
 	return update
 }
 

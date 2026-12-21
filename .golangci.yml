@@ -5,7 +5,12 @@ linters:
   enable:
     - staticcheck
     - forbidigo
+    - exhaustruct
   settings:
+    exhaustruct:
+      # Only the generated, exported operation flag choices need exhaustive literals.
+      include:
+        - '^github\.com/revenuecat/cli/internal/cli\.[A-Z][A-Za-z0-9]*Flags$'
     staticcheck:
       # Match the standalone `staticcheck` tool's default set (the CI step this
       # subsumes): its quickfix (QF*) and SA9003 checks are off by default, so

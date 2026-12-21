@@ -11,10 +11,11 @@ import (
 )
 
 func TestBindingGuards(t *testing.T) {
+	write := actionBinding[struct{}, struct{}]{binding: binding{Method: "POST"}}
 	for message, build := range map[string]func(){
 		"missing delete confirmation":       func() { apiCommand("delete", DeleteProductBinding, operationPolicy{unconfirmedWrite: true}) },
-		"write must declare consent policy": func() { apiCommand("create", CreateChartAnnotationBinding, operationPolicy{}) },
-		"apiRead requires a GET":            func() { apiRead("create", CreateChartAnnotationBinding) },
+		"write must declare consent policy": func() { apiCommand("create", write, operationPolicy{}) },
+		"apiRead requires a GET":            func() { apiRead("create", write) },
 	} {
 		t.Run(message, func(t *testing.T) {
 			defer func() {
@@ -35,6 +36,9 @@ func TestBoundCommandFlags(t *testing.T) {
 		if c.Annotations[operationAnnotation] != "" {
 			fmt.Fprintf(&got, "%s %s\n", c.Parent().CommandPath(), c.Use)
 			c.LocalNonPersistentFlags().VisitAll(func(f *pflag.Flag) {
+				if c.Root().PersistentFlags().Lookup(f.Name) != nil || f.Name == "help" {
+					t.Errorf("%s shadows --%s", c.CommandPath(), f.Name)
+				}
 				fmt.Fprintf(&got, "  --%s %s default=%q required=%t %s\n", f.Name, f.Value.Type(), f.DefValue, len(f.Annotations[cobra.BashCompOneRequiredFlag]) > 0, f.Usage)
 			})
 		}

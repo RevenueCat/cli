@@ -94,7 +94,10 @@ The CLI reports spec quality separately from endpoint coverage.
 
 CLI code opts in to a generated, typed list operation. The command owns naming,
 aliases, examples, pickers, filters and terminal rendering. Pagination, project
-selection and JSON use the same helpers as handwritten commands. Generating a binding does not register
+selection and JSON use the same helpers as handwritten commands. Each generated
+input needs an explicit flag choice in the command constructor. Spec changes
+must preserve existing flag names, help and requiredness unless the CLI change
+is intentional. Generating a binding does not register
 a command. Offering, entitlement, webhook and product lists still open
 their interactive tables under a TTY. Related lists retain ID pickers.
 Flow, ad unit and integration filters retain their existing flag names and

@@ -40,9 +40,23 @@ in `internal/api` when it exists. For simple operations, opt in through
 `codegen/bindings.txt` and `make gen`. Use `fromAPI` for cursor lists,
 `apiShow` for single reads and `catalogDelete` for confirmed deletes.
 Override Cobra help, examples and rendering in the resource constructor.
-Use a handwritten action when a form or workflow owns most of the logic.
-Check `TestBoundCommandFlags` after a sync and review any golden diff.
 The generator never registers commands or chooses their names.
+
+**Keep the DSL small.** Use it to bind one API operation and choose its flags.
+Keep business rules, conditionals, value transformations and multi-endpoint
+workflows in ordinary Go. If a command needs any of these, use a Go callback
+or a handwritten Cobra action instead of extending the DSL.
+
+**Choose each generated flag deliberately.** Start with the flags the task
+needs and preserve existing flag names. Set every field in `...Flags`
+before calling `.Binding()`. Never fill in `Default()` just to pass lint.
+Use it when the generated name fits. Keep the OpenAPI description with
+`Default()` or `Rename()`. Use `.Help()` only for CLI-specific guidance, such
+as omitting a flag for a single-day annotation. Fix shared wording in the spec.
+Use `Ignore()` for new optional fields outside the task. Flag any new required
+field that would break existing usage.
+Check `--help`, `rc schema` and the `TestBoundCommandFlags` snapshot diff
+against the intended changes. See [flag choices](./CONTRIBUTING.md#choose-which-api-fields-become-flags).
 
 If you find yourself naming a command after the HTTP verb + path
 (`rc post-customer-entitlement`), stop. The right name is the user's intent
@@ -57,7 +71,9 @@ Every command must support both:
 | Output | pretty default | `--json` (envelope: `{data, schema_version}`) |
 | Missing input | `huh` prompt | error listing missing flags |
 | Confirmations | inline prompt | required `--yes` |
-| Errors | red + hint on stderr | `{error: {code, message, request_id, docs_url}}` |
+| Errors | red + hint on stderr | `{error: {type, message, exit_code}, schema_version}` on stderr |
+
+API errors can also include `http_status`, `request_id`, `doc_url` and `param`.
 
 **Hard rules:**
 - Every interactive prompt MUST also be a flag and SHOULD also be an env var.
@@ -73,38 +89,28 @@ Every command must support both:
 1. Check [docs/command-surface.md](./docs/command-surface.md). If the command
    is already designed, follow it. If not, update that doc first and get
    alignment before writing code.
-2. Decide its surface tier (`internal/cli/surface.go`). New commands are
-   **agent-only by default** — hidden from `rc --help` but present in
-   `rc commands --schemas` and runnable. Add it to `humanSurface` only if a
-   human should see it in the curated top-level list (rare; that list is the
-   core guided flows plus the basics). Mark it `surface: "punted"` if it isn't
-   DX-tested enough to expose to agents yet. The split is by output channel:
-   `--help` is scoped, schema is full, so agent discovery never breaks.
+2. New commands appear in help by default. For an experimental command,
+   set `annotationSurface: surfaceExperimental` in its Cobra annotations.
+   Use `--all` to include it in help. `rc commands --schemas --json` marks
+   it `"experimental": true` and excludes it from inferred capabilities.
 3. If it asks consent, use `confirmOrAbort`, annotate it with
    `requiresConfirmation()` (or `requiresConfirmationWhen(reason)` for a
    conditional gate), and add a row to `consentGuardCases` in
    `internal/cli/destructive_guard_test.go`.
-4. Then follow the mechanical pattern below.
+4. Test the command against an HTTP fixture. Check its request, JSON result,
+   help and schema. For generated bindings, run the flag and route tests in
+   [CONTRIBUTING.md](./CONTRIBUTING.md#choose-which-api-fields-become-flags).
 
-## Adding a new resource (mechanical pattern)
+## Adding a new resource
 
-To add e.g. `offerings`:
-
-1. **API layer** (only if no suitable method exists) — create `internal/api/offerings.go`:
-   ```go
-   type OfferingsService struct{ c *Client }
-   type Offering struct { ID string `json:"id"` /* ... */ }
-
-   func (s *OfferingsService) List(ctx context.Context, projectID string) (*Page[Offering], error) { ... }
-   func (s *OfferingsService) Get(ctx context.Context, projectID, id string) (*Offering, error) { ... }
-   ```
-   Wire it into `Client` struct + `NewClient` in `internal/api/client.go`.
-
-2. **CLI layer** — create `internal/cli/offerings.go` with commands designed
-   around user intent (not endpoint shape). Register in `root.go`.
-
-3. **Test both layers separately.** API tests hit a recorded fixture or
-   `httptest.Server`. CLI tests use `cmd.SetArgs(...)` + buffer capture.
+1. Check `rc api search` and `rc api describe <operation-id>` for the synced
+   operation. Follow the [OpenAPI workflow](./CONTRIBUTING.md#api-discovery-and-command-coverage)
+   if it is missing. Use the generated models and client in `internal/api`.
+2. Reuse a service method or add one when needed. See
+   [OfferingsService](./internal/api/offerings.go) for cursor pagination with
+   `ListOptions`. Wire a new service into `Client` and `NewClient`.
+3. Register the command under its parent in `internal/cli`. Register a new
+   top-level resource in `root.go`.
 
 ## Don'ts
 
@@ -124,7 +130,7 @@ To add e.g. `offerings`:
 ## Conventions
 
 - **Module path**: `github.com/revenuecat/cli`
-- **Go version**: 1.26.12 (from `go.mod`, which mise reads; run `mise install` once)
+- **Go version**: `mise install` reads the version from `go.mod`.
 - **Formatting**: `gofmt` / `go vet` clean. CI enforces.
 - **Output style**: use the semantic helpers on the renderer — `Success` (result), `Info` (progress, dim `·`), `Warn`, `Error`, `Hint` (dimmed next-step guidance), `Title` (brand-red section bar), `Blank` (breathing room), `Notice` (blue-bar callout for trust/safety statements at the moment they matter — never dim these). Colors come from `internal/output/brand.go` and follow the terminal color standard: ANSI semantics carry meaning (green ok, amber warn, deep red errors — red text is danger, regardless of brand), RC violet is the single interaction accent (focus, selection, cursors), and brand red appears only at landmarks (section `Title` bars and card titles). Field labels and static text stay neutral. Voice: short, verb-first, say the outcome not the mechanism ("Saving to RevenueCat…" not "Uploading configuration to the v2 endpoint…"); next-step commands go in a `Hint`, not prose.
 - **OpenAPI adapters**: `make gen` generates typed CLI adapters from `codegen/bindings.txt` and the synced CLI spec. Keep arguments, flag metadata and consent in `internal/cli`. Reuse existing service methods for requests and pagination. For a simple action with no query or existing service, use the operation ID alone. Command paths, interaction and multi-step workflows stay handwritten. See CONTRIBUTING.md.
@@ -143,15 +149,15 @@ To add e.g. `offerings`:
   `token_expires_at`) live alongside `api_key` in the same file; `BearerToken()`
   picks the right one. Tokens are silently refreshed by `Runtime.API()` when
   within 5 minutes of expiry.
-- **Time**: store API timestamps as `string` (ISO 8601) in structs. Parse to
-  `time.Time` only when needed for display. Avoids JSON round-trip lossiness.
+- **Time**: preserve the API format. For example, `CustomerEvent.CreatedAt`
+  uses Unix milliseconds. Convert it for display in the CLI.
 - **No globals.** State flows through `cli.Runtime` on `cmd.Context()`.
 
 ## Local development
 
 ```bash
 brew install mise            # only needed once
-mise install                 # installs Go 1.26.12 from go.mod
+mise install                 # installs the pinned tools
 go mod tidy
 go run ./cmd/rc --help
 go test ./...
@@ -161,23 +167,22 @@ go vet ./...
 For LLM-driven exploration of the surface:
 
 ```bash
-go run ./cmd/rc commands --json    # full command tree
-go run ./cmd/rc schema login       # per-command flag schema
+go run ./cmd/rc commands --schemas --json    # full tree with flags and examples
+go run ./cmd/rc schema auth login --json    # one command
+go run ./cmd/rc api list --unmapped --json  # operations without stable command coverage
 ```
 
 ## Release
 
-Tag and push. GoReleaser handles cross-compile + Homebrew tap update.
-
-```bash
-git tag v0.1.0 && git push --tags
-```
+See [Cutting a release](./CONTRIBUTING.md#cutting-a-release).
 
 ## Where things live
 
 | Thing | File |
 |---|---|
-| New endpoint | `internal/api/<resource>.go` |
+| Synced API operations | `docs/specs/openapi-cli.yaml` (synced from the API v2 spec) |
+| Typed service methods | `internal/api/<resource>.go` |
+| Generated command bindings | Edit `codegen/bindings.txt` and run `make gen` |
 | New command | `internal/cli/<resource>.go` (register in `root.go`) |
 | New global flag | `internal/cli/root.go` (`Globals` struct + `pf.*Var` block) |
 | Exit code mapping | `internal/cli/runtime.go:ExitCodeFor` |

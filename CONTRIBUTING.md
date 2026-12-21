@@ -7,9 +7,9 @@ Contributions are welcome! Here's how to get going.
 ```bash
 brew install mise
 git clone https://github.com/RevenueCat/cli && cd cli
-mise install          # installs Go per go.mod
+mise install          # installs Go and the pinned lint tools
 go mod tidy
-make install-hooks    # installs git hooks via lefthook (fmt + vet + test on commit)
+make install-hooks    # runs make check on commit and validates commit messages
 make check            # verify everything passes clean
 ```
 
@@ -17,8 +17,8 @@ make check            # verify everything passes clean
 
 ```bash
 go run ./cmd/rc --help
-go run ./cmd/rc commands --json | jq    # full surface
-go run ./cmd/rc schema customers grant   # per-command schema
+go run ./cmd/rc commands --schemas --json | jq  # all commands with schemas
+go run ./cmd/rc schema customers grant --json   # one command
 ```
 
 Build a local binary:
@@ -37,8 +37,8 @@ synced file by hand. The CLI's `codegen/bindings.txt` maps opted-in
 operation IDs to existing Go service methods. For example,
 `list-offerings Offerings.List` generates a typed list adapter. Use `custom`
 for a list with handwritten filters, `filters` for generated cursor-list query flags,
-or `error` for a delete method returning only an error. Flat request bodies
-get typed flags automatically. A non-list query with required fields needs a
+or `error` for a delete method returning only an error. Request bodies with named properties
+and opted-in filters get typed flag choices. A non-list query with required fields needs a
 handwritten command. Optional expansions stay in the service. For a direct
 action with no query, supply just its ID to select the matching generated
 client method. Reuse existing read methods such as `Audiences.List` or
@@ -56,11 +56,19 @@ It does not guarantee that every request variant or option is available.
 
 Run `make api-quality` on either a spec change or a CLI change.
 `make api-quality FORMAT=json` emits one row per synced operation. Shape
-checks use the same field rules as the generator.
+checks use the same field rules as the generator. `make test-spec` compiles
+selected bindings and every other eligible direct action against the synced Go
+client using a temporary build overlay. Lists and queries require service methods.
+Handwritten request models in `oapi-codegen.yaml` stay custom.
 A flat shape can still need handwritten validation, consent or orchestration.
-A custom shape is an adapter limitation. Findings are advisory in the CLI
+A `partial` shape has optional inputs that the generator can't expose.
+The `unsupportedInputs` list also covers unsupported cursor filters.
+Use `Ignore()` for those inputs or handle the request in Go. A `custom` shape
+requires a handwritten adapter. Findings are advisory in the CLI
 PR summary. A missing default request example can still have named variants.
 Review response codes without a body and numeric precision with the API owner.
+
+### Register a binding
 
 For a project-scoped cursor list, register a generated binding explicitly.
 For example, `cmd := fromAPI(ListDiscountsBinding)` supplies project
@@ -73,7 +81,7 @@ terminal users. Use `filteredList` for typed query values
 and `cmd.WithPicker("list [id]", resolve)` for a picker. See `newCustomerEventsCmd` for a flag
 override. These commands register their operation ID automatically.
 
-For a flat operation already in the synced spec, add its operation ID and service method to
+For a supported operation in the synced spec, add its operation ID and service method to
 `codegen/bindings.txt` and run `make gen`. Register
 the binding explicitly, for example `apiRead("operation", GetProductStoreStateOperationBinding)`.
 The CLI derives required flags,
@@ -81,6 +89,72 @@ dates, enum choices and positional IDs from the generated binding.
 For writes, `apiCommand` takes an explicit consent policy. Deletes always
 require a confirmation prompt. Add each gate to `consentGuardCases`.
 See `chart_annotations.go` for help overrides and write policies.
+
+### Choose which API fields become flags
+
+Start with the flags a user needs for the task. A spec sync alone is no reason
+to add a public flag. Preserve existing flag names when migrating a command.
+Use the OpenAPI description for both `--help` and `rc schema` so improvements
+to the spec reach both on the next sync. For example, the chart annotation
+list uses the spec descriptions for both dates.
+
+```go
+op := ListChartAnnotationsFlags{
+    StartDate: Default(),
+    EndDate:   Default(),
+}.Binding()
+list := fromAPI(op)
+```
+
+- `Default()` uses the API field name in kebab case and the spec description.
+- `Rename("from")` changes the CLI spelling. The API still receives `start_date`.
+- Use `.Help("...")` with either choice only when CLI usage needs a different
+  explanation. For a single-day annotation the API accepts `null`, but CLI
+  users omit `--end-date`. Fix descriptions that apply to all clients in the spec.
+- `Ignore()` skips an optional field. An unsupported optional field such
+  as a nested object requires this choice. If the command needs to expose
+  that object, build the request in Go. Unsupported required inputs still
+  stop generation.
+- `Custom(func(cmd *cobra.Command) { ... })` registers a Cobra flag during
+  construction. Use the default name and expected flag type. Mark required
+  flags with `cmd.MarkFlagRequired`.
+
+Invalid choices fail during command construction. User input is validated at
+execution time.
+
+Suppose a spec sync adds two optional fields to `create-chart-annotation`,
+`annotation_color` and `internal_source`. If the task is to let users pick
+a color with `--color`, add these two lines to `CreateChartAnnotationFlags`.
+
+```go
+AnnotationColor: Rename("color"),
+InternalSource:  Ignore(),
+```
+
+Only `--color` should appear as a new flag in `rc charts annotations create --help`
+and `rc schema charts annotations create --json`. Check that `--color purple`
+sends `"annotation_color":"purple"` and omitting the flag omits the field.
+
+After `make gen`, `make lint` names missing choices. Go catches stale field
+names. Run `go test ./internal/cli -run TestBoundCommand` to check flags and
+routes. Choosing `Default()` everywhere and refreshing the snapshot can pass
+both checks. Review the diff in `internal/cli/testdata/api_flags.golden`
+and keep only intended changes.
+
+### When to use ordinary Go
+
+Keep the binding DSL limited to selecting one API operation and choosing
+its flags. Keep business rules, conditional behavior, value transformations
+and multi-endpoint workflows in Go.
+
+- **Use a callback** when the binding still fits. [Chart annotations](./internal/cli/chart_annotations.go)
+  use `op.Validate` to check that the end date doesn't precede the start date.
+- **Write a Cobra action** when the command needs to build a different
+  request or coordinate multiple calls. [`rc offerings duplicate`](./internal/cli/offerings.go)
+  translates `--no-paywall` into `include_paywall: false`. `Rename()` alone
+  would send the opposite value.
+
+### Pickers, rendering and handwritten workflows
 
 For optional resource IDs, `bindOperation(...).WithPicker(...)` accepts a
 picker that can resolve an omitted ID. Use a handwritten action for interactive forms. A typed `Render` callback controls the response.
@@ -105,20 +179,23 @@ export RC_PROJECT_ID="proj_..."
 export RC_CONFIG_DIR="$(mktemp -d)"
 
 go run ./cmd/rc projects list
-go run ./cmd/rc customers show <id>
+go run ./cmd/rc customers show cus_abc
 ```
 
-When done: `unset RC_API_KEY` and revoke the key in the dashboard.
+When done, run `unset RC_API_KEY RC_PROJECT_ID RC_CONFIG_DIR` and revoke the test key in the dashboard.
 
 ## Running tests
 
 ```bash
 make test       # go test -race ./...
 make cover      # coverage report
-make check      # fmt + vet + test (run before pushing)
+make check      # formatting check, vet, race tests and lint when installed
 ```
 
-Tests use scrubbed fixtures from `internal/api/testdata/v2/` — no API key needed.
+Tests use scrubbed fixtures from `internal/api/testdata/v2/` and need no API key.
+If `TestFormScriptedIO_DrivesSelect` fails in a shell with `TERM=dumb`, run
+`TERM=xterm-256color make check`. The prompt library uses a different input
+mode for `dumb` terminals.
 
 ## Capturing new fixtures
 
@@ -126,19 +203,17 @@ When the API surface changes, capture and scrub new responses:
 
 ```bash
 # 1. Capture with curl
-mkdir /tmp/rc-fixtures
-curl -s -H "Authorization: Bearer $RC_API_KEY" \
-  https://api.revenuecat.com/v2/projects/$PROJ/<path> \
-  > /tmp/rc-fixtures/<name>.json
+fixtures=$(mktemp -d)
+curl -fsS -H "Authorization: Bearer $RC_API_KEY" \
+  "https://api.revenuecat.com/v2/projects/$RC_PROJECT_ID/offerings" \
+  > "$fixtures/projects_PROJ_offerings.json"
 
-# 2. Scrub (replaces real IDs, emails, IPs with deterministic fakes)
-go run ./internal/api/testdata/scrub \
-  -in /tmp/rc-fixtures \
-  -out internal/api/testdata/v2
+# 2. Replace IDs, emails and IPs with deterministic fakes
+go run ./internal/api/testdata/scrub -in "$fixtures" -out internal/api/testdata/v2
 
-# 3. Verify no leaks
+# 3. Review the scrubbed response for sensitive values before committing
 git diff internal/api/testdata/v2/
-grep -r "$REAL_ID" internal/api/testdata/v2/ && echo "LEAK"
+git status --short internal/api/testdata/v2/
 ```
 
 ## Make targets
@@ -151,33 +226,32 @@ grep -r "$REAL_ID" internal/api/testdata/v2/ && echo "LEAK"
 | `make fmt` | `gofmt -w` |
 | `make fmt-check` | Fails if anything's unformatted (CI parity) |
 | `make vet` | `go vet` |
-| `make lint` | staticcheck |
-| `make check` | fmt-check + vet + test |
+| `make lint` | Run golangci-lint, including the check for missing flag choices |
+| `make check` | Check formatting, run vet and race tests, then lint if installed |
+| `make gen` | Regenerate Go types, the API client, CLI bindings and the offline catalog |
+| `make api-coverage` | Report unmapped operations and compare contracts with `BASE` (default `HEAD`) |
+| `make test-spec` | Run the Python tests for generation, quality and coverage |
+| `make api-quality` | Report spec documentation gaps and binding limitations |
 | `make tidy` | `go mod tidy` |
 
 ## Cutting a release
 
-Releases are automated — maintainers only need to push a tag:
+Once CI passes on `main`, tag the release commit with the next [semantic version](https://semver.org)
+prefixed by `v` and push that tag. The [release workflow](./.github/workflows/release.yml)
+publishes binaries and checksums, updates the Homebrew tap and publishes the npm packages.
 
-```bash
-# Make sure main is green, then:
-git tag v0.1.0 && git push --tags
-```
-
-GitHub Actions picks up the tag, runs GoReleaser, publishes binaries to the GitHub release, and updates the Homebrew formula in `RevenueCat/homebrew-tap` automatically.
-
-**One-time setup**: add a `HOMEBREW_TAP_GITHUB_TOKEN` repo secret with write access to `RevenueCat/homebrew-tap`.
-
-Use [semver](https://semver.org): `v0.x.y` while pre-1.0, `v1.x.y` after stable release.
+The workflow uses `HOMEBREW_TAP_GITHUB_TOKEN` for write access to
+`RevenueCat/homebrew-tap` and requires `GOOGLE_OAUTH_CLIENT_ID` and
+`GOOGLE_OAUTH_CLIENT_SECRET` for Google setup.
 
 ## Commit messages
 
-This repo uses [Conventional Commits](https://www.conventionalcommits.org). The pre-commit hook enforces it automatically after `make install-hooks`.
+This repo uses [Conventional Commits](https://www.conventionalcommits.org). The `commit-msg` hook enforces it automatically after `make install-hooks`.
 
 ```
 <type>(<scope>): <description>
 
-Types: feat  fix  docs  refactor  perf  test  chore  ci  build  revert
+Types: feat  fix  docs  style  refactor  perf  test  chore  ci  build  revert
 ```
 
 Examples:
@@ -187,7 +261,7 @@ fix(charts): filter future cohort periods
 docs: update README quick start
 ```
 
-Release notes are auto-generated from commit history — `feat` and `fix` commits show up in the GitHub release, others are filtered out.
+GoReleaser groups `feat`, `fix` and `perf` commits in the release notes. See the [changelog filters](./.goreleaser.yaml) for exclusions.
 
 ## Sending a PR
 
@@ -203,7 +277,8 @@ Release notes are auto-generated from commit history — `feat` and `fix` commit
 ```
 cmd/rc/          entry point
 internal/
-  api/           typed REST client — one file per resource, no CLI concepts
+  api/           generated REST client and models, handwritten services
+  apispec/       offline API catalog used by rc api
   cli/           user-intent commands — composes api/ calls into UX
   config/        profile + env layering (~/.config/revenuecat/*.json)
   output/        TTY pretty-print vs --json renderer

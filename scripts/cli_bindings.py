@@ -16,10 +16,8 @@ def model(media):
     return "api." + go_type_name(ref.split("/")[-1])
 
 
-# pflag constructor and default. The generated Go assignment checks the actual API type.
-FLAGS = {"string": ("String", '""'), "date": ("String", '""'), "strings": ("StringArray", "nil"),
-         "boolean": ("Bool", "false"), "integer": ("Int", "0"), "int32": ("Int32", "0"),
-         "int64": ("Int64", "0")}
+FLAGS = {"string": "String", "date": "String", "strings": "StringArray",
+         "boolean": "Bool", "integer": "Int", "int32": "Int32", "int64": "Int64"}
 
 
 def input_flags(params, fields, imports):
@@ -28,35 +26,36 @@ def input_flags(params, fields, imports):
     imports.add("github.com/spf13/cobra")
     setup, read = [], []
     for field in fields:
-        name = field["name"].replace("_", "-")
-        key = json.dumps(name)
+        key = json.dumps(field["name"])
         prop = go_type_name(field["name"])
+        if "unsupported" in field:
+            setup.append(f'flags.{prop}.requireIgnore({key})')
+            continue
         kind, choices = field["kind"], field["choices"]
-        flag, default = FLAGS[kind]
+        flag = FLAGS[kind]
         help_text = field["help"].replace("`", "")
         if choices:
             help_text += " (" + ", ".join(choices) + ")"
         var = "flag" + prop
-        prefix = "" if kind == "date" else f"{var} := "
-        setup.append(f'{prefix}cmd.Flags().{flag}({key},{default},{json.dumps(help_text)})')
-        if field["required"]:
-            setup.append(f"_ = cmd.MarkFlagRequired({key})")
-        read.append(f"if cmd.Flags().Changed({key}) {{")
-        value = var
+        required = "true" if field["required"] else "false"
+        setup.append(f'{var} := bindFlag(cmd,flags.{prop},{key},{json.dumps(help_text)},{required},'
+                     f'cmd.Flags().{flag},cmd.Flags().Get{flag})')
+        read.append(f"if raw,err:={var}.read();err!=nil{{return input,err}} else if raw!=nil{{")
+        value = "raw"
         if kind == "date":
             value = "value"
-            read.extend([f"value,err := parseDateFlag(cmd,{key})", "if err!=nil{return input,err}"])
+            read.extend([f"value,err := parseDateValue({var}.name,*raw)", "if err!=nil{return input,err}"])
         elif choices:
             value = "value"
             imports.update(("fmt", "slices"))
             enum = params + prop
             many = kind == "strings"
             if many:
-                read.extend([f"values:=make([]{enum},0,len(*{var}))", f"for _,v:=range *{var} {{"])
+                read.extend([f"values:=make([]{enum},0,len(*raw))", "for _,v:=range *raw {"])
             else:
-                read.append(f"v:=*{var}")
-            message = json.dumps(f"--{name} must be one of " + ", ".join(choices))
-            read.append(f'if !slices.Contains({strings(choices)},v){{return input,usageError{{fmt.Errorf("%s",{message})}}}}')
+                read.append("v:=*raw")
+            message = json.dumps(", ".join(choices))
+            read.append(f'if !slices.Contains({strings(choices)},v){{return input,usageError{{fmt.Errorf("--%s must be one of %s",{var}.name,{message})}}}}')
             if many:
                 read.extend([f"values=append(values,{enum}(v))", "}", "value:=&values"])
             else:
@@ -141,13 +140,22 @@ def adapter(spec, op, method="", mode="", *, imports):
         callback = f"Call:func(t operationTarget,args []string,input {params})(*{result},error)"
     uuid_field = "UUIDArgs:[]int{" + ",".join(uuid_args) + "}," if uuid_args else ""
     prefix = "nil, " if mode == "error" else ""
-    return f'''{decl}{kind}{{
+    literal = f'''{kind}{{
     binding:{meta},{uuid_field}
     {input_flags(params, fields, imports)}
     {callback}{{
         {setup}return {prefix}t.client.{method}({", ".join(args)})
     }},
 }}'''
+
+    if not fields:
+        return decl + literal
+    props = ", ".join(go_type_name(f["name"]) for f in fields)
+    return f"""type {name}Flags struct {{ {props} flagChoice }}
+
+func (flags {name}Flags) Binding() {kind} {{
+    return {literal}
+}}"""
 
 
 def generate(spec, selected, target):
