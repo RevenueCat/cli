@@ -100,6 +100,9 @@ their interactive tables under a TTY. Related lists retain ID pickers.
 Flow, ad unit and integration filters retain their existing flag names and
 repeat behavior. The combined `packages list` workflow remains handwritten.
 
+Both `rc schema` and `rc commands --schemas` mark flags required by Cobra
+with `required: true`. Optional flags omit the field.
+
 ## The tree
 
 ```
@@ -241,6 +244,7 @@ rc products store show <plan-id>                         # inspect the exact per
 rc products store apply <plan-id>                        # apply that same reviewed plan; requires confirmation/--yes
 rc products store discard <plan-id>                      # discard without applying; requires confirmation/--yes
 rc products store screenshot <product-id>                # attach an App Review screenshot through a store plan; requires confirmation/--yes
+rc products store operation <product-id> <operation-id>  # async operation status
 
 # Checkpoints (points in the app where Checkpoint rules choose which Flow to show)
 rc checkpoints list                                      # experimental (hidden from --help until Checkpoint rules roll out)
