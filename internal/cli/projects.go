@@ -245,11 +245,7 @@ The chosen project is written to the active profile file (default:
 					rt.Out.Info(fmt.Sprintf("Only one project available: %s (%s)", page.Items[0].Name, chosen))
 				} else {
 					const noDefault = "__no_default__"
-					opts := make([]huh.Option[string], 0, len(page.Items)+1)
-					opts = append(opts, huh.NewOption("Ask me every time  (don't save a default)", noDefault))
-					for _, p := range page.Items {
-						opts = append(opts, huh.NewOption(fmt.Sprintf("%s  (%s)", p.Name, p.ID), p.ID))
-					}
+					opts := projectUseOptions(page.Items, noDefault)
 					sel := huh.NewSelect[string]().
 						Title("Project").
 						Description("Type to filter  ·  Enter to confirm").
@@ -300,6 +296,16 @@ The chosen project is written to the active profile file (default:
 			return rt.Out.Render(result)
 		},
 	}
+}
+
+// projectUseOptions builds the sanitized picker entries for `rc projects use`.
+func projectUseOptions(projects []api.Project, noDefault string) []huh.Option[string] {
+	opts := make([]huh.Option[string], 0, len(projects)+1)
+	opts = append(opts, huh.NewOption("Ask me every time  (don't save a default)", noDefault))
+	for _, p := range projects {
+		opts = append(opts, huh.NewOption(output.SanitizeLine(fmt.Sprintf("%s  (%s)", p.Name, p.ID)), p.ID))
+	}
+	return opts
 }
 
 // dirBindingShadow describes a committed .revenuecat.json binding that

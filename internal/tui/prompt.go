@@ -118,17 +118,22 @@ func (b *FormBuilder) Run() error {
 	return form.Run()
 }
 
+func confirmField(msg string, ok *bool) *huh.Confirm {
+	return huh.NewConfirm().Title(output.SanitizeLine(msg)).Value(ok)
+}
+
 func Confirm(noInput bool, msg string) (bool, error) {
 	return ConfirmDefault(noInput, msg, false)
 }
 
 func ConfirmDefault(noInput bool, msg string, defaultValue bool) (bool, error) {
+	msg = output.SanitizeLine(msg)
 	if noInput || !isInteractive() {
 		return false, fmt.Errorf("%s (pass --yes to confirm non-interactively)", msg)
 	}
 	ok := defaultValue
 	fmt.Fprintln(os.Stderr) // same rule as FormBuilder.Run: prompts own their spacing
-	confirm := huh.NewConfirm().Title(msg).Value(&ok)
+	confirm := confirmField(msg, &ok)
 	err := huh.NewForm(huh.NewGroup(confirm)).WithTheme(BrandTheme()).WithShowHelp(false).Run()
 	return ok, err
 }

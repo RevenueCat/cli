@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/revenuecat/cli/internal/api"
 	"github.com/revenuecat/cli/internal/config"
 	"github.com/revenuecat/cli/internal/output"
 )
@@ -124,4 +125,23 @@ func TestWarnDirBindingShadow(t *testing.T) {
 			t.Errorf("expected shadow in json mode, got %+v", shadow)
 		}
 	})
+}
+
+func TestProjectUseOptions_SanitizesProjectNames(t *testing.T) {
+	opts := projectUseOptions([]api.Project{
+		{ID: "proj_1", Name: "Acme\x1b]52;c;dGVzdA==\x07\x1b[1A\x1b[2K\u202e\nFake"},
+	}, "__no_default__")
+	if len(opts) != 2 {
+		t.Fatalf("got %d options, want 2", len(opts))
+	}
+	got := opts[1]
+	if strings.ContainsAny(got.Key, "\x1b\x07\n") || strings.Contains(got.Key, "\u202e") {
+		t.Errorf("project picker option retained raw terminal controls: %q", got.Key)
+	}
+	if !strings.Contains(got.Key, "Acme") || !strings.Contains(got.Key, "(proj_1)") {
+		t.Errorf("project picker option lost visible text: %q", got.Key)
+	}
+	if got.Value != "proj_1" {
+		t.Errorf("project picker option value = %q, want proj_1", got.Value)
+	}
 }

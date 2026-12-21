@@ -62,3 +62,29 @@ func TestPaywallsDeleteRequiresForceForAttachedOrPublished(t *testing.T) {
 		t.Fatalf("DELETE paths = %v, want %v", deletedPaths, want)
 	}
 }
+
+func TestPaywallsDeleteConfirmationSanitizesPaywallName(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, `{"object":"paywall","id":"pw_ctrl","name":"Hero\u001b]52;c;dGVzdA==\u0007\u001b[1A\u001b[2K\u202e\nLine2","created_at":1700000000000,"published_at":null}`)
+	}))
+	defer server.Close()
+	t.Setenv("RC_CONFIG_DIR", t.TempDir())
+	t.Setenv("RC_BASE_URL", server.URL)
+
+	root := NewRootCmd("test")
+	root.SetOut(io.Discard)
+	root.SetErr(&bytes.Buffer{})
+	root.SetArgs([]string{"paywalls", "delete", "pw_ctrl", "--no-input", "--api-key", "sk_test", "--project-id", "proj"})
+	err := root.ExecuteContext(context.Background())
+	if err == nil {
+		t.Fatal("expected confirmation error without --yes")
+	}
+	msg := err.Error()
+	if strings.ContainsAny(msg, "\x1b\x07\n") || strings.Contains(msg, "\u202e") {
+		t.Errorf("confirmation prompt retained raw terminal controls: %q", msg)
+	}
+	if !strings.Contains(msg, "Hero") || !strings.Contains(msg, "Line2") {
+		t.Errorf("confirmation prompt lost visible paywall name: %q", msg)
+	}
+}
