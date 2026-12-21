@@ -1,0 +1,93 @@
+from pathlib import Path
+import unittest
+
+import yaml
+
+from api_quality import inspect
+from api_spec import SpecLoader, map_list_envelopes_to_page, mark_project_lists, operations_for
+from cli_bindings import adapter
+
+
+class BindingTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = Path(__file__).resolve().parents[1] / "docs/specs/openapi-cli.yaml"
+        cls.spec = yaml.load(path.read_text(), Loader=SpecLoader)
+        map_list_envelopes_to_page(cls.spec)
+        mark_project_lists(cls.spec)
+        cls.ops = operations_for(cls.spec)
+        cls.report = {r["operationId"]: r for r in inspect(cls.spec)}
+
+    def render(self, key, *args):
+        return adapter(self.spec, self.ops[key], *args, imports=set())
+
+    def test_referenced_parameters_work_for_lists_and_unselected_reads(self):
+        for key in ("list-offerings", "get-integration-event-deliveries"):
+            op = self.ops[key]
+            project, *rest = op["parameters"]
+            ref = {"$ref": "#/components/parameters/Project"}
+            raw = dict(op, parameters=[ref, *rest])
+            raw.pop("x-rc-page-item", None)
+            spec = {"paths": {op["path"]: {"get": raw}},
+                    "components": dict(self.spec["components"], parameters={"Project": project})}
+            with self.subTest(key=key):
+                self.assertEqual(next(inspect(spec)), self.report[key])
+                self.assertEqual(operations_for(spec)[key], op)
+                self.assertEqual(raw["parameters"][0], ref)
+
+    def test_enum_path_requires_custom_binding(self):
+        key = "get-integration-vendor"
+        row = self.report[key]
+        self.assertEqual(row["shape"], "custom")
+        with self.assertRaisesRegex(ValueError, "unsupported path parameter") as error:
+            self.render(key)
+        self.assertEqual(row["reason"], str(error.exception))
+
+    def test_read_uses_existing_service_names(self):
+        for key, method in (("list-audiences", "Audiences.List"), ("list-prices", "Products.ListPrices"),
+                            ("get-overview-metrics", "Metrics.Overview"), ("list-blocked-customers", "Customers.Blocked")):
+            with self.subTest(key=key):
+                self.assertIn("t.client." + method + "(", self.render(key, method))
+
+    def test_read_cannot_dispatch_a_write(self):
+        for method in ("Paywalls.Publish", "Paywalls.Unpublish", "PublishPaywall"):
+            with self.subTest(method=method), self.assertRaises(ValueError):
+                self.render("get-paywall", method)
+
+    def test_required_query_has_one_reason(self):
+        key = "get-audience-filter-options"
+        row = self.report[key]
+        self.assertEqual(row["shape"], "custom")
+        with self.assertRaises(ValueError) as error:
+            self.render(key, "Audiences.FilterOptions")
+        self.assertEqual(row["reason"], str(error.exception))
+
+    def test_query_flags_must_reach_the_service(self):
+        with self.assertRaisesRegex(ValueError, "cursor list"):
+            self.render("get-paywall", "Paywalls.Get", "filters")
+        self.assertNotIn("Flags:", self.render("get-paywall", "Paywalls.Get"))
+        code = self.render("list-chart-annotations", "Charts.Annotations", "filters")
+        self.assertIn("input.StartDate=", code)
+        self.assertIn("opts, input)", code)
+
+    def test_service_list_ignores_unbound_optional_filters(self):
+        op = self.ops["list-offerings"]
+        query = {"in": "query", "name": "event_id", "schema": {"type": "string", "format": "uuid"}}
+        changed = dict(op, parameters=[*op["parameters"], query])
+        self.assertEqual(adapter(self.spec, changed, "Offerings.List", imports=set()),
+                         self.render("list-offerings", "Offerings.List"))
+        with self.assertRaisesRegex(ValueError, "unsupported format event_id"):
+            adapter(self.spec, changed, "Offerings.List", "filters", imports=set())
+        query["required"] = True
+        with self.assertRaisesRegex(ValueError, "required query parameter"):
+            adapter(self.spec, changed, "Offerings.List", imports=set())
+
+    def test_list_classification_distinguishes_optional_filter_support(self):
+        row = self.report["list-integration-event-deliveries"]
+        self.assertEqual(row["shape"], "cursor list")
+        self.assertIn("handwritten filters needed: unsupported format event_id (uuid)", row["review"])
+
+    def test_unsupported_modes_fail_generation(self):
+        for opts in (("custom", "filters"), ("Offerings.List", "error")):
+            with self.subTest(opts=opts), self.assertRaises(ValueError):
+                self.render("list-offerings", *opts)
