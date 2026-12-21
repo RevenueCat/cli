@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -24,7 +25,7 @@ func newIntegrationsCmd() *cobra.Command {
 	return cmd
 }
 
-func integrationTarget(cmd *cobra.Command) (*Runtime, *api.IntegrationsService, string, error) {
+func integrationTarget(cmd *cobra.Command) (*Runtime, *api.Client, string, error) {
 	rt := RuntimeFrom(cmd.Context())
 	project, err := requireProject(rt)
 	if err != nil {
@@ -34,7 +35,7 @@ func integrationTarget(cmd *cobra.Command) (*Runtime, *api.IntegrationsService, 
 	if err != nil {
 		return nil, nil, "", err
 	}
-	return rt, c.Integrations, project, nil
+	return rt, c, project, nil
 }
 
 // The API returns vendor-specific settings with secret fields replaced by presence flags.
@@ -63,22 +64,20 @@ func viewIntegration(i api.Integration) (integrationView, error) {
 	return view, nil
 }
 
-func integrationID(cmd *cobra.Command, rt *Runtime, s *api.IntegrationsService, project, arg string) (string, error) {
-	return requireID(rt, arg, "integration", func() ([]PickerItem, error) {
-		page, err := pickerPage(s.List(cmd.Context(), project, "", pickerListOptions))
+func integrationPickerItems(ctx context.Context, client *api.Client, project string) ([]PickerItem, error) {
+	page, err := pickerPage(client.Integrations.List(ctx, project, "", pickerListOptions))
+	if err != nil {
+		return nil, err
+	}
+	items := make([]PickerItem, 0, len(page.Items))
+	for _, i := range page.Items {
+		v, err := viewIntegration(i)
 		if err != nil {
 			return nil, err
 		}
-		items := make([]PickerItem, 0, len(page.Items))
-		for _, i := range page.Items {
-			v, err := viewIntegration(i)
-			if err != nil {
-				return nil, err
-			}
-			items = append(items, PickerItem{ID: v.ID, Label: fmt.Sprintf("%s %s (%s)", v.Vendor, v.Name, v.ID)})
-		}
-		return items, nil
-	})
+		items = append(items, PickerItem{ID: v.ID, Label: fmt.Sprintf("%s %s (%s)", v.Vendor, v.Name, v.ID)})
+	}
+	return items, nil
 }
 
 func newIntegrationsListCmd() *cobra.Command {
@@ -106,27 +105,14 @@ func newIntegrationsListCmd() *cobra.Command {
 }
 
 func newIntegrationsShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Annotations: withOperations(nil, "get-integration"),
-		Use:         "show [id]", Short: "Show an integration's status, app scope and settings", Args: cobra.MaximumNArgs(1),
-		Long:    "Shows vendor settings and events. The API reports whether secrets are set without returning their values.",
-		Example: "  rc integrations show intg_x --json",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, s, project, err := integrationTarget(cmd)
-			if err != nil {
-				return err
-			}
-			id, err := integrationID(cmd, rt, s, project, argAt(args, 0))
-			if err != nil {
-				return err
-			}
-			i, err := s.Get(cmd.Context(), project, id)
-			if err != nil {
-				return err
-			}
-			return renderIntegration(rt, project, i)
-		},
+	cmd := apiShow(GetIntegrationBinding).WithPicker(resourcePicker("integration", integrationPickerItems))
+	cmd.Command.Short = "Show an integration's status, app scope and settings"
+	cmd.Command.Long = "Shows vendor settings and events. The API reports whether secrets are set without returning their values."
+	cmd.Command.Example = "  rc integrations show intg_x --json"
+	cmd.Render = func(t operationTarget, integration *api.Integration) error {
+		return renderIntegration(t.Runtime, t.project, integration)
 	}
+	return cmd.Command
 }
 
 // Presence flags don't say which credentials are required. Offer initial setup
@@ -212,11 +198,11 @@ func newIntegrationVendorsShowCmd() *cobra.Command {
 		Use:         "show <vendor>", Short: "Show a vendor's settings schema for this project", Args: cobra.ExactArgs(1),
 		Example: "  rc integrations vendors show adjust --json",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, s, project, err := integrationTarget(cmd)
+			rt, client, project, err := integrationTarget(cmd)
 			if err != nil {
 				return err
 			}
-			v, err := s.Vendor(cmd.Context(), project, args[0])
+			v, err := client.Integrations.Vendor(cmd.Context(), project, args[0])
 			if err != nil {
 				return err
 			}

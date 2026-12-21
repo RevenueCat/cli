@@ -52,6 +52,7 @@ rc customers list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
   --search string default="" required=false Search term used to find matching customers within the project. The term is matched against, in order: the $email attribute (exact match), the customer's app user IDs, store transaction identifiers (Apple, Google Play and Amazon), and Apple order IDs. Email searches are paginated; all other identifier searches return a single page of matches.
+rc discounts codes delete <discount-id> <code>
 rc discounts codes list [discount-id]
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
@@ -87,10 +88,20 @@ rc flows unpublish [id]
 rc fonts list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+rc integrations delete [id]
+rc integrations deliveries list [id]
+  --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
+  --end-date string default="" required=false last day in UTC (YYYY-MM-DD)
+  --event-id string default="" required=false event UUID (cannot be combined with dates or a cursor)
+  --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
+  --start-date string default="" required=false first day in UTC (YYYY-MM-DD)
+  --status string default="" required=false succeeded, failed, retrying or skipped
+  --template string default="" required=false vendor template
 rc integrations list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
   --vendor string default="" required=false filter by vendor ID from rc integrations vendors list
+rc integrations show [id]
 rc integrations vendors list
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
   --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
