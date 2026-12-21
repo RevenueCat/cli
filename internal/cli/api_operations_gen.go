@@ -117,11 +117,27 @@ var DeleteChartAnnotationBinding = actionBinding[struct{}, api.DeletedObject]{
 	},
 }
 
+var DeleteDiscountCodeBinding = actionBinding[struct{}, api.DeletedObject]{
+	binding: binding{ID: "delete-discount-code", Method: "DELETE", Summary: "Delete a discount code from a discount", Args: []string{"discount_id", "discount_code"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.DeletedObject, error) {
+		return t.client.Discounts.DeleteCode(t.Ctx, t.project, args[0], args[1])
+	},
+}
+
 var DeleteEntitlementBinding = actionBinding[struct{}, struct{}]{
 	binding: binding{ID: "delete-entitlement", Method: "DELETE", Summary: "Delete an entitlement", Args: []string{"entitlement_id"}},
 
 	Call: func(t operationTarget, args []string, input struct{}) (*struct{}, error) {
 		return nil, t.client.Entitlements.Delete(t.Ctx, t.project, args[0])
+	},
+}
+
+var DeleteIntegrationBinding = actionBinding[struct{}, struct{}]{
+	binding: binding{ID: "delete-integration", Method: "DELETE", Summary: "Delete an integration", Args: []string{"integration_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*struct{}, error) {
+		return nil, t.client.Integrations.Delete(t.Ctx, t.project, args[0])
 	},
 }
 
@@ -249,6 +265,14 @@ var GetFlowBinding = actionBinding[struct{}, api.Flow]{
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Flow, error) {
 		return t.client.Flows.GetWithSteps(t.Ctx, t.project, args[0])
+	},
+}
+
+var GetIntegrationBinding = actionBinding[struct{}, api.Integration]{
+	binding: binding{ID: "get-integration", Method: "GET", Summary: "Get an integration", Args: []string{"integration_id"}},
+
+	Call: func(t operationTarget, args []string, input struct{}) (*api.Integration, error) {
+		return t.client.Integrations.Get(t.Ctx, t.project, args[0])
 	},
 }
 
@@ -544,6 +568,8 @@ var ListFontsBinding = listBinding[api.Font, struct{}]{
 		return t.client.Fonts.List(t.Ctx, t.project, opts)
 	},
 }
+
+var ListIntegrationEventDeliveriesBinding = binding{ID: "list-integration-event-deliveries", Method: "GET", Summary: "List the event deliveries of an integration", Args: []string{"integration_id"}}
 
 var ListIntegrationVendorsBinding = listBinding[api.IntegrationVendor, struct{}]{
 	binding: binding{ID: "list-integration-vendors", Method: "GET", Summary: "List integration vendors", Args: []string{}},

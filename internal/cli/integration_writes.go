@@ -65,14 +65,15 @@ Changing settings can redirect events. Disabling stops delivery.`
 		if update && input.Name == nil && input.AppIDs == nil && input.Status == nil && len(input.Settings) == 0 {
 			return usageError{fmt.Errorf("provide a change to name, app_ids, status or settings")}
 		}
-		rt, s, project, err := integrationTarget(cmd)
+		rt, client, project, err := integrationTarget(cmd)
 		if err != nil {
 			return err
 		}
 		prompt := fmt.Sprintf("Create %s integration in project %q? Active integrations send events to this vendor.", input.Vendor, project)
 		var id string
 		if update {
-			id, err = integrationID(cmd, rt, s, project, argAt(args, 0))
+			pick := resourcePicker("integration", integrationPickerItems)
+			id, err = pick(cmd, rt, client, project, argAt(args, 0))
 			if err != nil {
 				return err
 			}
@@ -87,13 +88,13 @@ Changing settings can redirect events. Disabling stops delivery.`
 			if err := json.Unmarshal(data, &body); err != nil {
 				return err
 			}
-			result, err = s.Update(cmd.Context(), project, id, body)
+			result, err = client.Integrations.Update(cmd.Context(), project, id, body)
 		} else {
 			var body api.CreateIntegrationRequest
 			if err := json.Unmarshal(data, &body); err != nil {
 				return err
 			}
-			result, err = s.Create(cmd.Context(), project, body)
+			result, err = client.Integrations.Create(cmd.Context(), project, body)
 		}
 		if err != nil {
 			// Keep field-level feedback, but mask any submitted string settings echoed by the API.
@@ -154,27 +155,10 @@ func redactIntegrationSettings(message string, settings map[string]json.RawMessa
 }
 
 func newIntegrationDeleteCmd() *cobra.Command {
-	return &cobra.Command{
-		Use: "delete [id]", Short: "Delete an integration and stop delivery", Args: cobra.MaximumNArgs(1),
-		Annotations: withOperations(requiresConfirmation(), "delete-integration"),
-		Example:     "  rc integrations delete intg_x --yes",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			rt, s, project, err := integrationTarget(cmd)
-			if err != nil {
-				return err
-			}
-			id, err := integrationID(cmd, rt, s, project, argAt(args, 0))
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Permanently delete integration %q in project %q and stop delivery?", id, project)); err != nil {
-				return err
-			}
-			if err := s.Delete(cmd.Context(), project, id); err != nil {
-				return err
-			}
-			rt.Out.Success(fmt.Sprintf("Deleted %s", id))
-			return rt.Out.Render(map[string]any{"ok": true, "id": id})
-		},
-	}
+	cmd := catalogDelete(DeleteIntegrationBinding, "integration", integrationPickerItems, func(t operationTarget) string {
+		return fmt.Sprintf("Permanently delete integration %q in project %q and stop delivery?", t.id, t.project)
+	})
+	cmd.Short = "Delete an integration and stop delivery"
+	cmd.Example = "  rc integrations delete intg_x --yes"
+	return cmd
 }

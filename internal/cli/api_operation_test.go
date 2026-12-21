@@ -30,6 +30,8 @@ func TestCommandRequestsAndResponses(t *testing.T) {
 		{"entitlements update ent_1 --display-name Premium", "POST", project + "/entitlements/ent_1", `{"display_name":"Premium"}`, `{"display_name":"Premium"}`, "Premium"},
 		{"offerings delete ofr_1 --yes", "DELETE", project + "/offerings/ofr_1", "", `{"deleted":true}`, "ofr_1"},
 		{"products delete prod_1 --yes", "DELETE", project + "/products/prod_1", "", `{"deleted":true}`, "prod_1"},
+		{"integrations delete intg_1 --yes", "DELETE", project + "/integrations/intg_1", "", `{"deleted":true}`, "intg_1"},
+		{"integrations deliveries list intg_1 --status failed --template track --limit 2 --cursor evt_1", "GET", project + "/integrations/intg_1/event_deliveries?status=failed&template=track&limit=2&starting_after=evt_1", "", `{"items":[{"template":"track","status":"failed"}]}`, "track"},
 		{"webhooks delete wh_1 --yes", "DELETE", project + "/integrations/webhooks/wh_1", "", `{"deleted":true}`, "wh_1"},
 		{"packages delete pkg_1 --yes", "DELETE", project + "/packages/pkg_1", "", `{"deleted":true}`, "pkg_1"},
 		{"packages show pkg_1", "GET", project + "/packages/pkg_1?expand=product", "", `{"id":"pkg_1"}`, "pkg_1"},
@@ -96,6 +98,8 @@ func TestCommandInvalidInput(t *testing.T) {
 		"entitlements create --lookup-key pro":                                                             "display name",
 		"entitlements update ent_1":                                                                        "--display-name is required",
 		"packages show":                                                                                    "package ID is required",
+		"discounts codes delete discnt_1 SAVE10":                                                           `Delete code "SAVE10" from discount "discnt_1" in project "proj"?`,
+		"integrations delete intg_1":                                                                       `Permanently delete integration "intg_1" in project "proj" and stop delivery?`,
 		"offerings delete ofr_1":                                                                           "--yes",
 		"charts annotations list --start-date 2026-02-01 --end-date 2026-01-01":                            "--end-date must be on or after --start-date",
 	} {

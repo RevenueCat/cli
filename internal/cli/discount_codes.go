@@ -82,29 +82,19 @@ Send up to 10,000 distinct codes in one request. Each code must contain
 }
 
 func newDiscountCodesDeleteCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:         "delete <discount-id> <code>",
-		Short:       "Remove one code without deleting its discount",
-		Example:     "  rc discounts codes delete discnt123 SPRING_1 --yes",
-		Args:        cobra.ExactArgs(2),
-		Annotations: withOperations(requiresConfirmation(), "delete-discount-code"),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := validateDiscountCodes(args[1:]); err != nil {
-				return err
-			}
-			rt, s, project, err := discountTarget(cmd)
-			if err != nil {
-				return err
-			}
-			if err := confirmOrAbort(rt, fmt.Sprintf("Delete code %q from discount %q in project %q?", args[1], args[0], project)); err != nil {
-				return err
-			}
-			deleted, err := s.DeleteCode(cmd.Context(), project, args[0], args[1])
-			if err != nil {
-				return err
-			}
-			rt.Out.Success("Removed discount code")
-			return rt.Out.Render(deleted)
+	var code string
+	cmd := bindOperation("delete", DeleteDiscountCodeBinding, operationPolicy{
+		confirm: func(t operationTarget) string {
+			return fmt.Sprintf("Delete code %q from discount %q in project %q?", code, t.id, t.project)
 		},
+		success: func(string) string { return "Removed discount code" },
+	})
+	cmd.Command.Use = "delete <discount-id> <code>"
+	cmd.Command.Short = "Remove one code without deleting its discount"
+	cmd.Command.Example = "  rc discounts codes delete discnt123 SPRING_1 --yes"
+	cmd.Command.PreRunE = func(_ *cobra.Command, args []string) error {
+		code = args[1]
+		return validateDiscountCodes(args[1:])
 	}
+	return cmd.Command
 }

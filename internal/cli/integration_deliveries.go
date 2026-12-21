@@ -8,7 +8,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
-	"github.com/revenuecat/cli/internal/output"
 )
 
 func newIntegrationDeliveriesCmd() *cobra.Command {
@@ -18,66 +17,50 @@ func newIntegrationDeliveriesCmd() *cobra.Command {
 }
 
 func newIntegrationDeliveriesListCmd() *cobra.Command {
-	var opts api.ListOptions
 	var status, template, eventID string
-	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "list-integration-event-deliveries"),
-		Use:         "list [id]", Short: "List recent deliveries for an integration", Args: cobra.MaximumNArgs(1),
-		Long:    "Lists newest activity first. Defaults to the last seven days. Choose up to 31 days in the last 18 months, in UTC.",
-		Example: "  rc integrations deliveries list intg_x --status failed --limit 10",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			var filters api.ListIntegrationEventDeliveriesParams
-			if status != "" {
-				v := api.ListIntegrationEventDeliveriesParamsStatus(status)
-				if !v.Valid() {
-					return usageError{fmt.Errorf("--status must be succeeded, failed, retrying or skipped")}
-				}
-				filters.Status = &v
+	var filters api.ListIntegrationEventDeliveriesParams
+	list := filteredList(ListIntegrationEventDeliveriesBinding, func(t operationTarget, opts api.ListOptions) (*api.Page[api.IntegrationEventDelivery], error) {
+		return t.client.Integrations.ListDeliveries(t.Ctx, t.project, t.id, opts, filters)
+	}).WithPicker("list [id]", resourcePicker("integration", integrationPickerItems))
+	cmd := list.Command
+	cmd.Short = "List recent deliveries for an integration"
+	cmd.Long = "Lists newest activity first. Defaults to the last seven days. Choose up to 31 days in the last 18 months, in UTC."
+	cmd.Example = "  rc integrations deliveries list intg_x --status failed --limit 10"
+	cmd.PreRunE = func(cmd *cobra.Command, _ []string) error {
+		filters = api.ListIntegrationEventDeliveriesParams{}
+		if status != "" {
+			v := api.ListIntegrationEventDeliveriesParamsStatus(status)
+			if !v.Valid() {
+				return usageError{fmt.Errorf("--status must be succeeded, failed, retrying or skipped")}
 			}
-			if template != "" {
-				filters.Template = &template
-			}
-			if eventID != "" {
-				v, err := uuid.Parse(eventID)
-				if err != nil {
-					return usageError{fmt.Errorf("--event-id must be a UUID")}
-				}
-				filters.EventID = &v
-			}
-			var err error
-			filters.StartDate, err = parseDateFlag(cmd, "start-date")
+			filters.Status = &v
+		}
+		if template != "" {
+			filters.Template = &template
+		}
+		if eventID != "" {
+			v, err := uuid.Parse(eventID)
 			if err != nil {
-				return err
+				return usageError{fmt.Errorf("--event-id must be a UUID")}
 			}
-			filters.EndDate, err = parseDateFlag(cmd, "end-date")
-			if err != nil {
-				return err
-			}
-			rt, s, project, err := integrationTarget(cmd)
-			if err != nil {
-				return err
-			}
-			id, err := integrationID(cmd, rt, s, project, argAt(args, 0))
-			if err != nil {
-				return err
-			}
-			page, err := s.ListDeliveries(cmd.Context(), project, id, opts, filters)
-			if err != nil {
-				return err
-			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, d := range page.Items {
-				rows = append(rows, []string{d.EventID.String(), d.Template, string(d.Status), strconv.Itoa(d.AttemptCount), formatMillis(d.LastAttemptAt)})
-			}
-			return renderList(rt, page, output.Table{Columns: []string{"EVENT", "TEMPLATE", "STATUS", "ATTEMPTS", "LAST ATTEMPT"}, Rows: rows})
-		},
+			filters.EventID = &v
+		}
+		var err error
+		filters.StartDate, err = parseDateFlag(cmd, "start-date")
+		if err != nil {
+			return err
+		}
+		filters.EndDate, err = parseDateFlag(cmd, "end-date")
+		return err
 	}
+	list.SetRows([]string{"EVENT", "TEMPLATE", "STATUS", "ATTEMPTS", "LAST ATTEMPT"}, func(d api.IntegrationEventDelivery) []string {
+		return []string{d.EventID.String(), d.Template, string(d.Status), strconv.Itoa(d.AttemptCount), formatMillis(d.LastAttemptAt)}
+	})
 	cmd.Flags().StringVar(&status, "status", "", "succeeded, failed, retrying or skipped")
 	cmd.Flags().StringVar(&template, "template", "", "vendor template")
 	cmd.Flags().StringVar(&eventID, "event-id", "", "event UUID (cannot be combined with dates or a cursor)")
 	cmd.Flags().String("start-date", "", "first day in UTC (YYYY-MM-DD)")
 	cmd.Flags().String("end-date", "", "last day in UTC (YYYY-MM-DD)")
-	addListFlags(cmd, &opts)
 	return cmd
 }
 
@@ -93,11 +76,11 @@ func newIntegrationDeliveriesShowCmd() *cobra.Command {
 			if err != nil {
 				return usageError{fmt.Errorf("event ID must be a UUID")}
 			}
-			rt, s, project, err := integrationTarget(cmd)
+			rt, client, project, err := integrationTarget(cmd)
 			if err != nil {
 				return err
 			}
-			page, err := s.EventDeliveries(cmd.Context(), project, args[0], event)
+			page, err := client.Integrations.EventDeliveries(cmd.Context(), project, args[0], event)
 			if err != nil {
 				return err
 			}
