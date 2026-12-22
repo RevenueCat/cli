@@ -5,6 +5,7 @@ All notable changes to the RevenueCat CLI are documented here. This project foll
 ## [Unreleased]
 
 ### Removed
+- Removed `rc paywalls` and all its subcommands. Use `rc flows`. Paywalls that are not part of a Flow can be managed in the RevenueCat dashboard.
 - Removed `rc rico`, including conversation and feedback subcommands. Rico is available in the RevenueCat dashboard.
 
 ## [0.1.0] - 2026-08-25

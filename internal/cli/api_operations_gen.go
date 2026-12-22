@@ -300,14 +300,6 @@ var GetPackageBinding = actionBinding[struct{}, api.Package]{
 	},
 }
 
-var GetPaywallBinding = actionBinding[struct{}, api.Paywall]{
-	binding: binding{ID: "get-paywall", Method: "GET", Summary: "Get a paywall", Args: []string{"paywall_id"}},
-
-	Call: func(t operationTarget, args []string, input struct{}) (*api.Paywall, error) {
-		return t.client.Paywalls.Get(t.Ctx, t.project, args[0])
-	},
-}
-
 var GetPlayStoreOrAppStoreSubscriptionTransactionsBinding = listBinding[api.SubscriptionTransaction, struct{}]{
 	binding: binding{ID: "get-play-store-or-app-store-subscription-transactions", Method: "GET", Summary: "Get a Play Store or App Store subscription's transactions", Args: []string{"subscription_id"}},
 
@@ -605,14 +597,6 @@ var ListPackagesBinding = listBinding[api.Package, struct{}]{
 	},
 }
 
-var ListPaywallsBinding = listBinding[api.Paywall, struct{}]{
-	binding: binding{ID: "list-paywalls", Method: "GET", Summary: "Get a list of paywalls", Args: []string{}},
-
-	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Paywall], error) {
-		return t.client.Paywalls.List(t.Ctx, t.project, opts)
-	},
-}
-
 var ListPricesBinding = actionBinding[struct{}, api.Prices]{
 	binding: binding{ID: "list-prices", Method: "GET", Summary: "List product prices", Args: []string{"product_id"}},
 
@@ -662,14 +646,6 @@ var ListWebhookIntegrationsBinding = listBinding[api.WebhookIntegration, struct{
 
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.WebhookIntegration], error) {
 		return t.client.Webhooks.List(t.Ctx, t.project, opts)
-	},
-}
-
-var PublishPaywallBinding = actionBinding[struct{}, api.Paywall]{
-	binding: binding{ID: "publish-paywall", Method: "POST", Summary: "Publish a paywall", Args: []string{"paywall_id"}},
-
-	Call: func(t operationTarget, args []string, input struct{}) (*api.Paywall, error) {
-		return t.client.Paywalls.Publish(t.Ctx, t.project, args[0])
 	},
 }
 
@@ -733,14 +709,6 @@ var UnpublishFlowBinding = actionBinding[struct{}, api.Flow]{
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Flow, error) {
 		return t.client.Flows.Unpublish(t.Ctx, t.project, args[0])
-	},
-}
-
-var UnpublishPaywallBinding = actionBinding[struct{}, api.Paywall]{
-	binding: binding{ID: "unpublish-paywall", Method: "POST", Summary: "Unpublish a paywall", Args: []string{"paywall_id"}},
-
-	Call: func(t operationTarget, args []string, input struct{}) (*api.Paywall, error) {
-		return t.client.Paywalls.Unpublish(t.Ctx, t.project, args[0])
 	},
 }
 

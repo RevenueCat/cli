@@ -39,7 +39,7 @@ func confirmOrAbort(rt *Runtime, msg string, declineDetail ...string) error {
 	// Under go test only, fail any command that reaches the gate without the
 	// annotation, so a new gate can't ship invisible to `rc schema`. Checked
 	// before --yes so happy-path tests catch it too. Group dispatch
-	// (paywalls.go, setup.go) runs a subcommand's RunE with the group as cmd;
+	// (setup.go) runs a subcommand's RunE with the group as cmd;
 	// no test reaches a gate that way today.
 	if testing.Testing() && rt.cmd != nil && rt.cmd.Annotations[annotationRequiresConfirmation] != "true" {
 		return fmt.Errorf("%s reaches confirmOrAbort but lacks the requires_confirmation annotation", rt.cmd.CommandPath())

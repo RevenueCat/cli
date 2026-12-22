@@ -9,11 +9,6 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-// True when launched via npx (npm's ephemeral `_npx` cache), not a real install.
-function runViaNpx() {
-  return __dirname.includes(`${path.sep}_npx${path.sep}`) || process.env.npm_command === "exec";
-}
-
 function binaryPath() {
   const key = `${process.platform}-${process.arch}`;
   const name = process.platform === "win32" ? "rc.exe" : "rc";
@@ -70,7 +65,7 @@ function runWindows(executable, args, env) {
   }
 }
 
-const env = runViaNpx() ? { ...process.env, RC_GUIDED: "1" } : process.env;
+const env = process.env;
 const args = process.argv.slice(2);
 const executable = binaryPath();
 process.exitCode = process.platform === "win32"

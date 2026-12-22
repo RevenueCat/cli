@@ -114,8 +114,10 @@ image-generation edits can take several minutes.
 
 Each Flow keeps one editor session in the CLI data dir. --step-ids only scopes
 a single run, so you can edit some steps, check them, then continue on other
-steps (or the whole Flow) and the earlier instructions are remembered. See rc paywalls edit --help for
-prompting guidance.`,
+steps (or the whole Flow) and the earlier instructions are remembered. Keep the
+prompt short and specific about brand facts (hex colors, font names, tone,
+real feature names), one theme of change per run, and judge each preview
+before the next. Use uploaded fonts (rc fonts) and images (rc media-assets).`,
 		Example: `  rc flows edit wf_abc --prompt "Three onboarding screens, then the purchase screen"
   rc flows edit wf_abc --step-ids welcome --prompt "Bolder CTA, keep the layout"
   rc flows edit wf_abc --step-ids welcome,pricing --prompt "same button style on both"

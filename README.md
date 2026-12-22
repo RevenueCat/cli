@@ -112,7 +112,6 @@ rc charts show mrr
 | **Offerings** | `list` · `show` · `verify` · `preview` · `create` · `duplicate` · `update` · `set-current` · `archive` |
 | **Packages** | `list` (across all offerings) · `show` · `products` · `create` · `update` · `delete` · `attach` · `detach` |
 | **Products** | `list` · `show` · `create` · `archive` · `restore` · `delete` · `store sync` · `store operation` |
-| **Paywalls** | `list` · `show` · `generate` (AI) · `edit` (AI) · `rewind` · `publish` · `unpublish` · `attach` · `detach` · `delete` |
 | **Charts & metrics** | Interactive bar/line charts (daily through yearly) · `annotations list` · `annotations create` · `annotations update` · `annotations delete` |
 | **Apps** | `list` · `show` · `create` · `update` · `delete` · `apple check` |
 | **Audit log** | `rc audit` with `--limit`, `--start-date` and `--end-date` |

@@ -187,60 +187,6 @@ func TestProductsPricesSet_CreatesMissingAndUpdatesExistingCurrencies(t *testing
 	}
 }
 
-func TestPaywallsPublishRequiresConfirmationAndReturnsState(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost || r.URL.Path != "/projects/proj/paywalls/pw_test/actions/publish" {
-			http.Error(w, "unexpected request", http.StatusNotFound)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = io.WriteString(w, `{"id":"pw_test","name":"Default Paywall","offering_id":"ofrng_default","created_at":1,"published_at":2,"object":"paywall"}`)
-	}))
-	t.Cleanup(server.Close)
-
-	_, _, err := runProjectSetupCommand(t, server.URL,
-		"paywalls", "publish", "pw_test", "--json", "--no-input")
-	if err == nil || !strings.Contains(err.Error(), "pass --yes") {
-		t.Fatalf("error = %v, want --yes guidance", err)
-	}
-
-	out, _, err := runProjectSetupCommand(t, server.URL,
-		"paywalls", "publish", "pw_test", "--yes", "--json", "--no-input")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(out, `"published_at": 2`) {
-		t.Fatalf("unexpected output: %s", out)
-	}
-}
-
-func TestPaywallsUnpublishRequiresConfirmationAndReturnsState(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost || r.URL.Path != "/projects/proj/paywalls/pw_test/actions/unpublish" {
-			http.Error(w, "unexpected request", http.StatusNotFound)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = io.WriteString(w, `{"id":"pw_test","name":"Default Paywall","offering_id":"ofrng_default","created_at":1,"published_at":null,"object":"paywall"}`)
-	}))
-	t.Cleanup(server.Close)
-
-	_, _, err := runProjectSetupCommand(t, server.URL,
-		"paywalls", "unpublish", "pw_test", "--json", "--no-input")
-	if err == nil || !strings.Contains(err.Error(), "pass --yes") {
-		t.Fatalf("error = %v, want --yes guidance", err)
-	}
-
-	out, _, err := runProjectSetupCommand(t, server.URL,
-		"paywalls", "unpublish", "pw_test", "--yes", "--json", "--no-input")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(out, `"published_at": null`) {
-		t.Fatalf("unexpected output: %s", out)
-	}
-}
-
 func TestProjectsUse_NoInputWithoutArgErrorsAndLeavesSelectionUntouched(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		t.Errorf("unexpected request %s %s: use without an argument under --no-input must not touch the API or active project", r.Method, r.URL.Path)
