@@ -53,7 +53,7 @@ func newTargetingDuplicateCmd() *cobra.Command {
 				return err
 			}
 			rt.Out.Success("Created inactive targeting rule " + copy.ID)
-			rt.Out.Hint(`echo '{"state":"active"}' | rc targeting update ` + copy.ID + " --config -")
+			rt.Out.Hint(`echo '{"state":"active"}' | rc targeting update ` + copy.ID + " --config - --yes")
 			return renderTargetingShow(rt, copy)
 		},
 	}

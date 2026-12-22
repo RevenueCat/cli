@@ -96,7 +96,7 @@ func targetingConfigFields(create bool) map[string]any {
 		"state":          configEnum("Legacy Offering rules use active or inactive; use active with a future schedule.start_date to serve later. The scheduled state is checkpoint-only.", "active", "inactive", "scheduled"),
 		"display_name":   configField("string", "Rule name"),
 		"offering_id":    configField("string", "Offering ID served by a legacy rule"),
-		"audience_id":    map[string]any{"type": []string{"string", "null"}, "description": "Saved audience ID; mutually exclusive with audience_rules and conditions. Set null when switching to conditions; set conditions to [] when switching to an audience. Checkpoint rules require a non-null audience ID."},
+		"audience_id":    map[string]any{"type": []string{"string", "null"}, "description": "Saved audience ID; mutually exclusive with audience_rules and conditions. When switching a rule from conditions to an audience, set conditions to []. To change a rule that has an audience to custom filters, use audience_rules. Checkpoint rules require a non-null audience ID."},
 		"audience_rules": targetingAudienceRulesSchema(create),
 		"conditions":     targetingConditionsSchema(),
 		"schedule":       schedule,
@@ -301,7 +301,7 @@ func experimentConfigFields(create bool) map[string]any {
 
 func targetingConditionsSchema() map[string]any {
 	return map[string]any{
-		"type": "array", "description": "Mutually exclusive with audience_id. Conditions are combined as an audience filter.",
+		"type": "array", "description": "Mutually exclusive with audience_id and audience_rules. Conditions are combined as an audience filter. The API stores a new rule's conditions as audience_rules; to change them later, update audience_rules.",
 		"items": map[string]any{
 			"type": "object", "required": []string{"field", "operator", "value"},
 			"properties": map[string]any{

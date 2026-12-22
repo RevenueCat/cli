@@ -577,7 +577,10 @@ func targetingAudienceAfterUpdate(current *api.TargetingRule, body api.Targeting
 		}
 	}
 	if audienceID != "" && len(conditions) > 0 {
-		return "", false, fmt.Errorf("audience_id and conditions cannot both be set; clear the other field in the same update")
+		if _, ok := body["conditions"]; ok {
+			return "", false, fmt.Errorf("conditions cannot be set on a rule that has an audience; use audience_rules to replace its audience")
+		}
+		return "", false, fmt.Errorf("audience_id and conditions cannot both be set; set conditions to [] in the same update")
 	}
 	if hasAudienceRules(rules) {
 		summary, everyone := targetingAudienceRulesSummary(rules)

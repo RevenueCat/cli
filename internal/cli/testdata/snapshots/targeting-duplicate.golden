@@ -1,6 +1,6 @@
 $ rc targeting duplicate trle_custom --no-input --project-id proj_snap --api-key sk_snap
 ✓ Created inactive targeting rule trle_copy
-  echo '{"state":"active"}' | rc targeting update trle_copy --config -
+  echo '{"state":"active"}' | rc targeting update trle_copy --config - --yes
 ▍ Copy of Loyal customers
   trle_copy · legacy · inactive
 

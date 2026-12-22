@@ -51,14 +51,14 @@ func TestTargetingAudienceAfterUpdateRequiresClearingOtherField(t *testing.T) {
 		want    string
 		fail    bool
 	}{
-		{"conditions with existing audience", &api.TargetingRule{AudienceID: &audience}, api.TargetingRuleUpdate{"conditions": json.RawMessage(`[ {"field":"country","operator":"in","value":["US"]} ]`)}, "", true},
-		{"audience with existing conditions", &api.TargetingRule{Conditions: conditions}, api.TargetingRuleUpdate{"audience_id": json.RawMessage(`"aud_us"`)}, "", true},
+		{"conditions with existing audience", &api.TargetingRule{AudienceID: &audience}, api.TargetingRuleUpdate{"conditions": json.RawMessage(`[ {"field":"country","operator":"in","value":["US"]} ]`)}, "use audience_rules", true},
+		{"audience with existing conditions", &api.TargetingRule{Conditions: conditions}, api.TargetingRuleUpdate{"audience_id": json.RawMessage(`"aud_us"`)}, "set conditions to []", true},
 		{"clear audience before conditions", &api.TargetingRule{AudienceID: &audience}, api.TargetingRuleUpdate{"audience_id": json.RawMessage(`null`), "conditions": json.RawMessage(`[ {"field":"country","operator":"in","value":["US"]} ]`)}, "country in US", false},
 		{"clear conditions before audience", &api.TargetingRule{Conditions: conditions}, api.TargetingRuleUpdate{"audience_id": json.RawMessage(`"aud_us"`), "conditions": json.RawMessage(`[]`)}, "aud_us", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, _, err := targetingAudienceAfterUpdate(tc.current, tc.body)
-			if (err != nil) != tc.fail || (!tc.fail && got != tc.want) {
+			if (err != nil) != tc.fail || (!tc.fail && got != tc.want) || (tc.fail && !strings.Contains(err.Error(), tc.want)) {
 				t.Fatalf("audience=%q err=%v, want %q fail=%v", got, err, tc.want, tc.fail)
 			}
 		})
