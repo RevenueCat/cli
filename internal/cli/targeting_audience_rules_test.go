@@ -96,7 +96,7 @@ func TestTargetingRejectsInvalidAudienceRulesBeforeMutation(t *testing.T) {
 	for name, tc := range map[string]struct{ command, config, want string }{
 		"create with audience":         {"create", create + `"audience_id":"aud1","audience_rules":{"groups":[]}`, "audience_id cannot both be set"},
 		"create with conditions":       {"create", create + `"conditions":[{"field":"country","operator":"in","value":["US"]}],"audience_rules":{"groups":[]}`, "conditions cannot both be set"},
-		"create checkpoint":            {"create", `"rule_type":"checkpoint","display_name":"Rule","audience_rules":{"groups":[]}`, "cannot be set on checkpoint rules"},
+		"checkpoint without audience":  {"create", `"rule_type":"checkpoint","display_name":"Rule","flow_id":"wf1","checkpoints":[{"checkpoint_id":"chkpt1"}]`, "requires audience_id or audience_rules"},
 		"update with audience":         {"update", `"audience_id":"aud1","audience_rules":{"groups":[]}`, "audience_id cannot both be set"},
 		"update with null":             {"update", `"audience_rules":null`, "must have a groups list"},
 		"update without a groups list": {"update", `"audience_rules":{"conditions":[]}`, "must have a groups list"},
@@ -156,9 +156,56 @@ func decodeFields(t *testing.T, fields map[string]json.RawMessage) map[string]an
 	return out
 }
 
-func TestTargetingDuplicateRefusesCheckpointRule(t *testing.T) {
-	posted, _, _, err := runTargeting(t, `{"id":"chkptrule1","rule_type":"checkpoint","state":"active","display_name":"Rule","flow_id":"wf1","audience_id":"aud1"}`, "", "duplicate", "chkptrule1")
-	if err == nil || !strings.Contains(err.Error(), "only Offering rules") || posted != nil {
-		t.Fatalf("err=%v posted=%s", err, posted)
+func TestTargetingDuplicateCopiesCheckpointRule(t *testing.T) {
+	const cap = `"frequency_cap":[{"max":1,"mode":"ever"}]`
+	for name, tc := range map[string]struct{ source, want string }{
+		"saved audience": {`"audience_id":"aud1",` + cap, `"audience_id":"aud1",` + cap},
+		"custom rules":   {`"audience_id":"aud_hidden","frequency_cap":null,"audience_rules":` + germanyRulesJSON, `"audience_rules":` + germanyRulesJSON},
+	} {
+		t.Run(name, func(t *testing.T) {
+			source := `{"id":"chkptrule1","rule_type":"checkpoint","state":"active","display_name":"Original","flow_id":"wf1","schedule":null,"checkpoints":[{"checkpoint_id":"chkpt1","position":0,"checkpoint":{"identifier":"app_open"}},{"checkpoint_id":"chkpt2","position":3}],` + tc.source + `}`
+			posted, _, _, err := runTargeting(t, source, "", "duplicate", "chkptrule1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var want map[string]json.RawMessage
+			if err := json.Unmarshal([]byte(`{"rule_type":"checkpoint","state":"inactive","display_name":"Copy of Original","flow_id":"wf1","checkpoints":[{"checkpoint_id":"chkpt1"},{"checkpoint_id":"chkpt2"}],`+tc.want+`}`), &want); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(decodeFields(t, posted), decodeFields(t, want)) {
+				t.Fatalf("posted=%s want=%s", posted, want)
+			}
+		})
+	}
+}
+
+func TestCheckpointTargetingSendsAudienceRules(t *testing.T) {
+	const current = `{"id":"chkptrule1","rule_type":"checkpoint","state":"active","display_name":"Rule","flow_id":"wf1","audience_id":"aud1"}`
+	for name, tc := range map[string]struct {
+		config  string
+		command []string
+		plan    []string
+	}{
+		"create": {`{"rule_type":"checkpoint","state":"active","display_name":"Rule","flow_id":"wf1","checkpoints":[{"checkpoint_id":"chkpt1"},{"checkpoint_id":"chkpt2"}],"audience_rules":` + germanyRulesJSON + `}`, []string{"create", "--yes"}, []string{"custom rules: country is DE"}},
+		"update": {`{"discard_draft":true,"audience_rules":` + germanyRulesJSON + `}`, []string{"update", "chkptrule1", "--yes"}, []string{"custom rules: country is DE", "Dashboard draft"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			posted, _, plan, err := runTargeting(t, current, tc.config, tc.command...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, want := range tc.plan {
+				if !strings.Contains(plan, want) {
+					t.Fatalf("missing %q in plan: %s", want, plan)
+				}
+			}
+			var want map[string]json.RawMessage
+			if err := json.Unmarshal([]byte(tc.config), &want); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(decodeFields(t, posted), decodeFields(t, want)) {
+				t.Fatalf("posted=%s want=%s", posted, want)
+			}
+		})
 	}
 }

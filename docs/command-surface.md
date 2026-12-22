@@ -298,7 +298,7 @@ rc experiments stop <id>                                # permanent; confirmatio
 rc targeting list [--state <state>]
 rc targeting show <id>                                 # human detail view shows audience, placements, schedule, and checkpoints
 rc targeting create (--name <name> --offering <offering-id> [--state inactive|active] | --config <json-file>)  # initially inactive
-rc targeting duplicate [id] [--name <name>]             # copy an Offering rule into a new inactive rule; refuses checkpoint rules
+rc targeting duplicate [id] [--name <name>]             # copy an Offering or checkpoint rule into a new inactive rule
 rc targeting update <id> --config <json-file>           # partial update of an Offering or checkpoint rule
 rc targeting delete <id> [--force]                      # active or scheduled rules require --force; confirmation/--yes
 
@@ -306,8 +306,9 @@ Legacy Offering rules use `state: "active"` with a future `schedule.start_date` 
 start serving later. The API reports their state as `active` before that date,
 but targeting skips them until the scheduled window. The `scheduled` state is
 only for checkpoint rules. Checkpoint updates accept state, display_name,
-audience_id, flow_id, checkpoints (exactly one checkpoint_id), schedule, and
-frequency_cap.
+audience_id, audience_rules, flow_id, checkpoints (1 to 50), schedule,
+frequency_cap, and discard_draft. A Dashboard draft that conflicts with an update
+makes the API refuse it, unless `discard_draft` is true.
 Updates to active or scheduled rules, or transitions into those states, require
 confirmation/--yes. Checkpoint updates cannot clear audience_id or set Offering
 fields or position.
@@ -315,7 +316,9 @@ fields or position.
 An Offering rule targets a saved audience (`audience_id`), custom filters
 (`audience_rules`), or legacy `conditions`, and a config sends only one of them.
 On update, `audience_rules` replaces the current audience or conditions.
-`{"groups": []}` means every customer. The API returns a hidden `audience_id`
+`{"groups": []}` means every customer. A checkpoint rule needs either
+`audience_id` or `audience_rules`, takes no `conditions`, and can also filter on
+custom variables (`customVariable:<key>`). The API returns a hidden `audience_id`
 next to `audience_rules`. The human view shows the filters as `custom rules`
 and leaves that ID out, because the user cannot look it up. `--json` keeps both.
 
@@ -323,6 +326,10 @@ and leaves that ID out, because the user cannot look it up. `--json` keeps both.
 exactly one cap: `period` (`max` per rolling `window_seconds`, a multiple of
 60), `session` (`max` per app session), or `ever` (`max` since install). Only
 `period` takes `window_seconds`. On update, null clears the cap.
+
+`duplicate` reads a rule and creates an inactive copy. A checkpoint copy keeps
+the checkpoints, frequency cap, and saved audience or custom filters, serves the
+same Flow, and goes last at each checkpoint.
 
 `duplicate` copies the Offering, audience, schedule, and placements. The copy is
 always inactive, also when the source is active, so it asks for no confirmation.

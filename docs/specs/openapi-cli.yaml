@@ -17042,7 +17042,6 @@ components:
       required:
       - rule_type
       - display_name
-      - audience_id
       - flow_id
       - checkpoints
       properties:
@@ -17069,11 +17068,80 @@ components:
           maxLength: 255
           example: After onboarding
         audience_id:
-          description: The ID of the Audience the rule targets
+          description: The ID of a saved Audience the rule targets. Send either audience_id
+            or audience_rules.
           type: string
           minLength: 1
           maxLength: 255
           example: aud1a2b3c4d5
+        audience_rules:
+          description: 'The rules of a custom Audience for this rule only. RevenueCat
+            creates the Audience, which does not appear in the list of saved Audiences.
+            Send `{"groups": []}` to target every customer. The SDK evaluates these
+            rules, so fields it cannot read are refused, such as `email` and `phoneNumber`.
+            Send either audience_id or audience_rules.'
+          type: object
+          additionalProperties: false
+          required:
+          - groups
+          properties:
+            groups:
+              description: The condition groups, combined with OR.
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - conditions
+                properties:
+                  conditions:
+                    description: The conditions in the group, combined with AND.
+                    type: array
+                    items:
+                      oneOf:
+                      - $ref: '#/components/schemas/AudienceRuleCondition'
+                      - type: object
+                        description: A condition on a custom variable the app sets
+                          in the SDK. Only for Checkpoint rules.
+                        additionalProperties: false
+                        required:
+                        - field
+                        - operator
+                        properties:
+                          field:
+                            description: '`customVariable:<key>` for a string variable,
+                              `customVariable:boolean:<key>` or `customVariable:number:<key>`
+                              for the other types.'
+                            type: string
+                            pattern: ^customVariable:((boolean|number):)?[A-Za-z0-9_]{1,256}$
+                            example: customVariable:plan_tier
+                          operator:
+                            description: The comparison operator. Boolean variables
+                              accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number
+                              variables accept `equal`, `notEqual`, `isEmpty` and
+                              `isNotEmpty`.
+                            type: string
+                            enum:
+                            - is
+                            - isNot
+                            - contains
+                            - doesNotContain
+                            - isEmpty
+                            - isNotEmpty
+                            - equal
+                            - notEqual
+                            example: is
+                          value:
+                            description: The value to compare against. Omit it for
+                              `isEmpty` and `isNotEmpty`.
+                            type: string
+                            example: gold
+          example:
+            groups:
+            - conditions:
+              - field: country
+                operator: is
+                value: US
         flow_id:
           description: The ID of the Flow served when the rule matches
           type: string
@@ -34340,7 +34408,68 @@ components:
           description: 'The rules of the rule''s custom Audience. Only present when
             the rule serves a custom Audience; a rule serving a saved Audience only
             has audience_id. `{"groups": []}` means the rule targets every customer.'
-          $ref: '#/components/schemas/AudienceRules'
+          type: object
+          additionalProperties: false
+          required:
+          - groups
+          properties:
+            groups:
+              description: The condition groups, combined with OR.
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - conditions
+                properties:
+                  conditions:
+                    description: The conditions in the group, combined with AND.
+                    type: array
+                    items:
+                      oneOf:
+                      - $ref: '#/components/schemas/AudienceRuleCondition'
+                      - type: object
+                        description: A condition on a custom variable the app sets
+                          in the SDK. Only for Checkpoint rules.
+                        additionalProperties: false
+                        required:
+                        - field
+                        - operator
+                        properties:
+                          field:
+                            description: '`customVariable:<key>` for a string variable,
+                              `customVariable:boolean:<key>` or `customVariable:number:<key>`
+                              for the other types.'
+                            type: string
+                            pattern: ^customVariable:((boolean|number):)?[A-Za-z0-9_]{1,256}$
+                            example: customVariable:plan_tier
+                          operator:
+                            description: The comparison operator. Boolean variables
+                              accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number
+                              variables accept `equal`, `notEqual`, `isEmpty` and
+                              `isNotEmpty`.
+                            type: string
+                            enum:
+                            - is
+                            - isNot
+                            - contains
+                            - doesNotContain
+                            - isEmpty
+                            - isNotEmpty
+                            - equal
+                            - notEqual
+                            example: is
+                          value:
+                            description: The value to compare against. Omit it for
+                              `isEmpty` and `isNotEmpty`.
+                            type: string
+                            example: gold
+          example:
+            groups:
+            - conditions:
+              - field: country
+                operator: is
+                value: US
         conditions:
           description: Legacy targeting conditions that must match for the rule to
             apply. Empty when the rule has an Audience. Only present for `legacy`
@@ -36031,8 +36160,70 @@ components:
           description: 'The rules of a custom Audience for this Targeting rule only,
             replacing the rule''s current Audience or conditions. Send `{"groups":
             []}` to target every customer. Cannot be combined with audience_id or
-            conditions. Only applies to `legacy` rules.'
-          $ref: '#/components/schemas/AudienceRules'
+            conditions. The SDK evaluates the rules of Checkpoint rules, so fields
+            it cannot read are refused there, such as `email` and `phoneNumber`.'
+          type: object
+          additionalProperties: false
+          required:
+          - groups
+          properties:
+            groups:
+              description: The condition groups, combined with OR.
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - conditions
+                properties:
+                  conditions:
+                    description: The conditions in the group, combined with AND.
+                    type: array
+                    items:
+                      oneOf:
+                      - $ref: '#/components/schemas/AudienceRuleCondition'
+                      - type: object
+                        description: A condition on a custom variable the app sets
+                          in the SDK. Only for Checkpoint rules.
+                        additionalProperties: false
+                        required:
+                        - field
+                        - operator
+                        properties:
+                          field:
+                            description: '`customVariable:<key>` for a string variable,
+                              `customVariable:boolean:<key>` or `customVariable:number:<key>`
+                              for the other types.'
+                            type: string
+                            pattern: ^customVariable:((boolean|number):)?[A-Za-z0-9_]{1,256}$
+                            example: customVariable:plan_tier
+                          operator:
+                            description: The comparison operator. Boolean variables
+                              accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number
+                              variables accept `equal`, `notEqual`, `isEmpty` and
+                              `isNotEmpty`.
+                            type: string
+                            enum:
+                            - is
+                            - isNot
+                            - contains
+                            - doesNotContain
+                            - isEmpty
+                            - isNotEmpty
+                            - equal
+                            - notEqual
+                            example: is
+                          value:
+                            description: The value to compare against. Omit it for
+                              `isEmpty` and `isNotEmpty`.
+                            type: string
+                            example: gold
+          example:
+            groups:
+            - conditions:
+              - field: country
+                operator: is
+                value: US
         conditions:
           description: Legacy targeting conditions that must match for the rule to
             apply. Prefer audience_rules, which accepts every Audience filter. Must

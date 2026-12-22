@@ -14,8 +14,8 @@ func newTargetingDuplicateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Annotations: withOperations(nil, "get-targeting-rule", "create-targeting-rule"),
 		Use:         "duplicate [id]",
-		Short:       "Copy an Offering rule into a new inactive rule",
-		Long:        "Copies an Offering targeting rule into a new rule: its Offering, audience (saved audience, custom rules, or conditions), schedule, and placements. The copy is always inactive, also when the source is active, so it does not change what customers see. Checkpoint rules cannot be copied.",
+		Short:       "Copy a targeting rule into a new inactive rule",
+		Long:        "Copies a targeting rule into a new rule: its audience (saved audience, custom rules, or conditions) and schedule, plus the Offering and placements of an Offering rule, or the Flow, checkpoints, and frequency cap of a checkpoint rule. The copy serves the same Flow, not a copy of it, and goes last at each checkpoint. The copy is always inactive, also when the source is active, so it does not change what customers see.",
 		Example:     "  rc targeting duplicate trle123\n  rc targeting duplicate trle123 --name 'US paywall, annual first'",
 		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -32,7 +32,7 @@ func newTargetingDuplicateCmd() *cobra.Command {
 				return err
 			}
 			id, err := requireID(rt, argAt(args, 0), "targeting rule", func() ([]PickerItem, error) {
-				return targetingPickerItems(cmd, client, projectID, "legacy")
+				return targetingPickerItems(cmd, client, projectID)
 			})
 			if err != nil {
 				return err
@@ -41,10 +41,10 @@ func newTargetingDuplicateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if source.RuleType == "checkpoint" {
-				return fmt.Errorf("targeting rule %s is a checkpoint rule; only Offering rules can be duplicated", source.ID)
+			body, err := duplicateTargetingConfig(source)
+			if err != nil {
+				return err
 			}
-			body := duplicateTargetingConfig(source)
 			if name != "" {
 				body.DisplayName = name
 			}
@@ -61,12 +61,13 @@ func newTargetingDuplicateCmd() *cobra.Command {
 	return cmd
 }
 
-func duplicateTargetingConfig(source *api.TargetingRule) api.TargetingRuleCreate {
+func duplicateTargetingConfig(source *api.TargetingRule) (api.TargetingRuleCreate, error) {
 	body := api.TargetingRuleCreate{
-		RuleType:    "legacy",
+		RuleType:    source.RuleType,
 		State:       "inactive",
 		DisplayName: "Copy of " + source.DisplayName,
 		OfferingID:  source.OfferingID,
+		FlowID:      source.FlowID,
 	}
 	switch {
 	// These rules also return the audience_id of a hidden audience, and the API
@@ -84,5 +85,24 @@ func duplicateTargetingConfig(source *api.TargetingRule) api.TargetingRuleCreate
 	if source.Placements != nil {
 		body.Placements, _ = json.Marshal(source.Placements)
 	}
-	return body
+	if len(source.FrequencyCap) > 0 && string(source.FrequencyCap) != "null" {
+		body.FrequencyCap = source.FrequencyCap
+	}
+	if source.RuleType == "checkpoint" {
+		// Without positions the copy goes last, so the other rules keep their order.
+		var checkpoints []struct {
+			CheckpointID string `json:"checkpoint_id"`
+		}
+		raw, err := json.Marshal(source.Checkpoints)
+		if err != nil {
+			return body, err
+		}
+		if err := json.Unmarshal(raw, &checkpoints); err != nil {
+			return body, fmt.Errorf("read checkpoints of rule %s: %w", source.ID, err)
+		}
+		if body.Checkpoints, err = json.Marshal(checkpoints); err != nil {
+			return body, err
+		}
+	}
+	return body, nil
 }

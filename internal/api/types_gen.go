@@ -3388,6 +3388,42 @@ func (e CreateBrazeIntegrationRequestVendor) Valid() bool {
 	}
 }
 
+// Defines values for CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator.
+const (
+	CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorContains       CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator = "contains"
+	CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorDoesNotContain CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator = "doesNotContain"
+	CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorEqual          CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator = "equal"
+	CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorIs             CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator = "is"
+	CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorIsEmpty        CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator = "isEmpty"
+	CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorIsNot          CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator = "isNot"
+	CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorIsNotEmpty     CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator = "isNotEmpty"
+	CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorNotEqual       CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator = "notEqual"
+)
+
+// Valid indicates whether the value is a known member of the CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator enum.
+func (e CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator) Valid() bool {
+	switch e {
+	case CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorContains:
+		return true
+	case CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorDoesNotContain:
+		return true
+	case CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorEqual:
+		return true
+	case CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorIs:
+		return true
+	case CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorIsEmpty:
+		return true
+	case CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorIsNot:
+		return true
+	case CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorIsNotEmpty:
+		return true
+	case CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1OperatorNotEqual:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateCheckpointTargetingRuleRuleType.
 const (
 	CreateCheckpointTargetingRuleRuleTypeCheckpoint CreateCheckpointTargetingRuleRuleType = "checkpoint"
@@ -14626,6 +14662,42 @@ func (e UpdateStatsigIntegrationRequestVendor) Valid() bool {
 	}
 }
 
+// Defines values for UpdateTargetingRuleAudienceRulesGroupsConditions1Operator.
+const (
+	UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorContains       UpdateTargetingRuleAudienceRulesGroupsConditions1Operator = "contains"
+	UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorDoesNotContain UpdateTargetingRuleAudienceRulesGroupsConditions1Operator = "doesNotContain"
+	UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorEqual          UpdateTargetingRuleAudienceRulesGroupsConditions1Operator = "equal"
+	UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorIs             UpdateTargetingRuleAudienceRulesGroupsConditions1Operator = "is"
+	UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorIsEmpty        UpdateTargetingRuleAudienceRulesGroupsConditions1Operator = "isEmpty"
+	UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorIsNot          UpdateTargetingRuleAudienceRulesGroupsConditions1Operator = "isNot"
+	UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorIsNotEmpty     UpdateTargetingRuleAudienceRulesGroupsConditions1Operator = "isNotEmpty"
+	UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorNotEqual       UpdateTargetingRuleAudienceRulesGroupsConditions1Operator = "notEqual"
+)
+
+// Valid indicates whether the value is a known member of the UpdateTargetingRuleAudienceRulesGroupsConditions1Operator enum.
+func (e UpdateTargetingRuleAudienceRulesGroupsConditions1Operator) Valid() bool {
+	switch e {
+	case UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorContains:
+		return true
+	case UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorDoesNotContain:
+		return true
+	case UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorEqual:
+		return true
+	case UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorIs:
+		return true
+	case UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorIsEmpty:
+		return true
+	case UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorIsNot:
+		return true
+	case UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorIsNotEmpty:
+		return true
+	case UpdateTargetingRuleAudienceRulesGroupsConditions1OperatorNotEqual:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateTargetingRuleState.
 const (
 	UpdateTargetingRuleStateActive    UpdateTargetingRuleState = "active"
@@ -22933,8 +23005,17 @@ type CreateCheckpointRequest struct {
 
 // CreateCheckpointTargetingRule defines model for CreateCheckpointTargetingRule.
 type CreateCheckpointTargetingRule struct {
-	// AudienceID The ID of the Audience the rule targets
-	AudienceID string `json:"audience_id"`
+	// AudienceID The ID of a saved Audience the rule targets. Send either audience_id or audience_rules.
+	AudienceID *string `json:"audience_id,omitempty"`
+
+	// AudienceRules The rules of a custom Audience for this rule only. RevenueCat creates the Audience, which does not appear in the list of saved Audiences. Send `{"groups": []}` to target every customer. The SDK evaluates these rules, so fields it cannot read are refused, such as `email` and `phoneNumber`. Send either audience_id or audience_rules.
+	AudienceRules *struct {
+		// Groups The condition groups, combined with OR.
+		Groups []struct {
+			// Conditions The conditions in the group, combined with AND.
+			Conditions []CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item `json:"conditions"`
+		} `json:"groups"`
+	} `json:"audience_rules,omitempty"`
 
 	// Checkpoints The Checkpoints to assign the rule to. Each Checkpoint can only be listed once.
 	Checkpoints []CreateCheckpointTargetingRuleCheckpointsItem `json:"checkpoints"`
@@ -22956,6 +23037,26 @@ type CreateCheckpointTargetingRule struct {
 
 	// State The state of the rule. Defaults to inactive.
 	State *CreateCheckpointTargetingRuleState `json:"state,omitempty"`
+}
+
+// CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1 A condition on a custom variable the app sets in the SDK. Only for Checkpoint rules.
+type CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1 struct {
+	// Field `customVariable:<key>` for a string variable, `customVariable:boolean:<key>` or `customVariable:number:<key>` for the other types.
+	Field string `json:"field"`
+
+	// Operator The comparison operator. Boolean variables accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`, `notEqual`, `isEmpty` and `isNotEmpty`.
+	Operator CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator `json:"operator"`
+
+	// Value The value to compare against. Omit it for `isEmpty` and `isNotEmpty`.
+	Value *string `json:"value,omitempty"`
+}
+
+// CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator The comparison operator. Boolean variables accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`, `notEqual`, `isEmpty` and `isNotEmpty`.
+type CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1Operator string
+
+// CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item defines model for CreateCheckpointTargetingRule.audience_rules.groups.conditions.Item.
+type CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item struct {
+	union json.RawMessage
 }
 
 // CreateCheckpointTargetingRuleRuleType The kind of Targeting rule to create.
@@ -36331,8 +36432,14 @@ type UpdateTargetingRule struct {
 	// AudienceID The ID of a saved Audience the Targeting rule serves. Cannot be combined with audience_rules.
 	AudienceID *string `json:"audience_id,omitempty"`
 
-	// AudienceRules The rules of a custom Audience for this Targeting rule only, replacing the rule's current Audience or conditions. Send `{"groups": []}` to target every customer. Cannot be combined with audience_id or conditions. Only applies to `legacy` rules.
-	AudienceRules *AudienceRules `json:"audience_rules,omitempty"`
+	// AudienceRules The rules of a custom Audience for this Targeting rule only, replacing the rule's current Audience or conditions. Send `{"groups": []}` to target every customer. Cannot be combined with audience_id or conditions. The SDK evaluates the rules of Checkpoint rules, so fields it cannot read are refused there, such as `email` and `phoneNumber`.
+	AudienceRules *struct {
+		// Groups The condition groups, combined with OR.
+		Groups []struct {
+			// Conditions The conditions in the group, combined with AND.
+			Conditions []UpdateTargetingRule_AudienceRules_Groups_Conditions_Item `json:"conditions"`
+		} `json:"groups"`
+	} `json:"audience_rules,omitempty"`
 
 	// Checkpoints The Checkpoints to assign the rule to, replacing its current set. Only applies to Checkpoint rules. Each Checkpoint can only be listed once. A Checkpoint the rule is already assigned to keeps its position, a new one places the rule after its existing rules, and a Checkpoint left out unassigns the rule from it.
 	Checkpoints *[]UpdateTargetingRuleCheckpointsItem `json:"checkpoints,omitempty"`
@@ -36366,6 +36473,26 @@ type UpdateTargetingRule struct {
 
 	// State The state of the Targeting rule. `scheduled` only applies to Checkpoint rules and requires `schedule.start_date`.
 	State *UpdateTargetingRuleState `json:"state,omitempty"`
+}
+
+// UpdateTargetingRuleAudienceRulesGroupsConditions1 A condition on a custom variable the app sets in the SDK. Only for Checkpoint rules.
+type UpdateTargetingRuleAudienceRulesGroupsConditions1 struct {
+	// Field `customVariable:<key>` for a string variable, `customVariable:boolean:<key>` or `customVariable:number:<key>` for the other types.
+	Field string `json:"field"`
+
+	// Operator The comparison operator. Boolean variables accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`, `notEqual`, `isEmpty` and `isNotEmpty`.
+	Operator UpdateTargetingRuleAudienceRulesGroupsConditions1Operator `json:"operator"`
+
+	// Value The value to compare against. Omit it for `isEmpty` and `isNotEmpty`.
+	Value *string `json:"value,omitempty"`
+}
+
+// UpdateTargetingRuleAudienceRulesGroupsConditions1Operator The comparison operator. Boolean variables accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`, `notEqual`, `isEmpty` and `isNotEmpty`.
+type UpdateTargetingRuleAudienceRulesGroupsConditions1Operator string
+
+// UpdateTargetingRule_AudienceRules_Groups_Conditions_Item defines model for UpdateTargetingRule.audience_rules.groups.conditions.Item.
+type UpdateTargetingRule_AudienceRules_Groups_Conditions_Item struct {
+	union json.RawMessage
 }
 
 // UpdateTargetingRuleState The state of the Targeting rule. `scheduled` only applies to Checkpoint rules and requires `schedule.start_date`.
@@ -84165,6 +84292,68 @@ func (t *CheckpointFrequencyCapInput) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsAudienceRuleCondition returns the union data inside the CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item as a AudienceRuleCondition
+func (t CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item) AsAudienceRuleCondition() (AudienceRuleCondition, error) {
+	var body AudienceRuleCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAudienceRuleCondition overwrites any union data inside the CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item as the provided AudienceRuleCondition
+func (t *CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item) FromAudienceRuleCondition(v AudienceRuleCondition) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAudienceRuleCondition performs a merge with any union data inside the CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item, using the provided AudienceRuleCondition
+func (t *CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item) MergeAudienceRuleCondition(v AudienceRuleCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateCheckpointTargetingRuleAudienceRulesGroupsConditions1 returns the union data inside the CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item as a CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1
+func (t CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item) AsCreateCheckpointTargetingRuleAudienceRulesGroupsConditions1() (CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1, error) {
+	var body CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateCheckpointTargetingRuleAudienceRulesGroupsConditions1 overwrites any union data inside the CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item as the provided CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1
+func (t *CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item) FromCreateCheckpointTargetingRuleAudienceRulesGroupsConditions1(v CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateCheckpointTargetingRuleAudienceRulesGroupsConditions1 performs a merge with any union data inside the CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item, using the provided CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1
+func (t *CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item) MergeCreateCheckpointTargetingRuleAudienceRulesGroupsConditions1(v CreateCheckpointTargetingRuleAudienceRulesGroupsConditions1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateCheckpointTargetingRule_AudienceRules_Groups_Conditions_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsCreateAdjustIntegrationRequest returns the union data inside the CreateIntegrationRequest as a CreateAdjustIntegrationRequest
 func (t CreateIntegrationRequest) AsCreateAdjustIntegrationRequest() (CreateAdjustIntegrationRequest, error) {
 	var body CreateAdjustIntegrationRequest
@@ -90817,6 +91006,68 @@ func (t UpdateIntegrationRequest) MarshalJSON() ([]byte, error) {
 }
 
 func (t *UpdateIntegrationRequest) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsAudienceRuleCondition returns the union data inside the UpdateTargetingRule_AudienceRules_Groups_Conditions_Item as a AudienceRuleCondition
+func (t UpdateTargetingRule_AudienceRules_Groups_Conditions_Item) AsAudienceRuleCondition() (AudienceRuleCondition, error) {
+	var body AudienceRuleCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAudienceRuleCondition overwrites any union data inside the UpdateTargetingRule_AudienceRules_Groups_Conditions_Item as the provided AudienceRuleCondition
+func (t *UpdateTargetingRule_AudienceRules_Groups_Conditions_Item) FromAudienceRuleCondition(v AudienceRuleCondition) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAudienceRuleCondition performs a merge with any union data inside the UpdateTargetingRule_AudienceRules_Groups_Conditions_Item, using the provided AudienceRuleCondition
+func (t *UpdateTargetingRule_AudienceRules_Groups_Conditions_Item) MergeAudienceRuleCondition(v AudienceRuleCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateTargetingRuleAudienceRulesGroupsConditions1 returns the union data inside the UpdateTargetingRule_AudienceRules_Groups_Conditions_Item as a UpdateTargetingRuleAudienceRulesGroupsConditions1
+func (t UpdateTargetingRule_AudienceRules_Groups_Conditions_Item) AsUpdateTargetingRuleAudienceRulesGroupsConditions1() (UpdateTargetingRuleAudienceRulesGroupsConditions1, error) {
+	var body UpdateTargetingRuleAudienceRulesGroupsConditions1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateTargetingRuleAudienceRulesGroupsConditions1 overwrites any union data inside the UpdateTargetingRule_AudienceRules_Groups_Conditions_Item as the provided UpdateTargetingRuleAudienceRulesGroupsConditions1
+func (t *UpdateTargetingRule_AudienceRules_Groups_Conditions_Item) FromUpdateTargetingRuleAudienceRulesGroupsConditions1(v UpdateTargetingRuleAudienceRulesGroupsConditions1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateTargetingRuleAudienceRulesGroupsConditions1 performs a merge with any union data inside the UpdateTargetingRule_AudienceRules_Groups_Conditions_Item, using the provided UpdateTargetingRuleAudienceRulesGroupsConditions1
+func (t *UpdateTargetingRule_AudienceRules_Groups_Conditions_Item) MergeUpdateTargetingRuleAudienceRulesGroupsConditions1(v UpdateTargetingRuleAudienceRulesGroupsConditions1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateTargetingRule_AudienceRules_Groups_Conditions_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateTargetingRule_AudienceRules_Groups_Conditions_Item) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
