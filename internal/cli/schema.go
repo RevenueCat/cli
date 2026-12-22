@@ -70,6 +70,9 @@ func commandTreeWithSchemas(c *cobra.Command) map[string]any {
 	tree := commandSchema(c)
 	subs := []map[string]any{}
 	for _, sc := range c.Commands() {
+		if sc.Annotations["removed"] == "true" {
+			continue
+		}
 		subs = append(subs, commandTreeWithSchemas(sc))
 	}
 	tree["commands"] = subs
@@ -119,6 +122,9 @@ func commandSchema(c *cobra.Command) map[string]any {
 
 	subs := []map[string]any{}
 	for _, sc := range c.Commands() {
+		if sc.Annotations["removed"] == "true" {
+			continue
+		}
 		sub := map[string]any{
 			"name":     sc.Name(),
 			"short":    sc.Short,
@@ -290,6 +296,9 @@ func commandPath(c *cobra.Command) string {
 func commandTree(c *cobra.Command) map[string]any {
 	subs := []map[string]any{}
 	for _, sc := range c.Commands() {
+		if sc.Annotations["removed"] == "true" {
+			continue
+		}
 		subs = append(subs, commandTree(sc))
 	}
 	tree := map[string]any{

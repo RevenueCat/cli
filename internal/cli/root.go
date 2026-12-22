@@ -170,6 +170,7 @@ Agent-friendly entrypoints:
 		{newIntegrationsCmd(), "integrations"},
 		{newWebhooksCmd(), "integrations"},
 		{newFlowsCmd(), "design"},
+		{newRemovedPaywallsCmd(), "design"},
 		{newCustomerCenterCmd(), "design"},
 		{newMediaAssetsCmd(), "design"},
 		{newFontsCmd(), "design"},
