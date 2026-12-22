@@ -6361,6 +6361,45 @@ func (e FlowCustomParametersValueType) Valid() bool {
 	}
 }
 
+// Defines values for FlowOfferingClaim.
+const (
+	FlowOfferingClaimClaimed     FlowOfferingClaim = "claimed"
+	FlowOfferingClaimLessThanNil FlowOfferingClaim = "<nil>"
+	FlowOfferingClaimOnPublish   FlowOfferingClaim = "on_publish"
+	FlowOfferingClaimReferenced  FlowOfferingClaim = "referenced"
+)
+
+// Valid indicates whether the value is a known member of the FlowOfferingClaim enum.
+func (e FlowOfferingClaim) Valid() bool {
+	switch e {
+	case FlowOfferingClaimClaimed:
+		return true
+	case FlowOfferingClaimLessThanNil:
+		return true
+	case FlowOfferingClaimOnPublish:
+		return true
+	case FlowOfferingClaimReferenced:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FlowOfferingObject.
+const (
+	FlowOfferingObjectFlowOffering FlowOfferingObject = "flow_offering"
+)
+
+// Valid indicates whether the value is a known member of the FlowOfferingObject enum.
+func (e FlowOfferingObject) Valid() bool {
+	switch e {
+	case FlowOfferingObjectFlowOffering:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FlowScreenPlayStoreProductChangeModeDowngradeReplacementMode.
 const (
 	FlowScreenPlayStoreProductChangeModeDowngradeReplacementModeChargeFullPrice   FlowScreenPlayStoreProductChangeModeDowngradeReplacementMode = "charge_full_price"
@@ -19873,6 +19912,15 @@ type AssignCustomerOfferingRequest struct {
 	OfferingID *string `json:"offering_id"`
 }
 
+// AttachFlowOfferingRequest defines model for AttachFlowOfferingRequest.
+type AttachFlowOfferingRequest struct {
+	// OfferingID ID of the Offering to attach.
+	OfferingID string `json:"offering_id"`
+
+	// StepID ID of the paywall screen step to change. Defaults to the fallback screen, or the Flow's only paywall screen.
+	StepID *string `json:"step_id,omitempty"`
+}
+
 // AttachProductsToEntitlementRequest defines model for AttachProductsToEntitlementRequest.
 type AttachProductsToEntitlementRequest struct {
 	// ProductIds IDs of the products to be attached to the entitlement.
@@ -23785,6 +23833,12 @@ type DeletedObject struct {
 // DeletedObjectObject The type of the deleted object
 type DeletedObjectObject string
 
+// DetachFlowOfferingRequest defines model for DetachFlowOfferingRequest.
+type DetachFlowOfferingRequest struct {
+	// StepID ID of the paywall screen step to change. Defaults to the fallback screen, or the Flow's only paywall screen.
+	StepID *string `json:"step_id,omitempty"`
+}
+
 // DetachProductsFromEntitlementRequest defines model for DetachProductsFromEntitlementRequest.
 type DetachProductsFromEntitlementRequest struct {
 	// ProductIds IDs of the products to be detached from the entitlement.
@@ -24560,6 +24614,33 @@ type FlowCustomParametersValue struct {
 
 // FlowCustomParametersValueType Type the editor uses for the parameter.
 type FlowCustomParametersValueType string
+
+// FlowOffering defines model for FlowOffering.
+type FlowOffering struct {
+	// Claim How the screen holds the Offering. `claimed`: the screen holds it exclusively. `referenced`: another screen or paywall claims it, so this screen only refers to it. `on_publish`: publishing claims it if it is free. `null` if the screen has no Offering.
+	Claim *FlowOfferingClaim `json:"claim"`
+
+	// FlowID The ID of the Flow.
+	FlowID string `json:"flow_id"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object FlowOfferingObject `json:"object"`
+
+	// OfferingID The ID of the Offering on the screen, or `null` if it has none.
+	OfferingID *string `json:"offering_id"`
+
+	// Revision The revision of the Flow draft after the change.
+	Revision int `json:"revision"`
+
+	// StepID The ID of the paywall screen step.
+	StepID string `json:"step_id"`
+}
+
+// FlowOfferingClaim How the screen holds the Offering. `claimed`: the screen holds it exclusively. `referenced`: another screen or paywall claims it, so this screen only refers to it. `on_publish`: publishing claims it if it is free. `null` if the screen has no Offering.
+type FlowOfferingClaim string
+
+// FlowOfferingObject String representing the object's type. Objects of the same type share the same value.
+type FlowOfferingObject string
 
 // FlowScreen defines model for FlowScreen.
 type FlowScreen struct {
@@ -37008,6 +37089,12 @@ type CreateFlowJSONRequestBody = CreateFlow
 
 // UpdateFlowJSONRequestBody defines body for UpdateFlow for application/json ContentType.
 type UpdateFlowJSONRequestBody = UpdateFlow
+
+// AttachOfferingToFlowJSONRequestBody defines body for AttachOfferingToFlow for application/json ContentType.
+type AttachOfferingToFlowJSONRequestBody = AttachFlowOfferingRequest
+
+// DetachOfferingFromFlowJSONRequestBody defines body for DetachOfferingFromFlow for application/json ContentType.
+type DetachOfferingFromFlowJSONRequestBody = DetachFlowOfferingRequest
 
 // DuplicateFlowJSONRequestBody defines body for DuplicateFlow for application/json ContentType.
 type DuplicateFlowJSONRequestBody = DuplicateFlow

@@ -77,3 +77,5 @@ unpublish-flow Flows.Unpublish
 update-app Apps.Update
 update-chart-annotation Charts.UpdateAnnotation
 update-package Packages.Update
+attach-offering-to-flow Flows.AttachOffering
+detach-offering-from-flow Flows.DetachOffering
