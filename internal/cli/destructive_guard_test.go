@@ -43,6 +43,8 @@ var consentGuardCases = []struct {
 	{args: []string{"flows", "publish", "wf_x"}},
 	{args: []string{"flows", "unpublish", "wf_x"}},
 	{args: []string{"flows", "delete", "wf_x"}},
+	{args: []string{"flows", "discard-draft", "wf_x"}},
+	{args: []string{"flows", "versions", "restore", "wf_x", "wfv_x"}},
 	{args: []string{"integrations", "create"}, config: `{"vendor":"adjust","name":"Example","settings":{},"status":"disabled"}`},
 	{args: []string{"integrations", "update", "intg_x"}, config: `{"vendor":"adjust","status":"disabled"}`},
 	{args: []string{"integrations", "delete", "intg_x"}},

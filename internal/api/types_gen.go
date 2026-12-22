@@ -12391,6 +12391,21 @@ func (e RokuAppCreateType) Valid() bool {
 	}
 }
 
+// Defines values for SavedFlowVersionObject.
+const (
+	SavedFlowVersionObjectSavedFlowVersion SavedFlowVersionObject = "saved_flow_version"
+)
+
+// Valid indicates whether the value is a known member of the SavedFlowVersionObject enum.
+func (e SavedFlowVersionObject) Valid() bool {
+	switch e {
+	case SavedFlowVersionObjectSavedFlowVersion:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SecretAPIKeyAPIVersion.
 const (
 	SecretAPIKeyAPIVersionV1 SecretAPIKeyAPIVersion = "v1"
@@ -23202,6 +23217,12 @@ type CreateFlowMetadataCookieConsent struct {
 	PrivacyPolicyURL *string `json:"privacy_policy_url,omitempty"`
 }
 
+// CreateFlowVersionRequest defines model for CreateFlowVersionRequest.
+type CreateFlowVersionRequest struct {
+	// Name A name to recognize the version by. It does not have to be unique.
+	Name string `json:"name"`
+}
+
 // CreateFontRequest defines model for CreateFontRequest.
 type CreateFontRequest struct {
 	// ContentType MIME type for the uploaded font.
@@ -24962,6 +24983,12 @@ type DetachProductsFromEntitlementRequest struct {
 type DetachProductsFromPackageRequest struct {
 	// ProductIds IDs of the products to detach from the package
 	ProductIds []ProductID `json:"product_ids"`
+}
+
+// DiscardFlowDraftRequest defines model for DiscardFlowDraftRequest.
+type DiscardFlowDraftRequest struct {
+	// Revision Draft revision to discard; a stale revision returns 409.
+	Revision *int `json:"revision,omitempty"`
 }
 
 // DiscardProductStoreStatePlanRequest defines model for DiscardProductStoreStatePlanRequest.
@@ -27773,6 +27800,9 @@ type ListPublicAPIKeys = Page[PublicAPIKey]
 
 // ListPurchases defines model for ListPurchases.
 type ListPurchases = Page[Purchase]
+
+// ListSavedFlowVersions defines model for ListSavedFlowVersions.
+type ListSavedFlowVersions = Page[SavedFlowVersion]
 
 // ListSecretAPIKeys defines model for ListSecretApiKeys.
 type ListSecretAPIKeys = Page[SecretAPIKey]
@@ -32543,6 +32573,12 @@ type ReorderCheckpointRulesRequest struct {
 	RuleIds []string `json:"rule_ids"`
 }
 
+// RestoreFlowVersionRequest defines model for RestoreFlowVersionRequest.
+type RestoreFlowVersionRequest struct {
+	// Revision Draft revision to overwrite; a stale revision returns 409.
+	Revision *int `json:"revision,omitempty"`
+}
+
 // RestorePurchaseByOrderIDRequest defines model for RestorePurchaseByOrderIdRequest.
 type RestorePurchaseByOrderIDRequest struct {
 	// OrderID The Google Play order ID to restore.
@@ -32654,6 +32690,27 @@ type RokuAppRoku struct {
 	RokuChannelName      *string                `json:"roku_channel_name,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
+
+// SavedFlowVersion defines model for SavedFlowVersion.
+type SavedFlowVersion struct {
+	// CreatedAt The date when the version was saved in ms since epoch.
+	CreatedAt int64 `json:"created_at"`
+
+	// FlowID The ID of the Flow.
+	FlowID string `json:"flow_id"`
+
+	// ID The ID of the saved version.
+	ID string `json:"id"`
+
+	// Name The name of the saved version. Versions that publishing saves are called `Published`.
+	Name string `json:"name"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object SavedFlowVersionObject `json:"object"`
+}
+
+// SavedFlowVersionObject String representing the object's type. Objects of the same type share the same value.
+type SavedFlowVersionObject string
 
 // SecretAPIKey A secret API key of the project. The key value is returned only once,
 // when the key is created.
@@ -38067,6 +38124,15 @@ type GetFlowParams struct {
 // GetFlowParamsExpand defines parameters for GetFlow.
 type GetFlowParamsExpand string
 
+// ListFlowVersionsParams defines parameters for ListFlowVersions.
+type ListFlowVersionsParams struct {
+	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
+	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
+}
+
 // ListFontsParams defines parameters for ListFonts.
 type ListFontsParams struct {
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
@@ -38571,6 +38637,9 @@ type AttachOfferingToFlowJSONRequestBody = AttachFlowOfferingRequest
 // DetachOfferingFromFlowJSONRequestBody defines body for DetachOfferingFromFlow for application/json ContentType.
 type DetachOfferingFromFlowJSONRequestBody = DetachFlowOfferingRequest
 
+// DiscardFlowDraftJSONRequestBody defines body for DiscardFlowDraft for application/json ContentType.
+type DiscardFlowDraftJSONRequestBody = DiscardFlowDraftRequest
+
 // DuplicateFlowJSONRequestBody defines body for DuplicateFlow for application/json ContentType.
 type DuplicateFlowJSONRequestBody = DuplicateFlow
 
@@ -38579,6 +38648,12 @@ type PublishFlowJSONRequestBody = PublishFlow
 
 // ValidateFlowJSONRequestBody defines body for ValidateFlow for application/json ContentType.
 type ValidateFlowJSONRequestBody = ValidateFlow
+
+// CreateFlowVersionJSONRequestBody defines body for CreateFlowVersion for application/json ContentType.
+type CreateFlowVersionJSONRequestBody = CreateFlowVersionRequest
+
+// RestoreFlowVersionJSONRequestBody defines body for RestoreFlowVersion for application/json ContentType.
+type RestoreFlowVersionJSONRequestBody = RestoreFlowVersionRequest
 
 // CreateFontJSONRequestBody defines body for CreateFont for application/json ContentType.
 type CreateFontJSONRequestBody = CreateFontRequest

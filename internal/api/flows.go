@@ -124,3 +124,24 @@ func (s *FlowsService) AttachOffering(ctx context.Context, projectID, id string,
 func (s *FlowsService) DetachOffering(ctx context.Context, projectID, id string, body DetachFlowOfferingRequest) (*FlowOffering, error) {
 	return s.c.DetachOfferingFromFlow(ctx, projectID, id, body)
 }
+
+// DiscardDraft puts the draft's steps and screens back to the published ones.
+func (s *FlowsService) DiscardDraft(ctx context.Context, projectID, id string, body DiscardFlowDraftRequest) (*Flow, error) {
+	return s.c.DiscardFlowDraft(ctx, projectID, id, body)
+}
+
+// Versions lists saved versions, newest first.
+func (s *FlowsService) Versions(ctx context.Context, projectID, id string, opts ListOptions) (*Page[SavedFlowVersion], error) {
+	return listPages(ctx, opts, &ListFlowVersionsParams{}, func(ctx context.Context, p *ListFlowVersionsParams) (*Page[SavedFlowVersion], error) {
+		return s.c.ListFlowVersions(ctx, projectID, id, p)
+	})
+}
+
+func (s *FlowsService) SaveVersion(ctx context.Context, projectID, id string, body CreateFlowVersionRequest) (*SavedFlowVersion, error) {
+	return s.c.CreateFlowVersion(ctx, projectID, id, body)
+}
+
+// RestoreVersion replaces the draft with a saved version. It never publishes.
+func (s *FlowsService) RestoreVersion(ctx context.Context, projectID, id, versionID string, body RestoreFlowVersionRequest) (*Flow, error) {
+	return s.c.RestoreFlowVersion(ctx, projectID, id, versionID, body)
+}
