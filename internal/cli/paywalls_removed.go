@@ -10,9 +10,10 @@ import (
 // whatever subcommand and flags they pass.
 func newRemovedPaywallsCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:    "paywalls",
-		Short:  "Removed: use rc flows",
-		Hidden: true,
+		Use:     "paywalls",
+		Aliases: []string{"paywall"},
+		Short:   "Removed: use rc flows",
+		Hidden:  true,
 		// help_only keeps it out of the listed capabilities.
 		Annotations:        map[string]string{"removed": "true", "help_only": "true"},
 		Args:               cobra.ArbitraryArgs,

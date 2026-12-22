@@ -9,6 +9,7 @@ func TestRemovedPaywallsCommandPointsToFlows(t *testing.T) {
 	for _, args := range [][]string{
 		{"paywalls"},
 		{"paywalls", "list"},
+		{"paywall", "list"},
 		{"paywalls", "create", "--offering", "ofrng1", "--json"},
 	} {
 		_, _, err := runCmd(t, args...)
