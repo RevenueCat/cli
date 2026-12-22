@@ -23,6 +23,7 @@ func TestFlowsAttachAndDetach(t *testing.T) {
 		flowType  string
 		held      bool
 		ignore    bool
+		keepClaim bool
 		wantSaves []string
 		wantErr   string
 	}{
@@ -33,6 +34,7 @@ func TestFlowsAttachAndDetach(t *testing.T) {
 		{name: "paywall flow releases the old claim for a held offering", flowType: "paywall", args: []string{"attach", "wf_1", "ofr_x"}, claimed: "ofr_y", held: true, wantSaves: []string{"ofr_x/ofr_x", "-/-", "x/ofr_x"}},
 		{name: "published paywall flow is refused", flowType: "paywall", args: []string{"attach", "wf_1", "ofr_x"}, published: true, wantErr: "is published"},
 		{name: "ignored save is an error", args: []string{"attach", "wf_1", "ofr_x"}, ignore: true, wantSaves: []string{"x/ofr_x"}, wantErr: "still does not use"},
+		{name: "ignored release stops the attach", args: []string{"attach", "wf_1", "ofr_x"}, claimed: "ofr_y", keepClaim: true, wantSaves: []string{"-/-"}, wantErr: "still claims"},
 		{name: "detach releases the claim", args: []string{"detach", "wf_1"}, claimed: "ofr_y", wantSaves: []string{"-/-"}},
 		{name: "detach refuses a published claim", args: []string{"detach", "wf_1"}, published: true, claimed: "ofr_y", wantErr: "is published"},
 		{name: "detach refuses a published reference", args: []string{"detach", "wf_1"}, published: true, reference: "ofr_y", wantErr: "is published"},
@@ -50,7 +52,7 @@ func TestFlowsAttachAndDetach(t *testing.T) {
 				if tc.published {
 					published = "1700000000000"
 				}
-				params := map[string]any{"keep": "me"}
+				params := map[string]any{"keep": "me", "big": json.RawMessage("9007199254740993")}
 				if stepOffering != "" {
 					params["offering"] = map[string]any{"type": "offering", "id": stepOffering}
 				}
@@ -72,6 +74,10 @@ func TestFlowsAttachAndDetach(t *testing.T) {
 				case r.Method == http.MethodGet:
 					_, _ = io.WriteString(w, flow())
 				default:
+					raw, _ := io.ReadAll(r.Body)
+					if !strings.Contains(string(raw), `"big":9007199254740993`) {
+						t.Errorf("large integer was rewritten: %s", raw)
+					}
 					var body struct {
 						Revision     int `json:"revision"`
 						UpdatedSteps map[string]struct {
@@ -79,7 +85,7 @@ func TestFlowsAttachAndDetach(t *testing.T) {
 							Screen      *map[string]any `json:"screen"`
 						} `json:"updated_steps"`
 					}
-					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					if err := json.Unmarshal(raw, &body); err != nil {
 						t.Error(err)
 					}
 					if body.Revision != revision {
@@ -103,7 +109,7 @@ func TestFlowsAttachAndDetach(t *testing.T) {
 					}
 					if !tc.ignore {
 						stepOffering = refID
-						if step.Screen != nil {
+						if step.Screen != nil && !tc.keepClaim {
 							screenOffering = screen
 						}
 					}

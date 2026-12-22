@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -81,7 +82,10 @@ func findFlowScreenStep(flow *api.Flow, stepID string) (flowScreenStep, error) {
 	screens := map[string]flowScreenStep{}
 	for id, raw := range flow.Steps {
 		var step map[string]any
-		if err := json.Unmarshal(raw, &step); err != nil {
+		// UseNumber keeps large integers intact when the step is saved back.
+		decoder := json.NewDecoder(bytes.NewReader(raw))
+		decoder.UseNumber()
+		if err := decoder.Decode(&step); err != nil {
 			return flowScreenStep{}, fmt.Errorf("read step %s: %w", id, err)
 		}
 		if screen, ok := step["screen"].(map[string]any); ok && step["type"] == "screen" {
@@ -260,7 +264,10 @@ func attachToPaywallFlow(ctx context.Context, client *api.Client, projectID stri
 }
 
 func releaseFlowClaim(ctx context.Context, client *api.Client, projectID string, flow *api.Flow, target flowScreenStep) (*api.Flow, error) {
-	released, _, err := saveFlowStep(ctx, client, projectID, flow, target.id, target.claiming(target.with(nil), ""))
+	released, after, err := saveFlowStep(ctx, client, projectID, flow, target.id, target.claiming(target.with(nil), ""))
+	if err == nil && after.claimed() != "" {
+		err = fmt.Errorf("the save succeeded but step %s still claims Offering %s", target.id, after.claimed())
+	}
 	return released, err
 }
 
