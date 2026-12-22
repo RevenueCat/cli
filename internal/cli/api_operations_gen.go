@@ -846,3 +846,55 @@ func (flags UpdatePackageFlags) Binding() actionBinding[api.UpdatePackageRequest
 		},
 	}
 }
+
+type AttachOfferingToFlowFlags struct{ StepID, OfferingID flagChoice }
+
+func (flags AttachOfferingToFlowFlags) Binding() actionBinding[api.AttachFlowOfferingRequest, api.FlowOffering] {
+	return actionBinding[api.AttachFlowOfferingRequest, api.FlowOffering]{
+		binding: binding{ID: "attach-offering-to-flow", Method: "POST", Summary: "Attach an Offering to a Flow", Args: []string{"flow_id"}},
+		Flags: func(cmd *cobra.Command) func() (api.AttachFlowOfferingRequest, error) {
+			flagStepID := bindFlag(cmd, flags.StepID, "step_id", "ID of the paywall screen step to change. Defaults to the fallback screen, or the Flow's only paywall screen.", false, cmd.Flags().String, cmd.Flags().GetString)
+			flagOfferingID := bindFlag(cmd, flags.OfferingID, "offering_id", "ID of the Offering to attach.", true, cmd.Flags().String, cmd.Flags().GetString)
+			return func() (api.AttachFlowOfferingRequest, error) {
+				var input api.AttachFlowOfferingRequest
+				if raw, err := flagStepID.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.StepID = raw
+				}
+				if raw, err := flagOfferingID.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.OfferingID = *raw
+				}
+				return input, nil
+			}
+		},
+		Call: func(t operationTarget, args []string, input api.AttachFlowOfferingRequest) (*api.FlowOffering, error) {
+			return t.client.Flows.AttachOffering(t.Ctx, t.project, args[0], input)
+		},
+	}
+}
+
+type DetachOfferingFromFlowFlags struct{ StepID flagChoice }
+
+func (flags DetachOfferingFromFlowFlags) Binding() actionBinding[api.DetachFlowOfferingRequest, api.FlowOffering] {
+	return actionBinding[api.DetachFlowOfferingRequest, api.FlowOffering]{
+		binding: binding{ID: "detach-offering-from-flow", Method: "POST", Summary: "Detach the Offering from a Flow", Args: []string{"flow_id"}},
+		Flags: func(cmd *cobra.Command) func() (api.DetachFlowOfferingRequest, error) {
+			flagStepID := bindFlag(cmd, flags.StepID, "step_id", "ID of the paywall screen step to change. Defaults to the fallback screen, or the Flow's only paywall screen.", false, cmd.Flags().String, cmd.Flags().GetString)
+			return func() (api.DetachFlowOfferingRequest, error) {
+				var input api.DetachFlowOfferingRequest
+				if raw, err := flagStepID.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.StepID = raw
+				}
+				return input, nil
+			}
+		},
+		Call: func(t operationTarget, args []string, input api.DetachFlowOfferingRequest) (*api.FlowOffering, error) {
+			return t.client.Flows.DetachOffering(t.Ctx, t.project, args[0], input)
+		},
+	}
+}

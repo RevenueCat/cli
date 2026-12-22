@@ -116,3 +116,11 @@ func (s *FlowsService) Delete(ctx context.Context, projectID, id string) error {
 func (s *FlowsService) Unpublish(ctx context.Context, projectID, id string) (*Flow, error) {
 	return s.c.UnpublishFlow(ctx, projectID, id)
 }
+
+func (s *FlowsService) AttachOffering(ctx context.Context, projectID, id string, body AttachFlowOfferingRequest) (*FlowOffering, error) {
+	return s.c.AttachOfferingToFlow(ctx, projectID, id, body)
+}
+
+func (s *FlowsService) DetachOffering(ctx context.Context, projectID, id string, body DetachFlowOfferingRequest) (*FlowOffering, error) {
+	return s.c.DetachOfferingFromFlow(ctx, projectID, id, body)
+}

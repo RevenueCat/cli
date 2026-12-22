@@ -287,6 +287,8 @@ rc flows validate [id] [--revision <revision>]           # return saved-draft va
 rc flows publish [id] [--revision <revision>]            # publish the saved draft and show any step warnings; a stale --revision publishes nothing; confirmation/--yes
 rc flows unpublish [id]                                   # take a published Flow offline, keeping the draft; refused while a Checkpoint rule or experiment uses it; confirmation/--yes
 rc flows delete [id] [--force]                            # permanently delete a Flow; a published Flow refuses without --force; refused while a Checkpoint rule or experiment uses it; confirmation/--yes
+rc flows attach [flow-id] [offering-id] [--step-id <id>]  # set the Offering on the draft's fallback or named screen; claimed if free, otherwise referenced; applies on publish; a published paywall Flow must be unpublished first
+rc flows detach [flow-id] [--step-id <id>]               # remove that screen's Offering; a published Flow must be unpublished first
 rc flows edit <flow-id> --prompt [--step-ids <id,...>]  # AI-edit a flow's draft; one editor session per flow in the CLI data dir; --step-ids scopes one run to those screens (default: whole flow, same session)
 # Experiments — development v2 endpoints, normal discoverable CLI surface
 rc experiments list [--status <status>]
