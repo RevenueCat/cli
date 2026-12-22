@@ -2,6 +2,8 @@ info:
   title: Developer API (DEVELOPMENT)
   version: 2.0.0
 tags:
+- name: Account
+  description: Operations about the authenticated account.
 - name: Audience
   description: Operations about audiences.
 - name: App
@@ -12,6 +14,8 @@ tags:
   description: Operations about chart metrics.
 - name: Checkpoint
   description: Operations about checkpoints and checkpoint rules.
+- name: Collaborator
+  description: Operations about collaborators.
 - name: Customer
   description: Operations about customers.
 - name: Entitlement
@@ -38,6 +42,8 @@ tags:
   description: Operations about invoices.
 - name: Paywall
   description: Operations about paywalls.
+- name: IAM
+  description: Operations about Identity and Access Management.
 - name: Integration
   description: Operations about integrations.
 - name: Project
@@ -49,6 +55,84 @@ tags:
 - name: Ads
   description: Operations about RevenueCat Ads.
 paths:
+  /account/billing:
+    get:
+      summary: Get account billing
+      description: "Get the billing summary of the account that owns the credential.\n\nUse
+        an OAuth access token or a developer API key. A project secret API key cannot
+        call this endpoint. A collaborator gets the billing of their own account,
+        not the billing of the project owner.\n This endpoint requires the following
+        permission(s): <code>account:billing:read</code>. This endpoint belongs to
+        the <strong>Account</strong> domain, which has a default rate limit of <strong>60
+        requests per minute</strong>."
+      operationId: get-account-billing
+      x-revenuecat-rate-limiting-domain: account
+      x-scopes:
+      - account:billing:read
+      x-revenuecat-principal-types:
+      - developer
+      tags:
+      - Account
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountBilling'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /account/billing/invoices:
+    get:
+      summary: List account billing invoices
+      description: "List the invoices of the account that owns the credential.\n\nUse
+        an OAuth access token or a developer API key. A project secret API key cannot
+        call this endpoint. A collaborator gets the invoices of their own account,
+        not the invoices of the project owner.\n This endpoint requires the following
+        permission(s): <code>account:billing:read</code>. This endpoint belongs to
+        the <strong>Account</strong> domain, which has a default rate limit of <strong>60
+        requests per minute</strong>."
+      operationId: list-account-billing-invoices
+      x-revenuecat-rate-limiting-domain: account
+      x-scopes:
+      - account:billing:read
+      x-revenuecat-principal-types:
+      - developer
+      tags:
+      - Account
+      parameters:
+      - name: starting_after
+        in: query
+        required: false
+        description: Pagination cursor. Pass the id of the last item from the previous
+          page to fetch the next page; omit for the first page.
+        schema:
+          type: string
+          example: ent12354
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of items to return per page. Values below 1 or
+          above 100 are clamped to that range rather than rejected.
+        schema:
+          type: integer
+          example: 10
+          default: 20
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListAccountBillingInvoices'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects:
     get:
       summary: Get a list of projects
@@ -1829,6 +1913,70 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>project_configuration:audit_logs:read</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/benchmarks:
+    get:
+      summary: Get industry benchmarks for a project
+      operationId: get-benchmarks
+      x-revenuecat-rate-limiting-domain: charts_metrics
+      x-scopes:
+      - charts_metrics:benchmarks:read
+      tags:
+      - Charts & Metrics
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: app_id
+        in: query
+        description: Optional filter that restricts the response to benchmarks for
+          a single app within the project. When omitted, benchmarks for every app
+          in the project are returned.
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: app1a2b3c4d
+      - name: comparison_category
+        in: query
+        description: Overrides the default peer group used to compute the benchmark
+          percentiles. When omitted, each app is compared against its own store category.
+        required: false
+        schema:
+          type: string
+          enum:
+          - business
+          - education
+          - gaming
+          - health_and_fitness
+          - media_and_entertainment
+          - photo_and_video
+          - productivity
+          - shopping
+          - social_and_lifestyle
+          - travel
+          - utilities
+          example: productivity
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Benchmarks'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>charts_metrics:benchmarks:read</code>.
+        This endpoint belongs to the <strong>Charts & Metrics</strong> domain, which
+        has a default rate limit of <strong>25 requests per minute</strong>.'
   /projects/{project_id}/charts/{chart_name}:
     get:
       summary: Get chart data
@@ -2807,6 +2955,56 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/collaborators:
+    get:
+      summary: Get a list of collaborators
+      operationId: list-collaborators
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:collaborators:read
+      tags:
+      - Collaborator
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: starting_after
+        in: query
+        required: false
+        description: Pagination cursor. Pass the id of the last item from the previous
+          page to fetch the next page; omit for the first page.
+        schema:
+          type: string
+          example: ent12354
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of items to return per page. Values below 1 or
+          above 100 are clamped to that range rather than rejected.
+        schema:
+          type: integer
+          example: 10
+          default: 20
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListCollaborators'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:collaborators:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/customer_center:
     get:
       summary: Get the Customer Center configuration
@@ -3756,6 +3954,77 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>customer_information:customers:read_write</code>.
         This endpoint belongs to the <strong>Customer Information</strong> domain,
         which has a default rate limit of <strong>480 requests per minute</strong>.'
+  /projects/{project_id}/customers/{customer_id}/customer_center:
+    get:
+      summary: Get customer center configuration
+      operationId: get-customer-center-config
+      x-revenuecat-rate-limiting-domain: customer_information
+      x-scopes:
+      - customer_information:customers:read
+      tags:
+      - Customer
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: customer_id
+        in: path
+        description: ID of the customer
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 1500
+          example: 19b8de26-77c1-49f1-aa18-019a391603e2
+      - name: platform
+        in: query
+        required: false
+        description: 'The platform to process the Customer Center configuration for.
+          When provided, returns the locale-selected, platform-filtered configuration
+          the customer would see. When omitted, returns the full unprocessed configuration
+          for all platforms. Must match a store configured on this project.
+
+          '
+        schema:
+          type: string
+          enum:
+          - app_store
+          - play_store
+          - mac_app_store
+          - stripe
+          - amazon
+          example: app_store
+      - name: locale
+        in: query
+        required: false
+        description: 'BCP 47 locale string (e.g. en_US) used to select the appropriate
+          localization when platform is provided. When omitted, the configuration''s
+          default locale is used. Has no effect if platform is not provided.
+
+          '
+        schema:
+          type: string
+          example: en_US
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCenterConfig'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>customer_information:customers:read</code>.
+        This endpoint belongs to the <strong>Customer Information</strong> domain,
+        which has a default rate limit of <strong>480 requests per minute</strong>.'
   /projects/{project_id}/customers/{customer_id}/events:
     get:
       summary: Get a list of the customer's events
@@ -4360,6 +4629,48 @@ paths:
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/discounts/{discount_id}:
+    delete:
+      summary: Delete a discount
+      description: 'Deletes a RevenueCat Billing discount. This endpoint requires
+        the following permission(s): <code>project_configuration:discounts:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: delete-discount
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:discounts:read_write
+      tags:
+      - Discount
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: discount_id
+        description: The id of the RevenueCat Billing discount.
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: discnt1a2b3c4d5e
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletedObject'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
     get:
       summary: Get a discount
       description: 'Returns a RevenueCat Billing discount. This endpoint requires
@@ -6130,6 +6441,110 @@ paths:
         <code>project_configuration:offerings:read_write</code>. This endpoint belongs
         to the <strong>Project Configuration</strong> domain, which has a default
         rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/flows/{flow_id}/actions/attach-offering:
+    post:
+      summary: Attach an Offering to a Flow
+      description: 'Sets the Offering on a paywall screen of the Flow draft. It takes
+        effect on the next publish. An Offering can be used by many Flows, but only
+        one screen or paywall claims it; the others refer to it. A published paywall
+        Flow must be unpublished first. This endpoint requires the following permission(s):
+        <code>project_configuration:workflows:read_write</code>, <code>project_configuration:offerings:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: attach-offering-to-flow
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:workflows:read_write
+      - project_configuration:offerings:read_write
+      tags:
+      - Flow
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: flow_id
+        description: ID of the Flow
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: wf1a2b3c4d5e6f7g8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachFlowOfferingRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlowOffering'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/flows/{flow_id}/actions/detach-offering:
+    post:
+      summary: Detach the Offering from a Flow
+      description: 'Removes the Offering from a paywall screen of the Flow draft.
+        A published Flow must be unpublished first. This endpoint requires the following
+        permission(s): <code>project_configuration:workflows:read_write</code>, <code>project_configuration:offerings:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: detach-offering-from-flow
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:workflows:read_write
+      - project_configuration:offerings:read_write
+      tags:
+      - Flow
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: flow_id
+        description: ID of the Flow
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: wf1a2b3c4d5e6f7g8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DetachFlowOfferingRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlowOffering'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/flows/{flow_id}/actions/duplicate:
     post:
       summary: Duplicate a Flow
@@ -6278,110 +6693,6 @@ paths:
         <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
-  /projects/{project_id}/flows/{flow_id}/actions/attach-offering:
-    post:
-      summary: Attach an Offering to a Flow
-      description: 'Sets the Offering on a paywall screen of the Flow draft. It takes
-        effect on the next publish. An Offering can be used by many Flows, but only
-        one screen or paywall claims it; the others refer to it. A published paywall
-        Flow must be unpublished first. This endpoint requires the following permission(s):
-        <code>project_configuration:workflows:read_write</code>, <code>project_configuration:offerings:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
-      operationId: attach-offering-to-flow
-      x-revenuecat-rate-limiting-domain: project_configuration
-      x-scopes:
-      - project_configuration:workflows:read_write
-      - project_configuration:offerings:read_write
-      tags:
-      - Flow
-      parameters:
-      - name: project_id
-        description: ID of the project
-        required: true
-        in: path
-        schema:
-          type: string
-          maxLength: 255
-          example: proj1ab2c3d4
-      - name: flow_id
-        description: ID of the Flow
-        required: true
-        in: path
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 255
-          example: wf1a2b3c4d5e6f7g8
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AttachFlowOfferingRequest'
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FlowOffering'
-          headers:
-            RevenueCat-Rate-Limit-Current-Usage:
-              $ref: '#/components/headers/RateLimitCurrentUsage'
-            RevenueCat-Rate-Limit-Current-Limit:
-              $ref: '#/components/headers/RateLimitCurrentLimit'
-  /projects/{project_id}/flows/{flow_id}/actions/detach-offering:
-    post:
-      summary: Detach the Offering from a Flow
-      description: 'Removes the Offering from a paywall screen of the Flow draft.
-        A published Flow must be unpublished first. This endpoint requires the following
-        permission(s): <code>project_configuration:workflows:read_write</code>, <code>project_configuration:offerings:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
-      operationId: detach-offering-from-flow
-      x-revenuecat-rate-limiting-domain: project_configuration
-      x-scopes:
-      - project_configuration:workflows:read_write
-      - project_configuration:offerings:read_write
-      tags:
-      - Flow
-      parameters:
-      - name: project_id
-        description: ID of the project
-        required: true
-        in: path
-        schema:
-          type: string
-          maxLength: 255
-          example: proj1ab2c3d4
-      - name: flow_id
-        description: ID of the Flow
-        required: true
-        in: path
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 255
-          example: wf1a2b3c4d5e6f7g8
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DetachFlowOfferingRequest'
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FlowOffering'
-          headers:
-            RevenueCat-Rate-Limit-Current-Usage:
-              $ref: '#/components/headers/RateLimitCurrentUsage'
-            RevenueCat-Rate-Limit-Current-Limit:
-              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/flows/{flow_id}/actions/validate:
     post:
       summary: Validate a Flow draft
@@ -6522,6 +6833,72 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>project_configuration:offerings:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/iam/attribute_permissions:
+    get:
+      summary: Get the customer attribute permissions of a project
+      operationId: get-iam-attribute-permissions
+      x-revenuecat-rate-limiting-domain: iam
+      x-scopes:
+      - iam:settings:read
+      tags:
+      - IAM
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IAMAttributePermissions'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>iam:settings:read</code>.
+        This endpoint belongs to the <strong>Iam</strong> domain, which has a default
+        rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/iam/settings:
+    get:
+      summary: Get the IAM settings of a project
+      operationId: get-iam-settings
+      x-revenuecat-rate-limiting-domain: iam
+      x-scopes:
+      - iam:settings:read
+      tags:
+      - IAM
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IAMSettings'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>iam:settings:read</code>.
+        This endpoint belongs to the <strong>Iam</strong> domain, which has a default
+        rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/integrations:
     get:
       summary: List integrations
@@ -7372,6 +7749,114 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>charts_metrics:overview:read</code>.
         This endpoint belongs to the <strong>Charts & Metrics</strong> domain, which
         has a default rate limit of <strong>25 requests per minute</strong>.'
+  /projects/{project_id}/metrics/revenue:
+    get:
+      summary: Get revenue for a project
+      description: "Returns the total revenue for the project across all of its apps
+        for the\ngiven inclusive date range `[start_date, end_date]`. The value is
+        expressed\nin the project's primary currency unless `currency` is provided.\n\nUse
+        `revenue_type` to choose which revenue definition the `value` represents:\ngross
+        `revenue` (default), `revenue_net_of_taxes`, or `proceeds` (net of both\ntaxes
+        and store commission — the amount the developer keeps).\n\nThis endpoint is
+        backed by the same realtime (v3) revenue chart that powers\nthe dashboard.
+        It is intended for cases where an app needs an authoritative\nrevenue total
+        without inferring it from the transaction list.\n\nNote that the most recent
+        day in the range may be partial if it includes\ntoday, since transactions
+        for today are still arriving.\n This endpoint requires the following permission(s):
+        <code>charts_metrics:overview:read</code>. This endpoint belongs to the <strong>Charts
+        & Metrics</strong> domain, which has a default rate limit of <strong>25 requests
+        per minute</strong>."
+      operationId: get-revenue-metric
+      x-revenuecat-rate-limiting-domain: charts_metrics
+      x-scopes:
+      - charts_metrics:overview:read
+      tags:
+      - Charts & Metrics
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: start_date
+        description: Start date for the data range (ISO 8601 format)
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2024-01-01'
+      - name: end_date
+        description: End date for the data range (ISO 8601 format)
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2024-12-31'
+      - name: currency
+        description: The currency to return metrics data in
+        in: query
+        schema:
+          type: string
+          enum:
+          - USD
+          - EUR
+          - GBP
+          - AUD
+          - CAD
+          - JPY
+          - BRL
+          - KRW
+          - CNY
+          - MXN
+          - SEK
+          - PLN
+          - NZD
+          - CHF
+          - DKK
+          - HKD
+          - IDR
+          - INR
+          - KES
+          - MYR
+          - NOK
+          - PKR
+          - SGD
+          - TRY
+          - TWD
+          - ZAR
+        example: EUR
+      - name: revenue_type
+        in: query
+        description: "Which revenue definition to return as the metric value:\n- `revenue`:
+          gross revenue.\n- `revenue_net_of_taxes`: revenue with taxes subtracted.\n-
+          `proceeds`: revenue net of both taxes and store commission (the amount the\n
+          \ developer keeps).\n"
+        required: false
+        schema:
+          type: string
+          enum:
+          - revenue
+          - revenue_net_of_taxes
+          - proceeds
+          default: revenue
+        example: proceeds
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevenueMetric'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/offerings:
     get:
       summary: Get a list of offerings
@@ -8576,6 +9061,105 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/paywalls/{paywall_id}/versions:
+    post:
+      summary: Create a paywall version
+      operationId: create-paywall-version
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:offerings:read_write
+      tags:
+      - Paywall
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: paywall_id
+        description: ID of the paywall
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: pwXXXXXXXXXXXXXX
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaywallVersionRequest'
+      responses:
+        '201':
+          description: Success. The paywall version was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaywallVersion'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:offerings:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/paywalls/{paywall_id}/versions/{version_id}:
+    get:
+      summary: Get a paywall version
+      operationId: get-paywall-version
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:offerings:read
+      tags:
+      - Paywall
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: paywall_id
+        description: ID of the paywall
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: pwXXXXXXXXXXXXXX
+      - name: version_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description: The id of the paywall version.
+        example: pwv123456789abcdef
+      responses:
+        '200':
+          description: Success. The paywall version was returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaywallVersion'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:offerings:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/products:
     get:
       summary: Get a list of products
@@ -9771,6 +10355,89 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/purchases:
+    get:
+      summary: Search one-time purchases by store purchase identifier
+      description: "Search for a one-time purchases by any of its associated `store_purchase_identifier`
+        values.\n\nFor example, this may include the `transactionId` of any transaction
+        in an Apple App Store purchase, or any order ID from a Google Play Store purchase.\n
+        This endpoint requires the following permission(s): <code>customer_information:purchases:read</code>.
+        This endpoint belongs to the <strong>Customer Information</strong> domain,
+        which has a default rate limit of <strong>480 requests per minute</strong>."
+      operationId: search-purchases
+      x-revenuecat-rate-limiting-domain: customer_information
+      x-scopes:
+      - customer_information:purchases:read
+      x-expandable-fields:
+      - items.redemption: customer_information:purchases:read
+      tags:
+      - Purchase
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: store_purchase_identifier
+        description: Store ID associated with the one-time purchase.
+        required: true
+        in: query
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        examples:
+          amazon:
+            value: 9aJscueFTxLPZXXo-AlBTkI0OnFXR2qiH14C1aqWnOT=:3:11
+            summary: 'Amazon Appstore '
+          app_store:
+            value: '100001234567890'
+            summary: Apple App Store
+          paddle:
+            value: txn_01jss4bz50g1z5yw121npeb3ag
+            summary: Paddle
+          play_store:
+            value: GPA.1234-5678-9012-34567
+            summary: Google Play Store
+          rc_billing:
+            value: txRcb553a54d4738816a63f1a05cfcb1723e3
+            summary: RevenueCat Web Billing
+          roku:
+            value: 4ab8df12-3003-11f0-9646-8ac68bcdcaed
+            summary: Roku
+          stripe:
+            value: si_Rww1psqupbKxmt
+            summary: Stripe
+      - name: expand
+        in: query
+        description: "Specifies which fields in the response should be expanded.\n
+          Accepted values are: `items.redemption` (requires `customer_information:purchases:read`
+          permission)."
+        required: false
+        schema:
+          type: array
+          items:
+            maxLength: 5000
+            minLength: 1
+            type: string
+            enum:
+            - items.redemption
+            example: items.redemption
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListPurchases'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/purchases/{purchase_id}:
     get:
       summary: Get a purchase
@@ -9929,6 +10596,104 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ListEntitlements'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/secret_api_keys:
+    get:
+      summary: List the secret API keys of a project
+      description: 'Returns the active secret API keys of the project, without their
+        values. Only a secret API key or a developer API key that names this permission
+        can use this endpoint: OAuth access tokens are refused, and wildcard permissions
+        do not grant it. This endpoint requires the following permission(s): <code>project_configuration:api_keys:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: list-secret-api-keys
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:api_keys:read
+      tags:
+      - Project
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of items to return per page. Values below 1 or
+          above 100 are clamped to that range rather than rejected.
+        schema:
+          type: integer
+          example: 10
+          default: 20
+      - name: starting_after
+        in: query
+        required: false
+        description: Pagination cursor. Pass the id of the last item from the previous
+          page to fetch the next page; omit for the first page.
+        schema:
+          type: string
+          example: ent12354
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListSecretApiKeys'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/secret_api_keys/{secret_api_key_id}:
+    get:
+      summary: Get a secret API key
+      description: 'Returns a secret API key of the project, without its value. Only
+        a secret API key or a developer API key that names this permission can use
+        this endpoint: OAuth access tokens are refused, and wildcard permissions do
+        not grant it. This endpoint requires the following permission(s): <code>project_configuration:api_keys:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: get-secret-api-key
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:api_keys:read
+      tags:
+      - Project
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: secret_api_key_id
+        description: The ID of the secret API key.
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: apikey1a2b3c4d5e
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecretApiKey'
           headers:
             RevenueCat-Rate-Limit-Current-Usage:
               $ref: '#/components/headers/RateLimitCurrentUsage'
@@ -10229,6 +10994,100 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProductStoreStatePlanPlanQueued'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/subscriptions:
+    get:
+      summary: Search subscriptions by store subscription identifier
+      description: "Search for a subscription by any of its associated `store_subscription_identifier`
+        values, whether from a past or current subscription period.\n\nFor example,
+        this may include the `transactionId` of any transaction in an Apple App Store
+        subscription, or any order ID from a Google Play Store subscription.\n This
+        endpoint requires the following permission(s): <code>customer_information:subscriptions:read</code>.
+        This endpoint belongs to the <strong>Customer Information</strong> domain,
+        which has a default rate limit of <strong>480 requests per minute</strong>."
+      operationId: search-subscriptions
+      x-revenuecat-rate-limiting-domain: customer_information
+      x-scopes:
+      - customer_information:subscriptions:read
+      x-expandable-fields:
+      - items.redemption: customer_information:subscriptions:read
+      tags:
+      - Subscription
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: store_subscription_identifier
+        description: Store ID associated with the subscription for the current or
+          next period.
+        required: true
+        in: query
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        examples:
+          amazon:
+            value: 9aJscueFTxLPZXXo-AlBTkI0OnFXR2qiH14C1aqWnOT=:3:11..8
+            summary: 'Amazon Appstore '
+          app_store:
+            value: '100001234567890'
+            summary: Apple App Store
+          paddle:
+            value: txn_01jss4bz50g1z5yw121npeb3ag
+            summary: Paddle
+          play_store:
+            value: GPA.1234-5678-9012-34567..0
+            summary: Google Play Store
+          rc_billing:
+            value: txRcb553a54d4738816a63f1a05cfcb1723e3..1746748685
+            summary: RevenueCat Web Billing
+          roku:
+            value: 4ab8df12-3003-11f0-9646-8ac68bcdcaed
+            summary: Roku
+          stripe:
+            value: si_Rww1psqupbKxmt
+            summary: Stripe
+      - name: include_scheduled
+        in: query
+        required: false
+        description: When true, includes subscriptions scheduled to start in the future
+          in the response.
+        schema:
+          type: boolean
+          default: false
+          example: true
+      - name: expand
+        in: query
+        description: "Specifies which fields in the response should be expanded.\n
+          Accepted values are: `items.redemption` (requires `customer_information:subscriptions:read`
+          permission)."
+        required: false
+        schema:
+          type: array
+          items:
+            maxLength: 5000
+            minLength: 1
+            type: string
+            enum:
+            - items.redemption
+            example: items.redemption
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListSubscriptions'
           headers:
             RevenueCat-Rate-Limit-Current-Usage:
               $ref: '#/components/headers/RateLimitCurrentUsage'
@@ -11212,6 +12071,108 @@ components:
       scheme: bearer
       type: http
   schemas:
+    AccountBilling:
+      type: object
+      required:
+      - object
+      - current_plan
+      - current_period
+      - tracked_revenue
+      - has_payment_method
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - account_billing
+          type: string
+          example: account_billing
+        current_plan:
+          description: Current RevenueCat account billing plan.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: pro
+        current_period:
+          $ref: '#/components/schemas/AccountBillingPeriod'
+        tracked_revenue:
+          $ref: '#/components/schemas/AccountBillingTrackedRevenue'
+        has_payment_method:
+          description: Whether the account has a payment method on file.
+          type: boolean
+          example: true
+      additionalProperties: false
+    AccountBillingInvoice:
+      type: object
+      required:
+      - object
+      - id
+      - issued_at
+      - amount_due_cents
+      - subtotal_cents
+      - status
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - account_billing.invoice
+          type: string
+          example: account_billing.invoice
+        id:
+          description: Stripe invoice ID.
+          type: string
+          example: in_123
+        issued_at:
+          description: Invoice creation time in milliseconds since epoch.
+          type: integer
+          format: int64
+          example: 1528757300000
+        amount_due_cents:
+          description: Amount due in cents.
+          type: integer
+          example: 11900
+        subtotal_cents:
+          description: Invoice subtotal in cents.
+          type: integer
+          example: 11900
+        status:
+          description: Stripe invoice status.
+          type: string
+          example: paid
+      additionalProperties: false
+    AccountBillingPeriod:
+      type: object
+      required:
+      - starts_at
+      - ends_at
+      properties:
+        starts_at:
+          description: Billing period start time in milliseconds since epoch.
+          type: integer
+          format: int64
+          example: 1658399423658
+        ends_at:
+          description: Billing period end time in milliseconds since epoch.
+          type: integer
+          format: int64
+          example: 1661077823658
+      additionalProperties: true
+    AccountBillingTrackedRevenue:
+      type: object
+      required:
+      - current_period_tracked_revenue
+      - last_30d_tracked_revenue
+      properties:
+        current_period_tracked_revenue:
+          description: Current billing period tracked revenue in cents.
+          type: integer
+          example: 12345
+        last_30d_tracked_revenue:
+          description: Last 30 days tracked revenue in cents.
+          type: integer
+          example: 23456
+      additionalProperties: true
     AdIntegrationWarning:
       type: object
       description: A likely problem in the project's ad monetization integration.
@@ -13397,6 +14358,29 @@ components:
           minLength: 1
           maxLength: 255
           example: offrng1b2c3d4e5
+    AttachFlowOfferingRequest:
+      type: object
+      required:
+      - offering_id
+      title: AttachFlowOfferingRequest
+      properties:
+        step_id:
+          description: ID of the paywall screen step to change. Defaults to the fallback
+            screen, or the Flow's only paywall screen.
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 255
+          example: paywall
+          default: null
+        offering_id:
+          description: ID of the Offering to attach.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: ofrng123456789a
+      additionalProperties: false
     AttachProductsToEntitlementRequest:
       type: object
       required:
@@ -13967,6 +14951,139 @@ components:
           - 'null'
           example: https://billing.revenuecat.com/app1a2b3c4/sub1ab2c3d4e5?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
       additionalProperties: false
+    BenchmarkMetric:
+      type: object
+      required:
+      - object
+      - id
+      - metric_name
+      - metric_display_name
+      - app_id
+      - store
+      - app_category
+      - comparison_category
+      - is_eligible_for_benchmarking
+      - is_reverse_metric
+      - metric_value
+      - percentile_bucket
+      - updated_at
+      additionalProperties: false
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - benchmark_metric
+          type: string
+        id:
+          description: Stable identifier for this benchmark row, composed of the app
+            id and the metric name separated by a colon.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: app1a2b3c4d:trial_conversion_rate
+        metric_name:
+          description: Machine-readable identifier of the benchmark metric.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: trial_conversion_rate
+        metric_display_name:
+          description: Human-readable label for the benchmark metric.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: Trial conversion rate
+        app_id:
+          description: RevenueCat app id that this metric belongs to.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: app1a2b3c4d
+        store:
+          description: Store the app's metric value was computed for.
+          type: string
+          example: app_store
+        app_category:
+          description: Store category currently assigned to the app.
+          type:
+          - string
+          - 'null'
+          example: gaming
+        comparison_category:
+          description: Category used to resolve the benchmark percentiles for this
+            row.
+          type:
+          - string
+          - 'null'
+          example: productivity
+        is_eligible_for_benchmarking:
+          description: Whether the app has enough data for this metric to be reliably
+            compared against the peer group. Rows with `false` should be treated as
+            low-confidence.
+          type: boolean
+          example: true
+        is_reverse_metric:
+          description: When `true`, lower values are better for this metric (e.g.
+            churn, refund rate). Callers should not recommend reducing a metric when
+            the app already scores highly.
+          type: boolean
+          example: false
+        metric_value:
+          description: The app's own value for this metric for the current period.
+          type:
+          - number
+          - 'null'
+          format: double
+          example: 0.182
+        percentile_bucket:
+          description: Human-readable percentile range that the app falls into within
+            the peer group. Expressed as `"<lower>-<upper>"` where lower/upper are
+            the percentile bounds (0-10, 10-20, ..., 90-100). `null` when the app
+            does not have enough data to be placed in a bucket. Higher percentile
+            buckets are better, even for reverse metrics like churn rate.
+          type:
+          - string
+          - 'null'
+          enum:
+          - 0-10
+          - 10-20
+          - 20-30
+          - 30-40
+          - 40-50
+          - 50-60
+          - 60-70
+          - 70-80
+          - 80-90
+          - 90-100
+          - null
+          example: 60-70
+        updated_at:
+          description: When the app's benchmark data was last refreshed, in ms since
+            epoch.
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1704067200000
+    Benchmarks:
+      type: object
+      required:
+      - object
+      - metrics
+      additionalProperties: false
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - benchmarks
+          type: string
+        metrics:
+          description: Benchmark metrics for every app in the project that has data.
+          type: array
+          items:
+            $ref: '#/components/schemas/BenchmarkMetric'
     BranchIntegration:
       type: object
       description: An integration of a project with Branch.
@@ -15233,6 +16350,65 @@ components:
           description: The passcode sandbox events are sent with. Without it they
             are not sent.
           format: password
+    Collaborator:
+      type: object
+      required:
+      - id
+      - email
+      - role
+      - accepted_at
+      - has_mfa
+      - object
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - collaborator
+          type: string
+        id:
+          description: The id of the collaborator
+          type: string
+          minLength: 1
+          example: collab1a2b3c4d5
+        name:
+          description: The name of the collaborator
+          type:
+          - string
+          - 'null'
+          example: John Doe
+        email:
+          description: The email address of the collaborator
+          type: string
+          format: email
+          example: john.doe@example.com
+        role:
+          description: The role of the collaborator. The project owner is included
+            in the list with the role `owner`.
+          type: string
+          enum:
+          - owner
+          - admin
+          - read_only
+          - customer_support
+          - developer
+          - growth_specialist
+          - operations
+          - revenuecat
+          example: admin
+        accepted_at:
+          description: The date when the collaborator accepted the invitation in ms
+            since epoch
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1658399423658
+        has_mfa:
+          description: Whether the collaborator has 2FA enabled
+          type: boolean
+          example: true
+      additionalProperties: false
     Country:
       type:
       - string
@@ -16804,6 +17980,18 @@ components:
             default: true
             example: true
       - $ref: '#/components/schemas/PaywallDraftCreate'
+    CreatePaywallVersionRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      properties:
+        name:
+          description: A human-readable name for the paywall version snapshot.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: V2 Orange Accents
     CreatePosthogIntegrationRequest:
       type: object
       additionalProperties: false
@@ -18069,6 +19257,30 @@ components:
           description: Whether customers can change to this product.
           type: boolean
           example: true
+    CustomerCenterConfig:
+      type: object
+      required:
+      - object
+      - customer_center
+      additionalProperties: false
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - customer_center_config
+          example: customer_center_config
+        customer_center:
+          description: 'The Customer Center configuration. When no platform is specified,
+            contains the full configuration for all platforms and locales. When a
+            platform is specified, contains the processed configuration for that platform
+            and locale.
+
+            '
+          type: object
+          additionalProperties: true
+          example: {}
     CustomerCenterCrossProductPromotion:
       type: object
       additionalProperties: false
@@ -19113,6 +20325,21 @@ components:
           format: int64
           description: The date when the object was deleted in ms since epoch
           example: 1658399423658
+      additionalProperties: false
+    DetachFlowOfferingRequest:
+      type: object
+      title: DetachFlowOfferingRequest
+      properties:
+        step_id:
+          description: ID of the paywall screen step to change. Defaults to the fallback
+            screen, or the Flow's only paywall screen.
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 255
+          example: paywall
+          default: null
       additionalProperties: false
     DetachProductsFromEntitlementRequest:
       type: object
@@ -20371,8 +21598,9 @@ components:
           example: ofrnge1a2b3c4d8
         placement_offerings:
           description: The offering of each variant on each placement, one entry per
-            placement. With an empty list the API saves no placements, and it also
-            ignores the `fallback_offering_X_id` fields of this object.
+            placement, with a maximum of 50 entries. With an empty list the API saves
+            no placements, and it also ignores the `fallback_offering_X_id` fields
+            of this object.
           type: array
           items:
             $ref: '#/components/schemas/ExperimentPlacementInputPlacementOfferingsItem'
@@ -21467,6 +22695,55 @@ components:
                     - haptic_feedback_enabled
           maxProperties: 1000
       additionalProperties: false
+    FlowOffering:
+      type: object
+      required:
+      - object
+      - flow_id
+      - step_id
+      - offering_id
+      - claim
+      - revision
+      title: FlowOffering
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - flow_offering
+          type: string
+        flow_id:
+          description: The ID of the Flow.
+          type: string
+          example: wf1a2b3c4d5e6f7g8
+        step_id:
+          description: The ID of the paywall screen step.
+          type: string
+          example: paywall
+        offering_id:
+          description: The ID of the Offering on the screen, or `null` if it has none.
+          type:
+          - string
+          - 'null'
+          example: ofrng123456789a
+        claim:
+          description: 'How the screen holds the Offering. `claimed`: the screen holds
+            it exclusively. `referenced`: another screen or paywall claims it, so
+            this screen only refers to it. `on_publish`: publishing claims it if it
+            is free. `null` if the screen has no Offering.'
+          enum:
+          - claimed
+          - referenced
+          - on_publish
+          - null
+          type:
+          - string
+          - 'null'
+          example: claimed
+        revision:
+          description: The revision of the Flow draft after the change.
+          type: integer
+          example: 3
     FlowScreen:
       type: object
       properties:
@@ -21866,93 +23143,6 @@ components:
           items:
             $ref: '#/components/schemas/FlowValidationIssue'
           example: []
-    AttachFlowOfferingRequest:
-      type: object
-      required:
-      - offering_id
-      title: AttachFlowOfferingRequest
-      properties:
-        step_id:
-          description: ID of the paywall screen step to change. Defaults to the fallback
-            screen, or the Flow's only paywall screen.
-          type:
-          - string
-          - 'null'
-          minLength: 1
-          maxLength: 255
-          example: paywall
-          default: null
-        offering_id:
-          description: ID of the Offering to attach.
-          type: string
-          minLength: 1
-          maxLength: 255
-          example: ofrng123456789a
-      additionalProperties: false
-    DetachFlowOfferingRequest:
-      type: object
-      title: DetachFlowOfferingRequest
-      properties:
-        step_id:
-          description: ID of the paywall screen step to change. Defaults to the fallback
-            screen, or the Flow's only paywall screen.
-          type:
-          - string
-          - 'null'
-          minLength: 1
-          maxLength: 255
-          example: paywall
-          default: null
-      additionalProperties: false
-    FlowOffering:
-      type: object
-      required:
-      - object
-      - flow_id
-      - step_id
-      - offering_id
-      - claim
-      - revision
-      title: FlowOffering
-      properties:
-        object:
-          description: String representing the object's type. Objects of the same
-            type share the same value.
-          enum:
-          - flow_offering
-          type: string
-        flow_id:
-          description: The ID of the Flow.
-          type: string
-          example: wf1a2b3c4d5e6f7g8
-        step_id:
-          description: The ID of the paywall screen step.
-          type: string
-          example: paywall
-        offering_id:
-          description: The ID of the Offering on the screen, or `null` if it has none.
-          type:
-          - string
-          - 'null'
-          example: ofrng123456789a
-        claim:
-          description: 'How the screen holds the Offering. `claimed`: the screen holds
-            it exclusively. `referenced`: another screen or paywall claims it, so
-            this screen only refers to it. `on_publish`: publishing claims it if it
-            is free. `null` if the screen has no Offering.'
-          enum:
-          - claimed
-          - referenced
-          - on_publish
-          - null
-          type:
-          - string
-          - 'null'
-          example: claimed
-        revision:
-          description: The revision of the Flow draft after the change.
-          type: integer
-          example: 3
     FlowValidationIssue:
       type: object
       additionalProperties: true
@@ -22329,6 +23519,260 @@ components:
 
             '
           example: 1658399423658
+    IAMAttributePermissions:
+      type: object
+      title: IAMAttributePermissions
+      description: 'Who can read and write customer attributes. `authenticated`: your
+        app, for customers signed in with RevenueCat authentication, and your backend.
+        `private`: your backend only, with a secret API key. The `_protected` write
+        permissions only allow setting an attribute while it is unset; clearing it
+        is still allowed. Custom attributes without an override use the custom attribute
+        defaults.'
+      required:
+      - object
+      - reserved_defaults
+      - custom_defaults
+      - custom_overrides
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - iam_attribute_permissions
+          example: iam_attribute_permissions
+        reserved_defaults:
+          $ref: '#/components/schemas/IAMReservedAttributeDefaults'
+        custom_defaults:
+          $ref: '#/components/schemas/IAMCustomAttributeDefaults'
+        custom_overrides:
+          type: array
+          description: The custom attributes with their own permissions, sorted by
+            key.
+          items:
+            $ref: '#/components/schemas/IAMCustomAttributeOverride'
+      additionalProperties: true
+    IAMCustomAttributeDefaults:
+      type: object
+      title: IAMCustomAttributeDefaults
+      required:
+      - read_permission
+      - effective_read_permission
+      - write_permission
+      - effective_write_permission
+      properties:
+        read_permission:
+          type:
+          - string
+          - 'null'
+          enum:
+          - authenticated
+          - private
+          - null
+          example: authenticated
+          description: The default read permission of custom attributes, or null when
+            it was never set.
+        effective_read_permission:
+          type: string
+          enum:
+          - authenticated
+          - private
+          example: authenticated
+          description: The default read permission in effect. It is `authenticated`
+            when none was set.
+        write_permission:
+          type:
+          - string
+          - 'null'
+          enum:
+          - authenticated
+          - authenticated_protected
+          - private
+          - private_protected
+          - null
+          example: private
+          description: The default write permission of custom attributes, or null
+            when it was never set.
+        effective_write_permission:
+          type: string
+          enum:
+          - authenticated
+          - authenticated_protected
+          - private
+          - private_protected
+          example: private
+          description: The default write permission in effect. It is `authenticated`
+            when none was set.
+      additionalProperties: true
+    IAMCustomAttributeOverride:
+      type: object
+      title: IAMCustomAttributeOverride
+      required:
+      - key
+      - read_permission
+      - effective_read_permission
+      - write_permission
+      - effective_write_permission
+      properties:
+        key:
+          type: string
+          example: favorite_cat
+          description: The name of the custom attribute.
+        read_permission:
+          type:
+          - string
+          - 'null'
+          enum:
+          - authenticated
+          - private
+          - null
+          example: private
+          description: The read permission of this attribute, or null when it inherits
+            the custom attribute default.
+        effective_read_permission:
+          type: string
+          enum:
+          - authenticated
+          - private
+          example: private
+          description: The read permission in effect for this attribute.
+        write_permission:
+          type:
+          - string
+          - 'null'
+          enum:
+          - authenticated
+          - authenticated_protected
+          - private
+          - private_protected
+          - null
+          example: null
+          description: The write permission of this attribute, or null when it inherits
+            the custom attribute default.
+        effective_write_permission:
+          type: string
+          enum:
+          - authenticated
+          - authenticated_protected
+          - private
+          - private_protected
+          example: private
+          description: The write permission in effect for this attribute.
+      additionalProperties: true
+    IAMReservedAttributeDefaults:
+      type: object
+      title: IAMReservedAttributeDefaults
+      required:
+      - read_permission
+      - effective_read_permission
+      properties:
+        read_permission:
+          type:
+          - string
+          - 'null'
+          enum:
+          - authenticated
+          - private
+          - null
+          example: private
+          description: The read permission set for all reserved attributes (prefixed
+            with `$`), or null when it was never set.
+        effective_read_permission:
+          type: string
+          enum:
+          - authenticated
+          - private
+          example: private
+          description: The read permission in effect for reserved attributes. It is
+            `authenticated` when none was set.
+      additionalProperties: true
+    IAMSettings:
+      type: object
+      title: IAMSettings
+      required:
+      - object
+      - migration_mode
+      - effective_migration_mode
+      - anonymous_migration_mode
+      - sdk_virtual_currency_spend_enabled
+      - signing_algorithm
+      - default_signing_algorithm
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - iam_settings
+          example: iam_settings
+        migration_mode:
+          type:
+          - string
+          - 'null'
+          enum:
+          - dual
+          - protected
+          - authenticat_only
+          - null
+          example: protected
+          description: 'The migration mode set for the project, or null when it was
+            never set. `dual`: legacy API-key authentication and IAM both work. `protected`:
+            requests made with a public API key are rejected for customers that are
+            linked to an IAM user. `authenticat_only`: requests made with a public
+            API key are rejected for all customers.'
+        effective_migration_mode:
+          type: string
+          enum:
+          - dual
+          - protected
+          - authenticat_only
+          example: protected
+          description: The migration mode in effect. It is `dual` when no mode was
+            set.
+        anonymous_migration_mode:
+          type: string
+          enum:
+          - disabled
+          - rc_prefix
+          - custom
+          example: disabled
+          description: 'Which app user ids an anonymous login may pass as `app_user_id`
+            to migrate an existing customer. `disabled`: anonymous logins with an
+            `app_user_id` are rejected. `rc_prefix`: only RevenueCat anonymous ids
+            (prefixed with `$RCAnonymousID:`). `custom`: also ids the project sets
+            itself for customers who haven''t logged in. It is `disabled` unless you
+            change it.'
+        sdk_virtual_currency_spend_enabled:
+          type: boolean
+          example: false
+          description: Whether SDKs may spend virtual currency with a user access
+            token. It is `false` unless you enable it.
+        signing_algorithm:
+          type:
+          - string
+          - 'null'
+          enum:
+          - RS256
+          - ES256
+          - ES384
+          - null
+          example: null
+          description: 'The JWS algorithm selected for the tokens that IAM issues
+            for the project, or null when the project uses the default algorithm.
+            `RS256`: RSA 2048 with SHA-256. `ES256`: ECDSA P-256 with SHA-256. `ES384`:
+            ECDSA P-384 with SHA-384. The keys of all algorithms the project used
+            stay in its JWKS, so tokens signed before a change stay valid.'
+        default_signing_algorithm:
+          type: string
+          enum:
+          - RS256
+          - ES256
+          - ES384
+          example: ES384
+          description: The algorithm that signs the tokens of the project when `signing_algorithm`
+            is null. RevenueCat can change the default algorithm. A project that selected
+            an algorithm keeps it.
+      additionalProperties: true
     IndicativePrice:
       type:
       - object
@@ -23266,6 +24710,39 @@ components:
             commission, or net of the commission and taxes. When not set: gross, or
             net of the store commission if the integration has the older report-proceeds
             option on.'
+    ListAccountBillingInvoices:
+      type: object
+      required:
+      - items
+      - next_page
+      - object
+      - url
+      title: AccountBillingInvoicesList
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/AccountBillingInvoice'
+          type: array
+        next_page:
+          description: URL to access the next page of the account billing invoices.
+            If not present / null, there is no next page.
+          type:
+          - string
+          - 'null'
+          example: /v2/account/billing/invoices?starting_after=in_123&limit=10
+        url:
+          description: The URL where this list can be accessed.
+          maxLength: 5000
+          type: string
+          example: /v2/account/billing/invoices
+      additionalProperties: false
     ListAdIntegrationWarnings:
       type: object
       required:
@@ -23620,6 +25097,39 @@ components:
           maxLength: 5000
           type: string
           example: /v2/projects/proj1ab2c3d4/checkpoints
+      additionalProperties: false
+    ListCollaborators:
+      type: object
+      required:
+      - items
+      - next_page
+      - object
+      - url
+      title: CollaboratorList
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/Collaborator'
+          type: array
+        next_page:
+          description: URL to access the next page of the project's collaborators.
+            If not present / null, there is no next page
+          type:
+          - string
+          - 'null'
+          example: /v2/projects/proj1ab2c3d4/collaborators?starting_after=collab1a2b3c4d5
+        url:
+          description: The URL where this list can be accessed.
+          maxLength: 5000
+          type: string
+          example: /v2/projects/proj1ab2c3d4/collaborators
       additionalProperties: false
     ListCustomerActiveEntitlements:
       type: object
@@ -24522,6 +26032,38 @@ components:
           type: string
           example: /v2/projects/proj1ab2c3d4/customers/19b8de26-77c1-49f1-aa18-019a391603e2/purchases
       additionalProperties: false
+    ListSecretApiKeys:
+      type: object
+      required:
+      - object
+      - items
+      - url
+      - next_page
+      title: ListSecretApiKeys
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/SecretApiKey'
+          type: array
+        url:
+          description: The URL where this list can be accessed.
+          type: string
+          maxLength: 5000
+          example: /v2/projects/proj1ab2c3d4/secret_api_keys
+        next_page:
+          description: URL to access the next page of the project's secret API keys.
+            If null, there is no next page.
+          type:
+          - string
+          - 'null'
+          example: /v2/projects/proj1ab2c3d4/secret_api_keys?starting_after=apikey1a2b3c4d5e&limit=20
     ListSubscriptionTransaction:
       type: object
       required:
@@ -26884,6 +28426,114 @@ components:
       - Toggle_FreeTrialWarning
       - Localization_Missing
       example: Paywall_NoName
+    PaywallVersion:
+      type: object
+      required:
+      - id
+      - name
+      - revision
+      - created_at
+      - components_config
+      - components_localizations
+      - default_locale
+      - automatically_scale_font_size
+      - exit_offers
+      - state_declarations
+      - play_store_product_change_mode
+      - object
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - paywall_version
+          type: string
+        id:
+          description: The id of the paywall version.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: pwv123456789abcdef
+        name:
+          description: The name of the paywall version.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: Before AI edit
+        revision:
+          description: The paywall revision captured by this version.
+          type: integer
+          example: 3
+        created_at:
+          description: The date the paywall version was created at in ms since epoch.
+          type: integer
+          format: int64
+          example: 1658399423658
+        components_config:
+          description: The raw paywall components configuration captured by this version.
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+          example:
+            base:
+              stack:
+                id: main_stack
+                type: stack
+                components: []
+        components_localizations:
+          description: Localized component values keyed by locale.
+          anyOf:
+          - type: object
+            additionalProperties:
+              type: object
+              additionalProperties: true
+          - type: 'null'
+          example:
+            en_US:
+              title: Premium
+        default_locale:
+          description: The default locale captured by this version.
+          type:
+          - string
+          - 'null'
+          example: en_US
+        automatically_scale_font_size:
+          description: Whether font sizes should automatically scale for this paywall
+            version.
+          type: boolean
+          example: true
+        exit_offers:
+          description: Exit offer configuration captured by this version.
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+          example:
+            dismiss:
+              offering_id: ofrng123456789abcdef
+        state_declarations:
+          description: State declarations captured by this version, keyed by state
+            key name.
+          anyOf:
+          - type: object
+            additionalProperties:
+              $ref: '#/components/schemas/StateDeclaration'
+          - type: 'null'
+          example:
+            selectedPackage:
+              type: string
+              default: monthly
+        play_store_product_change_mode:
+          description: Play Store product change mode configuration captured by this
+            version.
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+          example:
+            upgrade_replacement_mode: deferred
+      additionalProperties: true
     PinnedAudience:
       type:
       - object
@@ -30758,6 +32408,55 @@ components:
           description: The Google Play order ID to restore.
           minLength: 1
           example: GPA.1234-5678-9012-34567
+    RevenueMetric:
+      type: object
+      additionalProperties: false
+      required:
+      - object
+      - start_date
+      - end_date
+      - currency
+      - value
+      - revenue_type
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          type: string
+          enum:
+          - revenue_metric
+          example: revenue_metric
+        start_date:
+          description: Start date of the revenue range, inclusive (ISO 8601 format).
+          type: string
+          format: date
+          example: '2026-01-01'
+        end_date:
+          description: End date of the revenue range, inclusive (ISO 8601 format).
+          type: string
+          format: date
+          example: '2026-01-31'
+        currency:
+          description: The ISO 4217 currency code that the revenue value is expressed
+            in.
+          type: string
+          example: USD
+        value:
+          description: Revenue for the date range, expressed in `currency`, for the
+            revenue definition selected by the `revenue_type` request parameter. Two-decimal
+            precision.
+          type: number
+          example: 12345.67
+        revenue_type:
+          description: 'The revenue definition that `value` represents: `revenue`
+            (gross), `revenue_net_of_taxes`, or `proceeds` (net of both taxes and
+            store commission). Matches the `revenue_type` request parameter.'
+          type: string
+          enum:
+          - revenue
+          - revenue_net_of_taxes
+          - proceeds
+          example: proceeds
     RevokeCustomerGrantedEntitlementRequest:
       type: object
       additionalProperties: false
@@ -30848,6 +32547,55 @@ components:
         roku:
           $ref: '#/components/schemas/RokuAppCreateRoku'
       additionalProperties: false
+    SecretApiKey:
+      type: object
+      description: 'A secret API key of the project. The key value is returned only
+        once,
+
+        when the key is created.'
+      required:
+      - object
+      - id
+      - label
+      - api_version
+      - permissions
+      - created_at
+      title: SecretApiKey
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - secret_api_key
+          type: string
+        id:
+          description: The ID of the secret API key.
+          type: string
+          example: apikey1a2b3c4d5e
+        label:
+          description: The name of the secret API key.
+          type: string
+          example: Backend server
+        api_version:
+          description: The version of the RevenueCat API that the key can use.
+          enum:
+          - v1
+          - v2
+          type: string
+          example: v2
+        permissions:
+          description: The API v2 permissions of the key, as `domain:entity:access_level`.
+            Empty for a v1 key.
+          items:
+            type: string
+          type: array
+          example:
+          - customer_information:customers:read
+        created_at:
+          description: The date when the key was created in ms since epoch.
+          type: integer
+          format: int64
+          example: 1658399423658
     SegmentIntegration:
       type: object
       description: An integration of a project with Segment.
@@ -49437,11 +51185,13 @@ servers:
 x-tagGroups:
 - name: Endpoint Reference
   tags:
+  - Account
   - Audience
   - App
   - Audit Log
   - Charts & Metrics
   - Checkpoint
+  - Collaborator
   - Customer
   - Entitlement
   - Offering
@@ -49455,6 +51205,7 @@ x-tagGroups:
   - Subscription Transactions
   - Invoice
   - Paywall
+  - IAM
   - Integration
   - Project
   - Targeting Rule
