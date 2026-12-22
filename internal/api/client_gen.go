@@ -2987,6 +2987,26 @@ func (c *Client) UpdateIntegration(ctx context.Context, projectID string, integr
 	return &out, nil
 }
 
+// testIntegrationPath builds the POST /projects/{project_id}/integrations/{integration_id}/actions/test path.
+func testIntegrationPath(projectID string, integrationID string) (string, error) {
+	return buildPath("/projects/%s/integrations/%s/actions/test", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""})
+}
+
+// Test an integration
+//
+// POST /projects/{project_id}/integrations/{integration_id}/actions/test
+func (c *Client) TestIntegration(ctx context.Context, projectID string, integrationID string) (*IntegrationTestResult, error) {
+	path, err := testIntegrationPath(projectID, integrationID)
+	if err != nil {
+		return nil, err
+	}
+	var out IntegrationTestResult
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listIntegrationEventDeliveriesPath builds the GET /projects/{project_id}/integrations/{integration_id}/event_deliveries path.
 func listIntegrationEventDeliveriesPath(projectID string, integrationID string) (string, error) {
 	return buildPath("/projects/%s/integrations/%s/event_deliveries", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""})
@@ -3041,6 +3061,62 @@ func (c *Client) GetIntegrationEventDeliveries(ctx context.Context, projectID st
 	}
 	var out ListIntegrationEventDeliveries
 	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// retryIntegrationEventDeliveryPath builds the POST /projects/{project_id}/integrations/{integration_id}/event_deliveries/{event_id}/actions/retry path.
+func retryIntegrationEventDeliveryPath(projectID string, integrationID string, eventID openapi_types.UUID) (string, error) {
+	return buildPath("/projects/%s/integrations/%s/event_deliveries/%s/actions/retry", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""}, pathParam{"event_id", eventID, "string", "uuid"})
+}
+
+// Retry a failed integration event delivery
+//
+// POST /projects/{project_id}/integrations/{integration_id}/event_deliveries/{event_id}/actions/retry
+func (c *Client) RetryIntegrationEventDelivery(ctx context.Context, projectID string, integrationID string, eventID openapi_types.UUID) (*IntegrationEventDeliveryRetry, error) {
+	path, err := retryIntegrationEventDeliveryPath(projectID, integrationID, eventID)
+	if err != nil {
+		return nil, err
+	}
+	var out IntegrationEventDeliveryRetry
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// deleteIntegrationSecretPath builds the DELETE /projects/{project_id}/integrations/{integration_id}/secrets/{secret} path.
+func deleteIntegrationSecretPath(projectID string, integrationID string, secret string) (string, error) {
+	return buildPath("/projects/%s/integrations/%s/secrets/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""}, pathParam{"secret", secret, "string", ""})
+}
+
+// Delete a secret of an integration that RevenueCat generates
+//
+// DELETE /projects/{project_id}/integrations/{integration_id}/secrets/{secret}
+func (c *Client) DeleteIntegrationSecret(ctx context.Context, projectID string, integrationID string, secret string) error {
+	path, err := deleteIntegrationSecretPath(projectID, integrationID, secret)
+	if err != nil {
+		return err
+	}
+	return c.do(ctx, http.MethodDelete, path, nil, nil)
+}
+
+// rotateIntegrationSecretPath builds the POST /projects/{project_id}/integrations/{integration_id}/secrets/{secret}/actions/rotate path.
+func rotateIntegrationSecretPath(projectID string, integrationID string, secret string) (string, error) {
+	return buildPath("/projects/%s/integrations/%s/secrets/%s/actions/rotate", pathParam{"project_id", projectID, "string", ""}, pathParam{"integration_id", integrationID, "string", ""}, pathParam{"secret", secret, "string", ""})
+}
+
+// Rotate a secret of an integration that RevenueCat generates
+//
+// POST /projects/{project_id}/integrations/{integration_id}/secrets/{secret}/actions/rotate
+func (c *Client) RotateIntegrationSecret(ctx context.Context, projectID string, integrationID string, secret string) (*GeneratedSecret, error) {
+	path, err := rotateIntegrationSecretPath(projectID, integrationID, secret)
+	if err != nil {
+		return nil, err
+	}
+	var out GeneratedSecret
+	if err := c.do(ctx, http.MethodPost, path, nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil

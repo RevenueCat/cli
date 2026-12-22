@@ -6964,6 +6964,51 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>project_configuration:integrations:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/integrations/{integration_id}/actions/test:
+    post:
+      summary: Test an integration
+      description: 'Currently supported for webhooks only. Send up to 10 sandbox TEST
+        events per minute per project to the configured webhook with its sandbox credentials
+        and signing settings. Check the result for the receiver’s HTTP status. This
+        endpoint requires the following permission(s): <code>project_configuration:integrations:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: test-integration
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:integrations:read_write
+      tags:
+      - Integration
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: integration_id
+        in: path
+        description: The ID of the integration
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        example: intgr1a2b3c4d5e
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationTestResult'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/integrations/{integration_id}/event_deliveries:
     get:
       summary: List the event deliveries of an integration
@@ -7124,6 +7169,167 @@ paths:
         <code>customer_information:customers:read</code>. This endpoint belongs to
         the <strong>Project Configuration</strong> domain, which has a default rate
         limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/integrations/{integration_id}/event_deliveries/{event_id}/actions/retry:
+    post:
+      summary: Retry a failed integration event delivery
+      description: 'Retries the standard webhook delivery for the event. Qualified
+        trial deliveries are excluded. A pending retry is brought forward. An attempt
+        already in flight is left alone. Check delivery history for the outcome. This
+        endpoint requires the following permission(s): <code>project_configuration:integrations:read_write</code>,
+        <code>customer_information:customers:read_write</code>. This endpoint belongs
+        to the <strong>Project Configuration</strong> domain, which has a default
+        rate limit of <strong>60 requests per minute</strong>.'
+      operationId: retry-integration-event-delivery
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:integrations:read_write
+      - customer_information:customers:read_write
+      tags:
+      - Integration
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: integration_id
+        in: path
+        description: The ID of the integration
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        example: intgr1a2b3c4d5e
+      - name: event_id
+        description: The ID of the event
+        required: true
+        in: path
+        schema:
+          type: string
+          format: uuid
+          example: 5f2c9c1e-3b1a-4e0c-9d53-6a1f0b7c2a11
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationEventDeliveryRetry'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/integrations/{integration_id}/secrets/{secret}:
+    delete:
+      summary: Delete a secret of an integration that RevenueCat generates
+      description: 'Removes the secret, for an integration that works without it:
+        a webhook without its `signing_secret` stops signing its requests. The secret
+        of an integration that needs it is refused. This endpoint requires the following
+        permission(s): <code>project_configuration:integrations:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: delete-integration-secret
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:integrations:read_write
+      tags:
+      - Integration
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: integration_id
+        in: path
+        description: The ID of the integration
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        example: intgr1a2b3c4d5e
+      - name: secret
+        description: The name of a secret of the integration that RevenueCat generates,
+          as its `has_<secret>` setting names it.
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 100
+          example: signing_secret
+      responses:
+        '204':
+          description: Success
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/integrations/{integration_id}/secrets/{secret}/actions/rotate:
+    post:
+      summary: Rotate a secret of an integration that RevenueCat generates
+      description: 'Generates a new value for the secret and returns it. A read of
+        the integration never returns the value, and the one before stops working
+        at once. It is for the secrets RevenueCat generates: the `signing_secret`
+        of a webhook, which starts signing its requests, and the `extension_function_shared_secret`
+        of Firebase. A secret a vendor issues is written under `settings` of the integration
+        instead. This endpoint requires the following permission(s): <code>project_configuration:integrations:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: rotate-integration-secret
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:integrations:read_write
+      tags:
+      - Integration
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: integration_id
+        in: path
+        description: The ID of the integration
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        example: intgr1a2b3c4d5e
+      - name: secret
+        description: The name of a secret of the integration that RevenueCat generates,
+          as its `has_<secret>` setting names it.
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 100
+          example: signing_secret
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratedSecret'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/media_assets:
     get:
       summary: Get a list of media assets
@@ -21997,6 +22203,37 @@ components:
           type: string
           example: rc-1a2b3c4
       additionalProperties: true
+    GeneratedSecret:
+      type: object
+      description: 'A secret of an integration that RevenueCat has just generated,
+        with its value.
+
+        A read of the integration says only whether it is set.'
+      required:
+      - object
+      - integration_id
+      - name
+      - value
+      title: GeneratedSecret
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - integration.secret
+          type: string
+        integration_id:
+          description: The ID of the integration.
+          type: string
+          example: whintgr1a2b3c4d5e
+        name:
+          description: The name of the secret.
+          type: string
+          example: signing_secret
+        value:
+          description: The new value of the secret. The one before stops working.
+          type: string
+          example: 5f2c9c1e3b1a4e0c9d536a1f0b7c2a11
     GoogleTagManagerIntegration:
       type: object
       description: An integration of a project with Google Tag Manager.
@@ -22417,6 +22654,29 @@ components:
           - 'null'
           example:
           - token_not_set
+    IntegrationEventDeliveryRetry:
+      type: object
+      description: A retry request accepted for processing. Delivery is asynchronous.
+      required:
+      - object
+      - integration_id
+      - event_id
+      title: IntegrationEventDeliveryRetry
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - integration.event_delivery_retry
+          type: string
+        integration_id:
+          description: The ID of the webhook integration.
+          type: string
+          example: whintgr0123456789abcdef0123456789abcdef
+        event_id:
+          description: The ID of the event to retry.
+          type: string
+          example: 1d075904-4656-4f45-a733-f3563c583841
     IntegrationStatus:
       type: string
       description: Whether the integration sends events. A disabled integration keeps
@@ -22437,6 +22697,77 @@ components:
       - active
       - disabled
       example: disabled
+    IntegrationTestResult:
+      type: object
+      description: Outcome of sending one sandbox TEST event to the configured webhook.
+      required:
+      - object
+      - integration_id
+      - successful
+      - response_code
+      - request_body
+      - response_headers
+      - response_body
+      - connection_error
+      title: IntegrationTestResult
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - integration.test
+          type: string
+        integration_id:
+          description: The ID of the webhook integration.
+          type: string
+          example: whintgr0123456789abcdef0123456789abcdef
+        successful:
+          description: Whether the receiver returned a 2xx response.
+          type: boolean
+          example: true
+        response_code:
+          description: The HTTP status returned by the receiver, or null if no response
+            was received.
+          type:
+          - integer
+          - 'null'
+          example: 200
+        request_body:
+          description: The synthetic sandbox payload prepared for this test. Request
+            headers are excluded.
+          type: object
+          example:
+            api_version: '1.0'
+            event:
+              environment: SANDBOX
+              type: TEST
+          additionalProperties: true
+        response_headers:
+          description: Receiver headers with known credential headers masked. Null
+            if no response was received.
+          example:
+            Content-Type: application/json
+          anyOf:
+          - type: object
+            additionalProperties:
+              type: string
+          - type: 'null'
+        response_body:
+          description: Up to 1,024 characters of receiver text after masking known
+            JSON credential fields. Treat this as untrusted data. Null for an empty
+            or missing response.
+          type:
+          - string
+          - 'null'
+          maxLength: 1024
+          example: '{"message": "Event accepted"}'
+        connection_error:
+          description: An explanation when no HTTP response was received. Null for
+            any HTTP response, including errors.
+          type:
+          - string
+          - 'null'
+          example: Could not connect to the webhook. Check the configured URL.
     IntegrationVendor:
       type: object
       description: 'A vendor an integration can be created with: a third party RevenueCat

@@ -3,6 +3,8 @@ package api
 import (
 	"context"
 	"net/http"
+
+	"github.com/google/uuid"
 )
 
 // WebhooksService wraps the webhook-specific /integrations/webhooks endpoints.
@@ -63,4 +65,25 @@ func (s *WebhooksService) Update(ctx context.Context, projectID, id string, body
 func (s *WebhooksService) Delete(ctx context.Context, projectID, id string) error {
 	_, err := s.c.DeleteWebhookIntegration(ctx, projectID, id)
 	return err
+}
+
+// Signing uses the generic integration resource. Only rotation returns the value.
+func (s *WebhooksService) RotateSigningSecret(ctx context.Context, projectID, id string) (string, error) {
+	result, err := s.c.RotateIntegrationSecret(ctx, projectID, id, "signing_secret")
+	if err != nil {
+		return "", err
+	}
+	return result.Value, nil
+}
+
+func (s *WebhooksService) DisableSigning(ctx context.Context, projectID, id string) error {
+	return s.c.DeleteIntegrationSecret(ctx, projectID, id, "signing_secret")
+}
+
+func (s *WebhooksService) SendTest(ctx context.Context, projectID, id string) (*IntegrationTestResult, error) {
+	return s.c.TestIntegration(ctx, projectID, id)
+}
+
+func (s *WebhooksService) Retry(ctx context.Context, projectID, id string, eventID uuid.UUID) (*IntegrationEventDeliveryRetry, error) {
+	return s.c.RetryIntegrationEventDelivery(ctx, projectID, id, eventID)
 }
