@@ -19,8 +19,10 @@ func newFlowsDiscardDraftCmd() *cobra.Command {
 see does not change. The Flow's name, metadata, custom parameters and max width
 are not reverted. A Flow that is not published is refused.
 
-Pass --revision to discard only that revision: if the draft was saved since,
-nothing changes.
+Pass --revision to discard only that revision: if the draft is at another
+revision, nothing changes. Discarding sets the revision back to the published
+one, so later edits reuse revision numbers: read the Flow again before you pass
+--revision.
 
 Reversibility: irreversible. To keep the draft, save it first with
 rc flows versions save.
@@ -106,11 +108,14 @@ func newFlowsVersionsRestoreCmd() *cobra.Command {
 		Annotations: withOperations(requiresConfirmation(), "restore-flow-version"),
 		Long: `Replaces the current draft with a saved version, including the Flow's name,
 metadata, custom parameters and max width. A screen that is still in the draft
-keeps its current Offering. Never publishes: customers see the change after the
-next rc flows publish.
+keeps its current Offering, unless that Offering is archived or deleted.
 
-Pass --revision to overwrite only that revision: if the draft was saved since,
-nothing changes.
+Customers see the restored screens after the next rc flows publish. The name,
+metadata and max width of a published Flow can change for them right away.
+
+Pass --revision to overwrite only that revision: if the draft is at another
+revision, nothing changes. Read the Flow again first if its draft was discarded,
+because later edits reuse revision numbers.
 
 Reversibility: the current draft is overwritten without a backup. To keep it,
 save it first with rc flows versions save.
