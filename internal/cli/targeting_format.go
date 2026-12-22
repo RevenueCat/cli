@@ -48,6 +48,29 @@ func targetingFrequencyCapSummary(raw json.RawMessage) string {
 	}
 }
 
+// hasAudienceRules treats null like an omitted field: no custom audience.
+func hasAudienceRules(raw json.RawMessage) bool {
+	return len(raw) > 0 && string(raw) != "null"
+}
+
+func hasTargetingConditions(raw json.RawMessage) bool {
+	var conditions []json.RawMessage
+	return len(raw) > 0 && (json.Unmarshal(raw, &conditions) != nil || len(conditions) > 0)
+}
+
+// targetingAudienceRulesSummary describes custom rules on one line and reports
+// whether they match every customer. Unreadable rules never count as everyone.
+func targetingAudienceRulesSummary(raw json.RawMessage) (string, bool) {
+	rules, ok := api.ParseAudienceRules(raw)
+	if !ok {
+		return "custom rules", false
+	}
+	if len(audienceGroupSummaries(rules)) == 0 {
+		return "Everyone", true
+	}
+	return "custom rules: " + audienceRulesSummary(rules), false
+}
+
 func targetingConfigSummary(key string, raw json.RawMessage) (string, error) {
 	if key == "conditions" {
 		var conditions []api.ExperimentCondition
@@ -58,6 +81,10 @@ func targetingConfigSummary(key string, raw json.RawMessage) (string, error) {
 			return "Everyone", nil
 		}
 		return experimentConditionSummary(conditions), nil
+	}
+	if key == "audience_rules" {
+		summary, _ := targetingAudienceRulesSummary(raw)
+		return summary, nil
 	}
 	if key == "checkpoints" {
 		var checkpoints []struct {
@@ -187,7 +214,14 @@ func renderTargetingShow(rt *Runtime, rule *api.TargetingRule) error {
 	}
 
 	audience := []output.CardLine{}
-	if rule.AudienceID != nil && *rule.AudienceID != "" {
+	if hasAudienceRules(rule.AudienceRules) {
+		if _, everyone := targetingAudienceRulesSummary(rule.AudienceRules); everyone {
+			audience = append(audience, output.CardLine{Key: "Audience", Value: "All eligible customers"})
+		} else {
+			audience = append(audience, output.CardLine{Key: "Audience", Value: "custom rules"})
+			audience = append(audience, audienceRuleLines(rule.AudienceRules)...)
+		}
+	} else if rule.AudienceID != nil && *rule.AudienceID != "" {
 		audience = append(audience, output.CardLine{Key: "Audience", Value: *rule.AudienceID})
 	} else if len(view.Conditions) > 0 {
 		for i, condition := range view.Conditions {

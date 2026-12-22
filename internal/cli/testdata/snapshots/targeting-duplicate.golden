@@ -1,0 +1,17 @@
+$ rc targeting duplicate trle_custom --no-input --project-id proj_snap --api-key sk_snap
+✓ Created inactive targeting rule trle_copy
+  echo '{"state":"active"}' | rc targeting update trle_copy --config -
+▍ Copy of Loyal customers
+  trle_copy · legacy · inactive
+
+Serves
+  Offering:  ofrng_loyal
+
+Audience
+  Audience:  custom rules
+  Rules:     totalRenewals greaterThan 3 and country is DE
+             or totalSpent greaterThan 100 EUR
+
+Placements
+  No placement overrides
+  Use --json for the complete API response.

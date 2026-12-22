@@ -2041,6 +2041,21 @@ func (e CheckpointFrequencyCapEverMode) Valid() bool {
 	}
 }
 
+// Defines values for CheckpointFrequencyCapEverInputMode.
+const (
+	CheckpointFrequencyCapEverInputModeEver CheckpointFrequencyCapEverInputMode = "ever"
+)
+
+// Valid indicates whether the value is a known member of the CheckpointFrequencyCapEverInputMode enum.
+func (e CheckpointFrequencyCapEverInputMode) Valid() bool {
+	switch e {
+	case CheckpointFrequencyCapEverInputModeEver:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CheckpointFrequencyCapPeriodMode.
 const (
 	CheckpointFrequencyCapPeriodModePeriod CheckpointFrequencyCapPeriodMode = "period"
@@ -2056,6 +2071,21 @@ func (e CheckpointFrequencyCapPeriodMode) Valid() bool {
 	}
 }
 
+// Defines values for CheckpointFrequencyCapPeriodInputMode.
+const (
+	CheckpointFrequencyCapPeriodInputModePeriod CheckpointFrequencyCapPeriodInputMode = "period"
+)
+
+// Valid indicates whether the value is a known member of the CheckpointFrequencyCapPeriodInputMode enum.
+func (e CheckpointFrequencyCapPeriodInputMode) Valid() bool {
+	switch e {
+	case CheckpointFrequencyCapPeriodInputModePeriod:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CheckpointFrequencyCapSessionMode.
 const (
 	CheckpointFrequencyCapSessionModeSession CheckpointFrequencyCapSessionMode = "session"
@@ -2065,6 +2095,36 @@ const (
 func (e CheckpointFrequencyCapSessionMode) Valid() bool {
 	switch e {
 	case CheckpointFrequencyCapSessionModeSession:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CheckpointFrequencyCapSessionInputMode.
+const (
+	CheckpointFrequencyCapSessionInputModeSession CheckpointFrequencyCapSessionInputMode = "session"
+)
+
+// Valid indicates whether the value is a known member of the CheckpointFrequencyCapSessionInputMode enum.
+func (e CheckpointFrequencyCapSessionInputMode) Valid() bool {
+	switch e {
+	case CheckpointFrequencyCapSessionInputModeSession:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CheckpointRuleOrderObject.
+const (
+	CheckpointRuleOrderObjectCheckpointRuleOrder CheckpointRuleOrderObject = "checkpoint_rule_order"
+)
+
+// Valid indicates whether the value is a known member of the CheckpointRuleOrderObject enum.
+func (e CheckpointRuleOrderObject) Valid() bool {
+	switch e {
+	case CheckpointRuleOrderObjectCheckpointRuleOrder:
 		return true
 	default:
 		return false
@@ -20205,7 +20265,7 @@ type BranchIntegrationVendor string
 
 // BranchIntegrationSettings The settings of an integration with Branch. Only events that have a price are sent: from the App Store, the Play Store, the Amazon Appstore or the Galaxy Store, or from another store for a customer last seen on iOS or Android. A trial start is sent as the `START_TRIAL` event of Branch. An initial purchase that starts no trial, a renewal, a trial conversion and a non-subscription purchase are sent as its `PURCHASE` event, with their name as its alias. The other events are sent as custom events under their name. An event named like one of those is sent the way that one is. A secret is never returned: `has_<secret>` says whether it is set. Every event the vendor can send is under `events`, whether it is on or off.
 type BranchIntegrationSettings struct {
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events BranchIntegrationSettingsEvents `json:"events"`
 
 	// HasBranchKeyLive Whether `branch_key_live` is set.
@@ -20222,7 +20282,7 @@ type BranchIntegrationSettings struct {
 // BranchIntegrationSettingsRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type BranchIntegrationSettingsRevenueReportingMode string
 
-// BranchIntegrationSettingsEvents The events this integration can send, each with its own settings.
+// BranchIntegrationSettingsEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type BranchIntegrationSettingsEvents struct {
 	// CancellationEvent A cancellation of a paid subscription.
 	CancellationEvent BranchIntegrationSettingsEventsCancellationEvent `json:"cancellation_event"`
@@ -20250,7 +20310,7 @@ type BranchIntegrationSettingsEvents struct {
 
 	// TrialStartedEvent A first purchase of a subscription that starts a free trial.
 	TrialStartedEvent    BranchIntegrationSettingsEventsTrialStartedEvent `json:"trial_started_event"`
-	AdditionalProperties map[string]interface{}                           `json:"-"`
+	AdditionalProperties map[string]map[string]interface{}                `json:"-"`
 }
 
 // BranchIntegrationSettingsEventsCancellationEvent A cancellation of a paid subscription.
@@ -20351,7 +20411,7 @@ type BranchIntegrationSettingsInput struct {
 	// BranchKeyTest The test key of the Branch app, which sandbox events are sent with. Without it they are not sent.
 	BranchKeyTest *string `json:"branch_key_test,omitempty"`
 
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events *BranchIntegrationSettingsInputEvents `json:"events,omitempty"`
 
 	// RevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
@@ -20361,7 +20421,7 @@ type BranchIntegrationSettingsInput struct {
 // BranchIntegrationSettingsInputRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type BranchIntegrationSettingsInputRevenueReportingMode string
 
-// BranchIntegrationSettingsInputEvents The events this integration can send, each with its own settings.
+// BranchIntegrationSettingsInputEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type BranchIntegrationSettingsInputEvents struct {
 	// CancellationEvent A cancellation of a paid subscription.
 	CancellationEvent *BranchIntegrationSettingsInputEventsCancellationEvent `json:"cancellation_event,omitempty"`
@@ -20388,7 +20448,8 @@ type BranchIntegrationSettingsInputEvents struct {
 	TrialConvertedEvent *BranchIntegrationSettingsInputEventsTrialConvertedEvent `json:"trial_converted_event,omitempty"`
 
 	// TrialStartedEvent A first purchase of a subscription that starts a free trial.
-	TrialStartedEvent *BranchIntegrationSettingsInputEventsTrialStartedEvent `json:"trial_started_event,omitempty"`
+	TrialStartedEvent    *BranchIntegrationSettingsInputEventsTrialStartedEvent `json:"trial_started_event,omitempty"`
+	AdditionalProperties map[string]map[string]interface{}                      `json:"-"`
 }
 
 // BranchIntegrationSettingsInputEventsCancellationEvent A cancellation of a paid subscription.
@@ -21131,6 +21192,20 @@ type CheckpointFrequencyCapEver struct {
 // CheckpointFrequencyCapEverMode Per user since installation.
 type CheckpointFrequencyCapEverMode string
 
+// CheckpointFrequencyCapEverInput defines model for CheckpointFrequencyCapEverInput.
+type CheckpointFrequencyCapEverInput struct {
+	Max  int                                 `json:"max"`
+	Mode CheckpointFrequencyCapEverInputMode `json:"mode"`
+}
+
+// CheckpointFrequencyCapEverInputMode defines model for CheckpointFrequencyCapEverInput.Mode.
+type CheckpointFrequencyCapEverInputMode string
+
+// CheckpointFrequencyCapInput defines model for CheckpointFrequencyCapInput.
+type CheckpointFrequencyCapInput struct {
+	union json.RawMessage
+}
+
 // CheckpointFrequencyCapPeriod Limits deliveries within a rolling time window.
 type CheckpointFrequencyCapPeriod struct {
 	// Max Maximum number of deliveries within the window.
@@ -21147,6 +21222,16 @@ type CheckpointFrequencyCapPeriod struct {
 // CheckpointFrequencyCapPeriodMode A rolling time window.
 type CheckpointFrequencyCapPeriodMode string
 
+// CheckpointFrequencyCapPeriodInput defines model for CheckpointFrequencyCapPeriodInput.
+type CheckpointFrequencyCapPeriodInput struct {
+	Max           int                                   `json:"max"`
+	Mode          CheckpointFrequencyCapPeriodInputMode `json:"mode"`
+	WindowSeconds int                                   `json:"window_seconds"`
+}
+
+// CheckpointFrequencyCapPeriodInputMode defines model for CheckpointFrequencyCapPeriodInput.Mode.
+type CheckpointFrequencyCapPeriodInputMode string
+
 // CheckpointFrequencyCapSession Limits deliveries within a session.
 type CheckpointFrequencyCapSession struct {
 	// Max Maximum number of deliveries per session.
@@ -21159,6 +21244,30 @@ type CheckpointFrequencyCapSession struct {
 
 // CheckpointFrequencyCapSessionMode Per session.
 type CheckpointFrequencyCapSessionMode string
+
+// CheckpointFrequencyCapSessionInput defines model for CheckpointFrequencyCapSessionInput.
+type CheckpointFrequencyCapSessionInput struct {
+	Max  int                                    `json:"max"`
+	Mode CheckpointFrequencyCapSessionInputMode `json:"mode"`
+}
+
+// CheckpointFrequencyCapSessionInputMode defines model for CheckpointFrequencyCapSessionInput.Mode.
+type CheckpointFrequencyCapSessionInputMode string
+
+// CheckpointRuleOrder defines model for CheckpointRuleOrder.
+type CheckpointRuleOrder struct {
+	// CheckpointID The id of the Checkpoint the order applies to
+	CheckpointID string `json:"checkpoint_id"`
+
+	// Object String representing the object's type. Always has the value `checkpoint_rule_order`.
+	Object CheckpointRuleOrderObject `json:"object"`
+
+	// RuleIds The IDs of the Checkpoint's rules, in evaluation order
+	RuleIds []string `json:"rule_ids"`
+}
+
+// CheckpointRuleOrderObject String representing the object's type. Always has the value `checkpoint_rule_order`.
+type CheckpointRuleOrderObject string
 
 // ClevertapIntegration An integration of a project with CleverTap.
 type ClevertapIntegration struct {
@@ -21788,6 +21897,12 @@ type CreateChartSubscriberListExportParamsFiltersItem struct {
 	Values []string `json:"values"`
 }
 
+// CreateCheckpointRequest defines model for CreateCheckpointRequest.
+type CreateCheckpointRequest struct {
+	// Identifier The identifier of the Checkpoint
+	Identifier string `json:"identifier"`
+}
+
 // CreateCheckpointTargetingRule defines model for CreateCheckpointTargetingRule.
 type CreateCheckpointTargetingRule struct {
 	// AudienceID The ID of the Audience the rule targets
@@ -21802,8 +21917,8 @@ type CreateCheckpointTargetingRule struct {
 	// FlowID The ID of the Flow served when the rule matches
 	FlowID string `json:"flow_id"`
 
-	// FrequencyCap Limits how often the rule can deliver its Flow to a matching customer. Omit for no delivery limit. On create, this field accepts a single rolling cap (`mode: period`) with a positive integer `max` and a positive `window_seconds` in whole-minute increments.
-	FrequencyCap *[]CheckpointFrequencyCapPeriod `json:"frequency_cap,omitempty"`
+	// FrequencyCap Limits deliveries per customer. Set a positive integer `max` per app session (`session`), since installation (`ever`), or in a rolling window (`period`). Only `period` takes `window_seconds`, required in whole-minute increments. Send one limit or omit this field for no limit.
+	FrequencyCap *[]CheckpointFrequencyCapInput `json:"frequency_cap,omitempty"`
 
 	// RuleType The kind of Targeting rule to create.
 	RuleType CreateCheckpointTargetingRuleRuleType `json:"rule_type"`
@@ -28174,6 +28289,9 @@ type PinnedAudience struct {
 
 	// Rules Frozen Audience rules captured from the Audience at pin time.
 	Rules AudienceRules `json:"rules"`
+
+	// RulesChanged Only on the experiment's `pinned_audience`. `true` when the saved Audience in `audience_id` has other rules now than when they were pinned. `false` for custom rules and for a deleted Audience.
+	RulesChanged *bool `json:"rules_changed,omitempty"`
 }
 
 // PinnedAudienceObject String representing the object's type. Objects of the same type share the same value.
@@ -31154,6 +31272,12 @@ type Redemption struct {
 // RedemptionObject String representing the object's type. Objects of the same type share the same value.
 type RedemptionObject string
 
+// ReorderCheckpointRulesRequest defines model for ReorderCheckpointRulesRequest.
+type ReorderCheckpointRulesRequest struct {
+	// RuleIds The IDs of every Targeting rule assigned to the Checkpoint, in the order they should be evaluated. It must name exactly the rules currently assigned to the Checkpoint.
+	RuleIds []string `json:"rule_ids"`
+}
+
 // RestorePurchaseByOrderIDRequest defines model for RestorePurchaseByOrderIdRequest.
 type RestorePurchaseByOrderIDRequest struct {
 	// OrderID The Google Play order ID to restore.
@@ -32873,7 +32997,7 @@ type SplitmetricsIntegrationVendor string
 
 // SplitmetricsIntegrationSettings The settings of an integration with SplitMetrics Acquire. Only App Store events of customers attributed to Apple Search Ads are sent, and only for an app that has its App Store ID set. A secret is never returned: `has_<secret>` says whether it is set. Every event the vendor can send is under `events`, whether it is on or off.
 type SplitmetricsIntegrationSettings struct {
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events SplitmetricsIntegrationSettingsEvents `json:"events"`
 
 	// HasClientID Whether `client_id` is set.
@@ -32887,7 +33011,7 @@ type SplitmetricsIntegrationSettings struct {
 // SplitmetricsIntegrationSettingsRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type SplitmetricsIntegrationSettingsRevenueReportingMode string
 
-// SplitmetricsIntegrationSettingsEvents The events this integration can send, each with its own settings.
+// SplitmetricsIntegrationSettingsEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type SplitmetricsIntegrationSettingsEvents struct {
 	// CancellationEvent A cancellation of a paid subscription.
 	CancellationEvent SplitmetricsIntegrationSettingsEventsCancellationEvent `json:"cancellation_event"`
@@ -32915,7 +33039,7 @@ type SplitmetricsIntegrationSettingsEvents struct {
 
 	// UncancellationEvent A cancelled subscription set to renew again.
 	UncancellationEvent  SplitmetricsIntegrationSettingsEventsUncancellationEvent `json:"uncancellation_event"`
-	AdditionalProperties map[string]interface{}                                   `json:"-"`
+	AdditionalProperties map[string]map[string]interface{}                        `json:"-"`
 }
 
 // SplitmetricsIntegrationSettingsEventsCancellationEvent A cancellation of a paid subscription.
@@ -33013,7 +33137,7 @@ type SplitmetricsIntegrationSettingsInput struct {
 	// ClientID The client ID of the SplitMetrics Acquire account events are sent to. An active integration needs it.
 	ClientID *string `json:"client_id,omitempty"`
 
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events *SplitmetricsIntegrationSettingsInputEvents `json:"events,omitempty"`
 
 	// RevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
@@ -33023,7 +33147,7 @@ type SplitmetricsIntegrationSettingsInput struct {
 // SplitmetricsIntegrationSettingsInputRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type SplitmetricsIntegrationSettingsInputRevenueReportingMode string
 
-// SplitmetricsIntegrationSettingsInputEvents The events this integration can send, each with its own settings.
+// SplitmetricsIntegrationSettingsInputEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type SplitmetricsIntegrationSettingsInputEvents struct {
 	// CancellationEvent A cancellation of a paid subscription.
 	CancellationEvent *SplitmetricsIntegrationSettingsInputEventsCancellationEvent `json:"cancellation_event,omitempty"`
@@ -33050,7 +33174,8 @@ type SplitmetricsIntegrationSettingsInputEvents struct {
 	TrialStartedEvent *SplitmetricsIntegrationSettingsInputEventsTrialStartedEvent `json:"trial_started_event,omitempty"`
 
 	// UncancellationEvent A cancelled subscription set to renew again.
-	UncancellationEvent *SplitmetricsIntegrationSettingsInputEventsUncancellationEvent `json:"uncancellation_event,omitempty"`
+	UncancellationEvent  *SplitmetricsIntegrationSettingsInputEventsUncancellationEvent `json:"uncancellation_event,omitempty"`
+	AdditionalProperties map[string]map[string]interface{}                              `json:"-"`
 }
 
 // SplitmetricsIntegrationSettingsInputEventsCancellationEvent A cancellation of a paid subscription.
@@ -34904,8 +35029,8 @@ type UpdateTargetingRule struct {
 	// FlowID The ID of the Flow served when the rule matches. Only applies to Checkpoint rules.
 	FlowID *string `json:"flow_id,omitempty"`
 
-	// FrequencyCap Limits how often this rule can show its Flow to a matching customer. For example, `max: 3` and `window_seconds: 86400` let the rule show its Flow up to three times in any 24-hour period. Send one limit to replace the current one, omit this field to keep it, or send null to remove it. If a Dashboard draft changes the limit, publish or discard it before updating this field, or set `discard_draft`.
-	FrequencyCap *[]CheckpointFrequencyCapPeriod `json:"frequency_cap,omitempty"`
+	// FrequencyCap Limits deliveries per customer. Set a positive integer `max` per app session (`session`), since installation (`ever`), or in a rolling window (`period`). Only `period` takes `window_seconds`, required in whole-minute increments. Send one limit to replace the current one, omit this field to keep it, or send null to remove it. If a Dashboard draft changes the limit, publish or discard it before updating this field, or set `discard_draft`.
+	FrequencyCap *[]CheckpointFrequencyCapInput `json:"frequency_cap,omitempty"`
 
 	// OfferingID The ID of the offering served when the Targeting rule matches. An active rule can't start using an offering, here or in `placements`, that has no product in any of its packages.
 	OfferingID *string `json:"offering_id,omitempty"`
@@ -36300,7 +36425,7 @@ type ListCustomerAdRewardGrantsParams struct {
 
 // GetCustomerAdStatsParams defines parameters for GetCustomerAdStats.
 type GetCustomerAdStatsParams struct {
-	// Environment Filter by environment, omit to include both.
+	// Environment Filter by environment. Omit to include both, unless the endpoint's description says otherwise.
 	Environment *GetCustomerAdStatsParamsEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
 }
 
@@ -36327,7 +36452,7 @@ type ListCustomerAttributesParams struct {
 
 // ListCustomerEventsParams defines parameters for ListCustomerEvents.
 type ListCustomerEventsParams struct {
-	// Environment Filter by environment, omit to include both.
+	// Environment Filter by environment. Omit to include both, unless the endpoint's description says otherwise.
 	Environment *ListCustomerEventsParamsEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
 
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
@@ -36351,7 +36476,7 @@ type ListCustomerInvoicesParams struct {
 
 // ListPurchasesParams defines parameters for ListPurchases.
 type ListPurchasesParams struct {
-	// Environment Filter by environment, omit to include both.
+	// Environment Filter by environment. Omit to include both, unless the endpoint's description says otherwise.
 	Environment *ListPurchasesParamsEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
 
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
@@ -36373,7 +36498,7 @@ type ListPurchasesParamsExpand string
 
 // ListSubscriptionsParams defines parameters for ListSubscriptions.
 type ListSubscriptionsParams struct {
-	// Environment Filter by environment, omit to include both.
+	// Environment Filter by environment. Omit to include both, unless the endpoint's description says otherwise.
 	Environment *ListSubscriptionsParamsEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
 
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
@@ -36948,6 +37073,12 @@ type UpdateAudienceJSONRequestBody = UpdateAudienceRequest
 
 // CreateChartSubscriberListExportJSONRequestBody defines body for CreateChartSubscriberListExport for application/json ContentType.
 type CreateChartSubscriberListExportJSONRequestBody = CreateChartSubscriberListExportParams
+
+// CreateCheckpointJSONRequestBody defines body for CreateCheckpoint for application/json ContentType.
+type CreateCheckpointJSONRequestBody = CreateCheckpointRequest
+
+// ReorderCheckpointRulesJSONRequestBody defines body for ReorderCheckpointRules for application/json ContentType.
+type ReorderCheckpointRulesJSONRequestBody = ReorderCheckpointRulesRequest
 
 // UpdateProjectCustomerCenterJSONRequestBody defines body for UpdateProjectCustomerCenter for application/json ContentType.
 type UpdateProjectCustomerCenterJSONRequestBody = UpdateProjectCustomerCenterRequest
@@ -48787,7 +48918,7 @@ func (a BranchIntegrationSettings) MarshalJSON() ([]byte, error) {
 
 // Getter for additional properties for BranchIntegrationSettingsEvents. Returns the specified
 // element and whether it was found
-func (a BranchIntegrationSettingsEvents) Get(fieldName string) (value interface{}, found bool) {
+func (a BranchIntegrationSettingsEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
@@ -48795,9 +48926,9 @@ func (a BranchIntegrationSettingsEvents) Get(fieldName string) (value interface{
 }
 
 // Setter for additional properties for BranchIntegrationSettingsEvents
-func (a *BranchIntegrationSettingsEvents) Set(fieldName string, value interface{}) {
+func (a *BranchIntegrationSettingsEvents) Set(fieldName string, value map[string]interface{}) {
 	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 	}
 	a.AdditionalProperties[fieldName] = value
 }
@@ -48883,9 +49014,9 @@ func (a *BranchIntegrationSettingsEvents) UnmarshalJSON(b []byte) error {
 	}
 
 	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
+			var fieldVal map[string]interface{}
 			err := json.Unmarshal(fieldBuf, &fieldVal)
 			if err != nil {
 				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
@@ -49655,6 +49786,194 @@ func (a BranchIntegrationSettingsEventsTrialStartedEvent) MarshalJSON() ([]byte,
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BranchIntegrationSettingsInputEvents. Returns the specified
+// element and whether it was found
+func (a BranchIntegrationSettingsInputEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BranchIntegrationSettingsInputEvents
+func (a *BranchIntegrationSettingsInputEvents) Set(fieldName string, value map[string]interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BranchIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a *BranchIntegrationSettingsInputEvents) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["cancellation_event"]; found {
+		err = json.Unmarshal(raw, &a.CancellationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'cancellation_event': %w", err)
+		}
+		delete(object, "cancellation_event")
+	}
+
+	if raw, found := object["expiration_event"]; found {
+		err = json.Unmarshal(raw, &a.ExpirationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'expiration_event': %w", err)
+		}
+		delete(object, "expiration_event")
+	}
+
+	if raw, found := object["initial_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.InitialPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'initial_purchase_event': %w", err)
+		}
+		delete(object, "initial_purchase_event")
+	}
+
+	if raw, found := object["non_renewing_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'non_renewing_purchase_event': %w", err)
+		}
+		delete(object, "non_renewing_purchase_event")
+	}
+
+	if raw, found := object["product_change_event"]; found {
+		err = json.Unmarshal(raw, &a.ProductChangeEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'product_change_event': %w", err)
+		}
+		delete(object, "product_change_event")
+	}
+
+	if raw, found := object["renewal_event"]; found {
+		err = json.Unmarshal(raw, &a.RenewalEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'renewal_event': %w", err)
+		}
+		delete(object, "renewal_event")
+	}
+
+	if raw, found := object["trial_cancelled_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialCancelledEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_cancelled_event': %w", err)
+		}
+		delete(object, "trial_cancelled_event")
+	}
+
+	if raw, found := object["trial_converted_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialConvertedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_converted_event': %w", err)
+		}
+		delete(object, "trial_converted_event")
+	}
+
+	if raw, found := object["trial_started_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialStartedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_started_event': %w", err)
+		}
+		delete(object, "trial_started_event")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal map[string]interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BranchIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a BranchIntegrationSettingsInputEvents) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CancellationEvent != nil {
+		object["cancellation_event"], err = json.Marshal(a.CancellationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'cancellation_event': %w", err)
+		}
+	}
+
+	if a.ExpirationEvent != nil {
+		object["expiration_event"], err = json.Marshal(a.ExpirationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'expiration_event': %w", err)
+		}
+	}
+
+	if a.InitialPurchaseEvent != nil {
+		object["initial_purchase_event"], err = json.Marshal(a.InitialPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'initial_purchase_event': %w", err)
+		}
+	}
+
+	if a.NonRenewingPurchaseEvent != nil {
+		object["non_renewing_purchase_event"], err = json.Marshal(a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'non_renewing_purchase_event': %w", err)
+		}
+	}
+
+	if a.ProductChangeEvent != nil {
+		object["product_change_event"], err = json.Marshal(a.ProductChangeEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'product_change_event': %w", err)
+		}
+	}
+
+	if a.RenewalEvent != nil {
+		object["renewal_event"], err = json.Marshal(a.RenewalEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'renewal_event': %w", err)
+		}
+	}
+
+	if a.TrialCancelledEvent != nil {
+		object["trial_cancelled_event"], err = json.Marshal(a.TrialCancelledEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_cancelled_event': %w", err)
+		}
+	}
+
+	if a.TrialConvertedEvent != nil {
+		object["trial_converted_event"], err = json.Marshal(a.TrialConvertedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_converted_event': %w", err)
+		}
+	}
+
+	if a.TrialStartedEvent != nil {
+		object["trial_started_event"], err = json.Marshal(a.TrialStartedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_started_event': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -75445,7 +75764,7 @@ func (a SplitmetricsIntegrationSettings) MarshalJSON() ([]byte, error) {
 
 // Getter for additional properties for SplitmetricsIntegrationSettingsEvents. Returns the specified
 // element and whether it was found
-func (a SplitmetricsIntegrationSettingsEvents) Get(fieldName string) (value interface{}, found bool) {
+func (a SplitmetricsIntegrationSettingsEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
@@ -75453,9 +75772,9 @@ func (a SplitmetricsIntegrationSettingsEvents) Get(fieldName string) (value inte
 }
 
 // Setter for additional properties for SplitmetricsIntegrationSettingsEvents
-func (a *SplitmetricsIntegrationSettingsEvents) Set(fieldName string, value interface{}) {
+func (a *SplitmetricsIntegrationSettingsEvents) Set(fieldName string, value map[string]interface{}) {
 	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 	}
 	a.AdditionalProperties[fieldName] = value
 }
@@ -75541,9 +75860,9 @@ func (a *SplitmetricsIntegrationSettingsEvents) UnmarshalJSON(b []byte) error {
 	}
 
 	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
+			var fieldVal map[string]interface{}
 			err := json.Unmarshal(fieldBuf, &fieldVal)
 			if err != nil {
 				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
@@ -76313,6 +76632,194 @@ func (a SplitmetricsIntegrationSettingsEventsUncancellationEvent) MarshalJSON() 
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for SplitmetricsIntegrationSettingsInputEvents. Returns the specified
+// element and whether it was found
+func (a SplitmetricsIntegrationSettingsInputEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for SplitmetricsIntegrationSettingsInputEvents
+func (a *SplitmetricsIntegrationSettingsInputEvents) Set(fieldName string, value map[string]interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for SplitmetricsIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a *SplitmetricsIntegrationSettingsInputEvents) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["cancellation_event"]; found {
+		err = json.Unmarshal(raw, &a.CancellationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'cancellation_event': %w", err)
+		}
+		delete(object, "cancellation_event")
+	}
+
+	if raw, found := object["expiration_event"]; found {
+		err = json.Unmarshal(raw, &a.ExpirationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'expiration_event': %w", err)
+		}
+		delete(object, "expiration_event")
+	}
+
+	if raw, found := object["initial_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.InitialPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'initial_purchase_event': %w", err)
+		}
+		delete(object, "initial_purchase_event")
+	}
+
+	if raw, found := object["non_renewing_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'non_renewing_purchase_event': %w", err)
+		}
+		delete(object, "non_renewing_purchase_event")
+	}
+
+	if raw, found := object["renewal_event"]; found {
+		err = json.Unmarshal(raw, &a.RenewalEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'renewal_event': %w", err)
+		}
+		delete(object, "renewal_event")
+	}
+
+	if raw, found := object["trial_cancelled_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialCancelledEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_cancelled_event': %w", err)
+		}
+		delete(object, "trial_cancelled_event")
+	}
+
+	if raw, found := object["trial_converted_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialConvertedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_converted_event': %w", err)
+		}
+		delete(object, "trial_converted_event")
+	}
+
+	if raw, found := object["trial_started_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialStartedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_started_event': %w", err)
+		}
+		delete(object, "trial_started_event")
+	}
+
+	if raw, found := object["uncancellation_event"]; found {
+		err = json.Unmarshal(raw, &a.UncancellationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'uncancellation_event': %w", err)
+		}
+		delete(object, "uncancellation_event")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal map[string]interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for SplitmetricsIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a SplitmetricsIntegrationSettingsInputEvents) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CancellationEvent != nil {
+		object["cancellation_event"], err = json.Marshal(a.CancellationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'cancellation_event': %w", err)
+		}
+	}
+
+	if a.ExpirationEvent != nil {
+		object["expiration_event"], err = json.Marshal(a.ExpirationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'expiration_event': %w", err)
+		}
+	}
+
+	if a.InitialPurchaseEvent != nil {
+		object["initial_purchase_event"], err = json.Marshal(a.InitialPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'initial_purchase_event': %w", err)
+		}
+	}
+
+	if a.NonRenewingPurchaseEvent != nil {
+		object["non_renewing_purchase_event"], err = json.Marshal(a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'non_renewing_purchase_event': %w", err)
+		}
+	}
+
+	if a.RenewalEvent != nil {
+		object["renewal_event"], err = json.Marshal(a.RenewalEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'renewal_event': %w", err)
+		}
+	}
+
+	if a.TrialCancelledEvent != nil {
+		object["trial_cancelled_event"], err = json.Marshal(a.TrialCancelledEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_cancelled_event': %w", err)
+		}
+	}
+
+	if a.TrialConvertedEvent != nil {
+		object["trial_converted_event"], err = json.Marshal(a.TrialConvertedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_converted_event': %w", err)
+		}
+	}
+
+	if a.TrialStartedEvent != nil {
+		object["trial_started_event"], err = json.Marshal(a.TrialStartedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_started_event': %w", err)
+		}
+	}
+
+	if a.UncancellationEvent != nil {
+		object["uncancellation_event"], err = json.Marshal(a.UncancellationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'uncancellation_event': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -81153,6 +81660,143 @@ func (t CheckpointFrequencyCap) MarshalJSON() ([]byte, error) {
 }
 
 func (t *CheckpointFrequencyCap) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCheckpointFrequencyCapPeriodInput returns the union data inside the CheckpointFrequencyCapInput as a CheckpointFrequencyCapPeriodInput
+func (t CheckpointFrequencyCapInput) AsCheckpointFrequencyCapPeriodInput() (CheckpointFrequencyCapPeriodInput, error) {
+	var body CheckpointFrequencyCapPeriodInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointFrequencyCapPeriodInput overwrites any union data inside the CheckpointFrequencyCapInput as the provided CheckpointFrequencyCapPeriodInput
+func (t *CheckpointFrequencyCapInput) FromCheckpointFrequencyCapPeriodInput(v CheckpointFrequencyCapPeriodInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"period"}`))
+	t.union = b
+	return err
+}
+
+// MergeCheckpointFrequencyCapPeriodInput performs a merge with any union data inside the CheckpointFrequencyCapInput, using the provided CheckpointFrequencyCapPeriodInput
+func (t *CheckpointFrequencyCapInput) MergeCheckpointFrequencyCapPeriodInput(v CheckpointFrequencyCapPeriodInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"period"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCheckpointFrequencyCapSessionInput returns the union data inside the CheckpointFrequencyCapInput as a CheckpointFrequencyCapSessionInput
+func (t CheckpointFrequencyCapInput) AsCheckpointFrequencyCapSessionInput() (CheckpointFrequencyCapSessionInput, error) {
+	var body CheckpointFrequencyCapSessionInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointFrequencyCapSessionInput overwrites any union data inside the CheckpointFrequencyCapInput as the provided CheckpointFrequencyCapSessionInput
+func (t *CheckpointFrequencyCapInput) FromCheckpointFrequencyCapSessionInput(v CheckpointFrequencyCapSessionInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"session"}`))
+	t.union = b
+	return err
+}
+
+// MergeCheckpointFrequencyCapSessionInput performs a merge with any union data inside the CheckpointFrequencyCapInput, using the provided CheckpointFrequencyCapSessionInput
+func (t *CheckpointFrequencyCapInput) MergeCheckpointFrequencyCapSessionInput(v CheckpointFrequencyCapSessionInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"session"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCheckpointFrequencyCapEverInput returns the union data inside the CheckpointFrequencyCapInput as a CheckpointFrequencyCapEverInput
+func (t CheckpointFrequencyCapInput) AsCheckpointFrequencyCapEverInput() (CheckpointFrequencyCapEverInput, error) {
+	var body CheckpointFrequencyCapEverInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointFrequencyCapEverInput overwrites any union data inside the CheckpointFrequencyCapInput as the provided CheckpointFrequencyCapEverInput
+func (t *CheckpointFrequencyCapInput) FromCheckpointFrequencyCapEverInput(v CheckpointFrequencyCapEverInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"ever"}`))
+	t.union = b
+	return err
+}
+
+// MergeCheckpointFrequencyCapEverInput performs a merge with any union data inside the CheckpointFrequencyCapInput, using the provided CheckpointFrequencyCapEverInput
+func (t *CheckpointFrequencyCapInput) MergeCheckpointFrequencyCapEverInput(v CheckpointFrequencyCapEverInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"ever"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CheckpointFrequencyCapInput) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"mode"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t CheckpointFrequencyCapInput) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "ever":
+		return t.AsCheckpointFrequencyCapEverInput()
+	case "period":
+		return t.AsCheckpointFrequencyCapPeriodInput()
+	case "session":
+		return t.AsCheckpointFrequencyCapSessionInput()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t CheckpointFrequencyCapInput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CheckpointFrequencyCapInput) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

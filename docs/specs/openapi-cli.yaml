@@ -2721,6 +2721,92 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+    post:
+      summary: Create a Checkpoint
+      operationId: create-checkpoint
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:targeting_rules:read_write
+      tags:
+      - Checkpoint
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCheckpointRequest'
+      responses:
+        '201':
+          description: Success. The Checkpoint was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Checkpoint'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/checkpoints/{checkpoint_id}/rules/order:
+    put:
+      summary: Reorder the Targeting rules within a Checkpoint
+      operationId: reorder-checkpoint-rules
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:targeting_rules:read_write
+      tags:
+      - Checkpoint
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: checkpoint_id
+        description: ID of the Checkpoint
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: chkpt1a2b3c4d5e6f7g8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderCheckpointRulesRequest'
+      responses:
+        '200':
+          description: Success. The Targeting rules are in the requested order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckpointRuleOrder'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/customer_center:
     get:
       summary: Get the Customer Center configuration
@@ -3485,7 +3571,8 @@ paths:
           example: 19b8de26-77c1-49f1-aa18-019a391603e2
       - name: environment
         in: query
-        description: Filter by environment, omit to include both.
+        description: Filter by environment. Omit to include both, unless the endpoint's
+          description says otherwise.
         schema:
           type: string
           enum:
@@ -3672,6 +3759,12 @@ paths:
   /projects/{project_id}/customers/{customer_id}/events:
     get:
       summary: Get a list of the customer's events
+      description: 'Returns the customer''s events, newest first. Omitting `environment`
+        returns production events only, the same as `environment=production`. To get
+        sandbox events, pass `environment=sandbox`. This endpoint requires the following
+        permission(s): <code>customer_information:customers:read</code>. This endpoint
+        belongs to the <strong>Customer Information</strong> domain, which has a default
+        rate limit of <strong>480 requests per minute</strong>.'
       operationId: list-customer-events
       x-revenuecat-rate-limiting-domain: customer_information
       x-scopes:
@@ -3698,7 +3791,8 @@ paths:
           example: 19b8de26-77c1-49f1-aa18-019a391603e2
       - name: environment
         in: query
-        description: Filter by environment, omit to include both.
+        description: Filter by environment. Omit to include both, unless the endpoint's
+          description says otherwise.
         schema:
           type: string
           enum:
@@ -3734,9 +3828,6 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'This endpoint requires the following permission(s): <code>customer_information:customers:read</code>.
-        This endpoint belongs to the <strong>Customer Information</strong> domain,
-        which has a default rate limit of <strong>480 requests per minute</strong>.'
   /projects/{project_id}/customers/{customer_id}/invoices:
     get:
       summary: Get a list of the customer's invoices
@@ -3827,7 +3918,8 @@ paths:
           example: 19b8de26-77c1-49f1-aa18-019a391603e2
       - name: environment
         in: query
-        description: Filter by environment, omit to include both.
+        description: Filter by environment. Omit to include both, unless the endpoint's
+          description says otherwise.
         schema:
           type: string
           enum:
@@ -3912,7 +4004,8 @@ paths:
           example: 19b8de26-77c1-49f1-aa18-019a391603e2
       - name: environment
         in: query
-        description: Filter by environment, omit to include both.
+        description: Filter by environment. Omit to include both, unless the endpoint's
+          description says otherwise.
         schema:
           type: string
           enum:
@@ -5323,8 +5416,8 @@ paths:
       description: 'If you send placements, any two variants must differ in at least
         one fallback or placement offering. Without placements, variants can share
         an offering while the experiment is a draft, but need different offerings
-        to start. The variants of a started experiment cannot change here. If the
-        experiment has an `iteration`, start a new iteration to change them: `POST
+        to start. The variants of a started experiment cannot change here. If its
+        `new_iteration` is `available`, start a new iteration to change them: `POST
         /v2/projects/{project_id}/experiments/{experiment_id}/iterations`. This endpoint
         requires the following permission(s): <code>project_configuration:experiments:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
@@ -5882,21 +5975,22 @@ paths:
   /projects/{project_id}/flows/{flow_id}:
     delete:
       summary: Delete a Flow
-      description: 'Deletes a Flow. A published Flow is deleted along with its published
-        version, and the paywalls only this Flow uses are deleted too. Experiments
-        that run on the Flow are stopped. Deleting is refused while the Flow is used
-        by an active or scheduled Checkpoint rule, or is the target of an experiment
-        variant in a published Flow. Deleting cannot be undone. This endpoint requires
-        the following permission(s): <code>project_configuration:workflows:read_write</code>,
-        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      description: 'Deletes a Flow. Deletes both the draft and published versions.
+        Experiments that run on the Flow are stopped. Deleting is refused while the
+        Flow is used by an active or scheduled Checkpoint rule, or is the target of
+        an experiment variant in a published Flow. Deleting cannot be undone. This
+        endpoint requires the following permission(s): <code>project_configuration:workflows:read_write</code>,
+        <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>,
+        <code>project_configuration:targeting_rules:read_write</code>. This endpoint
+        belongs to the <strong>Project Configuration</strong> domain, which has a
+        default rate limit of <strong>60 requests per minute</strong>.'
       operationId: delete-flow
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
       - project_configuration:workflows:read_write
       - project_configuration:offerings:read_write
       - project_configuration:experiments:read_write
+      - project_configuration:targeting_rules:read_write
       tags:
       - Flow
       parameters:
@@ -10097,9 +10191,12 @@ paths:
         which has a default rate limit of <strong>480 requests per minute</strong>.'
   /projects/{project_id}/subscriptions/{subscription_id}/actions/cancel:
     post:
-      summary: Cancel an active Web Billing subscription
-      description: "Cancel an active Web Billing subscription. The customer will lose
-        access to the associated entitlements at the end of the current period.\n
+      summary: Cancel an active Web Billing or Play Store subscription
+      description: "Cancel an active Web Billing or Play Store subscription. The subscription
+        stops renewing and nothing is refunded: the customer keeps access to the associated
+        entitlements until the end of the current period.\n\nA subscription that is
+        already cancelled or expired is returned unchanged.\n\nOther stores are not
+        supported. To refund a Play Store subscription, refund its transaction instead.\n
         This endpoint requires the following permission(s): <code>customer_information:subscriptions:read_write</code>.
         This endpoint belongs to the <strong>Customer Information</strong> domain,
         which has a default rate limit of <strong>480 requests per minute</strong>."
@@ -10525,6 +10622,7 @@ paths:
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
       - project_configuration:targeting_rules:read_write
+      - customer_information:customers:read
       tags:
       - Targeting Rule
       parameters:
@@ -10554,9 +10652,10 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
-      description: 'This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>,
+        <code>customer_information:customers:read</code>. This endpoint belongs to
+        the <strong>Project Configuration</strong> domain, which has a default rate
+        limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/targeting_rules/{targeting_rule_id}:
     delete:
       summary: Delete a Targeting rule
@@ -10647,13 +10746,15 @@ paths:
         change takes the new value in the draft too. Setting a field the draft changes
         to another value returns a 409: the user can publish or discard the draft
         in the Dashboard, or retry with `discard_draft` set to true to discard it.
-        This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
+        This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>,
+        <code>customer_information:customers:read</code>. This endpoint belongs to
+        the <strong>Project Configuration</strong> domain, which has a default rate
+        limit of <strong>60 requests per minute</strong>.'
       operationId: update-targeting-rule
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
       - project_configuration:targeting_rules:read_write
+      - customer_information:customers:read
       tags:
       - Targeting Rule
       parameters:
@@ -14707,6 +14808,33 @@ components:
         required:
         - window_seconds
       additionalProperties: true
+    CheckpointFrequencyCapEverInput:
+      additionalProperties: false
+      properties:
+        max:
+          exclusiveMinimum: 0
+          title: Max
+          type: integer
+        mode:
+          const: ever
+          title: Mode
+          type: string
+      required:
+      - max
+      - mode
+      title: CheckpointFrequencyCapEver
+      type: object
+    CheckpointFrequencyCapInput:
+      discriminator:
+        mapping:
+          ever: '#/components/schemas/CheckpointFrequencyCapEverInput'
+          period: '#/components/schemas/CheckpointFrequencyCapPeriodInput'
+          session: '#/components/schemas/CheckpointFrequencyCapSessionInput'
+        propertyName: mode
+      oneOf:
+      - $ref: '#/components/schemas/CheckpointFrequencyCapPeriodInput'
+      - $ref: '#/components/schemas/CheckpointFrequencyCapSessionInput'
+      - $ref: '#/components/schemas/CheckpointFrequencyCapEverInput'
     CheckpointFrequencyCapPeriod:
       description: Limits deliveries within a rolling time window.
       type: object
@@ -14733,6 +14861,28 @@ components:
           multipleOf: 60
           example: 86400
       additionalProperties: true
+    CheckpointFrequencyCapPeriodInput:
+      additionalProperties: false
+      properties:
+        max:
+          exclusiveMinimum: 0
+          title: Max
+          type: integer
+        mode:
+          const: period
+          title: Mode
+          type: string
+        window_seconds:
+          minimum: 60
+          multipleOf: 60
+          title: Window Seconds
+          type: integer
+      required:
+      - max
+      - mode
+      - window_seconds
+      title: CheckpointFrequencyCapPeriod
+      type: object
     CheckpointFrequencyCapSession:
       description: Limits deliveries within a session.
       type: object
@@ -14755,6 +14905,51 @@ components:
         required:
         - window_seconds
       additionalProperties: true
+    CheckpointFrequencyCapSessionInput:
+      additionalProperties: false
+      properties:
+        max:
+          exclusiveMinimum: 0
+          title: Max
+          type: integer
+        mode:
+          const: session
+          title: Mode
+          type: string
+      required:
+      - max
+      - mode
+      title: CheckpointFrequencyCapSession
+      type: object
+    CheckpointRuleOrder:
+      type: object
+      required:
+      - object
+      - checkpoint_id
+      - rule_ids
+      properties:
+        object:
+          description: String representing the object's type. Always has the value
+            `checkpoint_rule_order`.
+          enum:
+          - checkpoint_rule_order
+          type: string
+        checkpoint_id:
+          description: The id of the Checkpoint the order applies to
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: chkpt1a2b3c4d5e6f7g8
+        rule_ids:
+          description: The IDs of the Checkpoint's rules, in evaluation order
+          type: array
+          maxItems: 500
+          items:
+            type: string
+            minLength: 1
+            maxLength: 255
+            example: chkptrule1a2b3c4d5e6
+      additionalProperties: false
     ClevertapIntegration:
       type: object
       description: An integration of a project with CleverTap.
@@ -15550,6 +15745,18 @@ components:
           example:
             revenue_type: proceeds
       additionalProperties: false
+    CreateCheckpointRequest:
+      type: object
+      required:
+      - identifier
+      properties:
+        identifier:
+          description: The identifier of the Checkpoint
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: app_open
+      additionalProperties: false
     CreateCheckpointTargetingRule:
       type: object
       required:
@@ -15594,20 +15801,15 @@ components:
           maxLength: 255
           example: wf1a2b3c4d5e6f7g8
         frequency_cap:
-          description: 'Limits how often the rule can deliver its Flow to a matching
-            customer. Omit for no delivery limit. On create, this field accepts a
-            single rolling cap (`mode: period`) with a positive integer `max` and
-            a positive `window_seconds` in whole-minute increments.'
+          description: Limits deliveries per customer. Set a positive integer `max`
+            per app session (`session`), since installation (`ever`), or in a rolling
+            window (`period`). Only `period` takes `window_seconds`, required in whole-minute
+            increments. Send one limit or omit this field for no limit.
           type: array
           minItems: 1
           maxItems: 1
           items:
-            $ref: '#/components/schemas/CheckpointFrequencyCapPeriod'
-            propertyNames:
-              enum:
-              - max
-              - mode
-              - window_seconds
+            $ref: '#/components/schemas/CheckpointFrequencyCapInput'
           example:
           - max: 3
             mode: period
@@ -19451,6 +19653,7 @@ components:
       - app_id
       - display_name
       - status
+      - new_iteration
       - created_at
       - updated_at
       - variants
@@ -19560,16 +19763,28 @@ components:
           description: 'The selected iteration: the current one, or the one that `iteration_id`
             selects. The variants, targeting, audience, enrollment percentage and
             placements belong to this iteration. `null` before the experiment starts,
-            or when the experiment does not support iterations.'
+            or when the experiment has no iterations.'
           anyOf:
           - $ref: '#/components/schemas/ExperimentIteration'
           - type: 'null'
+        new_iteration:
+          description: 'Whether the experiment can start a new iteration, which changes
+            its variants or its Audience. `available`: it can. `not_running`: the
+            experiment is a draft or stopped. Update a draft directly. `not_supported`:
+            the experiment cannot start a new iteration, even if `iteration` is set,
+            so its variants and Audience cannot change. To test other variants or
+            another Audience, stop it and create a new experiment.'
+          type: string
+          enum:
+          - available
+          - not_running
+          - not_supported
+          example: available
         next_variant_keys:
-          description: 'The keys for the variants that a new iteration adds. A new
+          description: The keys for the variants that a new iteration adds. A new
             iteration that adds N variants must use the first N keys. The key of a
             removed variant is not used again. Empty when all the keys are used. `null`
-            when the experiment cannot start a new iteration: before the start, after
-            the stop, or when it does not support iterations.'
+            unless `new_iteration` is `available`.
           type:
           - array
           - 'null'
@@ -26515,6 +26730,12 @@ components:
         rules:
           description: Frozen Audience rules captured from the Audience at pin time.
           $ref: '#/components/schemas/AudienceRules'
+        rules_changed:
+          description: Only on the experiment's `pinned_audience`. `true` when the
+            saved Audience in `audience_id` has other rules now than when they were
+            pinned. `false` for custom rules and for a deleted Audience.
+          type: boolean
+          example: false
     PlanProductStoreStatePlanRequest:
       type: object
       additionalProperties: false
@@ -30318,6 +30539,23 @@ components:
           format: int64
           example: 1658399423658
       additionalProperties: false
+    ReorderCheckpointRulesRequest:
+      type: object
+      required:
+      - rule_ids
+      properties:
+        rule_ids:
+          description: The IDs of every Targeting rule assigned to the Checkpoint,
+            in the order they should be evaluated. It must name exactly the rules
+            currently assigned to the Checkpoint.
+          type: array
+          maxItems: 500
+          items:
+            type: string
+            minLength: 1
+            maxLength: 255
+            example: chkptrule1a2b3c4d5e6
+      additionalProperties: false
     RestorePurchaseByOrderIdRequest:
       type: object
       additionalProperties: false
@@ -32183,9 +32421,8 @@ components:
           maxLength: 255
           example: wf1a2b3c4d5e6f7g8
         frequency_cap:
-          description: The published delivery cap returned by list, get, and update
-            for `checkpoint` rules. Null means the rule has no published cap. Omitted
-            if the stored cap is unavailable.
+          description: The published delivery cap for a `checkpoint` rule. Null means
+            the rule has no published cap. Omitted if the stored cap is unavailable.
           type:
           - array
           - 'null'
@@ -33876,24 +34113,19 @@ components:
           maxLength: 255
           example: wf1a2b3c4d5e6f7g8
         frequency_cap:
-          description: 'Limits how often this rule can show its Flow to a matching
-            customer. For example, `max: 3` and `window_seconds: 86400` let the rule
-            show its Flow up to three times in any 24-hour period. Send one limit
-            to replace the current one, omit this field to keep it, or send null to
-            remove it. If a Dashboard draft changes the limit, publish or discard
-            it before updating this field, or set `discard_draft`.'
+          description: Limits deliveries per customer. Set a positive integer `max`
+            per app session (`session`), since installation (`ever`), or in a rolling
+            window (`period`). Only `period` takes `window_seconds`, required in whole-minute
+            increments. Send one limit to replace the current one, omit this field
+            to keep it, or send null to remove it. If a Dashboard draft changes the
+            limit, publish or discard it before updating this field, or set `discard_draft`.
           type:
           - array
           - 'null'
           minItems: 1
           maxItems: 1
           items:
-            $ref: '#/components/schemas/CheckpointFrequencyCapPeriod'
-            propertyNames:
-              enum:
-              - max
-              - mode
-              - window_seconds
+            $ref: '#/components/schemas/CheckpointFrequencyCapInput'
           example:
           - max: 3
             mode: period
@@ -36028,8 +36260,13 @@ components:
           maxLength: 256
     SplitmetricsIntegrationSettingsInputEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: false
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       properties:
         initial_purchase_event:
           $ref: '#/components/schemas/SplitmetricsIntegrationSettingsInputEventsInitialPurchaseEvent'
@@ -36177,8 +36414,13 @@ components:
           description: Whether the event is sent.
     SplitmetricsIntegrationSettingsEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: true
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       required:
       - initial_purchase_event
       - trial_started_event
@@ -45233,8 +45475,13 @@ components:
           description: Whether the event is sent.
     BranchIntegrationSettingsInputEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: false
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       properties:
         initial_purchase_event:
           $ref: '#/components/schemas/BranchIntegrationSettingsInputEventsInitialPurchaseEvent'
@@ -45382,8 +45629,13 @@ components:
           description: Whether the event is sent.
     BranchIntegrationSettingsEvents:
       description: The events this integration can send, each with its own settings.
+        A project can have events that are not listed here. Read the events of a project
+        from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}`
+        (`get-integration-vendor`) before writing them.
       type: object
-      additionalProperties: true
+      additionalProperties:
+        type: object
+        description: An event of the project that is not listed here.
       required:
       - initial_purchase_event
       - trial_started_event

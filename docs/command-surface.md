@@ -262,6 +262,8 @@ rc products store operation <product-id> <operation-id>  # async operation statu
 
 # Checkpoints (points in the app where Checkpoint rules choose which Flow to show)
 rc checkpoints list                                      # experimental (hidden from --help until Checkpoint rules roll out)
+rc checkpoints create --identifier <identifier>          # register a checkpoint before the SDK encounters it; does not attach or activate a Flow
+rc checkpoints reorder [checkpoint-id] --rule-ids <id,...>  # set the evaluation order (first match wins); must list every assigned rule exactly once; shows both orders; confirmation/--yes
 
 # Paywalls
 rc paywalls                                              # help; under npx a TTY shows a generate/edit picker (npm launcher sets RC_GUIDED — paywalls-only for now)
@@ -307,6 +309,7 @@ rc experiments stop <id>                                # permanent; confirmatio
 rc targeting list [--state <state>]
 rc targeting show <id>                                 # human detail view shows audience, placements, schedule, and checkpoints
 rc targeting create (--name <name> --offering <offering-id> [--state inactive|active] | --config <json-file>)  # initially inactive
+rc targeting duplicate [id] [--name <name>]             # copy an Offering rule into a new inactive rule; refuses checkpoint rules
 rc targeting update <id> --config <json-file>           # partial update of an Offering or checkpoint rule
 rc targeting delete <id> [--force]                      # active or scheduled rules require --force; confirmation/--yes
 
@@ -314,10 +317,27 @@ Legacy Offering rules use `state: "active"` with a future `schedule.start_date` 
 start serving later. The API reports their state as `active` before that date,
 but targeting skips them until the scheduled window. The `scheduled` state is
 only for checkpoint rules. Checkpoint updates accept state, display_name,
-audience_id, flow_id, checkpoints (exactly one checkpoint_id), and schedule.
+audience_id, flow_id, checkpoints (exactly one checkpoint_id), schedule, and
+frequency_cap.
 Updates to active or scheduled rules, or transitions into those states, require
 confirmation/--yes. Checkpoint updates cannot clear audience_id or set Offering
 fields or position.
+
+An Offering rule targets a saved audience (`audience_id`), custom filters
+(`audience_rules`), or legacy `conditions`, and a config sends only one of them.
+On update, `audience_rules` replaces the current audience or conditions.
+`{"groups": []}` means every customer. The API returns a hidden `audience_id`
+next to `audience_rules`. The human view shows the filters as `custom rules`
+and leaves that ID out, because the user cannot look it up. `--json` keeps both.
+
+`frequency_cap` limits how often a checkpoint rule delivers its Flow. It holds
+exactly one cap: `period` (`max` per rolling `window_seconds`, a multiple of
+60), `session` (`max` per app session), or `ever` (`max` since install). Only
+`period` takes `window_seconds`. On update, null clears the cap.
+
+`duplicate` copies the Offering, audience, schedule, and placements. The copy is
+always inactive, also when the source is active, so it asks for no confirmation.
+The default name is `Copy of <source name>`.
 
 # Subscriptions
 rc subscriptions show <id>

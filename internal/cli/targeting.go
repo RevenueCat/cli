@@ -19,7 +19,7 @@ func newTargetingCmd() *cobra.Command {
 		Short: "Manage targeting rules for Offerings and Flows",
 		Long:  "List, inspect, and manage targeting rules. Active rules are evaluated in priority order; the first match wins.",
 	}
-	cmd.AddCommand(newTargetingListCmd(), newTargetingShowCmd(), newTargetingCreateCmd(), newTargetingUpdateCmd(), newTargetingDeleteCmd())
+	cmd.AddCommand(newTargetingListCmd(), newTargetingShowCmd(), newTargetingCreateCmd(), newTargetingDuplicateCmd(), newTargetingUpdateCmd(), newTargetingDeleteCmd())
 	return cmd
 }
 
@@ -68,13 +68,17 @@ func newTargetingListCmd() *cobra.Command {
 	return cmd
 }
 
-func targetingPickerItems(cmd *cobra.Command, client *api.Client, projectID string) ([]PickerItem, error) {
+// targetingPickerItems lists rules of one ruleType, or every rule when it is empty.
+func targetingPickerItems(cmd *cobra.Command, client *api.Client, projectID, ruleType string) ([]PickerItem, error) {
 	page, err := pickerPage(client.TargetingRules.List(cmd.Context(), projectID, api.ListTargetingRulesOptions{ListOptions: pickerListOptions}))
 	if err != nil {
 		return nil, err
 	}
 	var items []PickerItem
 	for _, rule := range page.Items {
+		if ruleType != "" && rule.RuleType != ruleType {
+			continue
+		}
 		items = append(items, PickerItem{ID: rule.ID, Label: fmt.Sprintf("%s  (%s)", rule.DisplayName, rule.State)})
 	}
 	return items, nil
@@ -82,7 +86,7 @@ func targetingPickerItems(cmd *cobra.Command, client *api.Client, projectID stri
 
 func newTargetingShowCmd() *cobra.Command {
 	cmd := apiShow(GetTargetingRuleBinding).WithPicker(func(c *cobra.Command, rt *Runtime, client *api.Client, project, id string) (string, error) {
-		return requireID(rt, id, "targeting rule", func() ([]PickerItem, error) { return targetingPickerItems(c, client, project) })
+		return requireID(rt, id, "targeting rule", func() ([]PickerItem, error) { return targetingPickerItems(c, client, project, "") })
 	})
 	cmd.Command.Short = "Show a targeting rule"
 	cmd.Command.Example = "  rc targeting show trle123 --json"
@@ -96,9 +100,10 @@ func newTargetingCreateCmd() *cobra.Command {
 		Use:         "create",
 		Annotations: withOperations(requiresConfirmationWhen("Only when the rule is created active or scheduled."), "create-targeting-rule"),
 		Short:       "Create a targeting rule",
-		Long:        "Creates an inactive Offering rule by default. Without audience_id or conditions, a legacy rule matches everyone. Use --config for audience_id, conditions, schedule, placements, position, or a checkpoint rule with flow_id and checkpoints. For a rolling cap on a Checkpoint rule, set frequency_cap. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. The scheduled state is only for checkpoint rules and requires schedule.start_date. Run rc schema targeting create for config fields and accepted values. Active or scheduled rules require confirmation.",
+		Long:        "Creates an inactive Offering rule by default. Without audience_id, audience_rules, or conditions, a legacy rule matches everyone. Use --config for one of these, schedule, placements, position, or a checkpoint rule with flow_id and checkpoints. To limit how often a Checkpoint rule delivers its Flow, set frequency_cap to one cap: per rolling window (period), per app session (session), or since install (ever). To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. The scheduled state is only for checkpoint rules and requires schedule.start_date. Run rc schema targeting create for config fields and accepted values. Active or scheduled rules require confirmation.",
 		Example: `  rc targeting create --name "Default paywall" --offering ofrng_default
   echo '{"rule_type":"legacy","display_name":"US paywall","offering_id":"ofrng_us","conditions":[{"field":"country","operator":"in","value":["US"]}]}' | rc targeting create --config - --no-input
+  echo '{"display_name":"Loyal customers","offering_id":"ofrng_loyal","audience_rules":{"groups":[{"conditions":[{"field":"totalRenewals","operator":"greaterThan","value":"3"}]}]}}' | rc targeting create --config - --no-input
   echo '{"display_name":"Holiday paywall","offering_id":"ofrng_holiday","state":"active","schedule":{"start_date":"2030-12-01T00:00:00Z","end_date":"2030-12-31T23:59:59Z"}}' | rc targeting create --config - --yes --no-input
   echo '{"rule_type":"checkpoint","display_name":"After onboarding","audience_id":"aud_123","flow_id":"wf_123","checkpoints":[{"checkpoint_id":"chkpt_123"}]}' | rc targeting create --config - --no-input`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -130,6 +135,11 @@ func newTargetingCreateCmd() *cobra.Command {
 			}
 			if len(body.FrequencyCap) > 0 {
 				if err := validateTargetingCreateCap(body); err != nil {
+					return err
+				}
+			}
+			if len(body.AudienceRules) > 0 {
+				if err := validateTargetingCreateAudienceRules(body); err != nil {
 					return err
 				}
 			}
@@ -250,9 +260,12 @@ func showTargetingCreatePlan(rt *Runtime, body api.TargetingRuleCreate, schedule
 	rt.Out.Field("State", body.State)
 	if body.RuleType == "legacy" {
 		rt.Out.Field("Offering", body.OfferingID)
+		rules, rulesMatchEveryone := targetingAudienceRulesSummary(body.AudienceRules)
 		if body.AudienceID != "" {
 			rt.Out.Field("Audience", body.AudienceID)
-		} else if len(body.Conditions) > 0 && string(body.Conditions) != "[]" {
+		} else if hasAudienceRules(body.AudienceRules) && !rulesMatchEveryone {
+			rt.Out.Field("Audience", rules)
+		} else if hasTargetingConditions(body.Conditions) {
 			conditions, err := targetingConfigSummary("conditions", body.Conditions)
 			if err != nil {
 				return err
@@ -307,8 +320,32 @@ func validateTargetingCreate(body api.TargetingRuleCreate) error {
 	if body.State != "inactive" && body.State != "active" && !(body.RuleType == "checkpoint" && body.State == "scheduled") {
 		return fmt.Errorf("state must be inactive or active (checkpoint rules also support scheduled)")
 	}
-	if body.RuleType == "legacy" && body.AudienceID != "" && len(body.Conditions) > 0 && string(body.Conditions) != "[]" {
+	if body.RuleType == "legacy" && body.AudienceID != "" && hasTargetingConditions(body.Conditions) {
 		return fmt.Errorf("audience_id and conditions cannot both be set")
+	}
+	return nil
+}
+
+func validateTargetingCreateAudienceRules(body api.TargetingRuleCreate) error {
+	if body.RuleType == "checkpoint" {
+		return fmt.Errorf("audience_rules cannot be set on checkpoint rules; use audience_id")
+	}
+	return validateTargetingAudienceRules(body.AudienceRules, body.AudienceID != "", hasTargetingConditions(body.Conditions))
+}
+
+func validateTargetingAudienceRules(raw json.RawMessage, hasAudienceID, hasConditions bool) error {
+	if hasAudienceID {
+		return fmt.Errorf("audience_rules and audience_id cannot both be set")
+	}
+	if hasConditions {
+		return fmt.Errorf("audience_rules and conditions cannot both be set")
+	}
+	var rules api.AudienceRules
+	if err := json.Unmarshal(raw, &rules); err != nil {
+		return fmt.Errorf("invalid audience_rules: %w", err)
+	}
+	if _, ok := api.ParseAudienceRules(raw); !ok {
+		return fmt.Errorf(`audience_rules must have a groups list, and each group a conditions list; {"groups": []} means every customer`)
 	}
 	return nil
 }
@@ -325,13 +362,13 @@ func validateTargetingCreateCap(body api.TargetingRuleCreate) error {
 			return fmt.Errorf("a scheduled rule requires schedule.start_date")
 		}
 	}
-	return validateTargetingRollingCap(body.FrequencyCap)
+	return validateTargetingFrequencyCap(body.FrequencyCap)
 }
 
-func validateTargetingRollingCap(raw json.RawMessage) error {
+func validateTargetingFrequencyCap(raw json.RawMessage) error {
 	var caps []map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &caps); err != nil || len(caps) != 1 || caps[0] == nil {
-		return fmt.Errorf("frequency_cap must contain exactly one rolling cap")
+		return fmt.Errorf("frequency_cap must contain exactly one cap")
 	}
 	cap := caps[0]
 	for key := range cap {
@@ -342,12 +379,18 @@ func validateTargetingRollingCap(raw json.RawMessage) error {
 		}
 	}
 	var mode string
-	if err := json.Unmarshal(cap["mode"], &mode); err != nil || mode != "period" {
-		return fmt.Errorf("frequency_cap mode must be period")
+	if err := json.Unmarshal(cap["mode"], &mode); err != nil || (mode != "period" && mode != "session" && mode != "ever") {
+		return fmt.Errorf("frequency_cap mode must be period, session, or ever")
 	}
 	var max int64
 	if err := json.Unmarshal(cap["max"], &max); err != nil || max < 1 {
 		return fmt.Errorf("frequency_cap max must be a positive integer")
+	}
+	if mode != "period" {
+		if _, ok := cap["window_seconds"]; ok {
+			return fmt.Errorf("frequency_cap window_seconds can only be set with mode period")
+		}
+		return nil
 	}
 	var windowSeconds int64
 	if err := json.Unmarshal(cap["window_seconds"], &windowSeconds); err != nil || windowSeconds < 60 || windowSeconds%60 != 0 {
@@ -362,9 +405,10 @@ func newTargetingUpdateCmd() *cobra.Command {
 		Use:         "update [id]",
 		Annotations: withOperations(requiresConfirmationWhen("Only when the rule is active or scheduled, or the update makes it so."), "update-targeting-rule"),
 		Short:       "Update a targeting rule",
-		Long:        "Partially updates a targeting rule. Offering rules accept position, state, display_name, offering_id, audience_id, conditions, schedule, or placements. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. Run rc schema targeting update for config fields and accepted values. Active or scheduled rules, and transitions into those states, require confirmation. Checkpoint targeting rules accept state, display_name, audience_id, flow_id, checkpoints, schedule, and frequency_cap. Omit frequency_cap to keep it, set null to clear it, or provide one rolling cap to replace it.",
+		Long:        "Partially updates a targeting rule. Offering rules accept position, state, display_name, offering_id, audience_id, audience_rules, conditions, schedule, or placements. audience_rules replaces the rule's current audience or conditions. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. Run rc schema targeting update for config fields and accepted values. Active or scheduled rules, and transitions into those states, require confirmation. Checkpoint targeting rules accept state, display_name, audience_id, flow_id, checkpoints, schedule, and frequency_cap. Omit frequency_cap to keep it, set null to clear it, or provide one cap (period, session, or ever) to replace it.",
 		Example: `  echo '{"state":"active","position":1}' | rc targeting update trle_123 --config - --yes --no-input
   echo '{"state":"active","schedule":{"start_date":"2030-12-01T00:00:00Z","end_date":"2030-12-31T23:59:59Z"}}' | rc targeting update trle_123 --config - --yes --no-input
+  echo '{"audience_rules":{"groups":[]}}' | rc targeting update trle_123 --config - --yes --no-input
   echo '{"flow_id":"wf_new","checkpoints":[{"checkpoint_id":"chkpt_new"}]}' | rc targeting update chkptrule_123 --config - --yes --no-input`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -388,7 +432,7 @@ func newTargetingUpdateCmd() *cobra.Command {
 				return err
 			}
 			id, err := requireID(rt, argAt(args, 0), "targeting rule", func() ([]PickerItem, error) {
-				return targetingPickerItems(cmd, client, projectID)
+				return targetingPickerItems(cmd, client, projectID, "")
 			})
 			if err != nil {
 				return err
@@ -421,7 +465,10 @@ func newTargetingUpdateCmd() *cobra.Command {
 				}
 				rt.Out.Field("ID", current.ID)
 				rt.Out.Field("Current state", current.State)
-				if current.AudienceID != nil {
+				if hasAudienceRules(current.AudienceRules) {
+					rules, _ := targetingAudienceRulesSummary(current.AudienceRules)
+					rt.Out.Field("Current audience", rules)
+				} else if current.AudienceID != nil {
 					rt.Out.Field("Current audience", *current.AudienceID)
 				} else if len(current.Conditions) > 0 {
 					conditions, err := targetingConditionsSummary(current.Conditions)
@@ -460,11 +507,15 @@ func validTargetingUpdate(body api.TargetingRuleUpdate) error {
 	if len(body) == 0 {
 		return fmt.Errorf("config must contain at least one field")
 	}
-	allowed := map[string]bool{"position": true, "state": true, "display_name": true, "offering_id": true, "audience_id": true, "conditions": true, "schedule": true, "placements": true, "flow_id": true, "checkpoints": true, "frequency_cap": true}
+	allowed := map[string]bool{"position": true, "state": true, "display_name": true, "offering_id": true, "audience_id": true, "audience_rules": true, "conditions": true, "schedule": true, "placements": true, "flow_id": true, "checkpoints": true, "frequency_cap": true}
 	for key := range body {
 		if !allowed[key] {
 			return fmt.Errorf("unknown targeting rule field %q", key)
 		}
+	}
+	if rules, ok := body["audience_rules"]; ok {
+		audienceID, hasAudienceID := body["audience_id"]
+		return validateTargetingAudienceRules(rules, hasAudienceID && string(audienceID) != "null", hasTargetingConditions(body["conditions"]))
 	}
 	return nil
 }
@@ -478,13 +529,13 @@ func validTargetingUpdateForRule(ruleType string, body api.TargetingRuleUpdate) 
 		}
 		return nil
 	}
-	for _, field := range []string{"position", "offering_id", "conditions", "placements"} {
+	for _, field := range []string{"position", "offering_id", "audience_rules", "conditions", "placements"} {
 		if _, ok := body[field]; ok {
 			return fmt.Errorf("%s cannot be set on checkpoint rules", field)
 		}
 	}
 	if cap, ok := body["frequency_cap"]; ok && string(cap) != "null" {
-		if err := validateTargetingRollingCap(cap); err != nil {
+		if err := validateTargetingFrequencyCap(cap); err != nil {
 			return err
 		}
 	}
@@ -498,6 +549,11 @@ func validTargetingUpdateForRule(ruleType string, body api.TargetingRuleUpdate) 
 }
 
 func targetingAudienceAfterUpdate(current *api.TargetingRule, body api.TargetingRuleUpdate) (string, bool, error) {
+	if rules, ok := body["audience_rules"]; ok {
+		summary, everyone := targetingAudienceRulesSummary(rules)
+		return summary, everyone, nil
+	}
+	rules := current.AudienceRules
 	audienceID := ""
 	if current.AudienceID != nil {
 		audienceID = *current.AudienceID
@@ -508,6 +564,11 @@ func targetingAudienceAfterUpdate(current *api.TargetingRule, body api.Targeting
 		if err := json.Unmarshal(value, &audienceID); err != nil {
 			return "", false, fmt.Errorf("audience_id must be a string or null")
 		}
+		// The custom rules belong to the hidden audience that audience_id names,
+		// so they stay only when the update sends that same ID back.
+		if audienceID == "" || audienceID != derefStr(current.AudienceID) {
+			rules = nil
+		}
 	}
 	if value, ok := body["conditions"]; ok {
 		conditions = nil
@@ -517,6 +578,10 @@ func targetingAudienceAfterUpdate(current *api.TargetingRule, body api.Targeting
 	}
 	if audienceID != "" && len(conditions) > 0 {
 		return "", false, fmt.Errorf("audience_id and conditions cannot both be set; clear the other field in the same update")
+	}
+	if hasAudienceRules(rules) {
+		summary, everyone := targetingAudienceRulesSummary(rules)
+		return summary, everyone, nil
 	}
 	if audienceID != "" {
 		return audienceID, false, nil
@@ -547,7 +612,7 @@ func newTargetingDeleteCmd() *cobra.Command {
 				return err
 			}
 			id, err := requireID(rt, argAt(args, 0), "targeting rule", func() ([]PickerItem, error) {
-				return targetingPickerItems(cmd, client, projectID)
+				return targetingPickerItems(cmd, client, projectID, "")
 			})
 			if err != nil {
 				return err

@@ -1023,6 +1023,46 @@ func (p *ListCheckpointsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
+// createCheckpointPath builds the POST /projects/{project_id}/checkpoints path.
+func createCheckpointPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/checkpoints", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Create a Checkpoint
+//
+// POST /projects/{project_id}/checkpoints
+func (c *Client) CreateCheckpoint(ctx context.Context, projectID string, body CreateCheckpointJSONRequestBody) (*Checkpoint, error) {
+	path, err := createCheckpointPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out Checkpoint
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// reorderCheckpointRulesPath builds the PUT /projects/{project_id}/checkpoints/{checkpoint_id}/rules/order path.
+func reorderCheckpointRulesPath(projectID string, checkpointID string) (string, error) {
+	return buildPath("/projects/%s/checkpoints/%s/rules/order", pathParam{"project_id", projectID, "string", ""}, pathParam{"checkpoint_id", checkpointID, "string", ""})
+}
+
+// Reorder the Targeting rules within a Checkpoint
+//
+// PUT /projects/{project_id}/checkpoints/{checkpoint_id}/rules/order
+func (c *Client) ReorderCheckpointRules(ctx context.Context, projectID string, checkpointID string, body ReorderCheckpointRulesJSONRequestBody) (*CheckpointRuleOrder, error) {
+	path, err := reorderCheckpointRulesPath(projectID, checkpointID)
+	if err != nil {
+		return nil, err
+	}
+	var out CheckpointRuleOrder
+	if err := c.do(ctx, http.MethodPut, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // getProjectCustomerCenterPath builds the GET /projects/{project_id}/customer_center path.
 func getProjectCustomerCenterPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/customer_center", pathParam{"project_id", projectID, "string", ""})
@@ -4212,7 +4252,7 @@ func cancelSubscriptionPath(projectID string, subscriptionID string) (string, er
 	return buildPath("/projects/%s/subscriptions/%s/actions/cancel", pathParam{"project_id", projectID, "string", ""}, pathParam{"subscription_id", subscriptionID, "string", ""})
 }
 
-// Cancel an active Web Billing subscription
+// Cancel an active Web Billing or Play Store subscription
 //
 // POST /projects/{project_id}/subscriptions/{subscription_id}/actions/cancel
 func (c *Client) CancelSubscription(ctx context.Context, projectID string, subscriptionID string) (*Subscription, error) {
