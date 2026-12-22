@@ -130,12 +130,6 @@ rc packages show [package-id]
 rc packages update [package-id]
   --display-name string default="" required=false The display name of the package
   --position int default="0" required=false position within the offering (1-32767, 1 is first, omit to keep the current position)
-rc paywalls list
-  --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call
-  --limit int default="100" required=false total items to return, 1–1000 (fetched 100 per request)
-rc paywalls publish [id]
-rc paywalls show [id]
-rc paywalls unpublish [id]
 rc products archive [id]
 rc products delete [id]
 rc products list

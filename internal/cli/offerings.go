@@ -457,7 +457,7 @@ The copy's Packages attach the same Products. Its paywall is copied as an
 unpublished draft, along with its RC Billing checkout configuration. When the
 Offering has a default Flow, that whole Flow is copied instead, and the copy's
 default_flow_id is the new Flow: publish it with rc flows publish
-<default_flow_id>, not rc paywalls publish, so every screen goes live. Pass
+<default_flow_id> so every screen goes live. Pass
 --no-paywall to copy only the Packages. The copy is never current, and copying
 an archived Offering gives an active one. Omit the ID in a terminal to pick
 from a list; prompts for a missing lookup key or display name when run
@@ -507,7 +507,7 @@ Confirmation: no prompt — creates a new Offering and leaves the source unchang
 				rt.Out.Hint("Publish the whole Flow when ready: rc flows publish " + *o.DefaultFlowID)
 			case o.PaywallID != nil:
 				rt.Out.Blank()
-				rt.Out.Hint("Publish when ready: rc paywalls publish " + *o.PaywallID)
+				rt.Out.Hint("Publish when ready, in the dashboard: " + dashboardURL(projectID, "paywalls", *o.PaywallID))
 			}
 			return nil
 		},
@@ -750,4 +750,11 @@ func offeringPickerItems(ctx context.Context, client *api.Client, projectID stri
 		items[i] = PickerItem{ID: o.ID, Label: label}
 	}
 	return items, nil
+}
+
+func formatPublishedAt(publishedAt *api.Millis) string {
+	if publishedAt == nil {
+		return "draft"
+	}
+	return formatMillis(int64(*publishedAt))
 }

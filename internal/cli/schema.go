@@ -25,7 +25,7 @@ func newSchemaCmd(root *cobra.Command) *cobra.Command {
 Always emits JSON regardless of --json (the command is purely informational).
 Use this from an agent rather than scraping the human --help output.`,
 		Example: `  rc schema apps create
-  rc schema paywalls generate`,
+  rc schema flows edit`,
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt := RuntimeFrom(cmd.Context())
@@ -70,6 +70,9 @@ func commandTreeWithSchemas(c *cobra.Command) map[string]any {
 	tree := commandSchema(c)
 	subs := []map[string]any{}
 	for _, sc := range c.Commands() {
+		if sc.Annotations["removed"] == "true" {
+			continue
+		}
 		subs = append(subs, commandTreeWithSchemas(sc))
 	}
 	tree["commands"] = subs
@@ -119,6 +122,9 @@ func commandSchema(c *cobra.Command) map[string]any {
 
 	subs := []map[string]any{}
 	for _, sc := range c.Commands() {
+		if sc.Annotations["removed"] == "true" {
+			continue
+		}
 		sub := map[string]any{
 			"name":     sc.Name(),
 			"short":    sc.Short,
@@ -290,6 +296,9 @@ func commandPath(c *cobra.Command) string {
 func commandTree(c *cobra.Command) map[string]any {
 	subs := []map[string]any{}
 	for _, sc := range c.Commands() {
+		if sc.Annotations["removed"] == "true" {
+			continue
+		}
 		subs = append(subs, commandTree(sc))
 	}
 	tree := map[string]any{

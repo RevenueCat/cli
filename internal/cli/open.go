@@ -21,7 +21,7 @@ var openSections = map[string]string{
 	"customers":    "/customers/{id}",
 	"catalog":      "/product-catalog",
 	"products":     "/product-catalog/product-groups/{id}",
-	"paywalls":     "/paywalls/{id}",
+	"flows":        "/flows/{id}",
 	"experiments":  "/experiments/{id}",
 	"charts":       "/charts",
 	"integrations": "/integrations",
@@ -30,6 +30,10 @@ var openSections = map[string]string{
 	"settings":     "/settings",
 	"rico":         "/rico",
 }
+
+// openListPaths overrides where a section goes without an ID: the dashboard
+// lists Flows on its Paywalls page and has no /flows page.
+var openListPaths = map[string]string{"flows": "/paywalls"}
 
 func newOpenCmd() *cobra.Command {
 	var print bool
@@ -50,7 +54,7 @@ Sections: ` + strings.Join(names, ", ") + `
 
 Prints the URL as well, so it can be copied or shared.`,
 		Example: `  rc open
-  rc open paywalls
+  rc open flows
   rc open customers cus_abc
   rc open apps appa76509af23 --print`,
 		Args: cobra.MaximumNArgs(2),
@@ -69,6 +73,9 @@ Prints the URL as well, so it can be copied or shared.`,
 				return fmt.Errorf("unknown section %q; sections: %s", section, strings.Join(names, ", "))
 			}
 			id := argAt(args, 1)
+			if list, ok := openListPaths[section]; ok && id == "" {
+				path = list
+			}
 			switch {
 			case strings.Contains(path, "{id}") && id != "":
 				path = strings.ReplaceAll(path, "{id}", escapePathSegment(id))
