@@ -13153,6 +13153,21 @@ func (e TestStoreAppType) Valid() bool {
 	}
 }
 
+// Defines values for UIConfigObject.
+const (
+	UIConfigObjectUIConfig UIConfigObject = "ui_config"
+)
+
+// Valid indicates whether the value is a known member of the UIConfigObject enum.
+func (e UIConfigObject) Valid() bool {
+	switch e {
+	case UIConfigObjectUIConfig:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UIConfigColorInfo0Type.
 const (
 	UIConfigColorInfo0TypeHex UIConfigColorInfo0Type = "hex"
@@ -13207,6 +13222,66 @@ const (
 func (e UIConfigColorInfo3Type) Valid() bool {
 	switch e {
 	case UIConfigColorInfo3TypeRadial:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UIConfigCustomVariableType.
+const (
+	UIConfigCustomVariableTypeBoolean UIConfigCustomVariableType = "boolean"
+	UIConfigCustomVariableTypeNumber  UIConfigCustomVariableType = "number"
+	UIConfigCustomVariableTypeString  UIConfigCustomVariableType = "string"
+)
+
+// Valid indicates whether the value is a known member of the UIConfigCustomVariableType enum.
+func (e UIConfigCustomVariableType) Valid() bool {
+	switch e {
+	case UIConfigCustomVariableTypeBoolean:
+		return true
+	case UIConfigCustomVariableTypeNumber:
+		return true
+	case UIConfigCustomVariableTypeString:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UIConfigFontFamilyType.
+const (
+	UIConfigFontFamilyTypeGoogleFonts UIConfigFontFamilyType = "google_fonts"
+	UIConfigFontFamilyTypeName        UIConfigFontFamilyType = "name"
+	UIConfigFontFamilyTypeURL         UIConfigFontFamilyType = "url"
+)
+
+// Valid indicates whether the value is a known member of the UIConfigFontFamilyType enum.
+func (e UIConfigFontFamilyType) Valid() bool {
+	switch e {
+	case UIConfigFontFamilyTypeGoogleFonts:
+		return true
+	case UIConfigFontFamilyTypeName:
+		return true
+	case UIConfigFontFamilyTypeURL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UIConfigGradientType.
+const (
+	UIConfigGradientTypeLinear UIConfigGradientType = "linear"
+	UIConfigGradientTypeRadial UIConfigGradientType = "radial"
+)
+
+// Valid indicates whether the value is a known member of the UIConfigGradientType enum.
+func (e UIConfigGradientType) Valid() bool {
+	switch e {
+	case UIConfigGradientTypeLinear:
+		return true
+	case UIConfigGradientTypeRadial:
 		return true
 	default:
 		return false
@@ -33985,6 +34060,28 @@ type TransferCustomerDataRequest struct {
 	TargetCustomerID string `json:"target_customer_id"`
 }
 
+// UIConfig The paywall UI configuration for a project: fonts, colors, saved color and gradient presets, and custom variables.
+type UIConfig struct {
+	// Colors Freeform color configuration keyed by color variable name.
+	Colors map[string]interface{} `json:"colors"`
+
+	// CustomVariables Custom variables keyed by name.
+	CustomVariables map[string]UIConfigCustomVariable `json:"custom_variables"`
+
+	// Fonts Font configuration keyed by font role/name. Each value is either a font family name (string) or a per-platform configuration.
+	Fonts map[string]UIConfigFontConfig `json:"fonts"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object UIConfigObject `json:"object"`
+
+	// Presets Saved color and gradient presets used in the paywall editor.
+	Presets              UIConfigPresets        `json:"presets"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// UIConfigObject String representing the object's type. Objects of the same type share the same value.
+type UIConfigObject string
+
 // UIConfigColorGradientPoint A color stop in a gradient.
 type UIConfigColorGradientPoint struct {
 	// Color The color at this stop, as a hex string.
@@ -34056,6 +34153,117 @@ type UIConfigColorScheme struct {
 
 	// Light A single color value for one appearance mode: a solid hex color, an alias of another color variable, or a linear/radial gradient.
 	Light UIConfigColorInfo `json:"light"`
+}
+
+// UIConfigCustomVariable A custom variable with a typed default value.
+type UIConfigCustomVariable struct {
+	// DefaultValue The default value for the variable, as a string. For the boolean type it must be "true" or "false"; for the number type it must be a valid number.
+	DefaultValue string `json:"default_value"`
+
+	// Type The type of the variable.
+	Type                 UIConfigCustomVariableType `json:"type"`
+	AdditionalProperties map[string]interface{}     `json:"-"`
+}
+
+// UIConfigCustomVariableType The type of the variable.
+type UIConfigCustomVariableType string
+
+// UIConfigFontConfig Font configuration for a single font role. Either a font family name applied to all platforms (string), or a per-platform configuration.
+type UIConfigFontConfig struct {
+	union json.RawMessage
+}
+
+// UIConfigFontConfig0 A font family name applied to all platforms.
+type UIConfigFontConfig0 = string
+
+// UIConfigFontConfig1 Per-platform font configuration.
+type UIConfigFontConfig1 struct {
+	// Android Font family configuration for a single platform.
+	Android *UIConfigFontFamily `json:"android,omitempty"`
+
+	// Ios Font family configuration for a single platform.
+	Ios *UIConfigFontFamily `json:"ios,omitempty"`
+
+	// Web Font family configuration for a single platform.
+	Web *UIConfigFontFamily `json:"web,omitempty"`
+}
+
+// UIConfigFontFamily Font family configuration for a single platform.
+type UIConfigFontFamily struct {
+	// Family The family name of an uploaded font.
+	Family *string `json:"family,omitempty"`
+
+	// Hash The hash of an uploaded font file.
+	Hash *string `json:"hash,omitempty"`
+
+	// Style The style of an uploaded font.
+	Style *string `json:"style,omitempty"`
+
+	// Type How the font is referenced.
+	Type UIConfigFontFamilyType `json:"type"`
+
+	// URL The URL of an uploaded font file.
+	URL *string `json:"url,omitempty"`
+
+	// Value The font family name, Google Fonts name, or URL, depending on the type.
+	Value *string `json:"value,omitempty"`
+
+	// Weight The weight of an uploaded font.
+	Weight               *int                   `json:"weight,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// UIConfigFontFamilyType How the font is referenced.
+type UIConfigFontFamilyType string
+
+// UIConfigFontPlatformConfig Per-platform font configuration for a single font role.
+type UIConfigFontPlatformConfig struct {
+	// Android Font family configuration for a single platform.
+	Android *UIConfigFontFamily `json:"android,omitempty"`
+
+	// Ios Font family configuration for a single platform.
+	Ios *UIConfigFontFamily `json:"ios,omitempty"`
+
+	// Web Font family configuration for a single platform.
+	Web *UIConfigFontFamily `json:"web,omitempty"`
+}
+
+// UIConfigGradient A gradient definition.
+type UIConfigGradient struct {
+	// Degrees The angle of a linear gradient, in degrees.
+	Degrees *float32 `json:"degrees,omitempty"`
+
+	// Name Optional name for the gradient.
+	Name *string `json:"name,omitempty"`
+
+	// Points The color stops that make up the gradient.
+	Points []UIConfigGradientPointsItem `json:"points"`
+
+	// Type The gradient type.
+	Type                 UIConfigGradientType   `json:"type"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// UIConfigGradientType The gradient type.
+type UIConfigGradientType string
+
+// UIConfigGradientPointsItem defines model for UiConfigGradientPointsItem.
+type UIConfigGradientPointsItem struct {
+	// Color The color at this stop (e.g. a hex string).
+	Color string `json:"color"`
+
+	// Percent Position of the color stop, from 0 to 100.
+	Percent float32 `json:"percent"`
+}
+
+// UIConfigPresets Saved color and gradient presets used in the paywall editor. When provided in an update, the whole presets object is replaced.
+type UIConfigPresets struct {
+	// SavedColors List of saved colors (e.g. hex strings).
+	SavedColors []string `json:"saved_colors"`
+
+	// SavedGradients List of saved gradients.
+	SavedGradients       []UIConfigGradient     `json:"saved_gradients"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // UnarchiveOfferingRequest defines model for UnarchiveOfferingRequest.
@@ -34789,6 +34997,21 @@ type UpdateProjectCustomerCenterRequest struct {
 	// Screens The two Customer Center screens: `MANAGEMENT` for customers with an active subscription, `NO_ACTIVE` for customers without one.
 	Screens *CustomerCenterScreens `json:"screens,omitempty"`
 	Support *CustomerCenterSupport `json:"support,omitempty"`
+}
+
+// UpdateProjectUIConfigRequest defines model for UpdateProjectUiConfigRequest.
+type UpdateProjectUIConfigRequest struct {
+	// Colors Color configuration keyed by color variable name. Each value is the color's per-appearance-mode color scheme. Replaces the whole colors object when provided.
+	Colors *map[string]UIConfigColorScheme `json:"colors,omitempty"`
+
+	// CustomVariables Custom variables keyed by name. Replaces the whole custom variables object when provided.
+	CustomVariables *map[string]UIConfigCustomVariable `json:"custom_variables,omitempty"`
+
+	// Fonts Font configuration keyed by font role/name. Each value must be a per-platform configuration. Replaces the whole fonts object when provided.
+	Fonts *map[string]UIConfigFontPlatformConfig `json:"fonts,omitempty"`
+
+	// Presets Saved color and gradient presets. Replaces the whole presets object when provided.
+	Presets *UIConfigPresets `json:"presets,omitempty"`
 }
 
 // UpdateSegmentIntegrationRequest defines model for UpdateSegmentIntegrationRequest.
@@ -37107,6 +37330,9 @@ type CreateTargetingRuleJSONRequestBody = CreateTargetingRule
 
 // UpdateTargetingRuleJSONRequestBody defines body for UpdateTargetingRule for application/json ContentType.
 type UpdateTargetingRuleJSONRequestBody = UpdateTargetingRule
+
+// UpdateProjectUIConfigJSONRequestBody defines body for UpdateProjectUIConfig for application/json ContentType.
+type UpdateProjectUIConfigJSONRequestBody = UpdateProjectUIConfigRequest
 
 // CreateVirtualCurrencyJSONRequestBody defines body for CreateVirtualCurrency for application/json ContentType.
 type CreateVirtualCurrencyJSONRequestBody = CreateVirtualCurrencyRequest
@@ -77926,6 +78152,559 @@ func (a Transfer) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for UIConfig. Returns the specified
+// element and whether it was found
+func (a UIConfig) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UIConfig
+func (a *UIConfig) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UIConfig to handle AdditionalProperties
+func (a *UIConfig) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["colors"]; found {
+		err = json.Unmarshal(raw, &a.Colors)
+		if err != nil {
+			return fmt.Errorf("error reading 'colors': %w", err)
+		}
+		delete(object, "colors")
+	}
+
+	if raw, found := object["custom_variables"]; found {
+		err = json.Unmarshal(raw, &a.CustomVariables)
+		if err != nil {
+			return fmt.Errorf("error reading 'custom_variables': %w", err)
+		}
+		delete(object, "custom_variables")
+	}
+
+	if raw, found := object["fonts"]; found {
+		err = json.Unmarshal(raw, &a.Fonts)
+		if err != nil {
+			return fmt.Errorf("error reading 'fonts': %w", err)
+		}
+		delete(object, "fonts")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["presets"]; found {
+		err = json.Unmarshal(raw, &a.Presets)
+		if err != nil {
+			return fmt.Errorf("error reading 'presets': %w", err)
+		}
+		delete(object, "presets")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UIConfig to handle AdditionalProperties
+func (a UIConfig) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Colors != nil {
+		object["colors"], err = json.Marshal(a.Colors)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'colors': %w", err)
+		}
+	}
+
+	if a.CustomVariables != nil {
+		object["custom_variables"], err = json.Marshal(a.CustomVariables)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'custom_variables': %w", err)
+		}
+	}
+
+	if a.Fonts != nil {
+		object["fonts"], err = json.Marshal(a.Fonts)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'fonts': %w", err)
+		}
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["presets"], err = json.Marshal(a.Presets)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'presets': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for UIConfigCustomVariable. Returns the specified
+// element and whether it was found
+func (a UIConfigCustomVariable) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UIConfigCustomVariable
+func (a *UIConfigCustomVariable) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UIConfigCustomVariable to handle AdditionalProperties
+func (a *UIConfigCustomVariable) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["default_value"]; found {
+		err = json.Unmarshal(raw, &a.DefaultValue)
+		if err != nil {
+			return fmt.Errorf("error reading 'default_value': %w", err)
+		}
+		delete(object, "default_value")
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UIConfigCustomVariable to handle AdditionalProperties
+func (a UIConfigCustomVariable) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["default_value"], err = json.Marshal(a.DefaultValue)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'default_value': %w", err)
+	}
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for UIConfigFontFamily. Returns the specified
+// element and whether it was found
+func (a UIConfigFontFamily) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UIConfigFontFamily
+func (a *UIConfigFontFamily) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UIConfigFontFamily to handle AdditionalProperties
+func (a *UIConfigFontFamily) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["family"]; found {
+		err = json.Unmarshal(raw, &a.Family)
+		if err != nil {
+			return fmt.Errorf("error reading 'family': %w", err)
+		}
+		delete(object, "family")
+	}
+
+	if raw, found := object["hash"]; found {
+		err = json.Unmarshal(raw, &a.Hash)
+		if err != nil {
+			return fmt.Errorf("error reading 'hash': %w", err)
+		}
+		delete(object, "hash")
+	}
+
+	if raw, found := object["style"]; found {
+		err = json.Unmarshal(raw, &a.Style)
+		if err != nil {
+			return fmt.Errorf("error reading 'style': %w", err)
+		}
+		delete(object, "style")
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if raw, found := object["url"]; found {
+		err = json.Unmarshal(raw, &a.URL)
+		if err != nil {
+			return fmt.Errorf("error reading 'url': %w", err)
+		}
+		delete(object, "url")
+	}
+
+	if raw, found := object["value"]; found {
+		err = json.Unmarshal(raw, &a.Value)
+		if err != nil {
+			return fmt.Errorf("error reading 'value': %w", err)
+		}
+		delete(object, "value")
+	}
+
+	if raw, found := object["weight"]; found {
+		err = json.Unmarshal(raw, &a.Weight)
+		if err != nil {
+			return fmt.Errorf("error reading 'weight': %w", err)
+		}
+		delete(object, "weight")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UIConfigFontFamily to handle AdditionalProperties
+func (a UIConfigFontFamily) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Family != nil {
+		object["family"], err = json.Marshal(a.Family)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'family': %w", err)
+		}
+	}
+
+	if a.Hash != nil {
+		object["hash"], err = json.Marshal(a.Hash)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'hash': %w", err)
+		}
+	}
+
+	if a.Style != nil {
+		object["style"], err = json.Marshal(a.Style)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'style': %w", err)
+		}
+	}
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	if a.URL != nil {
+		object["url"], err = json.Marshal(a.URL)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'url': %w", err)
+		}
+	}
+
+	if a.Value != nil {
+		object["value"], err = json.Marshal(a.Value)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'value': %w", err)
+		}
+	}
+
+	if a.Weight != nil {
+		object["weight"], err = json.Marshal(a.Weight)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'weight': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for UIConfigGradient. Returns the specified
+// element and whether it was found
+func (a UIConfigGradient) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UIConfigGradient
+func (a *UIConfigGradient) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UIConfigGradient to handle AdditionalProperties
+func (a *UIConfigGradient) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["degrees"]; found {
+		err = json.Unmarshal(raw, &a.Degrees)
+		if err != nil {
+			return fmt.Errorf("error reading 'degrees': %w", err)
+		}
+		delete(object, "degrees")
+	}
+
+	if raw, found := object["name"]; found {
+		err = json.Unmarshal(raw, &a.Name)
+		if err != nil {
+			return fmt.Errorf("error reading 'name': %w", err)
+		}
+		delete(object, "name")
+	}
+
+	if raw, found := object["points"]; found {
+		err = json.Unmarshal(raw, &a.Points)
+		if err != nil {
+			return fmt.Errorf("error reading 'points': %w", err)
+		}
+		delete(object, "points")
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UIConfigGradient to handle AdditionalProperties
+func (a UIConfigGradient) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Degrees != nil {
+		object["degrees"], err = json.Marshal(a.Degrees)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'degrees': %w", err)
+		}
+	}
+
+	if a.Name != nil {
+		object["name"], err = json.Marshal(a.Name)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'name': %w", err)
+		}
+	}
+
+	if a.Points != nil {
+		object["points"], err = json.Marshal(a.Points)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'points': %w", err)
+		}
+	}
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for UIConfigPresets. Returns the specified
+// element and whether it was found
+func (a UIConfigPresets) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UIConfigPresets
+func (a *UIConfigPresets) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UIConfigPresets to handle AdditionalProperties
+func (a *UIConfigPresets) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["saved_colors"]; found {
+		err = json.Unmarshal(raw, &a.SavedColors)
+		if err != nil {
+			return fmt.Errorf("error reading 'saved_colors': %w", err)
+		}
+		delete(object, "saved_colors")
+	}
+
+	if raw, found := object["saved_gradients"]; found {
+		err = json.Unmarshal(raw, &a.SavedGradients)
+		if err != nil {
+			return fmt.Errorf("error reading 'saved_gradients': %w", err)
+		}
+		delete(object, "saved_gradients")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UIConfigPresets to handle AdditionalProperties
+func (a UIConfigPresets) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.SavedColors != nil {
+		object["saved_colors"], err = json.Marshal(a.SavedColors)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'saved_colors': %w", err)
+		}
+	}
+
+	if a.SavedGradients != nil {
+		object["saved_gradients"], err = json.Marshal(a.SavedGradients)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'saved_gradients': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for VirtualCurrencyAdReward. Returns the specified
 // element and whether it was found
 func (a VirtualCurrencyAdReward) Get(fieldName string) (value interface{}, found bool) {
@@ -86592,6 +87371,68 @@ func (t UIConfigColorInfo) MarshalJSON() ([]byte, error) {
 }
 
 func (t *UIConfigColorInfo) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUIConfigFontConfig0 returns the union data inside the UIConfigFontConfig as a UIConfigFontConfig0
+func (t UIConfigFontConfig) AsUIConfigFontConfig0() (UIConfigFontConfig0, error) {
+	var body UIConfigFontConfig0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUIConfigFontConfig0 overwrites any union data inside the UIConfigFontConfig as the provided UIConfigFontConfig0
+func (t *UIConfigFontConfig) FromUIConfigFontConfig0(v UIConfigFontConfig0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUIConfigFontConfig0 performs a merge with any union data inside the UIConfigFontConfig, using the provided UIConfigFontConfig0
+func (t *UIConfigFontConfig) MergeUIConfigFontConfig0(v UIConfigFontConfig0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUIConfigFontConfig1 returns the union data inside the UIConfigFontConfig as a UIConfigFontConfig1
+func (t UIConfigFontConfig) AsUIConfigFontConfig1() (UIConfigFontConfig1, error) {
+	var body UIConfigFontConfig1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUIConfigFontConfig1 overwrites any union data inside the UIConfigFontConfig as the provided UIConfigFontConfig1
+func (t *UIConfigFontConfig) FromUIConfigFontConfig1(v UIConfigFontConfig1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUIConfigFontConfig1 performs a merge with any union data inside the UIConfigFontConfig, using the provided UIConfigFontConfig1
+func (t *UIConfigFontConfig) MergeUIConfigFontConfig1(v UIConfigFontConfig1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UIConfigFontConfig) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UIConfigFontConfig) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

@@ -10692,6 +10692,91 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/ui_config:
+    get:
+      summary: Get the UI configuration for a project
+      operationId: get-project-ui-config
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:projects:read
+      tags:
+      - Project
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UiConfig'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:projects:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+    post:
+      summary: Update the UI configuration for a project
+      operationId: update-project-ui-config
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:projects:read_write
+      tags:
+      - Project
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProjectUiConfigRequest'
+            examples:
+              Update colors:
+                value:
+                  colors:
+                    primary:
+                      light:
+                        type: hex
+                        value: '#FF0000'
+              Update custom variables:
+                value:
+                  custom_variables:
+                    greeting:
+                      type: string
+                      default_value: Hello
+      responses:
+        '200':
+          description: Success. The UI configuration was updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UiConfig'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+      description: 'This endpoint requires the following permission(s): <code>project_configuration:projects:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
   /projects/{project_id}/virtual_currencies:
     get:
       summary: Get a list of in-app currencies (virtual currencies)
@@ -32547,6 +32632,46 @@ components:
             maxLength: 255
             minLength: 1
             example: appa2b3c4d5e
+    UiConfig:
+      type: object
+      description: 'The paywall UI configuration for a project: fonts, colors, saved
+        color and gradient presets, and custom variables.'
+      additionalProperties: true
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - ui_config
+          type: string
+          example: ui_config
+        fonts:
+          description: Font configuration keyed by font role/name. Each value is either
+            a font family name (string) or a per-platform configuration.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/UiConfigFontConfig'
+          example: {}
+        colors:
+          description: Freeform color configuration keyed by color variable name.
+          type: object
+          additionalProperties: true
+          example: {}
+        presets:
+          description: Saved color and gradient presets used in the paywall editor.
+          $ref: '#/components/schemas/UiConfigPresets'
+        custom_variables:
+          description: Custom variables keyed by name.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/UiConfigCustomVariable'
+          example: {}
+      required:
+      - object
+      - fonts
+      - colors
+      - presets
+      - custom_variables
     UiConfigColorGradientPoint:
       type: object
       additionalProperties: false
@@ -32667,6 +32792,160 @@ components:
           - $ref: '#/components/schemas/UiConfigColorInfo'
       required:
       - light
+    UiConfigCustomVariable:
+      type: object
+      additionalProperties: true
+      description: A custom variable with a typed default value.
+      properties:
+        type:
+          description: The type of the variable.
+          type: string
+          enum:
+          - string
+          - boolean
+          - number
+          example: string
+        default_value:
+          description: The default value for the variable, as a string. For the boolean
+            type it must be "true" or "false"; for the number type it must be a valid
+            number.
+          type: string
+          example: default
+      required:
+      - type
+      - default_value
+    UiConfigFontConfig:
+      description: Font configuration for a single font role. Either a font family
+        name applied to all platforms (string), or a per-platform configuration.
+      oneOf:
+      - type: string
+        description: A font family name applied to all platforms.
+        example: Inter
+      - type: object
+        description: Per-platform font configuration.
+        properties:
+          ios:
+            $ref: '#/components/schemas/UiConfigFontFamily'
+          android:
+            $ref: '#/components/schemas/UiConfigFontFamily'
+          web:
+            $ref: '#/components/schemas/UiConfigFontFamily'
+    UiConfigFontFamily:
+      type: object
+      additionalProperties: true
+      description: Font family configuration for a single platform.
+      properties:
+        type:
+          description: How the font is referenced.
+          type: string
+          enum:
+          - name
+          - google_fonts
+          - url
+          example: name
+        value:
+          description: The font family name, Google Fonts name, or URL, depending
+            on the type.
+          type:
+          - string
+          - 'null'
+          example: Inter
+        family:
+          description: The family name of an uploaded font.
+          type: string
+          example: Inter
+        style:
+          description: The style of an uploaded font.
+          type: string
+          example: normal
+        weight:
+          description: The weight of an uploaded font.
+          type: integer
+          example: 400
+        url:
+          description: The URL of an uploaded font file.
+          type: string
+          example: https://fonts.pawwalls.com/1234_abcd1234.ttf
+        hash:
+          description: The hash of an uploaded font file.
+          type:
+          - string
+          - 'null'
+          example: a7b02638de71e3336553ea449f792a3f
+      required:
+      - type
+    UiConfigFontPlatformConfig:
+      type: object
+      additionalProperties: false
+      description: Per-platform font configuration for a single font role.
+      properties:
+        ios:
+          $ref: '#/components/schemas/UiConfigFontFamily'
+        android:
+          $ref: '#/components/schemas/UiConfigFontFamily'
+        web:
+          $ref: '#/components/schemas/UiConfigFontFamily'
+    UiConfigGradient:
+      type: object
+      additionalProperties: true
+      description: A gradient definition.
+      properties:
+        type:
+          description: The gradient type.
+          type: string
+          enum:
+          - linear
+          - radial
+          example: linear
+        points:
+          description: The color stops that make up the gradient.
+          type: array
+          items:
+            $ref: '#/components/schemas/UiConfigGradientPointsItem'
+          example:
+          - percent: 0
+            color: '#FFFFFF'
+          - percent: 100
+            color: '#000000'
+        name:
+          description: Optional name for the gradient.
+          type:
+          - string
+          - 'null'
+          example: My Gradient
+        degrees:
+          description: The angle of a linear gradient, in degrees.
+          type:
+          - number
+          - 'null'
+          format: float
+          example: 90
+      required:
+      - type
+      - points
+    UiConfigPresets:
+      type: object
+      additionalProperties: true
+      description: Saved color and gradient presets used in the paywall editor. When
+        provided in an update, the whole presets object is replaced.
+      properties:
+        saved_colors:
+          description: List of saved colors (e.g. hex strings).
+          type: array
+          items:
+            type: string
+          example:
+          - '#FFFFFF'
+          - '#000000'
+        saved_gradients:
+          description: List of saved gradients.
+          type: array
+          items:
+            $ref: '#/components/schemas/UiConfigGradient'
+          example: []
+      required:
+      - saved_colors
+      - saved_gradients
     UnarchiveOfferingRequest:
       type: object
       properties:
@@ -33705,6 +33984,34 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CustomerCenterChangePlansGroup'
+    UpdateProjectUiConfigRequest:
+      type: object
+      properties:
+        fonts:
+          description: Font configuration keyed by font role/name. Each value must
+            be a per-platform configuration. Replaces the whole fonts object when
+            provided.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/UiConfigFontPlatformConfig'
+        colors:
+          description: Color configuration keyed by color variable name. Each value
+            is the color's per-appearance-mode color scheme. Replaces the whole colors
+            object when provided.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/UiConfigColorScheme'
+        presets:
+          description: Saved color and gradient presets. Replaces the whole presets
+            object when provided.
+          $ref: '#/components/schemas/UiConfigPresets'
+        custom_variables:
+          description: Custom variables keyed by name. Replaces the whole custom variables
+            object when provided.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/UiConfigCustomVariable'
+      additionalProperties: false
     UpdateSegmentIntegrationRequest:
       type: object
       additionalProperties: false
@@ -35738,6 +36045,22 @@ components:
           description: Whether the app is tied to the sandbox environment.
           type: boolean
           example: true
+    UiConfigGradientPointsItem:
+      type: object
+      additionalProperties: false
+      properties:
+        percent:
+          description: Position of the color stop, from 0 to 100.
+          type: number
+          format: float
+          example: 0
+        color:
+          description: The color at this stop (e.g. a hex string).
+          type: string
+          example: '#FFFFFF'
+      required:
+      - percent
+      - color
     TerritoryPricedProductStoreStateResponseStoreStatus:
       description: Current normalized product status and raw store status returned
         by the underlying store, when available.

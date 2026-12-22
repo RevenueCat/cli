@@ -172,6 +172,7 @@ Agent-friendly entrypoints:
 		{newPaywallsCmd(), "design"},
 		{newFlowsCmd(), "design"},
 		{newCustomerCenterCmd(), "design"},
+		{newUIConfigCmd(), "design"},
 		{newMediaAssetsCmd(), "design"},
 		{newFontsCmd(), "design"},
 		{newChartsCmd(), "revenue"},

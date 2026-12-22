@@ -74,6 +74,7 @@ var consentGuardCases = []struct {
 	{args: []string{"targeting", "create", "--name", "Test", "--offering", "ofrng_x", "--state", "active"}},
 	{args: []string{"targeting", "update", "trle_x"}, preflight: `{"id":"trle_x","rule_type":"legacy","state":"active"}`, config: `{"position":1}`},
 	{args: []string{"customer-center", "update"}, config: `{"support":{"email":"help@example.com"}}`},
+	{args: []string{"ui-config", "update"}, config: `{"custom_variables":{}}`},
 }
 
 // consentGatedWithoutGuardCase lists commands that reach confirmOrAbort but

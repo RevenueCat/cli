@@ -60,6 +60,7 @@ type Client struct {
 	Currencies      *CurrenciesService
 	Flows           *FlowsService
 	CustomerCenter  *CustomerCenterService
+	UIConfig        *UIConfigService
 	Offerings       *OfferingsService
 	Experiments     *ExperimentsService
 	TargetingRules  *TargetingRulesService
@@ -112,6 +113,7 @@ func NewClient(opts Options) *Client {
 	c.Currencies = &CurrenciesService{c: c}
 	c.Flows = &FlowsService{c: c}
 	c.CustomerCenter = &CustomerCenterService{c: c}
+	c.UIConfig = &UIConfigService{c: c}
 	c.Offerings = &OfferingsService{c: c}
 	c.Experiments = &ExperimentsService{c: c}
 	c.TargetingRules = &TargetingRulesService{c: c}

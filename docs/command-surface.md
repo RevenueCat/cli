@@ -341,6 +341,10 @@ rc invoices for <customer-id>                            # list a customer's inv
 rc customer-center show [--locale <l>...]               # the configuration; strings in the default locale unless --locale lists others
 rc customer-center update --config <path|->             # send changed sections; each replaces the stored one, strings merge by key and locale; fields rc doesn't know are rejected; confirmation/--yes
 
+# UI config (fonts, colors, presets and custom variables; one document per project)
+rc ui-config show                                       # the configuration
+rc ui-config update --config <path|->                   # send changed sections; each replaces the whole stored one, so entries left out are removed; confirmation/--yes
+
 # Media Assets
 rc media-assets list                                    # list images in the project Media Gallery
 rc media-assets upload <file>                            # upload an image (jpg/png/webp/avif/heic/heif, ≤2 MiB) to the project Media Gallery

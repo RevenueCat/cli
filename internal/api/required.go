@@ -38,9 +38,7 @@ func walkRequired(path string, raw any, t reflect.Type, problems *[]string) {
 	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
-	// Types with their own decoding (unions, additional properties) know their
-	// shape better than their tags do.
-	if reflect.PointerTo(t).Implements(jsonUnmarshaler) {
+	if decodesItself(t) {
 		return
 	}
 	switch t.Kind() {
@@ -71,6 +69,21 @@ func walkRequired(path string, raw any, t reflect.Type, problems *[]string) {
 			}
 		}
 	}
+}
+
+// decodesItself reports whether t's tags can't be trusted to describe its JSON,
+// as with unions. A struct that also accepts additional properties has a
+// generated decoder too, but its tags still mark the required fields.
+func decodesItself(t reflect.Type) bool {
+	if !reflect.PointerTo(t).Implements(jsonUnmarshaler) {
+		return false
+	}
+	if t.Kind() == reflect.Struct {
+		if _, ok := t.FieldByName("AdditionalProperties"); ok {
+			return false
+		}
+	}
+	return true
 }
 
 func walkStructFields(path string, obj map[string]any, t reflect.Type, missing, problems *[]string) {

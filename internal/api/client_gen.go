@@ -4475,6 +4475,46 @@ func (c *Client) UpdateTargetingRule(ctx context.Context, projectID string, targ
 	return &out, nil
 }
 
+// getProjectUIConfigPath builds the GET /projects/{project_id}/ui_config path.
+func getProjectUIConfigPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ui_config", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get the UI configuration for a project
+//
+// GET /projects/{project_id}/ui_config
+func (c *Client) GetProjectUIConfig(ctx context.Context, projectID string) (*UIConfig, error) {
+	path, err := getProjectUIConfigPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out UIConfig
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateProjectUIConfigPath builds the POST /projects/{project_id}/ui_config path.
+func updateProjectUIConfigPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ui_config", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Update the UI configuration for a project
+//
+// POST /projects/{project_id}/ui_config
+func (c *Client) UpdateProjectUIConfig(ctx context.Context, projectID string, body UpdateProjectUIConfigJSONRequestBody) (*UIConfig, error) {
+	path, err := updateProjectUIConfigPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out UIConfig
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listVirtualCurrenciesPath builds the GET /projects/{project_id}/virtual_currencies path.
 func listVirtualCurrenciesPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/virtual_currencies", pathParam{"project_id", projectID, "string", ""})
