@@ -179,6 +179,41 @@ func TestTargetingDuplicateCopiesCheckpointRule(t *testing.T) {
 	}
 }
 
+func TestTargetingDuplicateNumbersATakenName(t *testing.T) {
+	var names []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodPost {
+			var body struct {
+				DisplayName string `json:"display_name"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Error(err)
+			}
+			names = append(names, body.DisplayName)
+			if body.DisplayName != "Copy of Original (3)" {
+				w.WriteHeader(http.StatusConflict)
+				_, _ = io.WriteString(w, `{"type":"resource_already_exists","param":"display_name","message":"A checkpoint rule with this name already exists."}`)
+				return
+			}
+		}
+		_, _ = io.WriteString(w, `{"id":"chkptrule1","rule_type":"checkpoint","state":"inactive","display_name":"Original","flow_id":"wf1","audience_id":"aud1","checkpoints":[{"checkpoint_id":"chkpt1"}]}`)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("RC_BASE_URL", srv.URL)
+	args := []string{"targeting", "duplicate", "chkptrule1", "--project-id", "proj", "--api-key", "sk_test", "--no-input"}
+	if _, _, err := runAgentCmd(t, args...); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"Copy of Original", "Copy of Original (2)", "Copy of Original (3)"}; !reflect.DeepEqual(names, want) {
+		t.Fatalf("names=%v want=%v", names, want)
+	}
+	names = nil
+	if _, _, err := runAgentCmd(t, append(args, "--name", "Taken")...); err == nil || len(names) != 1 {
+		t.Fatalf("a name the user chose must not change: err=%v names=%v", err, names)
+	}
+}
+
 func TestCheckpointTargetingSendsAudienceRules(t *testing.T) {
 	const current = `{"id":"chkptrule1","rule_type":"checkpoint","state":"active","display_name":"Rule","flow_id":"wf1","audience_id":"aud1"}`
 	for name, tc := range map[string]struct {

@@ -2,6 +2,7 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/spf13/cobra"
@@ -49,6 +50,14 @@ func newTargetingDuplicateCmd() *cobra.Command {
 				body.DisplayName = name
 			}
 			copy, err := client.TargetingRules.Create(cmd.Context(), projectID, body)
+			// Checkpoint rule names are unique in a project, so number further copies.
+			for n := 2; name == "" && n <= maxDefaultCopyNames && isNameTaken(err); n++ {
+				body.DisplayName = fmt.Sprintf("Copy of %s (%d)", source.DisplayName, n)
+				copy, err = client.TargetingRules.Create(cmd.Context(), projectID, body)
+			}
+			if name == "" && isNameTaken(err) {
+				return fmt.Errorf("%w. Pass --name to choose another name", err)
+			}
 			if err != nil {
 				return err
 			}
@@ -57,8 +66,15 @@ func newTargetingDuplicateCmd() *cobra.Command {
 			return renderTargetingShow(rt, copy)
 		},
 	}
-	cmd.Flags().StringVar(&name, "name", "", "name for the new rule (default: Copy of <source name>)")
+	cmd.Flags().StringVar(&name, "name", "", "name for the new rule (default: Copy of <source name>, numbered if that is taken)")
 	return cmd
+}
+
+const maxDefaultCopyNames = 10
+
+func isNameTaken(err error) bool {
+	var apiErr *api.APIError
+	return api.IsAlreadyExists(err) && errors.As(err, &apiErr) && apiErr.Param == "display_name"
 }
 
 func duplicateTargetingConfig(source *api.TargetingRule) (api.TargetingRuleCreate, error) {
