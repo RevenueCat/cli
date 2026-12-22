@@ -6957,7 +6957,7 @@ paths:
           type: string
           minLength: 1
           maxLength: 255
-        description: The id of the paywall version.
+        description: ID of the saved version
         example: pwv123456789abcdef
       requestBody:
         required: true
@@ -9375,7 +9375,7 @@ paths:
           type: string
           minLength: 1
           maxLength: 255
-        description: The id of the paywall version.
+        description: ID of the saved version
         example: pwv123456789abcdef
       responses:
         '200':
