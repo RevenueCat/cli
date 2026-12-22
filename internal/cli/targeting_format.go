@@ -162,7 +162,7 @@ func showTargetingUpdateChanges(rt *Runtime, changes api.TargetingRuleUpdate) er
 		}
 		if key == "discard_draft" {
 			if string(changes[key]) == "true" {
-				rt.Out.Field("Dashboard draft", "Discard it if it conflicts with this update")
+				rt.Out.Field("Dashboard draft", "Discard the whole draft if it conflicts with this update")
 			}
 			continue
 		}

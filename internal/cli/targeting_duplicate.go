@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -16,7 +17,7 @@ func newTargetingDuplicateCmd() *cobra.Command {
 		Annotations: withOperations(nil, "get-targeting-rule", "create-targeting-rule"),
 		Use:         "duplicate [id]",
 		Short:       "Copy a targeting rule into a new inactive rule",
-		Long:        "Copies a targeting rule into a new rule: its audience (saved audience, custom rules, or conditions) and schedule, plus the Offering and placements of an Offering rule, or the Flow, checkpoints, and frequency cap of a checkpoint rule. The copy serves the same Flow, not a copy of it, and goes last at each checkpoint. The copy is always inactive, also when the source is active, so it does not change what customers see.",
+		Long:        "Copies a targeting rule into a new rule: its audience (saved audience, custom rules, or conditions), plus the Offering, placements, and schedule of an Offering rule, or the Flow, checkpoints, and frequency cap of a checkpoint rule. A checkpoint copy serves the same Flow, not a copy of it, and goes last at each checkpoint. It keeps the schedule only if the source is scheduled to start later. A checkpoint rule without a Flow, or with an experiment between Flows, cannot be copied. The copy is always inactive, also when the source is active, so it does not change what customers see.",
 		Example:     "  rc targeting duplicate trle123\n  rc targeting duplicate trle123 --name 'US paywall, annual first'",
 		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -58,6 +59,10 @@ func newTargetingDuplicateCmd() *cobra.Command {
 			if name == "" && isNameTaken(err) {
 				return fmt.Errorf("%w. Pass --name to choose another name", err)
 			}
+			var apiErr *api.APIError
+			if source.RuleType == "checkpoint" && api.IsParameterError(err) && errors.As(err, &apiErr) && apiErr.Param == "flow_id" {
+				return WithHint(err, "The copy would serve the same Flow as the source. A rule with an experiment between Flows cannot be duplicated, because that Flow can belong to one rule only.")
+			}
 			if err != nil {
 				return err
 			}
@@ -72,12 +77,31 @@ func newTargetingDuplicateCmd() *cobra.Command {
 
 const maxDefaultCopyNames = 10
 
+// startsLater reports whether a checkpoint rule still waits for its start date.
+// Any other schedule is dropped from a copy, as the Dashboard does: an ended one
+// would stop the copy from ever serving, also after it is made active.
+func startsLater(source *api.TargetingRule) bool {
+	schedule, _ := source.Schedule.(map[string]any)
+	startDate, _ := schedule["start_date"].(string)
+	start, err := time.Parse(time.RFC3339, startDate)
+	return err == nil && source.State == "scheduled" && start.After(time.Now())
+}
+
 func isNameTaken(err error) bool {
 	var apiErr *api.APIError
 	return api.IsAlreadyExists(err) && errors.As(err, &apiErr) && apiErr.Param == "display_name"
 }
 
 func duplicateTargetingConfig(source *api.TargetingRule) (api.TargetingRuleCreate, error) {
+	if source.RuleType == "checkpoint" {
+		if source.FlowID == "" {
+			return api.TargetingRuleCreate{}, fmt.Errorf("targeting rule %s has no Flow, so it cannot be duplicated; add a Flow to it first", source.ID)
+		}
+		// The API sends null for no cap, and omits a cap that it cannot read.
+		if len(source.FrequencyCap) == 0 {
+			return api.TargetingRuleCreate{}, fmt.Errorf("the API did not return the frequency cap of targeting rule %s, so the copy could deliver without a limit; set the cap again with rc targeting update, then duplicate the rule", source.ID)
+		}
+	}
 	body := api.TargetingRuleCreate{
 		RuleType:    source.RuleType,
 		State:       "inactive",
@@ -95,7 +119,7 @@ func duplicateTargetingConfig(source *api.TargetingRule) (api.TargetingRuleCreat
 	case len(source.Conditions) > 0:
 		body.Conditions, _ = json.Marshal(source.Conditions)
 	}
-	if source.Schedule != nil {
+	if source.Schedule != nil && (source.RuleType != "checkpoint" || startsLater(source)) {
 		body.Schedule, _ = json.Marshal(source.Schedule)
 	}
 	if source.Placements != nil {

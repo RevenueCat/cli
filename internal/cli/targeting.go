@@ -400,9 +400,9 @@ func newTargetingUpdateCmd() *cobra.Command {
 	var config string
 	cmd := &cobra.Command{
 		Use:         "update [id]",
-		Annotations: withOperations(requiresConfirmationWhen("Only when the rule is active or scheduled, or the update makes it so."), "update-targeting-rule"),
+		Annotations: withOperations(requiresConfirmationWhen("Only when the rule is active or scheduled, the update makes it so, or discard_draft is true."), "update-targeting-rule"),
 		Short:       "Update a targeting rule",
-		Long:        "Partially updates a targeting rule. Offering rules accept position, state, display_name, offering_id, audience_id, audience_rules, conditions, schedule, or placements. audience_rules replaces the rule's current audience or conditions. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. Run rc schema targeting update for config fields and accepted values. Active or scheduled rules, and transitions into those states, require confirmation. Checkpoint targeting rules accept state, display_name, audience_id, audience_rules, flow_id, checkpoints, schedule, frequency_cap, and discard_draft. If the rule has a Dashboard draft that conflicts with the update, the API refuses it; set discard_draft to true to discard that draft. Omit frequency_cap to keep it, set null to clear it, or provide one cap (period, session, or ever) to replace it.",
+		Long:        "Partially updates a targeting rule. Offering rules accept position, state, display_name, offering_id, audience_id, audience_rules, conditions, schedule, or placements. audience_rules replaces the rule's current audience or conditions. To schedule an Offering rule, set state to active and schedule.start_date to a future UTC time; it will not match customers before then. Run rc schema targeting update for config fields and accepted values. Active or scheduled rules, and transitions into those states, require confirmation, and so does discard_draft. Checkpoint targeting rules accept state, display_name, audience_id, audience_rules, flow_id, checkpoints, schedule, frequency_cap, and discard_draft. If the rule has a Dashboard draft that conflicts with the update, the API refuses it; set discard_draft to true to discard that whole draft, including changes that do not conflict. Omit frequency_cap to keep it, set null to clear it, or provide one cap (period, session, or ever) to replace it.",
 		Example: `  echo '{"state":"active","position":1}' | rc targeting update trle_123 --config - --yes --no-input
   echo '{"state":"active","schedule":{"start_date":"2030-12-01T00:00:00Z","end_date":"2030-12-31T23:59:59Z"}}' | rc targeting update trle_123 --config - --yes --no-input
   echo '{"audience_rules":{"groups":[]}}' | rc targeting update trle_123 --config - --yes --no-input
@@ -451,7 +451,7 @@ func newTargetingUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if current.State != "inactive" || newState == "active" || newState == "scheduled" {
+			if current.State != "inactive" || newState == "active" || newState == "scheduled" || string(body["discard_draft"]) == "true" {
 				rt.Out.Title("Targeting rule — " + current.DisplayName)
 				if current.RuleType == "checkpoint" {
 					rt.Out.Lead("Change the rule used to choose a Flow at a checkpoint.")

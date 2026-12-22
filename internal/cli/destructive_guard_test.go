@@ -70,6 +70,7 @@ var consentGuardCases = []struct {
 	{args: []string{"targeting", "delete", "trle_x"}, preflight: `{"id":"trle_x","rule_type":"legacy","state":"inactive"}`},
 	{args: []string{"targeting", "create", "--name", "Test", "--offering", "ofrng_x", "--state", "active"}},
 	{args: []string{"targeting", "update", "trle_x"}, preflight: `{"id":"trle_x","rule_type":"legacy","state":"active"}`, config: `{"position":1}`},
+	{args: []string{"targeting", "update", "chkptrule_x"}, preflight: `{"id":"chkptrule_x","rule_type":"checkpoint","state":"inactive"}`, config: `{"flow_id":"wf_x","discard_draft":true}`},
 	{args: []string{"checkpoints", "reorder", "chkpt_x", "--rule-ids", "rule_b,rule_a"}, preflight: `{"items":[{"id":"rule_a","checkpoints":[{"checkpoint_id":"chkpt_x","position":0}]},{"id":"rule_b","checkpoints":[{"checkpoint_id":"chkpt_x","position":1}]}]}`},
 	{args: []string{"customer-center", "update"}, config: `{"support":{"email":"help@example.com"}}`},
 }

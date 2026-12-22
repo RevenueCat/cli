@@ -308,10 +308,10 @@ but targeting skips them until the scheduled window. The `scheduled` state is
 only for checkpoint rules. Checkpoint updates accept state, display_name,
 audience_id, audience_rules, flow_id, checkpoints (1 to 50), schedule,
 frequency_cap, and discard_draft. A Dashboard draft that conflicts with an update
-makes the API refuse it, unless `discard_draft` is true.
-Updates to active or scheduled rules, or transitions into those states, require
-confirmation/--yes. Checkpoint updates cannot clear audience_id or set Offering
-fields or position.
+makes the API refuse it, unless `discard_draft` is true, which discards the whole
+draft. Updates to active or scheduled rules, transitions into those states, and
+updates with `discard_draft` require confirmation/--yes. Checkpoint updates
+cannot clear audience_id or set Offering fields or position.
 
 An Offering rule targets a saved audience (`audience_id`), custom filters
 (`audience_rules`), or legacy `conditions`, and a config sends only one of them.
@@ -329,7 +329,10 @@ exactly one cap: `period` (`max` per rolling `window_seconds`, a multiple of
 
 `duplicate` reads a rule and creates an inactive copy. A checkpoint copy keeps
 the checkpoints, frequency cap, and saved audience or custom filters, serves the
-same Flow, and goes last at each checkpoint.
+same Flow, and goes last at each checkpoint. It keeps the schedule only if the
+source is scheduled to start later. The command refuses a checkpoint rule that
+has no Flow or whose frequency cap the API did not return. The API refuses one
+with an experiment between Flows.
 
 `duplicate` copies the Offering, audience, schedule, and placements. The copy is
 always inactive, also when the source is active, so it asks for no confirmation.

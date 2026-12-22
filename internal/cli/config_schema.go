@@ -155,10 +155,10 @@ func targetingConfigFields(create bool) map[string]any {
 			"properties": map[string]any{"checkpoint_id": configField("string", "Checkpoint ID")},
 		},
 	}
-	fields["discard_draft"] = configField("boolean", "Checkpoint rules only. Set to true to discard a Dashboard draft that conflicts with this update; otherwise the API refuses the update.")
+	fields["discard_draft"] = configField("boolean", "Checkpoint rules only. Set to true to discard the whole Dashboard draft if it conflicts with this update; otherwise the API refuses the update. Requires confirmation.")
 	return map[string]any{
 		"type": "object", "properties": fields,
-		"description": "Partial update. Active or scheduled rules require confirmation. Checkpoint targeting rules accept state, display_name, audience_id (non-null), audience_rules, flow_id, checkpoints, schedule, frequency_cap, and discard_draft; Offering fields, conditions, and position are legacy-only.",
+		"description": "Partial update. Active or scheduled rules, and discard_draft, require confirmation. Checkpoint targeting rules accept state, display_name, audience_id (non-null), audience_rules, flow_id, checkpoints, schedule, frequency_cap, and discard_draft; Offering fields, conditions, and position are legacy-only.",
 	}
 }
 

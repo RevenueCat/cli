@@ -179,6 +179,42 @@ func TestTargetingDuplicateCopiesCheckpointRule(t *testing.T) {
 	}
 }
 
+func TestTargetingDuplicateKeepsOnlyAFutureCheckpointSchedule(t *testing.T) {
+	for name, tc := range map[string]struct {
+		state, schedule string
+		keep            bool
+	}{
+		"ended":        {"active", `{"start_date":"2020-11-01T00:00:00Z","end_date":"2020-11-30T00:00:00Z"}`, false},
+		"starts later": {"scheduled", `{"start_date":"2999-11-01T00:00:00Z","end_date":null}`, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			source := `{"id":"chkptrule1","rule_type":"checkpoint","state":"` + tc.state + `","display_name":"Original","flow_id":"wf1","audience_id":"aud1","frequency_cap":null,"checkpoints":[{"checkpoint_id":"chkpt1"}],"schedule":` + tc.schedule + `}`
+			posted, _, _, err := runTargeting(t, source, "", "duplicate", "chkptrule1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, kept := posted["schedule"]; kept != tc.keep {
+				t.Fatalf("schedule kept=%v want=%v posted=%s", kept, tc.keep, posted)
+			}
+		})
+	}
+}
+
+func TestTargetingDuplicateRefusesAnIncompleteCheckpointRule(t *testing.T) {
+	for name, tc := range map[string]struct{ fields, want string }{
+		"no Flow":        {`"frequency_cap":null`, "has no Flow"},
+		"unreadable cap": {`"flow_id":"wf1"`, "did not return the frequency cap"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			source := `{"id":"chkptrule1","rule_type":"checkpoint","state":"active","display_name":"Original","audience_id":"aud1","checkpoints":[{"checkpoint_id":"chkpt1"}],` + tc.fields + `}`
+			posted, _, _, err := runTargeting(t, source, "", "duplicate", "chkptrule1")
+			if err == nil || !strings.Contains(err.Error(), tc.want) || posted != nil {
+				t.Fatalf("err=%v posted=%s", err, posted)
+			}
+		})
+	}
+}
+
 func TestTargetingDuplicateNumbersATakenName(t *testing.T) {
 	var names []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -197,7 +233,7 @@ func TestTargetingDuplicateNumbersATakenName(t *testing.T) {
 				return
 			}
 		}
-		_, _ = io.WriteString(w, `{"id":"chkptrule1","rule_type":"checkpoint","state":"inactive","display_name":"Original","flow_id":"wf1","audience_id":"aud1","checkpoints":[{"checkpoint_id":"chkpt1"}]}`)
+		_, _ = io.WriteString(w, `{"id":"chkptrule1","rule_type":"checkpoint","state":"inactive","display_name":"Original","flow_id":"wf1","audience_id":"aud1","frequency_cap":null,"checkpoints":[{"checkpoint_id":"chkpt1"}]}`)
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("RC_BASE_URL", srv.URL)
