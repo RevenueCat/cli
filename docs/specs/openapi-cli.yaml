@@ -6184,6 +6184,110 @@ paths:
         <code>project_configuration:offerings:read_write</code>, <code>project_configuration:experiments:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/flows/{flow_id}/actions/attach-offering:
+    post:
+      summary: Attach an Offering to a Flow
+      description: 'Sets the Offering on a paywall screen of the Flow draft. It takes
+        effect on the next publish. An Offering can be used by many Flows, but only
+        one screen or paywall claims it; the others refer to it. A published paywall
+        Flow must be unpublished first. This endpoint requires the following permission(s):
+        <code>project_configuration:workflows:read_write</code>, <code>project_configuration:offerings:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: attach-offering-to-flow
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:workflows:read_write
+      - project_configuration:offerings:read_write
+      tags:
+      - Flow
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: flow_id
+        description: ID of the Flow
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: wf1a2b3c4d5e6f7g8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachFlowOfferingRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlowOffering'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/flows/{flow_id}/actions/detach-offering:
+    post:
+      summary: Detach the Offering from a Flow
+      description: 'Removes the Offering from a paywall screen of the Flow draft.
+        A published Flow must be unpublished first. This endpoint requires the following
+        permission(s): <code>project_configuration:workflows:read_write</code>, <code>project_configuration:offerings:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: detach-offering-from-flow
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:workflows:read_write
+      - project_configuration:offerings:read_write
+      tags:
+      - Flow
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: flow_id
+        description: ID of the Flow
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: wf1a2b3c4d5e6f7g8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DetachFlowOfferingRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlowOffering'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/flows/{flow_id}/actions/validate:
     post:
       summary: Validate a Flow draft
@@ -21547,6 +21651,93 @@ components:
           items:
             $ref: '#/components/schemas/FlowValidationIssue'
           example: []
+    AttachFlowOfferingRequest:
+      type: object
+      required:
+      - offering_id
+      title: AttachFlowOfferingRequest
+      properties:
+        step_id:
+          description: ID of the paywall screen step to change. Defaults to the fallback
+            screen, or the Flow's only paywall screen.
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 255
+          example: paywall
+          default: null
+        offering_id:
+          description: ID of the Offering to attach.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: ofrng123456789a
+      additionalProperties: false
+    DetachFlowOfferingRequest:
+      type: object
+      title: DetachFlowOfferingRequest
+      properties:
+        step_id:
+          description: ID of the paywall screen step to change. Defaults to the fallback
+            screen, or the Flow's only paywall screen.
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 255
+          example: paywall
+          default: null
+      additionalProperties: false
+    FlowOffering:
+      type: object
+      required:
+      - object
+      - flow_id
+      - step_id
+      - offering_id
+      - claim
+      - revision
+      title: FlowOffering
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - flow_offering
+          type: string
+        flow_id:
+          description: The ID of the Flow.
+          type: string
+          example: wf1a2b3c4d5e6f7g8
+        step_id:
+          description: The ID of the paywall screen step.
+          type: string
+          example: paywall
+        offering_id:
+          description: The ID of the Offering on the screen, or `null` if it has none.
+          type:
+          - string
+          - 'null'
+          example: ofrng123456789a
+        claim:
+          description: 'How the screen holds the Offering. `claimed`: the screen holds
+            it exclusively. `referenced`: another screen or paywall claims it, so
+            this screen only refers to it. `on_publish`: publishing claims it if it
+            is free. `null` if the screen has no Offering.'
+          enum:
+          - claimed
+          - referenced
+          - on_publish
+          - null
+          type:
+          - string
+          - 'null'
+          example: claimed
+        revision:
+          description: The revision of the Flow draft after the change.
+          type: integer
+          example: 3
     FlowValidationIssue:
       type: object
       additionalProperties: true
