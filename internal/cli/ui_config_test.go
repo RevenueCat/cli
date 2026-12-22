@@ -73,6 +73,7 @@ func TestUIConfigUpdateRejectsInvalidConfigBeforeSending(t *testing.T) {
 		name, config, want string
 	}{
 		{"missing variable default", `{"custom_variables":{"greeting":{"type":"string"}}}`, "/custom_variables/greeting: missing property 'default_value'"},
+		{"null variable default", `{"custom_variables":{"greeting":{"type":"string","default_value":null}}}`, "/custom_variables/greeting/default_value: can't be null"},
 		{"unknown section", `{"object":"ui_config"}`, "object"},
 		{"colors", `{"colors":{},"custom_variables":{}}`, "can't update colors"},
 		{"no sections", `{}`, "no sections"},

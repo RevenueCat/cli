@@ -12,12 +12,14 @@ import (
 var jsonUnmarshaler = reflect.TypeFor[json.Unmarshaler]()
 
 // CheckRequiredKeys reports required keys that are missing from a raw JSON
-// body, using the generated request type v as the source of truth.
+// body, and nulls where the API takes none, using the generated request type v
+// as the source of truth.
 //
 // make gen leaves omitempty off exactly the fields the spec lists as required,
 // so a field without omitempty is required. Run this on the raw input before
 // decoding: once decoded, a missing key and an empty value look the same, and
-// json.Marshal sends "" / {} / null for it.
+// json.Marshal sends "" / {} / null for it. A null has the same problem unless
+// its type is a pointer, which is how make gen marks a nullable value.
 func CheckRequiredKeys(data []byte, v any) error {
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.UseNumber()
@@ -35,6 +37,12 @@ func CheckRequiredKeys(data []byte, v any) error {
 }
 
 func walkRequired(path string, raw any, t reflect.Type, problems *[]string) {
+	if raw == nil {
+		if t.Kind() != reflect.Pointer && t.Kind() != reflect.Interface && !decodesItself(t) {
+			*problems = append(*problems, nullProblem(path, t))
+		}
+		return
+	}
 	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
@@ -45,7 +53,7 @@ func walkRequired(path string, raw any, t reflect.Type, problems *[]string) {
 	case reflect.Struct:
 		obj, ok := raw.(map[string]any)
 		if !ok {
-			return // null or a type mismatch: decoding reports it
+			return // a type mismatch: decoding reports it
 		}
 		var missing []string
 		walkStructFields(path, obj, t, &missing, problems)
@@ -108,14 +116,32 @@ func walkStructFields(path string, obj map[string]any, t reflect.Type, missing, 
 			name = f.Name
 		}
 		val, present := obj[name]
+		required := !slices.Contains(strings.Split(opts, ","), "omitempty")
 		if !present {
-			if !slices.Contains(strings.Split(opts, ","), "omitempty") {
+			if required {
 				*missing = append(*missing, name)
 			}
 			continue
 		}
+		if val == nil && !required {
+			continue // decodes to an omitted field, so nothing is overwritten
+		}
 		walkRequired(path+"/"+name, val, f.Type, problems)
 	}
+}
+
+func nullProblem(path string, t reflect.Type) string {
+	if path == "" {
+		path = "/"
+	}
+	problem := path + ": can't be null"
+	switch {
+	case t == reflect.TypeFor[string]():
+		problem += `; use "" for an empty value`
+	case t.Kind() == reflect.Slice:
+		problem += "; use [] for an empty list"
+	}
+	return problem
 }
 
 func quoteList(keys []string) string {
