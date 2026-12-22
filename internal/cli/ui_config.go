@@ -9,13 +9,18 @@ import (
 	"github.com/revenuecat/cli/internal/api"
 )
 
+// The API's ui_config also has a colors section: named colors that a paywall
+// color can point to with an alias. rc leaves it out of show and update because
+// the dashboard has no editor for it. To support it, stop
+// clearing it in show and update, and add it to the config schema and prompt.
+
 func newUIConfigCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "ui-config",
-		Short: "Configure shared fonts, colors and custom variables",
+		Short: "Configure shared fonts, presets and custom variables",
 		Long: `The UI configuration holds what a project's paywalls and Flows share: fonts,
-colors, saved color and gradient presets, and custom variables. It is one
-document per project.
+saved color and gradient presets, and custom variables. It is one document per
+project.
 
 To change it: rc ui-config show --json, edit the sections you need, then
 rc ui-config update. Each section you send replaces the stored one; see
@@ -55,6 +60,7 @@ func newUIConfigShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			config.Colors = nil
 			return rt.Out.RenderJSON(config)
 		},
 	}
@@ -65,10 +71,10 @@ func newUIConfigUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use: "update", Short: "Save changes to the UI configuration", Args: cobra.NoArgs,
 		Annotations: withOperations(requiresConfirmation(), "update-project-ui-config"),
-		Long: `Sends the sections in the config: fonts, colors, presets and custom_variables.
+		Long: `Sends the sections in the config: fonts, presets and custom_variables.
 Sections it leaves out are unchanged. Each section sent replaces the whole
-stored one, so a font, color, preset or variable you leave out of it is
-removed, and {} clears fonts, colors or custom_variables. To add or edit one
+stored one, so a font, preset or variable you leave out of it is
+removed, and {} clears fonts or custom_variables. To add or edit one
 entry, start from the current section, as in the examples.
 
 A custom variable's default_value is always a string: "true" or "false" for a
@@ -90,6 +96,9 @@ is sent.`,
 			if err := readJSONConfigForRequest(config, &body, maxConfigBytes); err != nil {
 				return err
 			}
+			if body.Colors != nil {
+				return errors.New("rc can't update colors; send fonts, presets or custom_variables (brand colors are presets.saved_colors)")
+			}
 			rt, client, projectID, err := uiConfigTarget(cmd)
 			if err != nil {
 				return err
@@ -103,6 +112,7 @@ is sent.`,
 			}
 			rt.Out.Success("Saved the UI configuration")
 			if rt.Out.IsJSON() {
+				saved.Colors = nil
 				return rt.Out.Render(saved)
 			}
 			return nil
@@ -121,7 +131,6 @@ func confirmUIConfigUpdate(rt *Runtime, projectID string, body api.UpdateProject
 		sent bool
 	}{
 		{"fonts", body.Fonts != nil},
-		{"colors", body.Colors != nil},
 		{"presets", body.Presets != nil},
 		{"custom_variables", body.CustomVariables != nil},
 	}
@@ -138,7 +147,7 @@ func confirmUIConfigUpdate(rt *Runtime, projectID string, body api.UpdateProject
 	}
 
 	rt.Out.Title("UI configuration — " + projectID)
-	rt.Out.Lead("Save the fonts, colors, presets and custom variables that paywalls and Flows share.")
+	rt.Out.Lead("Save the fonts, presets and custom variables that paywalls and Flows share.")
 	rt.Out.Field("Replace", strings.Join(replaced, ", "))
 	if len(unchanged) > 0 {
 		rt.Out.Field("Unchanged", strings.Join(unchanged, ", "))

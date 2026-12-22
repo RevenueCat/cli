@@ -12,7 +12,7 @@ import (
 )
 
 func TestUIConfigShowAndUpdate(t *testing.T) {
-	const stored = `{"object":"ui_config","fonts":{"body":"Inter"},"colors":{},"presets":{"saved_colors":["#1A2B3C"],"saved_gradients":[]},"custom_variables":{"greeting":{"type":"string","default_value":"Hello"}}}`
+	const stored = `{"object":"ui_config","fonts":{"body":"Inter"},"colors":{"primary":{"light":{"type":"hex","value":"#FF0000"}}},"presets":{"saved_colors":["#1A2B3C"],"saved_gradients":[]},"custom_variables":{"greeting":{"type":"string","default_value":"Hello"}}}`
 	var update map[string]json.RawMessage
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/projects/proj/ui_config" {
@@ -40,6 +40,9 @@ func TestUIConfigShowAndUpdate(t *testing.T) {
 	}
 	if err := json.Unmarshal([]byte(out), &shown); err != nil {
 		t.Fatal(err)
+	}
+	if _, ok := shown.Data["colors"]; ok {
+		t.Fatalf("show printed colors, which update refuses: %s", out)
 	}
 	if !strings.Contains(string(shown.Data["fonts"]), "Inter") {
 		t.Fatalf("plain font name missing from output: %s", out)
@@ -70,7 +73,8 @@ func TestUIConfigUpdateRejectsInvalidConfigBeforeSending(t *testing.T) {
 		name, config, want string
 	}{
 		{"missing variable default", `{"custom_variables":{"greeting":{"type":"string"}}}`, "/custom_variables/greeting: missing property 'default_value'"},
-		{"unknown section", `{"object":"ui_config","colors":{}}`, "object"},
+		{"unknown section", `{"object":"ui_config"}`, "object"},
+		{"colors", `{"colors":{},"custom_variables":{}}`, "can't update colors"},
 		{"no sections", `{}`, "no sections"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

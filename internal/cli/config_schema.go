@@ -70,14 +70,9 @@ func uiConfigFields() map[string]any {
 			"hash":   map[string]any{"type": []string{"string", "null"}, "description": "Hash of an uploaded font file."},
 		}}
 	}
-	const colorValue = `{"type":"hex","value":"#RRGGBB"}, {"type":"alias","value":"<color name>"}, or a linear or radial gradient with points of color and percent (linear also needs degrees).`
 	return map[string]any{"type": "object", "additionalProperties": false, "description": "Send only the sections to change; sections left out are unchanged.", "properties": map[string]any{
 		"fonts": keyed("Fonts keyed by name.", map[string]any{"type": "object", "additionalProperties": false, "properties": map[string]any{
 			"ios": platformFont("iOS"), "android": platformFont("Android"), "web": platformFont("Web"),
-		}}),
-		"colors": keyed("Colors keyed by color name.", map[string]any{"type": "object", "additionalProperties": false, "required": []string{"light"}, "properties": map[string]any{
-			"light": configField("object", colorValue),
-			"dark":  map[string]any{"type": []string{"object", "null"}, "description": "Dark mode color, in the same form as light."},
 		}}),
 		"presets": map[string]any{"type": "object", "required": []string{"saved_colors", "saved_gradients"}, "description": "Saved colors and gradients offered in the paywall editor." + replaces, "properties": map[string]any{
 			"saved_colors": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Hex colors."},
