@@ -20,8 +20,8 @@ var homeMap = []homeGroup{
 		{"rc setup", "set up RevenueCat for a new app"},
 	}},
 	{"design", [][2]string{
-		{"rc paywalls generate", "design a paywall with AI"},
-		{"rc paywalls edit", "refine an existing paywall"},
+		{"rc flows create", "start a new Flow"},
+		{"rc flows edit", "design a Flow with AI"},
 	}},
 	{"catalog", [][2]string{
 		{"rc offerings list", "offerings & their packages"},

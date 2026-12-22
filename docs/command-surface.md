@@ -265,19 +265,6 @@ rc checkpoints list                                      # experimental (hidden 
 rc checkpoints create --identifier <identifier>          # register a checkpoint before the SDK encounters it; does not attach or activate a Flow
 rc checkpoints reorder [checkpoint-id] --rule-ids <id,...>  # set the evaluation order (first match wins); must list every assigned rule exactly once; shows both orders; confirmation/--yes
 
-# Paywalls
-rc paywalls                                              # help; under npx a TTY shows a generate/edit picker (npm launcher sets RC_GUIDED — paywalls-only for now)
-rc paywalls list
-rc paywalls show <id>
-rc paywalls generate [--offering-id <id>] --prompt "..." # create a paywall; standalone unless --offering-id attaches it to an offering
-rc paywalls edit [paywall-id] [--session <file>] --prompt  # AI-edit a paywall's draft; one editor session per paywall in the CLI data dir; --session resumes an existing session file (the paywall comes from the file)
-rc paywalls rewind --session <file>                      # undo the last editor action
-rc paywalls publish [id]                                 # publish the current draft; confirmation/--yes
-rc paywalls unpublish [id]                               # remove the published paywall; confirmation/--yes
-rc paywalls attach <paywall-id> <offering-id>            # attach or move a paywall to an offering (one paywall per offering); confirms when published
-rc paywalls detach <paywall-id>                          # make it standalone; unpublish a published paywall first
-rc paywalls delete <id> [--force]                        # attached/published paywalls refuse to delete without --force
-
 # Flows (paywalls, web funnels, and multi-step experiences)
 rc flows list [--type paywall|web-funnel|general] [--exclude-type ...]   # repeatable; shows type and publish state
 rc flows show [id]                                      # editable draft, including steps and screen content (GET /flows/{id}?expand=steps)
@@ -289,6 +276,8 @@ rc flows validate [id] [--revision <revision>]           # return saved-draft va
 rc flows publish [id] [--revision <revision>]            # publish the saved draft and show any step warnings; a stale --revision publishes nothing; confirmation/--yes
 rc flows unpublish [id]                                   # take a published Flow offline, keeping the draft; refused while a Checkpoint rule or experiment uses it; confirmation/--yes
 rc flows delete [id] [--force]                            # permanently delete a Flow; a published Flow refuses without --force; refused while a Checkpoint rule or experiment uses it; confirmation/--yes
+rc flows attach [flow-id] [offering-id] [--step-id <id>]  # set the Offering on the draft's fallback or named screen; claimed if free, otherwise referenced; applies on publish; a published paywall Flow must be unpublished first
+rc flows detach [flow-id] [--step-id <id>]               # remove that screen's Offering; a published Flow must be unpublished first
 rc flows edit <flow-id> --prompt [--step-ids <id,...>]  # AI-edit a flow's draft; one editor session per flow in the CLI data dir; --step-ids scopes one run to those screens (default: whole flow, same session)
 # Experiments — development v2 endpoints, normal discoverable CLI surface
 rc experiments list [--status <status>]
@@ -380,7 +369,7 @@ rc integrations vendors show <vendor>                   # settings schema for th
 
 # Fonts
 rc fonts list                                            # list fonts uploaded to the project
-rc fonts upload <file>                                   # upload a font (ttf/otf, ≤5 MiB) to the project for use in paywalls
+rc fonts upload <file>                                   # upload a font (ttf/otf, ≤5 MiB) to the project for use in Flows
 
 # Web Billing discounts (agent surface)
 rc discounts list
@@ -525,7 +514,7 @@ iteration IDs with `rc experiments iterations <id>`.
 2. **`customers`** ✅ — list, composite show, grant, revoke, aliases, attributes (+ set-attribute), transfer, override-offering, clear-override, restore-google, balances.
 3. **Catalog CRUD** ✅ — entitlements (+ archive/restore/products/attach/detach), offerings (+ archive/restore), products (+ update/archive/restore/push), packages (show/create/update/delete/products/attach/detach). No `crud` helper extracted — readable enough inline.
 4. **Support toolkit**: `subscriptions` ✅ (show/transactions/entitlements/management-url/cancel/extend/refund), `purchases` ✅, `invoices` ✅, `customers balances` ✅.
-5. **Long tail**: `webhooks` ✅ (under `/integrations/webhooks`), `paywalls` ✅.
+5. **Long tail**: `webhooks` ✅ (under `/integrations/webhooks`), `paywalls` (removed in favor of `flows`).
 6. **Cross-resource utilities**: `metrics` ✅, `charts list/show/options` ✅ (with client-side enum validation + shell completion), `audit` ✅.
 7. **Apps** ✅ — list/show/create/update/delete/keys/storekit-config.
 8. **Product store-state sync** — `products store sync` is the one-process

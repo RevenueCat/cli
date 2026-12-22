@@ -309,15 +309,6 @@ func (c *Client) Feedback(ctx context.Context, sessionID, traceID, rating string
 	})
 }
 
-// Rewind undoes the last editor action in a session.
-func (c *Client) Rewind(ctx context.Context, sessionID, traceID string, isLastMessage bool) error {
-	return c.doJSON(ctx, "/editor/v1/rewind", map[string]any{
-		"session_id":      sessionID,
-		"trace_id":        traceID,
-		"is_last_message": isLastMessage,
-	})
-}
-
 // Stream yields decoded editor events. Keepalive comments are skipped.
 type Stream struct {
 	body   io.ReadCloser

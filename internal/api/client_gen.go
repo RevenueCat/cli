@@ -2570,6 +2570,46 @@ func (c *Client) UpdateFlow(ctx context.Context, projectID string, flowID string
 	return &out, nil
 }
 
+// attachOfferingToFlowPath builds the POST /projects/{project_id}/flows/{flow_id}/actions/attach-offering path.
+func attachOfferingToFlowPath(projectID string, flowID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s/actions/attach-offering", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
+}
+
+// Attach an Offering to a Flow
+//
+// POST /projects/{project_id}/flows/{flow_id}/actions/attach-offering
+func (c *Client) AttachOfferingToFlow(ctx context.Context, projectID string, flowID string, body AttachOfferingToFlowJSONRequestBody) (*FlowOffering, error) {
+	path, err := attachOfferingToFlowPath(projectID, flowID)
+	if err != nil {
+		return nil, err
+	}
+	var out FlowOffering
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// detachOfferingFromFlowPath builds the POST /projects/{project_id}/flows/{flow_id}/actions/detach-offering path.
+func detachOfferingFromFlowPath(projectID string, flowID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s/actions/detach-offering", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
+}
+
+// Detach the Offering from a Flow
+//
+// POST /projects/{project_id}/flows/{flow_id}/actions/detach-offering
+func (c *Client) DetachOfferingFromFlow(ctx context.Context, projectID string, flowID string, body DetachOfferingFromFlowJSONRequestBody) (*FlowOffering, error) {
+	path, err := detachOfferingFromFlowPath(projectID, flowID)
+	if err != nil {
+		return nil, err
+	}
+	var out FlowOffering
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // duplicateFlowPath builds the POST /projects/{project_id}/flows/{flow_id}/actions/duplicate path.
 func duplicateFlowPath(projectID string, flowID string) (string, error) {
 	return buildPath("/projects/%s/flows/%s/actions/duplicate", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})

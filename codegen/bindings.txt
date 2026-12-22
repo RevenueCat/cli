@@ -28,7 +28,6 @@ get-integration Integrations.Get
 get-offering Offerings.Get
 get-overview-metrics Metrics.Overview
 get-package Packages.Get
-get-paywall Paywalls.Get
 get-play-store-or-app-store-subscription-transactions Subscriptions.Transactions
 get-product-store-state-operation
 get-products-from-entitlement Entitlements.ListProducts
@@ -61,7 +60,6 @@ list-integrations custom
 list-media-assets MediaAssets.List
 list-offerings Offerings.List
 list-packages Packages.List
-list-paywalls Paywalls.List
 list-prices Products.ListPrices
 list-product-store-state-plans custom
 list-products custom
@@ -70,14 +68,14 @@ list-subscription-entitlements Subscriptions.Entitlements
 list-virtual-currencies Currencies.List
 list-virtual-currencies-balances Customers.VirtualCurrencies
 list-webhook-integrations Webhooks.List
-publish-paywall Paywalls.Publish
 refresh-ad-units
 unarchive-entitlement
 unarchive-offering
 unarchive-product
 unarchive-virtual-currency
 unpublish-flow Flows.Unpublish
-unpublish-paywall Paywalls.Unpublish
 update-app Apps.Update
 update-chart-annotation Charts.UpdateAnnotation
 update-package Packages.Update
+attach-offering-to-flow Flows.AttachOffering
+detach-offering-from-flow Flows.DetachOffering

@@ -58,7 +58,7 @@ Agent-friendly entrypoints:
   rc commands --json     full command tree
   rc schema <cmd>        per-command flag/arg/example schema
   rc skills install      official RevenueCat AI Toolkit workflows
-  rc paywalls edit       AI Editor: edit a paywall from a prompt
+  rc flows edit          AI Editor: edit a Flow from a prompt
   rc <cmd> --json        machine-readable output
   rc <cmd> --no-input    fail rather than prompt
   rc <cmd> --yes         skip confirmations`,
@@ -169,8 +169,8 @@ Agent-friendly entrypoints:
 		{newInvoicesCmd(), "revenue"},
 		{newIntegrationsCmd(), "integrations"},
 		{newWebhooksCmd(), "integrations"},
-		{newPaywallsCmd(), "design"},
 		{newFlowsCmd(), "design"},
+		{newRemovedPaywallsCmd(), "design"},
 		{newCustomerCenterCmd(), "design"},
 		{newMediaAssetsCmd(), "design"},
 		{newFontsCmd(), "design"},
@@ -287,9 +287,4 @@ func suggestFlag(cmd *cobra.Command, err error) error {
 		return err
 	}
 	return fmt.Errorf("%s (did you mean --%s?)", msg, best)
-}
-
-// guidedMode is set by the npm launcher for npx runs (RC_GUIDED).
-func guidedMode() bool {
-	return os.Getenv("RC_GUIDED") != ""
 }

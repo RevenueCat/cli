@@ -61,8 +61,8 @@ func TestOfferingsDuplicateShowsWhatToPublish(t *testing.T) {
 		name, fields, want, notWant string
 		json                        bool
 	}{
-		{"default flow", `"paywall_id":"pw_copy","default_flow_id":"wf_copy"`, "rc flows publish wf_copy", "rc paywalls publish", false},
-		{"plain paywall", `"paywall_id":"pw_copy","default_flow_id":null`, "rc paywalls publish pw_copy", "rc flows publish", false},
+		{"default flow", `"paywall_id":"pw_copy","default_flow_id":"wf_copy"`, "rc flows publish wf_copy", "/paywalls/pw_copy", false},
+		{"plain paywall", `"paywall_id":"pw_copy","default_flow_id":null`, "/paywalls/pw_copy", "rc flows publish", false},
 		{"packages only", `"paywall_id":null,"default_flow_id":null`, "", "when ready", false},
 		{"json", `"paywall_id":"pw_copy","default_flow_id":"wf_copy"`, "", "when ready", true},
 	} {

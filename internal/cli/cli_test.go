@@ -35,6 +35,20 @@ func runCmd(t *testing.T, args ...string) (stdout, stderr string, err error) {
 	return runCmdInConfigDir(t, t.TempDir(), args...)
 }
 
+// runAgentCmd is runCmd without the env reset, so RC_BASE_URL and similar stubs
+// set by the test survive.
+func runAgentCmd(t *testing.T, args ...string) (string, string, error) {
+	t.Helper()
+	t.Setenv("RC_CONFIG_DIR", t.TempDir())
+	var out, errb bytes.Buffer
+	root := cli.NewRootCmd("test")
+	root.SetOut(&out)
+	root.SetErr(&errb)
+	root.SetArgs(args)
+	err := root.ExecuteContext(context.Background())
+	return out.String(), errb.String(), err
+}
+
 func runCmdInConfigDir(t *testing.T, configDir string, args ...string) (stdout, stderr string, err error) {
 	t.Helper()
 	// Route config to a tempdir so tests don't read/write real profiles.
@@ -760,7 +774,7 @@ func TestUnknownSubcommand_ErrorsAcrossGroups(t *testing.T) {
 	}{
 		{"non-runnable group", []string{"apps", "frobnicate"}},
 		{"another non-runnable group", []string{"auth", "frobnicate"}},
-		{"runnable guided group", []string{"paywalls", "create"}},
+		{"runnable guided group", []string{"offerings", "frobnicate"}},
 		{"runnable list group", []string{"packages", "frobnicate"}},
 		{"nested group", []string{"apps", "apple", "frobnicate"}},
 	}

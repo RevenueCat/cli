@@ -300,14 +300,6 @@ var GetPackageBinding = actionBinding[struct{}, api.Package]{
 	},
 }
 
-var GetPaywallBinding = actionBinding[struct{}, api.Paywall]{
-	binding: binding{ID: "get-paywall", Method: "GET", Summary: "Get a paywall", Args: []string{"paywall_id"}},
-
-	Call: func(t operationTarget, args []string, input struct{}) (*api.Paywall, error) {
-		return t.client.Paywalls.Get(t.Ctx, t.project, args[0])
-	},
-}
-
 var GetPlayStoreOrAppStoreSubscriptionTransactionsBinding = listBinding[api.SubscriptionTransaction, struct{}]{
 	binding: binding{ID: "get-play-store-or-app-store-subscription-transactions", Method: "GET", Summary: "Get a Play Store or App Store subscription's transactions", Args: []string{"subscription_id"}},
 
@@ -605,14 +597,6 @@ var ListPackagesBinding = listBinding[api.Package, struct{}]{
 	},
 }
 
-var ListPaywallsBinding = listBinding[api.Paywall, struct{}]{
-	binding: binding{ID: "list-paywalls", Method: "GET", Summary: "Get a list of paywalls", Args: []string{}},
-
-	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Paywall], error) {
-		return t.client.Paywalls.List(t.Ctx, t.project, opts)
-	},
-}
-
 var ListPricesBinding = actionBinding[struct{}, api.Prices]{
 	binding: binding{ID: "list-prices", Method: "GET", Summary: "List product prices", Args: []string{"product_id"}},
 
@@ -662,14 +646,6 @@ var ListWebhookIntegrationsBinding = listBinding[api.WebhookIntegration, struct{
 
 	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.WebhookIntegration], error) {
 		return t.client.Webhooks.List(t.Ctx, t.project, opts)
-	},
-}
-
-var PublishPaywallBinding = actionBinding[struct{}, api.Paywall]{
-	binding: binding{ID: "publish-paywall", Method: "POST", Summary: "Publish a paywall", Args: []string{"paywall_id"}},
-
-	Call: func(t operationTarget, args []string, input struct{}) (*api.Paywall, error) {
-		return t.client.Paywalls.Publish(t.Ctx, t.project, args[0])
 	},
 }
 
@@ -733,14 +709,6 @@ var UnpublishFlowBinding = actionBinding[struct{}, api.Flow]{
 
 	Call: func(t operationTarget, args []string, input struct{}) (*api.Flow, error) {
 		return t.client.Flows.Unpublish(t.Ctx, t.project, args[0])
-	},
-}
-
-var UnpublishPaywallBinding = actionBinding[struct{}, api.Paywall]{
-	binding: binding{ID: "unpublish-paywall", Method: "POST", Summary: "Unpublish a paywall", Args: []string{"paywall_id"}},
-
-	Call: func(t operationTarget, args []string, input struct{}) (*api.Paywall, error) {
-		return t.client.Paywalls.Unpublish(t.Ctx, t.project, args[0])
 	},
 }
 
@@ -843,6 +811,58 @@ func (flags UpdatePackageFlags) Binding() actionBinding[api.UpdatePackageRequest
 		},
 		Call: func(t operationTarget, args []string, input api.UpdatePackageRequest) (*api.Package, error) {
 			return t.client.Packages.Update(t.Ctx, t.project, args[0], input)
+		},
+	}
+}
+
+type AttachOfferingToFlowFlags struct{ StepID, OfferingID flagChoice }
+
+func (flags AttachOfferingToFlowFlags) Binding() actionBinding[api.AttachFlowOfferingRequest, api.FlowOffering] {
+	return actionBinding[api.AttachFlowOfferingRequest, api.FlowOffering]{
+		binding: binding{ID: "attach-offering-to-flow", Method: "POST", Summary: "Attach an Offering to a Flow", Args: []string{"flow_id"}},
+		Flags: func(cmd *cobra.Command) func() (api.AttachFlowOfferingRequest, error) {
+			flagStepID := bindFlag(cmd, flags.StepID, "step_id", "ID of the paywall screen step to change. Defaults to the fallback screen, or the Flow's only paywall screen.", false, cmd.Flags().String, cmd.Flags().GetString)
+			flagOfferingID := bindFlag(cmd, flags.OfferingID, "offering_id", "ID of the Offering to attach.", true, cmd.Flags().String, cmd.Flags().GetString)
+			return func() (api.AttachFlowOfferingRequest, error) {
+				var input api.AttachFlowOfferingRequest
+				if raw, err := flagStepID.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.StepID = raw
+				}
+				if raw, err := flagOfferingID.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.OfferingID = *raw
+				}
+				return input, nil
+			}
+		},
+		Call: func(t operationTarget, args []string, input api.AttachFlowOfferingRequest) (*api.FlowOffering, error) {
+			return t.client.Flows.AttachOffering(t.Ctx, t.project, args[0], input)
+		},
+	}
+}
+
+type DetachOfferingFromFlowFlags struct{ StepID flagChoice }
+
+func (flags DetachOfferingFromFlowFlags) Binding() actionBinding[api.DetachFlowOfferingRequest, api.FlowOffering] {
+	return actionBinding[api.DetachFlowOfferingRequest, api.FlowOffering]{
+		binding: binding{ID: "detach-offering-from-flow", Method: "POST", Summary: "Detach the Offering from a Flow", Args: []string{"flow_id"}},
+		Flags: func(cmd *cobra.Command) func() (api.DetachFlowOfferingRequest, error) {
+			flagStepID := bindFlag(cmd, flags.StepID, "step_id", "ID of the paywall screen step to change. Defaults to the fallback screen, or the Flow's only paywall screen.", false, cmd.Flags().String, cmd.Flags().GetString)
+			return func() (api.DetachFlowOfferingRequest, error) {
+				var input api.DetachFlowOfferingRequest
+				if raw, err := flagStepID.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					input.StepID = raw
+				}
+				return input, nil
+			}
+		},
+		Call: func(t operationTarget, args []string, input api.DetachFlowOfferingRequest) (*api.FlowOffering, error) {
+			return t.client.Flows.DetachOffering(t.Ctx, t.project, args[0], input)
 		},
 	}
 }
