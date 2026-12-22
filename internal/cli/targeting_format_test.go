@@ -51,15 +51,47 @@ func TestTargetingAudienceAfterUpdateRequiresClearingOtherField(t *testing.T) {
 		want    string
 		fail    bool
 	}{
-		{"conditions with existing audience", &api.TargetingRule{AudienceID: &audience}, api.TargetingRuleUpdate{"conditions": json.RawMessage(`[ {"field":"country","operator":"in","value":["US"]} ]`)}, "", true},
-		{"audience with existing conditions", &api.TargetingRule{Conditions: conditions}, api.TargetingRuleUpdate{"audience_id": json.RawMessage(`"aud_us"`)}, "", true},
+		{"conditions with existing audience", &api.TargetingRule{AudienceID: &audience}, api.TargetingRuleUpdate{"conditions": json.RawMessage(`[ {"field":"country","operator":"in","value":["US"]} ]`)}, "use audience_rules", true},
+		{"audience with existing conditions", &api.TargetingRule{Conditions: conditions}, api.TargetingRuleUpdate{"audience_id": json.RawMessage(`"aud_us"`)}, "set conditions to []", true},
 		{"clear audience before conditions", &api.TargetingRule{AudienceID: &audience}, api.TargetingRuleUpdate{"audience_id": json.RawMessage(`null`), "conditions": json.RawMessage(`[ {"field":"country","operator":"in","value":["US"]} ]`)}, "country in US", false},
 		{"clear conditions before audience", &api.TargetingRule{Conditions: conditions}, api.TargetingRuleUpdate{"audience_id": json.RawMessage(`"aud_us"`), "conditions": json.RawMessage(`[]`)}, "aud_us", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, _, err := targetingAudienceAfterUpdate(tc.current, tc.body)
-			if (err != nil) != tc.fail || (!tc.fail && got != tc.want) {
+			if (err != nil) != tc.fail || (!tc.fail && got != tc.want) || (tc.fail && !strings.Contains(err.Error(), tc.want)) {
 				t.Fatalf("audience=%q err=%v, want %q fail=%v", got, err, tc.want, tc.fail)
+			}
+		})
+	}
+}
+
+func TestTargetingAudienceAfterUpdateWithCustomRules(t *testing.T) {
+	hidden := "aud_hidden"
+	germany := json.RawMessage(`{"groups":[{"conditions":[{"field":"country","operator":"is","value":"DE"}]}]}`)
+	everyone := json.RawMessage(`{"groups":[]}`)
+	custom := &api.TargetingRule{AudienceID: &hidden, AudienceRules: germany}
+	for name, tc := range map[string]struct {
+		current  *api.TargetingRule
+		body     string
+		want     string
+		everyone bool
+	}{
+		"unrelated update keeps custom rules":  {custom, `{"position":1}`, "custom rules: country is DE", false},
+		"unrelated update keeps everyone":      {&api.TargetingRule{AudienceID: &hidden, AudienceRules: everyone}, `{"position":1}`, "Everyone", true},
+		"hidden audience sent back":            {custom, `{"audience_id":"aud_hidden"}`, "custom rules: country is DE", false},
+		"saved audience replaces custom rules": {custom, `{"audience_id":"aud_saved"}`, "aud_saved", false},
+		"null audience clears custom rules":    {custom, `{"audience_id":null}`, "Everyone", true},
+		"empty groups replace custom rules":    {custom, `{"audience_rules":{"groups":[]}}`, "Everyone", true},
+		"custom rules replace conditions":      {&api.TargetingRule{Conditions: []any{map[string]any{"field": "country"}}}, `{"audience_rules":` + string(germany) + `}`, "custom rules: country is DE", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var body api.TargetingRuleUpdate
+			if err := json.Unmarshal([]byte(tc.body), &body); err != nil {
+				t.Fatal(err)
+			}
+			got, matchesEveryone, err := targetingAudienceAfterUpdate(tc.current, body)
+			if err != nil || got != tc.want || matchesEveryone != tc.everyone {
+				t.Fatalf("audience=%q everyone=%v err=%v", got, matchesEveryone, err)
 			}
 		})
 	}

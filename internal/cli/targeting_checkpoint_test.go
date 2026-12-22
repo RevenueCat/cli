@@ -151,6 +151,7 @@ func TestTargetingUpdateRejectsFieldsForWrongRuleType(t *testing.T) {
 		{"checkpoint position", "checkpoint", `{"position":1}`, "cannot be set on checkpoint"},
 		{"checkpoint offering", "checkpoint", `{"offering_id":"ofrng1"}`, "cannot be set on checkpoint"},
 		{"checkpoint conditions", "checkpoint", `{"conditions":[]}`, "cannot be set on checkpoint"},
+		{"checkpoint audience rules", "checkpoint", `{"audience_rules":{"groups":[]}}`, "cannot be set on checkpoint"},
 		{"checkpoint placements", "checkpoint", `{"placements":null}`, "cannot be set on checkpoint"},
 		{"checkpoint null audience", "checkpoint", `{"audience_id":null}`, "nonempty string"},
 		{"Offering flow", "legacy", `{"flow_id":"wf1"}`, "only be set on checkpoint"},

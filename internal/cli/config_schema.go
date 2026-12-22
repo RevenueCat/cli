@@ -92,14 +92,15 @@ func targetingConfigFields(create bool) map[string]any {
 		}},
 	}}
 	fields := map[string]any{
-		"position":     map[string]any{"type": "integer", "minimum": 1, "description": "One-based priority among rules in the same state; legacy rules only. List preserves evaluation order, but the API does not return absolute positions."},
-		"state":        configEnum("Legacy Offering rules use active or inactive; use active with a future schedule.start_date to serve later. The scheduled state is checkpoint-only.", "active", "inactive", "scheduled"),
-		"display_name": configField("string", "Rule name"),
-		"offering_id":  configField("string", "Offering ID served by a legacy rule"),
-		"audience_id":  map[string]any{"type": []string{"string", "null"}, "description": "Audience ID; mutually exclusive with conditions. Set null when switching to conditions; set conditions to [] when switching to an audience. Checkpoint rules require a non-null audience ID."},
-		"conditions":   targetingConditionsSchema(),
-		"schedule":     schedule,
-		"placements":   placements,
+		"position":       map[string]any{"type": "integer", "minimum": 1, "description": "One-based priority among rules in the same state; legacy rules only. List preserves evaluation order, but the API does not return absolute positions."},
+		"state":          configEnum("Legacy Offering rules use active or inactive; use active with a future schedule.start_date to serve later. The scheduled state is checkpoint-only.", "active", "inactive", "scheduled"),
+		"display_name":   configField("string", "Rule name"),
+		"offering_id":    configField("string", "Offering ID served by a legacy rule"),
+		"audience_id":    map[string]any{"type": []string{"string", "null"}, "description": "Saved audience ID; mutually exclusive with audience_rules and conditions. When switching a rule from conditions to an audience, set conditions to []. To change a rule that has an audience to custom filters, use audience_rules. Checkpoint rules require a non-null audience ID."},
+		"audience_rules": targetingAudienceRulesSchema(create),
+		"conditions":     targetingConditionsSchema(),
+		"schedule":       schedule,
+		"placements":     placements,
 	}
 	if create {
 		schedule["type"] = []string{"object", "null"}
@@ -156,26 +157,53 @@ func targetingConfigFields(create bool) map[string]any {
 	}
 	return map[string]any{
 		"type": "object", "properties": fields,
-		"description": "Partial update. Active or scheduled rules require confirmation. Checkpoint targeting rules accept state, display_name, audience_id (non-null), flow_id, checkpoints, schedule, and frequency_cap; Offering fields and position are legacy-only.",
+		"description": "Partial update. Active or scheduled rules require confirmation. Checkpoint targeting rules accept state, display_name, audience_id (non-null), flow_id, checkpoints, schedule, and frequency_cap; Offering fields, audience_rules, and position are legacy-only.",
+	}
+}
+
+func targetingAudienceRulesSchema(create bool) map[string]any {
+	description := "Legacy rules only. Custom audience filters for this rule; mutually exclusive with audience_id and conditions. A customer matches when every condition in any group matches. An empty groups list means every customer."
+	if !create {
+		description += " Replaces the rule's current audience or conditions."
+	}
+	return map[string]any{
+		"type": "object", "required": []string{"groups"}, "additionalProperties": false, "description": description,
+		"properties": map[string]any{"groups": map[string]any{"type": "array", "items": map[string]any{
+			"type": "object", "required": []string{"conditions"}, "additionalProperties": false,
+			"properties": map[string]any{"conditions": map[string]any{"type": "array", "items": map[string]any{
+				"type": "object", "required": []string{"field", "operator"}, "additionalProperties": false,
+				"description": "Same conditions as rc audiences create. rc api model AudienceRuleCondition lists the fields and operators, and rc audiences filters <field> lists the known values.",
+				"properties": map[string]any{
+					"field":    configField("string", "Customer field, such as country, status, or customAttribute:<key>"),
+					"operator": configField("string", "Comparison operator, such as is, isNot, or isAnyOf"),
+					"value":    configField("string", "Value to compare with; comma-separated for operators that take several values. Omit for isEmpty and isNotEmpty."),
+					"currency": configField("string", "Currency for totalSpent and totalAdRevenue; defaults to USD"),
+				},
+			}}},
+		}}},
+		"examples": []map[string]any{{"groups": []map[string]any{{"conditions": []map[string]any{{"field": "country", "operator": "is", "value": "DE"}}}}}},
 	}
 }
 
 func targetingFrequencyCapSchema(update bool) map[string]any {
 	field := map[string]any{
 		"type": "array", "minItems": 1, "maxItems": 1,
-		"description": "Checkpoint rules only. State defaults to inactive. Active and scheduled creates require confirmation. Scheduled creates require schedule.start_date. The --state flag overrides the config value. Omit frequency_cap to create an uncapped rule.",
+		"description": "Checkpoint rules only. Exactly one cap. State defaults to inactive. Active and scheduled creates require confirmation. Scheduled creates require schedule.start_date. The --state flag overrides the config value. Omit frequency_cap to create an uncapped rule.",
 		"items": map[string]any{
-			"type": "object", "required": []string{"max", "mode", "window_seconds"}, "additionalProperties": false,
+			"type": "object", "required": []string{"max", "mode"}, "additionalProperties": false,
 			"properties": map[string]any{
-				"max":            map[string]any{"type": "integer", "minimum": 1, "description": "Maximum deliveries per rolling window."},
-				"mode":           configEnum("Rolling window.", "period"),
-				"window_seconds": map[string]any{"type": "integer", "minimum": 60, "multipleOf": 60, "examples": []int{86400}},
+				"max":            map[string]any{"type": "integer", "minimum": 1, "description": "Maximum deliveries per customer in the window, session, or since install."},
+				"mode":           configEnum("period is a rolling window, session is one app session, ever is since install.", "period", "session", "ever"),
+				"window_seconds": map[string]any{"type": "integer", "minimum": 60, "multipleOf": 60, "description": "Rolling window length. Required for period; not allowed for session or ever.", "examples": []int{86400}},
 			},
+			"if":   map[string]any{"properties": map[string]any{"mode": map[string]any{"const": "period"}}},
+			"then": map[string]any{"required": []string{"window_seconds"}},
+			"else": map[string]any{"not": map[string]any{"required": []string{"window_seconds"}}},
 		},
 	}
 	if update {
 		field["type"] = []string{"array", "null"}
-		field["description"] = "Checkpoint targeting rules only. Omit to keep the current cap, set null to clear it, or provide one rolling cap to replace it. Publish or discard a conflicting Dashboard draft first."
+		field["description"] = "Checkpoint targeting rules only. Omit to keep the current cap, set null to clear it, or provide one cap to replace it. Publish or discard a conflicting Dashboard draft first."
 	}
 	return field
 }
@@ -273,7 +301,7 @@ func experimentConfigFields(create bool) map[string]any {
 
 func targetingConditionsSchema() map[string]any {
 	return map[string]any{
-		"type": "array", "description": "Mutually exclusive with audience_id. Conditions are combined as an audience filter.",
+		"type": "array", "description": "Mutually exclusive with audience_id and audience_rules. Conditions are combined as an audience filter. The API stores a new rule's conditions as audience_rules; to change them later, update audience_rules.",
 		"items": map[string]any{
 			"type": "object", "required": []string{"field", "operator", "value"},
 			"properties": map[string]any{
