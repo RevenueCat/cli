@@ -45,6 +45,7 @@ var listCases = []struct {
 	{"entitlements products", []string{"ent_1"}, nil},
 	{"experiments iterations", []string{"exp_1"}, nil},
 	{"experiments list", []string{"--status", "running"}, url.Values{"status": {"running"}}},
+	{"flows versions list", []string{"wf_1"}, nil},
 	{"flows list", []string{"--type", "paywall"}, url.Values{"type": {"paywall"}}},
 	{"fonts list", nil, nil},
 	{"integrations deliveries list", []string{"intg", "--status", "failed", "--template", "track", "--start-date", "2026-09-01", "--end-date", "2026-09-02"}, url.Values{"status": {"failed"}, "template": {"track"}, "start_date": {"2026-09-01"}, "end_date": {"2026-09-02"}}},
