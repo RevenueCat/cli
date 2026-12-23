@@ -6392,6 +6392,19 @@ paths:
             enum:
             - steps
             example: steps
+      - name: version
+        in: query
+        description: Which version of the Flow to return. `published` is what customers
+          are served, and only exists for a published Flow. It leaves out `metadata`,
+          `content_max_width` and `custom_parameters`, which have no published copy.
+        required: false
+        schema:
+          type: string
+          enum:
+          - draft
+          - published
+          default: draft
+        example: published
       responses:
         '200':
           description: Success
