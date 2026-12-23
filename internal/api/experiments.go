@@ -95,7 +95,8 @@ type ExperimentPinnedAudience struct {
 	PinnedAt Millis          `json:"pinned_at"`
 	Rules    json.RawMessage `json:"rules"`
 	// RulesChanged is true when the saved audience has other rules now than
-	// when they were pinned. The pins of iteration changes do not have it.
+	// when they were pinned. It is nil in an iteration's audience_changed,
+	// where the API does not send it.
 	RulesChanged *bool `json:"rules_changed,omitempty"`
 }
 
