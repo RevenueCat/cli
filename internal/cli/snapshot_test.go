@@ -75,6 +75,8 @@ func snapshotServer(t *testing.T) *httptest.Server {
 			}
 		case strings.HasSuffix(r.URL.Path, "/targeting_rules/trle_custom"):
 			io.WriteString(w, `{"object":"targeting_rule","id":"trle_custom","rule_type":"legacy","state":"active","display_name":"Loyal customers","offering_id":"ofrng_loyal","audience_id":"aud_hidden","audience_rules":`+snapshotAudienceRules+`,"conditions":[]}`)
+		case strings.HasSuffix(r.URL.Path, "/targeting_rules/trle_custom/actions/duplicate"):
+			io.WriteString(w, `{"object":"targeting_rule","id":"trle_copy","rule_type":"legacy","state":"inactive","display_name":"Loyal customers (copy)","offering_id":"ofrng_loyal","audience_id":"aud_hidden","audience_rules":`+snapshotAudienceRules+`,"conditions":[]}`)
 		case strings.HasSuffix(r.URL.Path, "/targeting_rules/trle_snap"):
 			io.WriteString(w, `{"object":"targeting_rule","id":"trle_snap","rule_type":"legacy","state":"active","display_name":"US annual paywall","offering_id":"ofrng_us","conditions":[{"field":"platform","operator":"in","value":["ios"]}],"placements":{"fallback_offering_id":"ofrng_default","placement_offerings":[{"placement_identifier":"onboarding","offering_id":"ofrng_us"}]},"schedule":{"start_date":"2026-09-25T12:00:00Z","end_date":null}}`)
 		case strings.HasSuffix(r.URL.Path, "/targeting_rules"):
@@ -87,8 +89,6 @@ func snapshotServer(t *testing.T) *httptest.Server {
 				}
 				if body.DisplayName == "Holiday paywall" {
 					io.WriteString(w, `{"object":"targeting_rule","id":"trle_holiday","rule_type":"legacy","state":"active","display_name":"Holiday paywall","offering_id":"ofrng_holiday","schedule":{"start_date":"2030-12-01T00:00:00Z","end_date":"2030-12-31T23:59:59Z"}}`)
-				} else if body.DisplayName == "Copy of Loyal customers" {
-					io.WriteString(w, `{"object":"targeting_rule","id":"trle_copy","rule_type":"legacy","state":"inactive","display_name":"Copy of Loyal customers","offering_id":"ofrng_loyal","audience_id":"aud_hidden","audience_rules":`+snapshotAudienceRules+`,"conditions":[]}`)
 				} else if body.DisplayName == "Onboarding" {
 					io.WriteString(w, `{"id":"chkptrule_snap","rule_type":"checkpoint","state":"active","display_name":"Onboarding","flow_id":"wf_new","audience_id":"aud_new","checkpoints":[{"checkpoint_id":"chkpt_new","position":3}]}`)
 				} else {

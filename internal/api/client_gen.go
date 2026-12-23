@@ -4940,6 +4940,26 @@ func (c *Client) UpdateTargetingRule(ctx context.Context, projectID string, targ
 	return &out, nil
 }
 
+// duplicateTargetingRulePath builds the POST /projects/{project_id}/targeting_rules/{targeting_rule_id}/actions/duplicate path.
+func duplicateTargetingRulePath(projectID string, targetingRuleID string) (string, error) {
+	return buildPath("/projects/%s/targeting_rules/%s/actions/duplicate", pathParam{"project_id", projectID, "string", ""}, pathParam{"targeting_rule_id", targetingRuleID, "string", ""})
+}
+
+// Duplicate a Targeting rule
+//
+// POST /projects/{project_id}/targeting_rules/{targeting_rule_id}/actions/duplicate
+func (c *Client) DuplicateTargetingRule(ctx context.Context, projectID string, targetingRuleID string, body DuplicateTargetingRuleJSONRequestBody) (*TargetingRule, error) {
+	path, err := duplicateTargetingRulePath(projectID, targetingRuleID)
+	if err != nil {
+		return nil, err
+	}
+	var out TargetingRule
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listVirtualCurrenciesPath builds the GET /projects/{project_id}/virtual_currencies path.
 func listVirtualCurrenciesPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/virtual_currencies", pathParam{"project_id", projectID, "string", ""})

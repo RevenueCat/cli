@@ -68,6 +68,7 @@ var consentGuardCases = []struct {
 	{args: []string{"experiments", "stop", "exp_x"}, preflight: `{"id":"exp_x","status":"running"}`},
 	{args: []string{"experiments", "update", "exp_x"}, preflight: `{"id":"exp_x","status":"running"}`, config: `{"enrollment_percentage":25}`},
 	{args: []string{"targeting", "delete", "trle_x"}, preflight: `{"id":"trle_x","rule_type":"legacy","state":"inactive"}`},
+	{args: []string{"targeting", "duplicate", "chkptrule_x"}, preflight: `{"id":"chkptrule_x","rule_type":"checkpoint","state":"scheduled"}`},
 	{args: []string{"targeting", "create", "--name", "Test", "--offering", "ofrng_x", "--state", "active"}},
 	{args: []string{"targeting", "update", "trle_x"}, preflight: `{"id":"trle_x","rule_type":"legacy","state":"active"}`, config: `{"position":1}`},
 	{args: []string{"targeting", "update", "chkptrule_x"}, preflight: `{"id":"chkptrule_x","rule_type":"checkpoint","state":"inactive"}`, config: `{"flow_id":"wf_x","discard_draft":true}`},

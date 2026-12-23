@@ -11756,6 +11756,63 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/targeting_rules/{targeting_rule_id}/actions/duplicate:
+    post:
+      summary: Duplicate a Targeting rule
+      description: 'Copies a Targeting rule into a new one. The copy is inactive,
+        except that a copy of a `checkpoint` rule scheduled to start later is scheduled
+        for the same dates. A copied `checkpoint` rule goes last at each Checkpoint
+        and serves the same Flow as the source. When that Flow only serves an Offering,
+        the Flow is copied and published too, so changing the Offering of one rule
+        does not change the other. A rule with an experiment between Flows cannot
+        be duplicated. This endpoint requires the following permission(s): <code>project_configuration:targeting_rules:read_write</code>,
+        <code>project_configuration:workflows:read_write</code>, <code>customer_information:customers:read</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: duplicate-targeting-rule
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:targeting_rules:read_write
+      - project_configuration:workflows:read_write
+      - customer_information:customers:read
+      tags:
+      - Targeting Rule
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: targeting_rule_id
+        description: ID of the Targeting rule
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: trleab21da
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DuplicateTargetingRuleRequest'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TargetingRule'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/virtual_currencies:
     get:
       summary: Get a list of in-app currencies (virtual currencies)
@@ -20834,6 +20891,22 @@ components:
           - published
           default: draft
           example: published
+      additionalProperties: false
+    DuplicateTargetingRuleRequest:
+      type: object
+      title: DuplicateTargetingRuleRequest
+      properties:
+        display_name:
+          description: The display name of the new Targeting rule. Defaults to the
+            name of the source with `(copy)` added. Names of `checkpoint` rules are
+            unique in a project and have at most 255 characters.
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 1500
+          example: US paywall, annual first
+          default: null
       additionalProperties: false
     Duration:
       type: string

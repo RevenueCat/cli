@@ -114,30 +114,32 @@ func TestTargetingRejectsInvalidAudienceRulesBeforeMutation(t *testing.T) {
 	}
 }
 
-func TestTargetingDuplicateCopiesOfferingRule(t *testing.T) {
-	const delivery = `"schedule":{"start_date":"2030-12-01T00:00:00Z","end_date":null},"placements":{"fallback_offering_id":null,"placement_offerings":[{"placement_identifier":"onboarding","offering_id":"ofrng2"}]}`
-	const conditions = `"conditions":[{"context":null,"field":"country","operator":"in","value":["US"]}]`
+func TestTargetingDuplicate(t *testing.T) {
 	for name, tc := range map[string]struct {
-		source, want string
-		flags        []string
-		wantName     string
+		flags []string
+		want  string
 	}{
-		"saved audience": {`"audience_id":"aud1","conditions":[],` + delivery, `"audience_id":"aud1",` + delivery, nil, "Copy of Original"},
-		"custom rules":   {`"audience_id":"aud_hidden","conditions":[],"schedule":null,"placements":null,"audience_rules":` + germanyRulesJSON, `"audience_rules":` + germanyRulesJSON, nil, "Copy of Original"},
-		"conditions":     {`"audience_id":null,` + conditions, conditions, []string{"--name", "New"}, "New"},
+		"default name": {nil, `{}`},
+		"chosen name":  {[]string{"--name", "New"}, `{"display_name":"New"}`},
 	} {
 		t.Run(name, func(t *testing.T) {
-			source := `{"id":"trle1","rule_type":"legacy","state":"active","display_name":"Original","offering_id":"ofrng1",` + tc.source + `}`
-			posted, _, _, err := runTargeting(t, source, "", append([]string{"duplicate", "trle1"}, tc.flags...)...)
-			if err != nil {
-				t.Fatal(err)
-			}
-			var want map[string]json.RawMessage
-			if err := json.Unmarshal([]byte(`{"rule_type":"legacy","state":"inactive","display_name":"`+tc.wantName+`","offering_id":"ofrng1",`+tc.want+`}`), &want); err != nil {
-				t.Fatal(err)
-			}
-			if !reflect.DeepEqual(decodeFields(t, posted), decodeFields(t, want)) {
-				t.Fatalf("posted=%s want=%s", posted, want)
+			var writes []string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				id := "chkptrule1"
+				if r.Method != http.MethodGet {
+					body, _ := io.ReadAll(r.Body)
+					writes = append(writes, r.Method+" "+r.URL.Path+" "+strings.TrimSpace(string(body)))
+					id = "chkptrule2"
+				}
+				_, _ = io.WriteString(w, `{"id":"`+id+`","rule_type":"checkpoint","state":"active","display_name":"Rule","flow_id":"wf1"}`)
+			}))
+			t.Cleanup(srv.Close)
+			t.Setenv("RC_BASE_URL", srv.URL)
+			out, _, err := runAgentCmd(t, append([]string{"targeting", "duplicate", "chkptrule1", "--project-id", "proj", "--api-key", "sk_test", "--no-input"}, tc.flags...)...)
+			want := []string{"POST /projects/proj/targeting_rules/chkptrule1/actions/duplicate " + tc.want}
+			if err != nil || !reflect.DeepEqual(writes, want) || !strings.Contains(out, "chkptrule2") {
+				t.Fatalf("err=%v writes=%v want=%v out=%s", err, writes, want, out)
 			}
 		})
 	}
@@ -154,100 +156,6 @@ func decodeFields(t *testing.T, fields map[string]json.RawMessage) map[string]an
 		out[key] = value
 	}
 	return out
-}
-
-func TestTargetingDuplicateCopiesCheckpointRule(t *testing.T) {
-	const cap = `"frequency_cap":[{"max":1,"mode":"ever"}]`
-	for name, tc := range map[string]struct{ source, want string }{
-		"saved audience": {`"audience_id":"aud1",` + cap, `"audience_id":"aud1",` + cap},
-		"custom rules":   {`"audience_id":"aud_hidden","frequency_cap":null,"audience_rules":` + germanyRulesJSON, `"audience_rules":` + germanyRulesJSON},
-	} {
-		t.Run(name, func(t *testing.T) {
-			source := `{"id":"chkptrule1","rule_type":"checkpoint","state":"active","display_name":"Original","flow_id":"wf1","schedule":null,"checkpoints":[{"checkpoint_id":"chkpt1","position":0,"checkpoint":{"identifier":"app_open"}},{"checkpoint_id":"chkpt2","position":3}],` + tc.source + `}`
-			posted, _, _, err := runTargeting(t, source, "", "duplicate", "chkptrule1")
-			if err != nil {
-				t.Fatal(err)
-			}
-			var want map[string]json.RawMessage
-			if err := json.Unmarshal([]byte(`{"rule_type":"checkpoint","state":"inactive","display_name":"Copy of Original","flow_id":"wf1","checkpoints":[{"checkpoint_id":"chkpt1"},{"checkpoint_id":"chkpt2"}],`+tc.want+`}`), &want); err != nil {
-				t.Fatal(err)
-			}
-			if !reflect.DeepEqual(decodeFields(t, posted), decodeFields(t, want)) {
-				t.Fatalf("posted=%s want=%s", posted, want)
-			}
-		})
-	}
-}
-
-func TestTargetingDuplicateKeepsOnlyAFutureCheckpointSchedule(t *testing.T) {
-	for name, tc := range map[string]struct {
-		state, schedule string
-		keep            bool
-	}{
-		"ended":        {"active", `{"start_date":"2020-11-01T00:00:00Z","end_date":"2020-11-30T00:00:00Z"}`, false},
-		"starts later": {"scheduled", `{"start_date":"2999-11-01T00:00:00Z","end_date":null}`, true},
-	} {
-		t.Run(name, func(t *testing.T) {
-			source := `{"id":"chkptrule1","rule_type":"checkpoint","state":"` + tc.state + `","display_name":"Original","flow_id":"wf1","audience_id":"aud1","frequency_cap":null,"checkpoints":[{"checkpoint_id":"chkpt1"}],"schedule":` + tc.schedule + `}`
-			posted, _, _, err := runTargeting(t, source, "", "duplicate", "chkptrule1")
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, kept := posted["schedule"]; kept != tc.keep {
-				t.Fatalf("schedule kept=%v want=%v posted=%s", kept, tc.keep, posted)
-			}
-		})
-	}
-}
-
-func TestTargetingDuplicateRefusesAnIncompleteCheckpointRule(t *testing.T) {
-	for name, tc := range map[string]struct{ fields, want string }{
-		"no Flow":        {`"frequency_cap":null`, "has no Flow"},
-		"unreadable cap": {`"flow_id":"wf1"`, "did not return the frequency cap"},
-	} {
-		t.Run(name, func(t *testing.T) {
-			source := `{"id":"chkptrule1","rule_type":"checkpoint","state":"active","display_name":"Original","audience_id":"aud1","checkpoints":[{"checkpoint_id":"chkpt1"}],` + tc.fields + `}`
-			posted, _, _, err := runTargeting(t, source, "", "duplicate", "chkptrule1")
-			if err == nil || !strings.Contains(err.Error(), tc.want) || posted != nil {
-				t.Fatalf("err=%v posted=%s", err, posted)
-			}
-		})
-	}
-}
-
-func TestTargetingDuplicateNumbersATakenName(t *testing.T) {
-	var names []string
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		if r.Method == http.MethodPost {
-			var body struct {
-				DisplayName string `json:"display_name"`
-			}
-			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-				t.Error(err)
-			}
-			names = append(names, body.DisplayName)
-			if body.DisplayName != "Copy of Original (3)" {
-				w.WriteHeader(http.StatusConflict)
-				_, _ = io.WriteString(w, `{"type":"resource_already_exists","param":"display_name","message":"A checkpoint rule with this name already exists."}`)
-				return
-			}
-		}
-		_, _ = io.WriteString(w, `{"id":"chkptrule1","rule_type":"checkpoint","state":"inactive","display_name":"Original","flow_id":"wf1","audience_id":"aud1","frequency_cap":null,"checkpoints":[{"checkpoint_id":"chkpt1"}]}`)
-	}))
-	t.Cleanup(srv.Close)
-	t.Setenv("RC_BASE_URL", srv.URL)
-	args := []string{"targeting", "duplicate", "chkptrule1", "--project-id", "proj", "--api-key", "sk_test", "--no-input"}
-	if _, _, err := runAgentCmd(t, args...); err != nil {
-		t.Fatal(err)
-	}
-	if want := []string{"Copy of Original", "Copy of Original (2)", "Copy of Original (3)"}; !reflect.DeepEqual(names, want) {
-		t.Fatalf("names=%v want=%v", names, want)
-	}
-	names = nil
-	if _, _, err := runAgentCmd(t, append(args, "--name", "Taken")...); err == nil || len(names) != 1 {
-		t.Fatalf("a name the user chose must not change: err=%v names=%v", err, names)
-	}
 }
 
 func TestCheckpointTargetingSendsAudienceRules(t *testing.T) {

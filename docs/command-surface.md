@@ -298,7 +298,7 @@ rc experiments stop <id>                                # permanent; confirmatio
 rc targeting list [--state <state>]
 rc targeting show <id>                                 # human detail view shows audience, placements, schedule, and checkpoints
 rc targeting create (--name <name> --offering <offering-id> [--state inactive|active] | --config <json-file>)  # initially inactive
-rc targeting duplicate [id] [--name <name>]             # copy an Offering or checkpoint rule into a new inactive rule
+rc targeting duplicate [id] [--name <name>]             # copy an Offering or checkpoint rule; a scheduled rule requires confirmation/--yes
 rc targeting update <id> --config <json-file>           # partial update of an Offering or checkpoint rule
 rc targeting delete <id> [--force]                      # active or scheduled rules require --force; confirmation/--yes
 
@@ -327,16 +327,16 @@ exactly one cap: `period` (`max` per rolling `window_seconds`, a multiple of
 60), `session` (`max` per app session), or `ever` (`max` since install). Only
 `period` takes `window_seconds`. On update, null clears the cap.
 
-`duplicate` reads a rule and creates an inactive copy. A checkpoint copy keeps
-the checkpoints, frequency cap, and saved audience or custom filters, serves the
-same Flow, and goes last at each checkpoint. It keeps the schedule only if the
-source is scheduled to start later. The command refuses a checkpoint rule that
-has no Flow or whose frequency cap the API did not return. The API refuses one
-with an experiment between Flows.
+`duplicate` copies the Offering, audience, schedule, and placements of an
+Offering rule, or the checkpoints, frequency cap, and audience of a checkpoint
+rule. A checkpoint copy goes last at each checkpoint and serves the same Flow. If
+that Flow only serves an Offering, the copy gets its own published Flow instead.
+The API refuses a rule with an experiment between Flows.
 
-`duplicate` copies the Offering, audience, schedule, and placements. The copy is
-always inactive, also when the source is active, so it asks for no confirmation.
-The default name is `Copy of <source name>`.
+The copy is inactive, also when the source is active. Only the copy of a
+checkpoint rule that is scheduled to start later is scheduled too, for the same
+dates, so duplicating a scheduled rule requires confirmation/--yes. The default
+name is `<source name> (copy)`.
 
 # Subscriptions
 rc subscriptions show <id>

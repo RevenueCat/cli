@@ -96,6 +96,10 @@ func (s *TargetingRulesService) Update(ctx context.Context, projectID, id string
 	return &out, nil
 }
 
+func (s *TargetingRulesService) Duplicate(ctx context.Context, projectID, id string, body DuplicateTargetingRuleRequest) (*TargetingRule, error) {
+	return s.c.DuplicateTargetingRule(ctx, projectID, id, body)
+}
+
 func (s *TargetingRulesService) Delete(ctx context.Context, projectID, id string) error {
 	_, err := s.c.DeleteTargetingRule(ctx, projectID, id)
 	return err

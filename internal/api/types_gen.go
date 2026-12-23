@@ -25281,6 +25281,12 @@ type DuplicateOfferingRequest struct {
 // DuplicateOfferingRequestSourcePaywallVersion Which version of the source offering's paywall to duplicate: the current draft (default) or the currently published version. The duplicated paywall is always created as an unpublished draft. Ignored when `include_paywall` is false. Fails with a conflict if `published` is requested and the paywall is not currently published.
 type DuplicateOfferingRequestSourcePaywallVersion string
 
+// DuplicateTargetingRuleRequest defines model for DuplicateTargetingRuleRequest.
+type DuplicateTargetingRuleRequest struct {
+	// DisplayName The display name of the new Targeting rule. Defaults to the name of the source with `(copy)` added. Names of `checkpoint` rules are unique in a project and have at most 255 characters.
+	DisplayName *string `json:"display_name,omitempty"`
+}
+
 // Duration The duration of the product subscription. This field is only supported for the test store and it is ignored for other stores.
 type Duration string
 
@@ -38799,6 +38805,9 @@ type CreateTargetingRuleJSONRequestBody = CreateTargetingRule
 
 // UpdateTargetingRuleJSONRequestBody defines body for UpdateTargetingRule for application/json ContentType.
 type UpdateTargetingRuleJSONRequestBody = UpdateTargetingRule
+
+// DuplicateTargetingRuleJSONRequestBody defines body for DuplicateTargetingRule for application/json ContentType.
+type DuplicateTargetingRuleJSONRequestBody = DuplicateTargetingRuleRequest
 
 // CreateVirtualCurrencyJSONRequestBody defines body for CreateVirtualCurrency for application/json ContentType.
 type CreateVirtualCurrencyJSONRequestBody = CreateVirtualCurrencyRequest
