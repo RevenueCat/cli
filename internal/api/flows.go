@@ -84,6 +84,19 @@ func (s *FlowsService) Get(ctx context.Context, projectID, id string, expand ...
 	return s.c.GetFlow(ctx, projectID, id, params)
 }
 
+// FlowVersion selects which version of a Flow get-flow returns.
+type FlowVersion = GetFlowParamsVersion
+
+// FlowVersionPublished is what customers are served. It has no custom_parameters.
+const FlowVersionPublished = GetFlowParamsVersionPublished
+
+// GetPublished fetches the published steps and settings. The API answers 404 for a Flow that was never published.
+func (s *FlowsService) GetPublished(ctx context.Context, projectID, id string) (*Flow, error) {
+	expand := []FlowExpand{FlowExpandSteps}
+	version := FlowVersionPublished
+	return s.c.GetFlow(ctx, projectID, id, &GetFlowParams{Expand: &expand, Version: &version})
+}
+
 func (s *FlowsService) Update(ctx context.Context, projectID, id string, body UpdateFlow) (*Flow, error) {
 	return s.c.UpdateFlow(ctx, projectID, id, body)
 }
