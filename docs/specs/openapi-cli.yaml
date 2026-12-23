@@ -6573,6 +6573,62 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentUsage'
             RevenueCat-Rate-Limit-Current-Limit:
               $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/flows/{flow_id}/actions/discard_draft:
+    post:
+      summary: Discard the draft changes of a Flow
+      description: 'Puts the draft''s steps and screens back to the published ones.
+        What customers see does not change. The name, metadata, custom parameters
+        and max width of the Flow are not reverted. Discarding cannot be undone, so
+        save a version first to keep the draft. The revision goes back to the published
+        one, so later edits reuse revision numbers: read the Flow again before you
+        send a revision. A Flow without draft changes is returned as it is, and a
+        Flow that is not published is refused. This endpoint requires the following
+        permission(s): <code>project_configuration:workflows:read_write</code>, <code>project_configuration:offerings:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: discard-flow-draft
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:workflows:read_write
+      - project_configuration:offerings:read_write
+      tags:
+      - Flow
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: flow_id
+        description: ID of the Flow
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: wf1a2b3c4d5e6f7g8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscardFlowDraftRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flow'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/flows/{flow_id}/actions/duplicate:
     post:
       summary: Duplicate a Flow
@@ -6768,6 +6824,181 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FlowValidation'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/flows/{flow_id}/versions:
+    get:
+      summary: Get a list of saved Flow versions
+      description: 'Lists the saved versions of a Flow, newest first. Each publish
+        saves a version named `Published`. This endpoint requires the following permission(s):
+        <code>project_configuration:workflows:read</code>. This endpoint belongs to
+        the <strong>Project Configuration</strong> domain, which has a default rate
+        limit of <strong>60 requests per minute</strong>.'
+      operationId: list-flow-versions
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:workflows:read
+      tags:
+      - Flow
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: flow_id
+        description: ID of the Flow
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: wf1a2b3c4d5e6f7g8
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of items to return per page. Values below 1 or
+          above 100 are clamped to that range rather than rejected.
+        schema:
+          type: integer
+          example: 10
+          default: 20
+      - name: starting_after
+        in: query
+        required: false
+        description: Pagination cursor. Pass the id of the last item from the previous
+          page to fetch the next page; omit for the first page.
+        schema:
+          type: string
+          example: ent12354
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListSavedFlowVersions'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+    post:
+      summary: Save the draft of a Flow as a version
+      description: 'Saves the current draft as a named version that can be restored
+        later. The draft and the published Flow do not change. This endpoint requires
+        the following permission(s): <code>project_configuration:workflows:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: create-flow-version
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:workflows:read_write
+      tags:
+      - Flow
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: flow_id
+        description: ID of the Flow
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: wf1a2b3c4d5e6f7g8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFlowVersionRequest'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedFlowVersion'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/flows/{flow_id}/versions/{version_id}/actions/restore:
+    post:
+      summary: Restore a saved Flow version
+      description: 'Replaces the current draft with a saved version, including the
+        name, metadata, custom parameters and max width of the Flow. The current draft
+        is overwritten without a backup, so save a version first to keep it. Customers
+        see the restored screens after the next publish, but the name, metadata and
+        max width of a published Flow can change for them right away. A version that
+        needs an archived or deleted Offering can be refused. This endpoint requires
+        the following permission(s): <code>project_configuration:workflows:read_write</code>,
+        <code>project_configuration:offerings:read_write</code>. This endpoint belongs
+        to the <strong>Project Configuration</strong> domain, which has a default
+        rate limit of <strong>60 requests per minute</strong>.'
+      operationId: restore-flow-version
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:workflows:read_write
+      - project_configuration:offerings:read_write
+      tags:
+      - Flow
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: flow_id
+        description: ID of the Flow
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: wf1a2b3c4d5e6f7g8
+      - name: version_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description: ID of the saved version
+        example: pwv123456789abcdef
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreFlowVersionRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flow'
           headers:
             RevenueCat-Rate-Limit-Current-Usage:
               $ref: '#/components/headers/RateLimitCurrentUsage'
@@ -9171,7 +9402,7 @@ paths:
           type: string
           minLength: 1
           maxLength: 255
-        description: The id of the paywall version.
+        description: ID of the saved version
         example: pwv123456789abcdef
       responses:
         '200':
@@ -17689,6 +17920,20 @@ components:
           additionalProperties:
             $ref: '#/components/schemas/FlowStep'
           maxProperties: 1000
+    CreateFlowVersionRequest:
+      type: object
+      required:
+      - name
+      title: CreateFlowVersionRequest
+      properties:
+        name:
+          description: A name to recognize the version by. It does not have to be
+            unique.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: Before the pricing test
+      additionalProperties: false
     CreateFontRequest:
       type: object
       additionalProperties: false
@@ -20489,6 +20734,19 @@ components:
           maxLength: 50
           items:
             $ref: '#/components/schemas/ProductId'
+      additionalProperties: false
+    DiscardFlowDraftRequest:
+      type: object
+      title: DiscardFlowDraftRequest
+      properties:
+        revision:
+          description: Draft revision to discard; a stale revision returns 409.
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          example: 1
+          default: null
       additionalProperties: false
     DiscardProductStoreStatePlanRequest:
       type: object
@@ -26242,6 +26500,35 @@ components:
           type: string
           example: /v2/projects/proj1ab2c3d4/customers/19b8de26-77c1-49f1-aa18-019a391603e2/purchases
       additionalProperties: false
+    ListSavedFlowVersions:
+      type: object
+      required:
+      - object
+      - items
+      - url
+      - next_page
+      title: ListSavedFlowVersions
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value. Always has the value `list`.
+          enum:
+          - list
+          type: string
+        items:
+          description: Details about each object.
+          items:
+            $ref: '#/components/schemas/SavedFlowVersion'
+          type: array
+        url:
+          description: The URL where this list can be accessed.
+          type: string
+          maxLength: 5000
+        next_page:
+          description: URL to access the next page. If null, there is no next page.
+          type:
+          - string
+          - 'null'
     ListSecretApiKeys:
       type: object
       required:
@@ -32607,6 +32894,19 @@ components:
             maxLength: 255
             example: chkptrule1a2b3c4d5e6
       additionalProperties: false
+    RestoreFlowVersionRequest:
+      type: object
+      title: RestoreFlowVersionRequest
+      properties:
+        revision:
+          description: Draft revision to overwrite; a stale revision returns 409.
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          example: 1
+          default: null
+      additionalProperties: false
     RestorePurchaseByOrderIdRequest:
       type: object
       additionalProperties: false
@@ -32757,6 +33057,40 @@ components:
         roku:
           $ref: '#/components/schemas/RokuAppCreateRoku'
       additionalProperties: false
+    SavedFlowVersion:
+      type: object
+      required:
+      - object
+      - id
+      - flow_id
+      - name
+      - created_at
+      title: SavedFlowVersion
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - saved_flow_version
+          type: string
+        id:
+          description: The ID of the saved version.
+          type: string
+          example: wfv1a2b3c4d5e6f7g8
+        flow_id:
+          description: The ID of the Flow.
+          type: string
+          example: wf1a2b3c4d5e6f7g8
+        name:
+          description: The name of the saved version. Versions that publishing saves
+            are called `Published`.
+          type: string
+          example: Before the pricing test
+        created_at:
+          description: The date when the version was saved in ms since epoch.
+          type: integer
+          format: int64
+          example: 1658399423658
     SecretApiKey:
       type: object
       description: 'A secret API key of the project. The key value is returned only

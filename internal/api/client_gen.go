@@ -2776,6 +2776,26 @@ func (c *Client) DetachOfferingFromFlow(ctx context.Context, projectID string, f
 	return &out, nil
 }
 
+// discardFlowDraftPath builds the POST /projects/{project_id}/flows/{flow_id}/actions/discard_draft path.
+func discardFlowDraftPath(projectID string, flowID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s/actions/discard_draft", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
+}
+
+// Discard the draft changes of a Flow
+//
+// POST /projects/{project_id}/flows/{flow_id}/actions/discard_draft
+func (c *Client) DiscardFlowDraft(ctx context.Context, projectID string, flowID string, body DiscardFlowDraftJSONRequestBody) (*Flow, error) {
+	path, err := discardFlowDraftPath(projectID, flowID)
+	if err != nil {
+		return nil, err
+	}
+	var out Flow
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // duplicateFlowPath builds the POST /projects/{project_id}/flows/{flow_id}/actions/duplicate path.
 func duplicateFlowPath(projectID string, flowID string) (string, error) {
 	return buildPath("/projects/%s/flows/%s/actions/duplicate", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
@@ -2850,6 +2870,80 @@ func (c *Client) ValidateFlow(ctx context.Context, projectID string, flowID stri
 		return nil, err
 	}
 	var out FlowValidation
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listFlowVersionsPath builds the GET /projects/{project_id}/flows/{flow_id}/versions path.
+func listFlowVersionsPath(projectID string, flowID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s/versions", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
+}
+
+// Get a list of saved Flow versions
+//
+// GET /projects/{project_id}/flows/{flow_id}/versions
+func (c *Client) ListFlowVersions(ctx context.Context, projectID string, flowID string, params *ListFlowVersionsParams) (*ListSavedFlowVersions, error) {
+	path, err := listFlowVersionsPath(projectID, flowID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListSavedFlowVersions
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListFlowVersionsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// createFlowVersionPath builds the POST /projects/{project_id}/flows/{flow_id}/versions path.
+func createFlowVersionPath(projectID string, flowID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s/versions", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
+}
+
+// Save the draft of a Flow as a version
+//
+// POST /projects/{project_id}/flows/{flow_id}/versions
+func (c *Client) CreateFlowVersion(ctx context.Context, projectID string, flowID string, body CreateFlowVersionJSONRequestBody) (*SavedFlowVersion, error) {
+	path, err := createFlowVersionPath(projectID, flowID)
+	if err != nil {
+		return nil, err
+	}
+	var out SavedFlowVersion
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// restoreFlowVersionPath builds the POST /projects/{project_id}/flows/{flow_id}/versions/{version_id}/actions/restore path.
+func restoreFlowVersionPath(projectID string, flowID string, versionID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s/versions/%s/actions/restore", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""}, pathParam{"version_id", versionID, "string", ""})
+}
+
+// Restore a saved Flow version
+//
+// POST /projects/{project_id}/flows/{flow_id}/versions/{version_id}/actions/restore
+func (c *Client) RestoreFlowVersion(ctx context.Context, projectID string, flowID string, versionID string, body RestoreFlowVersionJSONRequestBody) (*Flow, error) {
+	path, err := restoreFlowVersionPath(projectID, flowID, versionID)
+	if err != nil {
+		return nil, err
+	}
+	var out Flow
 	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
 		return nil, err
 	}
