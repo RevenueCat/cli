@@ -43,8 +43,8 @@ func TestCurateSurface(t *testing.T) {
 	}
 
 	curateSurface(root, false) // default help
-	if hidden("paywalls") {
-		t.Error("'paywalls' should be visible in --help")
+	if hidden("flows") {
+		t.Error("'flows' should be visible in --help")
 	}
 	if hidden("customers") {
 		t.Error("'customers' should be visible in --help (full surface)")

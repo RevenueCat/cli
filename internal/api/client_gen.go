@@ -10,6 +10,60 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// getAccountBillingPath builds the GET /account/billing path.
+func getAccountBillingPath() (string, error) {
+	return buildPath("/account/billing")
+}
+
+// Get account billing
+//
+// GET /account/billing
+func (c *Client) GetAccountBilling(ctx context.Context) (*AccountBilling, error) {
+	path, err := getAccountBillingPath()
+	if err != nil {
+		return nil, err
+	}
+	var out AccountBilling
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listAccountBillingInvoicesPath builds the GET /account/billing/invoices path.
+func listAccountBillingInvoicesPath() (string, error) {
+	return buildPath("/account/billing/invoices")
+}
+
+// List account billing invoices
+//
+// GET /account/billing/invoices
+func (c *Client) ListAccountBillingInvoices(ctx context.Context, params *ListAccountBillingInvoicesParams) (*ListAccountBillingInvoices, error) {
+	path, err := listAccountBillingInvoicesPath()
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListAccountBillingInvoices
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListAccountBillingInvoicesParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
 // listProjectsPath builds the GET /projects path.
 func listProjectsPath() (string, error) {
 	return buildPath("/projects")
@@ -884,6 +938,34 @@ func (p *ListAuditLogsParams) setPage(limit *int, startingAfter *string) {
 	p.StartingAfter = startingAfter
 }
 
+// getBenchmarksPath builds the GET /projects/{project_id}/benchmarks path.
+func getBenchmarksPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/benchmarks", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get industry benchmarks for a project
+//
+// GET /projects/{project_id}/benchmarks
+func (c *Client) GetBenchmarks(ctx context.Context, projectID string, params *GetBenchmarksParams) (*Benchmarks, error) {
+	path, err := getBenchmarksPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "app_id", params.AppID, "string", "")
+		q.add("form", true, "comparison_category", params.ComparisonCategory, "string", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out Benchmarks
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // getChartDataPath builds the GET /projects/{project_id}/charts/{chart_name} path.
 func getChartDataPath(projectID string, chartName GetChartDataParamsChartName) (string, error) {
 	return buildPath("/projects/%s/charts/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"chart_name", chartName, "string", ""})
@@ -1019,6 +1101,80 @@ func (c *Client) ListCheckpoints(ctx context.Context, projectID string, params *
 
 // setPage sets the cursor-pagination params so listPages can drive this operation.
 func (p *ListCheckpointsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// createCheckpointPath builds the POST /projects/{project_id}/checkpoints path.
+func createCheckpointPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/checkpoints", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Create a Checkpoint
+//
+// POST /projects/{project_id}/checkpoints
+func (c *Client) CreateCheckpoint(ctx context.Context, projectID string, body CreateCheckpointJSONRequestBody) (*Checkpoint, error) {
+	path, err := createCheckpointPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out Checkpoint
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// reorderCheckpointRulesPath builds the PUT /projects/{project_id}/checkpoints/{checkpoint_id}/rules/order path.
+func reorderCheckpointRulesPath(projectID string, checkpointID string) (string, error) {
+	return buildPath("/projects/%s/checkpoints/%s/rules/order", pathParam{"project_id", projectID, "string", ""}, pathParam{"checkpoint_id", checkpointID, "string", ""})
+}
+
+// Reorder the Targeting rules within a Checkpoint
+//
+// PUT /projects/{project_id}/checkpoints/{checkpoint_id}/rules/order
+func (c *Client) ReorderCheckpointRules(ctx context.Context, projectID string, checkpointID string, body ReorderCheckpointRulesJSONRequestBody) (*CheckpointRuleOrder, error) {
+	path, err := reorderCheckpointRulesPath(projectID, checkpointID)
+	if err != nil {
+		return nil, err
+	}
+	var out CheckpointRuleOrder
+	if err := c.do(ctx, http.MethodPut, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listCollaboratorsPath builds the GET /projects/{project_id}/collaborators path.
+func listCollaboratorsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/collaborators", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get a list of collaborators
+//
+// GET /projects/{project_id}/collaborators
+func (c *Client) ListCollaborators(ctx context.Context, projectID string, params *ListCollaboratorsParams) (*ListCollaborators, error) {
+	path, err := listCollaboratorsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListCollaborators
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListCollaboratorsParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
 }
@@ -1463,6 +1619,34 @@ func (c *Client) SetCustomerAttributes(ctx context.Context, projectID string, cu
 	return &out, nil
 }
 
+// getCustomerCenterConfigPath builds the GET /projects/{project_id}/customers/{customer_id}/customer_center path.
+func getCustomerCenterConfigPath(projectID string, customerID string) (string, error) {
+	return buildPath("/projects/%s/customers/%s/customer_center", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
+}
+
+// Get customer center configuration
+//
+// GET /projects/{project_id}/customers/{customer_id}/customer_center
+func (c *Client) GetCustomerCenterConfig(ctx context.Context, projectID string, customerID string, params *GetCustomerCenterConfigParams) (*CustomerCenterConfig, error) {
+	path, err := getCustomerCenterConfigPath(projectID, customerID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "platform", params.Platform, "string", "")
+		q.add("form", true, "locale", params.Locale, "string", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out CustomerCenterConfig
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listCustomerEventsPath builds the GET /projects/{project_id}/customers/{customer_id}/events path.
 func listCustomerEventsPath(projectID string, customerID string) (string, error) {
 	return buildPath("/projects/%s/customers/%s/events", pathParam{"project_id", projectID, "string", ""}, pathParam{"customer_id", customerID, "string", ""})
@@ -1742,6 +1926,26 @@ func (c *Client) CreateDiscount(ctx context.Context, projectID string, body Crea
 	}
 	var out Discount
 	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// deleteDiscountPath builds the DELETE /projects/{project_id}/discounts/{discount_id} path.
+func deleteDiscountPath(projectID string, discountID string) (string, error) {
+	return buildPath("/projects/%s/discounts/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"discount_id", discountID, "string", ""})
+}
+
+// Delete a discount
+//
+// DELETE /projects/{project_id}/discounts/{discount_id}
+func (c *Client) DeleteDiscount(ctx context.Context, projectID string, discountID string) (*DeletedObject, error) {
+	path, err := deleteDiscountPath(projectID, discountID)
+	if err != nil {
+		return nil, err
+	}
+	var out DeletedObject
+	if err := c.do(ctx, http.MethodDelete, path, nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2395,6 +2599,7 @@ func (c *Client) GetExperimentResults(ctx context.Context, projectID string, exp
 		q.add("form", true, "currency", params.Currency, "string", "")
 		q.add("form", true, "segment", params.Segment, "string", "")
 		q.add("form", true, "product_filter", params.ProductFilter, "string", "")
+		q.add("form", true, "purchase_source", params.PurchaseSource, "string", "")
 		q.add("form", true, "iteration_id", params.IterationID, "string", "")
 		if path, err = q.appendTo(path); err != nil {
 			return nil, err
@@ -2699,6 +2904,46 @@ func (c *Client) CreateFont(ctx context.Context, projectID string, body CreateFo
 	}
 	var out Font
 	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getIamAttributePermissionsPath builds the GET /projects/{project_id}/iam/attribute_permissions path.
+func getIamAttributePermissionsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/iam/attribute_permissions", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get the customer attribute permissions of a project
+//
+// GET /projects/{project_id}/iam/attribute_permissions
+func (c *Client) GetIamAttributePermissions(ctx context.Context, projectID string) (*IAMAttributePermissions, error) {
+	path, err := getIamAttributePermissionsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out IAMAttributePermissions
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getIamSettingsPath builds the GET /projects/{project_id}/iam/settings path.
+func getIamSettingsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/iam/settings", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get the IAM settings of a project
+//
+// GET /projects/{project_id}/iam/settings
+func (c *Client) GetIamSettings(ctx context.Context, projectID string) (*IAMSettings, error) {
+	path, err := getIamSettingsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out IAMSettings
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -3121,6 +3366,36 @@ func (c *Client) GetOverviewMetrics(ctx context.Context, projectID string, param
 		}
 	}
 	var out OverviewMetrics
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getRevenueMetricPath builds the GET /projects/{project_id}/metrics/revenue path.
+func getRevenueMetricPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/metrics/revenue", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get revenue for a project
+//
+// GET /projects/{project_id}/metrics/revenue
+func (c *Client) GetRevenueMetric(ctx context.Context, projectID string, params *GetRevenueMetricParams) (*RevenueMetric, error) {
+	path, err := getRevenueMetricPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "start_date", params.StartDate, "string", "date")
+		q.add("form", true, "end_date", params.EndDate, "string", "date")
+		q.add("form", true, "currency", params.Currency, "string", "")
+		q.add("form", true, "revenue_type", params.RevenueType, "string", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out RevenueMetric
 	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
 		return nil, err
 	}
@@ -3667,6 +3942,46 @@ func (c *Client) UnpublishPaywall(ctx context.Context, projectID string, paywall
 	return &out, nil
 }
 
+// createPaywallVersionPath builds the POST /projects/{project_id}/paywalls/{paywall_id}/versions path.
+func createPaywallVersionPath(projectID string, paywallID string) (string, error) {
+	return buildPath("/projects/%s/paywalls/%s/versions", pathParam{"project_id", projectID, "string", ""}, pathParam{"paywall_id", paywallID, "string", ""})
+}
+
+// Create a paywall version
+//
+// POST /projects/{project_id}/paywalls/{paywall_id}/versions
+func (c *Client) CreatePaywallVersion(ctx context.Context, projectID string, paywallID string, body CreatePaywallVersionJSONRequestBody) (*PaywallVersion, error) {
+	path, err := createPaywallVersionPath(projectID, paywallID)
+	if err != nil {
+		return nil, err
+	}
+	var out PaywallVersion
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getPaywallVersionPath builds the GET /projects/{project_id}/paywalls/{paywall_id}/versions/{version_id} path.
+func getPaywallVersionPath(projectID string, paywallID string, versionID string) (string, error) {
+	return buildPath("/projects/%s/paywalls/%s/versions/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"paywall_id", paywallID, "string", ""}, pathParam{"version_id", versionID, "string", ""})
+}
+
+// Get a paywall version
+//
+// GET /projects/{project_id}/paywalls/{paywall_id}/versions/{version_id}
+func (c *Client) GetPaywallVersion(ctx context.Context, projectID string, paywallID string, versionID string) (*PaywallVersion, error) {
+	path, err := getPaywallVersionPath(projectID, paywallID, versionID)
+	if err != nil {
+		return nil, err
+	}
+	var out PaywallVersion
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listProductsPath builds the GET /projects/{project_id}/products path.
 func listProductsPath(projectID string) (string, error) {
 	return buildPath("/projects/%s/products", pathParam{"project_id", projectID, "string", ""})
@@ -4004,6 +4319,34 @@ func (c *Client) CreateProductPrices(ctx context.Context, projectID string, prod
 	return &out, nil
 }
 
+// searchPurchasesPath builds the GET /projects/{project_id}/purchases path.
+func searchPurchasesPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/purchases", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Search one-time purchases by store purchase identifier
+//
+// GET /projects/{project_id}/purchases
+func (c *Client) SearchPurchases(ctx context.Context, projectID string, params *SearchPurchasesParams) (*ListPurchases, error) {
+	path, err := searchPurchasesPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "store_purchase_identifier", params.StorePurchaseIdentifier, "string", "")
+		q.add("form", true, "expand", params.Expand, "array", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListPurchases
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // getPurchasePath builds the GET /projects/{project_id}/purchases/{purchase_id} path.
 func getPurchasePath(projectID string, purchaseID string) (string, error) {
 	return buildPath("/projects/%s/purchases/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"purchase_id", purchaseID, "string", ""})
@@ -4083,6 +4426,60 @@ func (c *Client) ListPurchaseEntitlements(ctx context.Context, projectID string,
 func (p *ListPurchaseEntitlementsParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
+}
+
+// listSecretAPIKeysPath builds the GET /projects/{project_id}/secret_api_keys path.
+func listSecretAPIKeysPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/secret_api_keys", pathParam{"project_id", projectID, "string", ""})
+}
+
+// List the secret API keys of a project
+//
+// GET /projects/{project_id}/secret_api_keys
+func (c *Client) ListSecretAPIKeys(ctx context.Context, projectID string, params *ListSecretAPIKeysParams) (*ListSecretAPIKeys, error) {
+	path, err := listSecretAPIKeysPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListSecretAPIKeys
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListSecretAPIKeysParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// getSecretAPIKeyPath builds the GET /projects/{project_id}/secret_api_keys/{secret_api_key_id} path.
+func getSecretAPIKeyPath(projectID string, secretAPIKeyID string) (string, error) {
+	return buildPath("/projects/%s/secret_api_keys/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"secret_api_key_id", secretAPIKeyID, "string", ""})
+}
+
+// Get a secret API key
+//
+// GET /projects/{project_id}/secret_api_keys/{secret_api_key_id}
+func (c *Client) GetSecretAPIKey(ctx context.Context, projectID string, secretAPIKeyID string) (*SecretAPIKey, error) {
+	path, err := getSecretAPIKeyPath(projectID, secretAPIKeyID)
+	if err != nil {
+		return nil, err
+	}
+	var out SecretAPIKey
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // listProductStoreStatePlansPath builds the GET /projects/{project_id}/store_state/plans path.
@@ -4220,6 +4617,35 @@ func (c *Client) PlanProductStoreStatePlan(ctx context.Context, projectID string
 	return &out, nil
 }
 
+// searchSubscriptionsPath builds the GET /projects/{project_id}/subscriptions path.
+func searchSubscriptionsPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/subscriptions", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Search subscriptions by store subscription identifier
+//
+// GET /projects/{project_id}/subscriptions
+func (c *Client) SearchSubscriptions(ctx context.Context, projectID string, params *SearchSubscriptionsParams) (*ListSubscriptions, error) {
+	path, err := searchSubscriptionsPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "store_subscription_identifier", params.StoreSubscriptionIdentifier, "string", "")
+		q.add("form", true, "include_scheduled", params.IncludeScheduled, "boolean", "")
+		q.add("form", true, "expand", params.Expand, "array", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListSubscriptions
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // getSubscriptionPath builds the GET /projects/{project_id}/subscriptions/{subscription_id} path.
 func getSubscriptionPath(projectID string, subscriptionID string) (string, error) {
 	return buildPath("/projects/%s/subscriptions/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"subscription_id", subscriptionID, "string", ""})
@@ -4252,7 +4678,7 @@ func cancelSubscriptionPath(projectID string, subscriptionID string) (string, er
 	return buildPath("/projects/%s/subscriptions/%s/actions/cancel", pathParam{"project_id", projectID, "string", ""}, pathParam{"subscription_id", subscriptionID, "string", ""})
 }
 
-// Cancel an active Web Billing subscription
+// Cancel an active Web Billing or Play Store subscription
 //
 // POST /projects/{project_id}/subscriptions/{subscription_id}/actions/cancel
 func (c *Client) CancelSubscription(ctx context.Context, projectID string, subscriptionID string) (*Subscription, error) {

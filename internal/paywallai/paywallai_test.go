@@ -153,7 +153,7 @@ func TestErrorMessage(t *testing.T) {
 	}
 }
 
-func TestFeedbackAndRewind(t *testing.T) {
+func TestFeedback(t *testing.T) {
 	var paths []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		paths = append(paths, r.URL.Path)
@@ -171,10 +171,7 @@ func TestFeedbackAndRewind(t *testing.T) {
 	if err := client.Feedback(context.Background(), "sess1", "tr1", "good"); err != nil {
 		t.Fatal(err)
 	}
-	if err := client.Rewind(context.Background(), "sess1", "tr1", true); err != nil {
-		t.Fatal(err)
-	}
-	if len(paths) != 2 || paths[0] != "/editor/v1/feedback" || paths[1] != "/editor/v1/rewind" {
+	if len(paths) != 1 || paths[0] != "/editor/v1/feedback" {
 		t.Fatalf("paths = %v", paths)
 	}
 }

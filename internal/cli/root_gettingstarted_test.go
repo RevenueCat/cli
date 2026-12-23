@@ -25,7 +25,7 @@ func TestBareRC_LoggedOut_ShowsSetupSteps(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"customer", "paywalls", "webhooks"} {
+	for _, want := range []string{"customer", "flows", "webhooks"} {
 		if !strings.Contains(help, want) {
 			t.Fatalf("rc --help should list command %q:\n%s", want, help)
 		}
@@ -38,7 +38,7 @@ func TestBareRC_AllShowsFullHelpNotHome(t *testing.T) {
 		t.Fatal(err)
 	}
 	// --all falls through to help, not the home screen
-	for _, want := range []string{"Getting started", "customer", "paywalls"} {
+	for _, want := range []string{"Getting started", "customer", "flows"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("rc --all should show the full command list, missing %q:\n%s", want, out)
 		}
@@ -53,7 +53,7 @@ func TestBareRC_LoggedInNoProject_NudgesProject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"logged in", "no project selected", "Pick a project", "rc projects use", "Design paywalls", "rc paywalls generate"} {
+	for _, want := range []string{"logged in", "no project selected", "Pick a project", "rc projects use", "Design Flows", "rc flows create"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("logged-in/no-project home missing %q:\n%s", want, out)
 		}
@@ -71,8 +71,8 @@ func TestBareRC_LoggedInWithProject_ShowsCommandMap(t *testing.T) {
 	for _, want := range []string{
 		"project proj_abc",
 		"app.revenuecat.com/projects/abc", // dashboard deep-link (prefix stripped)
-		"Get started", "Design paywalls", "Manage your catalog", "Manage customers & revenue", "Connect apps & integrations", "Automate with AI",
-		"rc setup", "rc paywalls generate", "rc paywalls edit",
+		"Get started", "Design Flows", "Manage your catalog", "Manage customers & revenue", "Connect apps & integrations", "Automate with AI",
+		"rc setup", "rc flows create", "rc flows edit",
 		"rc customers show <id>",
 	} {
 		if !strings.Contains(out, want) {

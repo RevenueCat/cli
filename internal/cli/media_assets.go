@@ -52,7 +52,7 @@ func loadMediaAsset(path string) (api.CreateMediaAssetRequest, error) {
 func newMediaAssetsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "media-assets",
-		Short: "Manage project images for paywalls (Media Gallery)",
+		Short: "Manage project images for Flows (Media Gallery)",
 	}
 	cmd.AddCommand(newMediaAssetsUploadCmd(), newMediaAssetsListCmd())
 	return cmd
@@ -82,10 +82,10 @@ func newMediaAssetsUploadCmd() *cobra.Command {
 		Annotations: withOperations(nil, "create-media-asset"),
 		Use:         "upload <file>",
 		Short:       "Upload an image to the project Media Gallery",
-		Long: `Uploads an image to the project Media Gallery for use in paywalls.
+		Long: `Uploads an image to the project Media Gallery for use in Flows.
 
 The upload response includes the asset URL. Use that URL to place the image
-in a paywall through rc paywalls edit: paste it into the prompt and say where
+on a screen through rc flows edit: paste it into the prompt and say where
 it goes ("use https://assets.pawwalls.com/… as the hero image").`,
 		Example: `  rc media-assets upload ./hero.png
   rc media-assets upload ./hero.png --json`,

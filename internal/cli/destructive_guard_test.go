@@ -31,7 +31,6 @@ var consentGuardCases = []struct {
 	{args: []string{"audiences", "update", "aud_1"}, config: `{"name":"Renamed"}`},
 	{args: []string{"apps", "delete", "app_x"}},
 	{args: []string{"charts", "annotations", "delete", "ann_x"}},
-	{args: []string{"paywalls", "delete", "pw_x"}},
 	{args: []string{"offerings", "delete", "ofrng_x"}},
 	{args: []string{"entitlements", "delete", "entl_x"}},
 	{args: []string{"virtual-currencies", "update", "GLD"}, config: `{"product_grants":[]}`},
@@ -41,8 +40,6 @@ var consentGuardCases = []struct {
 	{args: []string{"products", "delete", "prod_x"}},
 	{args: []string{"packages", "delete", "pkg_x"}},
 	{args: []string{"products", "push", "prod_x"}},
-	{args: []string{"paywalls", "publish", "pw_x"}},
-	{args: []string{"paywalls", "unpublish", "pw_x"}},
 	{args: []string{"flows", "publish", "wf_x"}},
 	{args: []string{"flows", "unpublish", "wf_x"}},
 	{args: []string{"flows", "delete", "wf_x"}},
@@ -73,6 +70,7 @@ var consentGuardCases = []struct {
 	{args: []string{"targeting", "delete", "trle_x"}, preflight: `{"id":"trle_x","rule_type":"legacy","state":"inactive"}`},
 	{args: []string{"targeting", "create", "--name", "Test", "--offering", "ofrng_x", "--state", "active"}},
 	{args: []string{"targeting", "update", "trle_x"}, preflight: `{"id":"trle_x","rule_type":"legacy","state":"active"}`, config: `{"position":1}`},
+	{args: []string{"checkpoints", "reorder", "chkpt_x", "--rule-ids", "rule_b,rule_a"}, preflight: `{"items":[{"id":"rule_a","checkpoints":[{"checkpoint_id":"chkpt_x","position":0}]},{"id":"rule_b","checkpoints":[{"checkpoint_id":"chkpt_x","position":1}]}]}`},
 	{args: []string{"customer-center", "update"}, config: `{"support":{"email":"help@example.com"}}`},
 	{args: []string{"ui-config", "update"}, config: `{"custom_variables":{}}`},
 }
@@ -85,8 +83,6 @@ var consentGuardCases = []struct {
 var consentGatedWithoutGuardCase = []string{
 	"customers simulate-purchase",
 	"offerings set-current",
-	"paywalls attach",
-	"paywalls edit",
 	"products store apply",
 	"products store screenshot",
 	"products store sync",

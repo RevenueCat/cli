@@ -55,7 +55,6 @@ var listCases = []struct {
 	{"offerings list", nil, nil},
 	{"offerings packages", []string{"ofr_1"}, nil},
 	{"packages products", []string{"pkg_1"}, nil},
-	{"paywalls list", nil, nil},
 	{"products list", []string{"--app-id", "app_x"}, url.Values{"app_id": {"app_x"}}},
 	{"products store list", nil, nil},
 	{"projects", nil, nil},

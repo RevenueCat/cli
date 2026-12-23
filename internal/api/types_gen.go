@@ -13,6 +13,36 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for AccountBillingObject.
+const (
+	AccountBillingObjectAccountBilling AccountBillingObject = "account_billing"
+)
+
+// Valid indicates whether the value is a known member of the AccountBillingObject enum.
+func (e AccountBillingObject) Valid() bool {
+	switch e {
+	case AccountBillingObjectAccountBilling:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AccountBillingInvoiceObject.
+const (
+	AccountBillingInvoiceObjectAccountBillingInvoice AccountBillingInvoiceObject = "account_billing.invoice"
+)
+
+// Valid indicates whether the value is a known member of the AccountBillingInvoiceObject enum.
+func (e AccountBillingInvoiceObject) Valid() bool {
+	switch e {
+	case AccountBillingInvoiceObjectAccountBillingInvoice:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AdIntegrationWarningObject.
 const (
 	AdIntegrationWarningObjectAdIntegrationWarning AdIntegrationWarningObject = "ad_integration_warning"
@@ -1600,6 +1630,81 @@ func (e AuthenticatedManagementURLObject) Valid() bool {
 	}
 }
 
+// Defines values for BenchmarkMetricObject.
+const (
+	BenchmarkMetricObjectBenchmarkMetric BenchmarkMetricObject = "benchmark_metric"
+)
+
+// Valid indicates whether the value is a known member of the BenchmarkMetricObject enum.
+func (e BenchmarkMetricObject) Valid() bool {
+	switch e {
+	case BenchmarkMetricObjectBenchmarkMetric:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BenchmarkMetricPercentileBucket.
+const (
+	BenchmarkMetricPercentileBucketLessThanNil BenchmarkMetricPercentileBucket = "<nil>"
+	BenchmarkMetricPercentileBucketN010        BenchmarkMetricPercentileBucket = "0-10"
+	BenchmarkMetricPercentileBucketN1020       BenchmarkMetricPercentileBucket = "10-20"
+	BenchmarkMetricPercentileBucketN2030       BenchmarkMetricPercentileBucket = "20-30"
+	BenchmarkMetricPercentileBucketN3040       BenchmarkMetricPercentileBucket = "30-40"
+	BenchmarkMetricPercentileBucketN4050       BenchmarkMetricPercentileBucket = "40-50"
+	BenchmarkMetricPercentileBucketN5060       BenchmarkMetricPercentileBucket = "50-60"
+	BenchmarkMetricPercentileBucketN6070       BenchmarkMetricPercentileBucket = "60-70"
+	BenchmarkMetricPercentileBucketN7080       BenchmarkMetricPercentileBucket = "70-80"
+	BenchmarkMetricPercentileBucketN8090       BenchmarkMetricPercentileBucket = "80-90"
+	BenchmarkMetricPercentileBucketN90100      BenchmarkMetricPercentileBucket = "90-100"
+)
+
+// Valid indicates whether the value is a known member of the BenchmarkMetricPercentileBucket enum.
+func (e BenchmarkMetricPercentileBucket) Valid() bool {
+	switch e {
+	case BenchmarkMetricPercentileBucketLessThanNil:
+		return true
+	case BenchmarkMetricPercentileBucketN010:
+		return true
+	case BenchmarkMetricPercentileBucketN1020:
+		return true
+	case BenchmarkMetricPercentileBucketN2030:
+		return true
+	case BenchmarkMetricPercentileBucketN3040:
+		return true
+	case BenchmarkMetricPercentileBucketN4050:
+		return true
+	case BenchmarkMetricPercentileBucketN5060:
+		return true
+	case BenchmarkMetricPercentileBucketN6070:
+		return true
+	case BenchmarkMetricPercentileBucketN7080:
+		return true
+	case BenchmarkMetricPercentileBucketN8090:
+		return true
+	case BenchmarkMetricPercentileBucketN90100:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BenchmarksObject.
+const (
+	BenchmarksObjectBenchmarks BenchmarksObject = "benchmarks"
+)
+
+// Valid indicates whether the value is a known member of the BenchmarksObject enum.
+func (e BenchmarksObject) Valid() bool {
+	switch e {
+	case BenchmarksObjectBenchmarks:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BranchIntegrationObject.
 const (
 	BranchIntegrationObjectIntegration BranchIntegrationObject = "integration"
@@ -2041,6 +2146,21 @@ func (e CheckpointFrequencyCapEverMode) Valid() bool {
 	}
 }
 
+// Defines values for CheckpointFrequencyCapEverInputMode.
+const (
+	CheckpointFrequencyCapEverInputModeEver CheckpointFrequencyCapEverInputMode = "ever"
+)
+
+// Valid indicates whether the value is a known member of the CheckpointFrequencyCapEverInputMode enum.
+func (e CheckpointFrequencyCapEverInputMode) Valid() bool {
+	switch e {
+	case CheckpointFrequencyCapEverInputModeEver:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CheckpointFrequencyCapPeriodMode.
 const (
 	CheckpointFrequencyCapPeriodModePeriod CheckpointFrequencyCapPeriodMode = "period"
@@ -2056,6 +2176,21 @@ func (e CheckpointFrequencyCapPeriodMode) Valid() bool {
 	}
 }
 
+// Defines values for CheckpointFrequencyCapPeriodInputMode.
+const (
+	CheckpointFrequencyCapPeriodInputModePeriod CheckpointFrequencyCapPeriodInputMode = "period"
+)
+
+// Valid indicates whether the value is a known member of the CheckpointFrequencyCapPeriodInputMode enum.
+func (e CheckpointFrequencyCapPeriodInputMode) Valid() bool {
+	switch e {
+	case CheckpointFrequencyCapPeriodInputModePeriod:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CheckpointFrequencyCapSessionMode.
 const (
 	CheckpointFrequencyCapSessionModeSession CheckpointFrequencyCapSessionMode = "session"
@@ -2065,6 +2200,36 @@ const (
 func (e CheckpointFrequencyCapSessionMode) Valid() bool {
 	switch e {
 	case CheckpointFrequencyCapSessionModeSession:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CheckpointFrequencyCapSessionInputMode.
+const (
+	CheckpointFrequencyCapSessionInputModeSession CheckpointFrequencyCapSessionInputMode = "session"
+)
+
+// Valid indicates whether the value is a known member of the CheckpointFrequencyCapSessionInputMode enum.
+func (e CheckpointFrequencyCapSessionInputMode) Valid() bool {
+	switch e {
+	case CheckpointFrequencyCapSessionInputModeSession:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CheckpointRuleOrderObject.
+const (
+	CheckpointRuleOrderObjectCheckpointRuleOrder CheckpointRuleOrderObject = "checkpoint_rule_order"
+)
+
+// Valid indicates whether the value is a known member of the CheckpointRuleOrderObject enum.
+func (e CheckpointRuleOrderObject) Valid() bool {
+	switch e {
+	case CheckpointRuleOrderObjectCheckpointRuleOrder:
 		return true
 	default:
 		return false
@@ -2209,6 +2374,57 @@ func (e ClevertapIntegrationSettingsInputRevenueReportingMode) Valid() bool {
 	case ClevertapIntegrationSettingsInputRevenueReportingModeNetOfCommission:
 		return true
 	case ClevertapIntegrationSettingsInputRevenueReportingModeNetOfCommissionAndTaxes:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CollaboratorObject.
+const (
+	CollaboratorObjectCollaborator CollaboratorObject = "collaborator"
+)
+
+// Valid indicates whether the value is a known member of the CollaboratorObject enum.
+func (e CollaboratorObject) Valid() bool {
+	switch e {
+	case CollaboratorObjectCollaborator:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CollaboratorRole.
+const (
+	CollaboratorRoleAdmin            CollaboratorRole = "admin"
+	CollaboratorRoleCustomerSupport  CollaboratorRole = "customer_support"
+	CollaboratorRoleDeveloper        CollaboratorRole = "developer"
+	CollaboratorRoleGrowthSpecialist CollaboratorRole = "growth_specialist"
+	CollaboratorRoleOperations       CollaboratorRole = "operations"
+	CollaboratorRoleOwner            CollaboratorRole = "owner"
+	CollaboratorRoleReadOnly         CollaboratorRole = "read_only"
+	CollaboratorRoleRevenuecat       CollaboratorRole = "revenuecat"
+)
+
+// Valid indicates whether the value is a known member of the CollaboratorRole enum.
+func (e CollaboratorRole) Valid() bool {
+	switch e {
+	case CollaboratorRoleAdmin:
+		return true
+	case CollaboratorRoleCustomerSupport:
+		return true
+	case CollaboratorRoleDeveloper:
+		return true
+	case CollaboratorRoleGrowthSpecialist:
+		return true
+	case CollaboratorRoleOperations:
+		return true
+	case CollaboratorRoleOwner:
+		return true
+	case CollaboratorRoleReadOnly:
+		return true
+	case CollaboratorRoleRevenuecat:
 		return true
 	default:
 		return false
@@ -4972,6 +5188,21 @@ func (e CustomerCenterChangePlansPathType) Valid() bool {
 	}
 }
 
+// Defines values for CustomerCenterConfigObject.
+const (
+	CustomerCenterConfigObjectCustomerCenterConfig CustomerCenterConfigObject = "customer_center_config"
+)
+
+// Valid indicates whether the value is a known member of the CustomerCenterConfigObject enum.
+func (e CustomerCenterConfigObject) Valid() bool {
+	switch e {
+	case CustomerCenterConfigObjectCustomerCenterConfig:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CustomerCenterCustomActionPathPreliminaryAction.
 const (
 	CustomerCenterCustomActionPathPreliminaryActionFEEDBACKSURVEY   CustomerCenterCustomActionPathPreliminaryAction = "FEEDBACK_SURVEY"
@@ -6061,6 +6292,24 @@ func (e ExperimentResultsFiltersProductFilter) Valid() bool {
 	}
 }
 
+// Defines values for ExperimentResultsFiltersPurchaseSource.
+const (
+	ExperimentResultsFiltersPurchaseSourceAll            ExperimentResultsFiltersPurchaseSource = "all"
+	ExperimentResultsFiltersPurchaseSourceThisExperiment ExperimentResultsFiltersPurchaseSource = "this_experiment"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentResultsFiltersPurchaseSource enum.
+func (e ExperimentResultsFiltersPurchaseSource) Valid() bool {
+	switch e {
+	case ExperimentResultsFiltersPurchaseSourceAll:
+		return true
+	case ExperimentResultsFiltersPurchaseSourceThisExperiment:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExperimentResultsSegmentObject.
 const (
 	ExperimentResultsSegmentObjectExperimentResultsSegment ExperimentResultsSegmentObject = "experiment_results_segment"
@@ -6740,6 +6989,7 @@ const (
 	FlowValidationIssueKeyWorkflowExperimentPotentialCombosOverLimit    FlowValidationIssueKey = "Workflow_ExperimentPotentialCombosOverLimit"
 	FlowValidationIssueKeyWorkflowExperimentRunningCombosOverLimit      FlowValidationIssueKey = "Workflow_ExperimentRunningCombosOverLimit"
 	FlowValidationIssueKeyWorkflowHasLoop                               FlowValidationIssueKey = "Workflow_HasLoop"
+	FlowValidationIssueKeyWorkflowInconsistentDefaultLocale             FlowValidationIssueKey = "Workflow_InconsistentDefaultLocale"
 	FlowValidationIssueKeyWorkflowInitialStepNotFound                   FlowValidationIssueKey = "Workflow_InitialStepNotFound"
 	FlowValidationIssueKeyWorkflowNoAuthenticationStep                  FlowValidationIssueKey = "Workflow_NoAuthenticationStep"
 	FlowValidationIssueKeyWorkflowNoCheckoutStep                        FlowValidationIssueKey = "Workflow_NoCheckoutStep"
@@ -6898,6 +7148,8 @@ func (e FlowValidationIssueKey) Valid() bool {
 		return true
 	case FlowValidationIssueKeyWorkflowHasLoop:
 		return true
+	case FlowValidationIssueKeyWorkflowInconsistentDefaultLocale:
+		return true
 	case FlowValidationIssueKeyWorkflowInitialStepNotFound:
 		return true
 	case FlowValidationIssueKeyWorkflowNoAuthenticationStep:
@@ -7012,6 +7264,366 @@ const (
 func (e GoogleTagManagerIntegrationVendor) Valid() bool {
 	switch e {
 	case GoogleTagManagerIntegrationVendorGoogleTagManager:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMAttributePermissionsObject.
+const (
+	IAMAttributePermissionsObjectIamAttributePermissions IAMAttributePermissionsObject = "iam_attribute_permissions"
+)
+
+// Valid indicates whether the value is a known member of the IAMAttributePermissionsObject enum.
+func (e IAMAttributePermissionsObject) Valid() bool {
+	switch e {
+	case IAMAttributePermissionsObjectIamAttributePermissions:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMCustomAttributeDefaultsEffectiveReadPermission.
+const (
+	IAMCustomAttributeDefaultsEffectiveReadPermissionAuthenticated IAMCustomAttributeDefaultsEffectiveReadPermission = "authenticated"
+	IAMCustomAttributeDefaultsEffectiveReadPermissionPrivate       IAMCustomAttributeDefaultsEffectiveReadPermission = "private"
+)
+
+// Valid indicates whether the value is a known member of the IAMCustomAttributeDefaultsEffectiveReadPermission enum.
+func (e IAMCustomAttributeDefaultsEffectiveReadPermission) Valid() bool {
+	switch e {
+	case IAMCustomAttributeDefaultsEffectiveReadPermissionAuthenticated:
+		return true
+	case IAMCustomAttributeDefaultsEffectiveReadPermissionPrivate:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMCustomAttributeDefaultsEffectiveWritePermission.
+const (
+	IAMCustomAttributeDefaultsEffectiveWritePermissionAuthenticated          IAMCustomAttributeDefaultsEffectiveWritePermission = "authenticated"
+	IAMCustomAttributeDefaultsEffectiveWritePermissionAuthenticatedProtected IAMCustomAttributeDefaultsEffectiveWritePermission = "authenticated_protected"
+	IAMCustomAttributeDefaultsEffectiveWritePermissionPrivate                IAMCustomAttributeDefaultsEffectiveWritePermission = "private"
+	IAMCustomAttributeDefaultsEffectiveWritePermissionPrivateProtected       IAMCustomAttributeDefaultsEffectiveWritePermission = "private_protected"
+)
+
+// Valid indicates whether the value is a known member of the IAMCustomAttributeDefaultsEffectiveWritePermission enum.
+func (e IAMCustomAttributeDefaultsEffectiveWritePermission) Valid() bool {
+	switch e {
+	case IAMCustomAttributeDefaultsEffectiveWritePermissionAuthenticated:
+		return true
+	case IAMCustomAttributeDefaultsEffectiveWritePermissionAuthenticatedProtected:
+		return true
+	case IAMCustomAttributeDefaultsEffectiveWritePermissionPrivate:
+		return true
+	case IAMCustomAttributeDefaultsEffectiveWritePermissionPrivateProtected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMCustomAttributeDefaultsReadPermission.
+const (
+	IAMCustomAttributeDefaultsReadPermissionAuthenticated IAMCustomAttributeDefaultsReadPermission = "authenticated"
+	IAMCustomAttributeDefaultsReadPermissionLessThanNil   IAMCustomAttributeDefaultsReadPermission = "<nil>"
+	IAMCustomAttributeDefaultsReadPermissionPrivate       IAMCustomAttributeDefaultsReadPermission = "private"
+)
+
+// Valid indicates whether the value is a known member of the IAMCustomAttributeDefaultsReadPermission enum.
+func (e IAMCustomAttributeDefaultsReadPermission) Valid() bool {
+	switch e {
+	case IAMCustomAttributeDefaultsReadPermissionAuthenticated:
+		return true
+	case IAMCustomAttributeDefaultsReadPermissionLessThanNil:
+		return true
+	case IAMCustomAttributeDefaultsReadPermissionPrivate:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMCustomAttributeDefaultsWritePermission.
+const (
+	IAMCustomAttributeDefaultsWritePermissionAuthenticated          IAMCustomAttributeDefaultsWritePermission = "authenticated"
+	IAMCustomAttributeDefaultsWritePermissionAuthenticatedProtected IAMCustomAttributeDefaultsWritePermission = "authenticated_protected"
+	IAMCustomAttributeDefaultsWritePermissionLessThanNil            IAMCustomAttributeDefaultsWritePermission = "<nil>"
+	IAMCustomAttributeDefaultsWritePermissionPrivate                IAMCustomAttributeDefaultsWritePermission = "private"
+	IAMCustomAttributeDefaultsWritePermissionPrivateProtected       IAMCustomAttributeDefaultsWritePermission = "private_protected"
+)
+
+// Valid indicates whether the value is a known member of the IAMCustomAttributeDefaultsWritePermission enum.
+func (e IAMCustomAttributeDefaultsWritePermission) Valid() bool {
+	switch e {
+	case IAMCustomAttributeDefaultsWritePermissionAuthenticated:
+		return true
+	case IAMCustomAttributeDefaultsWritePermissionAuthenticatedProtected:
+		return true
+	case IAMCustomAttributeDefaultsWritePermissionLessThanNil:
+		return true
+	case IAMCustomAttributeDefaultsWritePermissionPrivate:
+		return true
+	case IAMCustomAttributeDefaultsWritePermissionPrivateProtected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMCustomAttributeOverrideEffectiveReadPermission.
+const (
+	IAMCustomAttributeOverrideEffectiveReadPermissionAuthenticated IAMCustomAttributeOverrideEffectiveReadPermission = "authenticated"
+	IAMCustomAttributeOverrideEffectiveReadPermissionPrivate       IAMCustomAttributeOverrideEffectiveReadPermission = "private"
+)
+
+// Valid indicates whether the value is a known member of the IAMCustomAttributeOverrideEffectiveReadPermission enum.
+func (e IAMCustomAttributeOverrideEffectiveReadPermission) Valid() bool {
+	switch e {
+	case IAMCustomAttributeOverrideEffectiveReadPermissionAuthenticated:
+		return true
+	case IAMCustomAttributeOverrideEffectiveReadPermissionPrivate:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMCustomAttributeOverrideEffectiveWritePermission.
+const (
+	IAMCustomAttributeOverrideEffectiveWritePermissionAuthenticated          IAMCustomAttributeOverrideEffectiveWritePermission = "authenticated"
+	IAMCustomAttributeOverrideEffectiveWritePermissionAuthenticatedProtected IAMCustomAttributeOverrideEffectiveWritePermission = "authenticated_protected"
+	IAMCustomAttributeOverrideEffectiveWritePermissionPrivate                IAMCustomAttributeOverrideEffectiveWritePermission = "private"
+	IAMCustomAttributeOverrideEffectiveWritePermissionPrivateProtected       IAMCustomAttributeOverrideEffectiveWritePermission = "private_protected"
+)
+
+// Valid indicates whether the value is a known member of the IAMCustomAttributeOverrideEffectiveWritePermission enum.
+func (e IAMCustomAttributeOverrideEffectiveWritePermission) Valid() bool {
+	switch e {
+	case IAMCustomAttributeOverrideEffectiveWritePermissionAuthenticated:
+		return true
+	case IAMCustomAttributeOverrideEffectiveWritePermissionAuthenticatedProtected:
+		return true
+	case IAMCustomAttributeOverrideEffectiveWritePermissionPrivate:
+		return true
+	case IAMCustomAttributeOverrideEffectiveWritePermissionPrivateProtected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMCustomAttributeOverrideReadPermission.
+const (
+	IAMCustomAttributeOverrideReadPermissionAuthenticated IAMCustomAttributeOverrideReadPermission = "authenticated"
+	IAMCustomAttributeOverrideReadPermissionLessThanNil   IAMCustomAttributeOverrideReadPermission = "<nil>"
+	IAMCustomAttributeOverrideReadPermissionPrivate       IAMCustomAttributeOverrideReadPermission = "private"
+)
+
+// Valid indicates whether the value is a known member of the IAMCustomAttributeOverrideReadPermission enum.
+func (e IAMCustomAttributeOverrideReadPermission) Valid() bool {
+	switch e {
+	case IAMCustomAttributeOverrideReadPermissionAuthenticated:
+		return true
+	case IAMCustomAttributeOverrideReadPermissionLessThanNil:
+		return true
+	case IAMCustomAttributeOverrideReadPermissionPrivate:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMCustomAttributeOverrideWritePermission.
+const (
+	IAMCustomAttributeOverrideWritePermissionAuthenticated          IAMCustomAttributeOverrideWritePermission = "authenticated"
+	IAMCustomAttributeOverrideWritePermissionAuthenticatedProtected IAMCustomAttributeOverrideWritePermission = "authenticated_protected"
+	IAMCustomAttributeOverrideWritePermissionLessThanNil            IAMCustomAttributeOverrideWritePermission = "<nil>"
+	IAMCustomAttributeOverrideWritePermissionPrivate                IAMCustomAttributeOverrideWritePermission = "private"
+	IAMCustomAttributeOverrideWritePermissionPrivateProtected       IAMCustomAttributeOverrideWritePermission = "private_protected"
+)
+
+// Valid indicates whether the value is a known member of the IAMCustomAttributeOverrideWritePermission enum.
+func (e IAMCustomAttributeOverrideWritePermission) Valid() bool {
+	switch e {
+	case IAMCustomAttributeOverrideWritePermissionAuthenticated:
+		return true
+	case IAMCustomAttributeOverrideWritePermissionAuthenticatedProtected:
+		return true
+	case IAMCustomAttributeOverrideWritePermissionLessThanNil:
+		return true
+	case IAMCustomAttributeOverrideWritePermissionPrivate:
+		return true
+	case IAMCustomAttributeOverrideWritePermissionPrivateProtected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMReservedAttributeDefaultsEffectiveReadPermission.
+const (
+	IAMReservedAttributeDefaultsEffectiveReadPermissionAuthenticated IAMReservedAttributeDefaultsEffectiveReadPermission = "authenticated"
+	IAMReservedAttributeDefaultsEffectiveReadPermissionPrivate       IAMReservedAttributeDefaultsEffectiveReadPermission = "private"
+)
+
+// Valid indicates whether the value is a known member of the IAMReservedAttributeDefaultsEffectiveReadPermission enum.
+func (e IAMReservedAttributeDefaultsEffectiveReadPermission) Valid() bool {
+	switch e {
+	case IAMReservedAttributeDefaultsEffectiveReadPermissionAuthenticated:
+		return true
+	case IAMReservedAttributeDefaultsEffectiveReadPermissionPrivate:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMReservedAttributeDefaultsReadPermission.
+const (
+	IAMReservedAttributeDefaultsReadPermissionAuthenticated IAMReservedAttributeDefaultsReadPermission = "authenticated"
+	IAMReservedAttributeDefaultsReadPermissionLessThanNil   IAMReservedAttributeDefaultsReadPermission = "<nil>"
+	IAMReservedAttributeDefaultsReadPermissionPrivate       IAMReservedAttributeDefaultsReadPermission = "private"
+)
+
+// Valid indicates whether the value is a known member of the IAMReservedAttributeDefaultsReadPermission enum.
+func (e IAMReservedAttributeDefaultsReadPermission) Valid() bool {
+	switch e {
+	case IAMReservedAttributeDefaultsReadPermissionAuthenticated:
+		return true
+	case IAMReservedAttributeDefaultsReadPermissionLessThanNil:
+		return true
+	case IAMReservedAttributeDefaultsReadPermissionPrivate:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMSettingsAnonymousMigrationMode.
+const (
+	IAMSettingsAnonymousMigrationModeCustom   IAMSettingsAnonymousMigrationMode = "custom"
+	IAMSettingsAnonymousMigrationModeDisabled IAMSettingsAnonymousMigrationMode = "disabled"
+	IAMSettingsAnonymousMigrationModeRcPrefix IAMSettingsAnonymousMigrationMode = "rc_prefix"
+)
+
+// Valid indicates whether the value is a known member of the IAMSettingsAnonymousMigrationMode enum.
+func (e IAMSettingsAnonymousMigrationMode) Valid() bool {
+	switch e {
+	case IAMSettingsAnonymousMigrationModeCustom:
+		return true
+	case IAMSettingsAnonymousMigrationModeDisabled:
+		return true
+	case IAMSettingsAnonymousMigrationModeRcPrefix:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMSettingsDefaultSigningAlgorithm.
+const (
+	IAMSettingsDefaultSigningAlgorithmES256 IAMSettingsDefaultSigningAlgorithm = "ES256"
+	IAMSettingsDefaultSigningAlgorithmES384 IAMSettingsDefaultSigningAlgorithm = "ES384"
+	IAMSettingsDefaultSigningAlgorithmRS256 IAMSettingsDefaultSigningAlgorithm = "RS256"
+)
+
+// Valid indicates whether the value is a known member of the IAMSettingsDefaultSigningAlgorithm enum.
+func (e IAMSettingsDefaultSigningAlgorithm) Valid() bool {
+	switch e {
+	case IAMSettingsDefaultSigningAlgorithmES256:
+		return true
+	case IAMSettingsDefaultSigningAlgorithmES384:
+		return true
+	case IAMSettingsDefaultSigningAlgorithmRS256:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMSettingsEffectiveMigrationMode.
+const (
+	IAMSettingsEffectiveMigrationModeAuthenticatOnly IAMSettingsEffectiveMigrationMode = "authenticat_only"
+	IAMSettingsEffectiveMigrationModeDual            IAMSettingsEffectiveMigrationMode = "dual"
+	IAMSettingsEffectiveMigrationModeProtected       IAMSettingsEffectiveMigrationMode = "protected"
+)
+
+// Valid indicates whether the value is a known member of the IAMSettingsEffectiveMigrationMode enum.
+func (e IAMSettingsEffectiveMigrationMode) Valid() bool {
+	switch e {
+	case IAMSettingsEffectiveMigrationModeAuthenticatOnly:
+		return true
+	case IAMSettingsEffectiveMigrationModeDual:
+		return true
+	case IAMSettingsEffectiveMigrationModeProtected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMSettingsMigrationMode.
+const (
+	IAMSettingsMigrationModeAuthenticatOnly IAMSettingsMigrationMode = "authenticat_only"
+	IAMSettingsMigrationModeDual            IAMSettingsMigrationMode = "dual"
+	IAMSettingsMigrationModeLessThanNil     IAMSettingsMigrationMode = "<nil>"
+	IAMSettingsMigrationModeProtected       IAMSettingsMigrationMode = "protected"
+)
+
+// Valid indicates whether the value is a known member of the IAMSettingsMigrationMode enum.
+func (e IAMSettingsMigrationMode) Valid() bool {
+	switch e {
+	case IAMSettingsMigrationModeAuthenticatOnly:
+		return true
+	case IAMSettingsMigrationModeDual:
+		return true
+	case IAMSettingsMigrationModeLessThanNil:
+		return true
+	case IAMSettingsMigrationModeProtected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMSettingsObject.
+const (
+	IAMSettingsObjectIamSettings IAMSettingsObject = "iam_settings"
+)
+
+// Valid indicates whether the value is a known member of the IAMSettingsObject enum.
+func (e IAMSettingsObject) Valid() bool {
+	switch e {
+	case IAMSettingsObjectIamSettings:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IAMSettingsSigningAlgorithm.
+const (
+	IAMSettingsSigningAlgorithmES256       IAMSettingsSigningAlgorithm = "ES256"
+	IAMSettingsSigningAlgorithmES384       IAMSettingsSigningAlgorithm = "ES384"
+	IAMSettingsSigningAlgorithmLessThanNil IAMSettingsSigningAlgorithm = "<nil>"
+	IAMSettingsSigningAlgorithmRS256       IAMSettingsSigningAlgorithm = "RS256"
+)
+
+// Valid indicates whether the value is a known member of the IAMSettingsSigningAlgorithm enum.
+func (e IAMSettingsSigningAlgorithm) Valid() bool {
+	switch e {
+	case IAMSettingsSigningAlgorithmES256:
+		return true
+	case IAMSettingsSigningAlgorithmES384:
+		return true
+	case IAMSettingsSigningAlgorithmLessThanNil:
+		return true
+	case IAMSettingsSigningAlgorithmRS256:
 		return true
 	default:
 		return false
@@ -8689,6 +9301,21 @@ func (e PaywallValidationIssueKey) Valid() bool {
 	case PaywallValidationIssueKeyWebViewInvalidURL:
 		return true
 	case PaywallValidationIssueKeyWebViewNoURL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PaywallVersionObject.
+const (
+	PaywallVersionObjectPaywallVersion PaywallVersionObject = "paywall_version"
+)
+
+// Valid indicates whether the value is a known member of the PaywallVersionObject enum.
+func (e PaywallVersionObject) Valid() bool {
+	switch e {
+	case PaywallVersionObjectPaywallVersion:
 		return true
 	default:
 		return false
@@ -11704,6 +12331,42 @@ func (e RedemptionObject) Valid() bool {
 	}
 }
 
+// Defines values for RevenueMetricObject.
+const (
+	RevenueMetricObjectRevenueMetric RevenueMetricObject = "revenue_metric"
+)
+
+// Valid indicates whether the value is a known member of the RevenueMetricObject enum.
+func (e RevenueMetricObject) Valid() bool {
+	switch e {
+	case RevenueMetricObjectRevenueMetric:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RevenueMetricRevenueType.
+const (
+	RevenueMetricRevenueTypeProceeds          RevenueMetricRevenueType = "proceeds"
+	RevenueMetricRevenueTypeRevenue           RevenueMetricRevenueType = "revenue"
+	RevenueMetricRevenueTypeRevenueNetOfTaxes RevenueMetricRevenueType = "revenue_net_of_taxes"
+)
+
+// Valid indicates whether the value is a known member of the RevenueMetricRevenueType enum.
+func (e RevenueMetricRevenueType) Valid() bool {
+	switch e {
+	case RevenueMetricRevenueTypeProceeds:
+		return true
+	case RevenueMetricRevenueTypeRevenue:
+		return true
+	case RevenueMetricRevenueTypeRevenueNetOfTaxes:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RokuAppObject.
 const (
 	RokuAppObjectApp RokuAppObject = "app"
@@ -11743,6 +12406,39 @@ const (
 func (e RokuAppCreateType) Valid() bool {
 	switch e {
 	case RokuAppCreateTypeRoku:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SecretAPIKeyAPIVersion.
+const (
+	SecretAPIKeyAPIVersionV1 SecretAPIKeyAPIVersion = "v1"
+	SecretAPIKeyAPIVersionV2 SecretAPIKeyAPIVersion = "v2"
+)
+
+// Valid indicates whether the value is a known member of the SecretAPIKeyAPIVersion enum.
+func (e SecretAPIKeyAPIVersion) Valid() bool {
+	switch e {
+	case SecretAPIKeyAPIVersionV1:
+		return true
+	case SecretAPIKeyAPIVersionV2:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SecretAPIKeyObject.
+const (
+	SecretAPIKeyObjectSecretAPIKey SecretAPIKeyObject = "secret_api_key"
+)
+
+// Valid indicates whether the value is a known member of the SecretAPIKeyObject enum.
+func (e SecretAPIKeyObject) Valid() bool {
+	switch e {
+	case SecretAPIKeyObjectSecretAPIKey:
 		return true
 	default:
 		return false
@@ -15103,6 +15799,51 @@ func (e GetAudienceParamsExpand) Valid() bool {
 	}
 }
 
+// Defines values for GetBenchmarksParamsComparisonCategory.
+const (
+	GetBenchmarksParamsComparisonCategoryBusiness              GetBenchmarksParamsComparisonCategory = "business"
+	GetBenchmarksParamsComparisonCategoryEducation             GetBenchmarksParamsComparisonCategory = "education"
+	GetBenchmarksParamsComparisonCategoryGaming                GetBenchmarksParamsComparisonCategory = "gaming"
+	GetBenchmarksParamsComparisonCategoryHealthAndFitness      GetBenchmarksParamsComparisonCategory = "health_and_fitness"
+	GetBenchmarksParamsComparisonCategoryMediaAndEntertainment GetBenchmarksParamsComparisonCategory = "media_and_entertainment"
+	GetBenchmarksParamsComparisonCategoryPhotoAndVideo         GetBenchmarksParamsComparisonCategory = "photo_and_video"
+	GetBenchmarksParamsComparisonCategoryProductivity          GetBenchmarksParamsComparisonCategory = "productivity"
+	GetBenchmarksParamsComparisonCategoryShopping              GetBenchmarksParamsComparisonCategory = "shopping"
+	GetBenchmarksParamsComparisonCategorySocialAndLifestyle    GetBenchmarksParamsComparisonCategory = "social_and_lifestyle"
+	GetBenchmarksParamsComparisonCategoryTravel                GetBenchmarksParamsComparisonCategory = "travel"
+	GetBenchmarksParamsComparisonCategoryUtilities             GetBenchmarksParamsComparisonCategory = "utilities"
+)
+
+// Valid indicates whether the value is a known member of the GetBenchmarksParamsComparisonCategory enum.
+func (e GetBenchmarksParamsComparisonCategory) Valid() bool {
+	switch e {
+	case GetBenchmarksParamsComparisonCategoryBusiness:
+		return true
+	case GetBenchmarksParamsComparisonCategoryEducation:
+		return true
+	case GetBenchmarksParamsComparisonCategoryGaming:
+		return true
+	case GetBenchmarksParamsComparisonCategoryHealthAndFitness:
+		return true
+	case GetBenchmarksParamsComparisonCategoryMediaAndEntertainment:
+		return true
+	case GetBenchmarksParamsComparisonCategoryPhotoAndVideo:
+		return true
+	case GetBenchmarksParamsComparisonCategoryProductivity:
+		return true
+	case GetBenchmarksParamsComparisonCategoryShopping:
+		return true
+	case GetBenchmarksParamsComparisonCategorySocialAndLifestyle:
+		return true
+	case GetBenchmarksParamsComparisonCategoryTravel:
+		return true
+	case GetBenchmarksParamsComparisonCategoryUtilities:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetChartDataParamsAggregate.
 const (
 	GetChartDataParamsAggregateAverage GetChartDataParamsAggregate = "average"
@@ -15832,6 +16573,33 @@ func (e GetCustomerAdStatsParamsEnvironment) Valid() bool {
 	}
 }
 
+// Defines values for GetCustomerCenterConfigParamsPlatform.
+const (
+	GetCustomerCenterConfigParamsPlatformAmazon      GetCustomerCenterConfigParamsPlatform = "amazon"
+	GetCustomerCenterConfigParamsPlatformAppStore    GetCustomerCenterConfigParamsPlatform = "app_store"
+	GetCustomerCenterConfigParamsPlatformMacAppStore GetCustomerCenterConfigParamsPlatform = "mac_app_store"
+	GetCustomerCenterConfigParamsPlatformPlayStore   GetCustomerCenterConfigParamsPlatform = "play_store"
+	GetCustomerCenterConfigParamsPlatformStripe      GetCustomerCenterConfigParamsPlatform = "stripe"
+)
+
+// Valid indicates whether the value is a known member of the GetCustomerCenterConfigParamsPlatform enum.
+func (e GetCustomerCenterConfigParamsPlatform) Valid() bool {
+	switch e {
+	case GetCustomerCenterConfigParamsPlatformAmazon:
+		return true
+	case GetCustomerCenterConfigParamsPlatformAppStore:
+		return true
+	case GetCustomerCenterConfigParamsPlatformMacAppStore:
+		return true
+	case GetCustomerCenterConfigParamsPlatformPlayStore:
+		return true
+	case GetCustomerCenterConfigParamsPlatformStripe:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListCustomerEventsParamsEnvironment.
 const (
 	ListCustomerEventsParamsEnvironmentProduction ListCustomerEventsParamsEnvironment = "production"
@@ -16144,6 +16912,24 @@ func (e GetExperimentResultsParamsProductFilter) Valid() bool {
 	}
 }
 
+// Defines values for GetExperimentResultsParamsPurchaseSource.
+const (
+	GetExperimentResultsParamsPurchaseSourceAll            GetExperimentResultsParamsPurchaseSource = "all"
+	GetExperimentResultsParamsPurchaseSourceThisExperiment GetExperimentResultsParamsPurchaseSource = "this_experiment"
+)
+
+// Valid indicates whether the value is a known member of the GetExperimentResultsParamsPurchaseSource enum.
+func (e GetExperimentResultsParamsPurchaseSource) Valid() bool {
+	switch e {
+	case GetExperimentResultsParamsPurchaseSourceAll:
+		return true
+	case GetExperimentResultsParamsPurchaseSourceThisExperiment:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListFlowsParamsType.
 const (
 	ListFlowsParamsTypeGeneral   ListFlowsParamsType = "general"
@@ -16315,6 +17101,117 @@ func (e GetOverviewMetricsParamsCurrency) Valid() bool {
 	}
 }
 
+// Defines values for GetRevenueMetricParamsCurrency.
+const (
+	GetRevenueMetricParamsCurrencyAUD GetRevenueMetricParamsCurrency = "AUD"
+	GetRevenueMetricParamsCurrencyBRL GetRevenueMetricParamsCurrency = "BRL"
+	GetRevenueMetricParamsCurrencyCAD GetRevenueMetricParamsCurrency = "CAD"
+	GetRevenueMetricParamsCurrencyCHF GetRevenueMetricParamsCurrency = "CHF"
+	GetRevenueMetricParamsCurrencyCNY GetRevenueMetricParamsCurrency = "CNY"
+	GetRevenueMetricParamsCurrencyDKK GetRevenueMetricParamsCurrency = "DKK"
+	GetRevenueMetricParamsCurrencyEUR GetRevenueMetricParamsCurrency = "EUR"
+	GetRevenueMetricParamsCurrencyGBP GetRevenueMetricParamsCurrency = "GBP"
+	GetRevenueMetricParamsCurrencyHKD GetRevenueMetricParamsCurrency = "HKD"
+	GetRevenueMetricParamsCurrencyIDR GetRevenueMetricParamsCurrency = "IDR"
+	GetRevenueMetricParamsCurrencyINR GetRevenueMetricParamsCurrency = "INR"
+	GetRevenueMetricParamsCurrencyJPY GetRevenueMetricParamsCurrency = "JPY"
+	GetRevenueMetricParamsCurrencyKES GetRevenueMetricParamsCurrency = "KES"
+	GetRevenueMetricParamsCurrencyKRW GetRevenueMetricParamsCurrency = "KRW"
+	GetRevenueMetricParamsCurrencyMXN GetRevenueMetricParamsCurrency = "MXN"
+	GetRevenueMetricParamsCurrencyMYR GetRevenueMetricParamsCurrency = "MYR"
+	GetRevenueMetricParamsCurrencyNOK GetRevenueMetricParamsCurrency = "NOK"
+	GetRevenueMetricParamsCurrencyNZD GetRevenueMetricParamsCurrency = "NZD"
+	GetRevenueMetricParamsCurrencyPKR GetRevenueMetricParamsCurrency = "PKR"
+	GetRevenueMetricParamsCurrencyPLN GetRevenueMetricParamsCurrency = "PLN"
+	GetRevenueMetricParamsCurrencySEK GetRevenueMetricParamsCurrency = "SEK"
+	GetRevenueMetricParamsCurrencySGD GetRevenueMetricParamsCurrency = "SGD"
+	GetRevenueMetricParamsCurrencyTRY GetRevenueMetricParamsCurrency = "TRY"
+	GetRevenueMetricParamsCurrencyTWD GetRevenueMetricParamsCurrency = "TWD"
+	GetRevenueMetricParamsCurrencyUSD GetRevenueMetricParamsCurrency = "USD"
+	GetRevenueMetricParamsCurrencyZAR GetRevenueMetricParamsCurrency = "ZAR"
+)
+
+// Valid indicates whether the value is a known member of the GetRevenueMetricParamsCurrency enum.
+func (e GetRevenueMetricParamsCurrency) Valid() bool {
+	switch e {
+	case GetRevenueMetricParamsCurrencyAUD:
+		return true
+	case GetRevenueMetricParamsCurrencyBRL:
+		return true
+	case GetRevenueMetricParamsCurrencyCAD:
+		return true
+	case GetRevenueMetricParamsCurrencyCHF:
+		return true
+	case GetRevenueMetricParamsCurrencyCNY:
+		return true
+	case GetRevenueMetricParamsCurrencyDKK:
+		return true
+	case GetRevenueMetricParamsCurrencyEUR:
+		return true
+	case GetRevenueMetricParamsCurrencyGBP:
+		return true
+	case GetRevenueMetricParamsCurrencyHKD:
+		return true
+	case GetRevenueMetricParamsCurrencyIDR:
+		return true
+	case GetRevenueMetricParamsCurrencyINR:
+		return true
+	case GetRevenueMetricParamsCurrencyJPY:
+		return true
+	case GetRevenueMetricParamsCurrencyKES:
+		return true
+	case GetRevenueMetricParamsCurrencyKRW:
+		return true
+	case GetRevenueMetricParamsCurrencyMXN:
+		return true
+	case GetRevenueMetricParamsCurrencyMYR:
+		return true
+	case GetRevenueMetricParamsCurrencyNOK:
+		return true
+	case GetRevenueMetricParamsCurrencyNZD:
+		return true
+	case GetRevenueMetricParamsCurrencyPKR:
+		return true
+	case GetRevenueMetricParamsCurrencyPLN:
+		return true
+	case GetRevenueMetricParamsCurrencySEK:
+		return true
+	case GetRevenueMetricParamsCurrencySGD:
+		return true
+	case GetRevenueMetricParamsCurrencyTRY:
+		return true
+	case GetRevenueMetricParamsCurrencyTWD:
+		return true
+	case GetRevenueMetricParamsCurrencyUSD:
+		return true
+	case GetRevenueMetricParamsCurrencyZAR:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetRevenueMetricParamsRevenueType.
+const (
+	GetRevenueMetricParamsRevenueTypeProceeds          GetRevenueMetricParamsRevenueType = "proceeds"
+	GetRevenueMetricParamsRevenueTypeRevenue           GetRevenueMetricParamsRevenueType = "revenue"
+	GetRevenueMetricParamsRevenueTypeRevenueNetOfTaxes GetRevenueMetricParamsRevenueType = "revenue_net_of_taxes"
+)
+
+// Valid indicates whether the value is a known member of the GetRevenueMetricParamsRevenueType enum.
+func (e GetRevenueMetricParamsRevenueType) Valid() bool {
+	switch e {
+	case GetRevenueMetricParamsRevenueTypeProceeds:
+		return true
+	case GetRevenueMetricParamsRevenueTypeRevenue:
+		return true
+	case GetRevenueMetricParamsRevenueTypeRevenueNetOfTaxes:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListOfferingsParamsExpand.
 const (
 	ListOfferingsParamsExpandItemsPackage        ListOfferingsParamsExpand = "items.package"
@@ -16468,6 +17365,21 @@ func (e UpdateProductParamsExpand) Valid() bool {
 	}
 }
 
+// Defines values for SearchPurchasesParamsExpand.
+const (
+	SearchPurchasesParamsExpandItemsRedemption SearchPurchasesParamsExpand = "items.redemption"
+)
+
+// Valid indicates whether the value is a known member of the SearchPurchasesParamsExpand enum.
+func (e SearchPurchasesParamsExpand) Valid() bool {
+	switch e {
+	case SearchPurchasesParamsExpandItemsRedemption:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetPurchaseParamsExpand.
 const (
 	GetPurchaseParamsExpandRedemption GetPurchaseParamsExpand = "redemption"
@@ -16528,6 +17440,21 @@ func (e ListProductStoreStatePlansParamsStatus) Valid() bool {
 	case ListProductStoreStatePlansParamsStatusPlannedAndFinished:
 		return true
 	case ListProductStoreStatePlansParamsStatusPlanning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SearchSubscriptionsParamsExpand.
+const (
+	SearchSubscriptionsParamsExpandItemsRedemption SearchSubscriptionsParamsExpand = "items.redemption"
+)
+
+// Valid indicates whether the value is a known member of the SearchSubscriptionsParamsExpand enum.
+func (e SearchSubscriptionsParamsExpand) Valid() bool {
+	switch e {
+	case SearchSubscriptionsParamsExpandItemsRedemption:
 		return true
 	default:
 		return false
@@ -16619,6 +17546,72 @@ func (e ListTargetingRulesParamsExpand) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// AccountBilling defines model for AccountBilling.
+type AccountBilling struct {
+	CurrentPeriod AccountBillingPeriod `json:"current_period"`
+
+	// CurrentPlan Current RevenueCat account billing plan.
+	CurrentPlan string `json:"current_plan"`
+
+	// HasPaymentMethod Whether the account has a payment method on file.
+	HasPaymentMethod bool `json:"has_payment_method"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object         AccountBillingObject         `json:"object"`
+	TrackedRevenue AccountBillingTrackedRevenue `json:"tracked_revenue"`
+}
+
+// AccountBillingObject String representing the object's type. Objects of the same type share the same value.
+type AccountBillingObject string
+
+// AccountBillingInvoice defines model for AccountBillingInvoice.
+type AccountBillingInvoice struct {
+	// AmountDueCents Amount due in cents.
+	AmountDueCents int `json:"amount_due_cents"`
+
+	// ID Stripe invoice ID.
+	ID string `json:"id"`
+
+	// IssuedAt Invoice creation time in milliseconds since epoch.
+	IssuedAt int64 `json:"issued_at"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object AccountBillingInvoiceObject `json:"object"`
+
+	// PdfURL URL of the Stripe-hosted invoice PDF, when available.
+	PdfURL *string              `json:"pdf_url"`
+	Period AccountBillingPeriod `json:"period"`
+
+	// Status Stripe invoice status.
+	Status string `json:"status"`
+
+	// SubtotalCents Invoice subtotal in cents.
+	SubtotalCents int `json:"subtotal_cents"`
+}
+
+// AccountBillingInvoiceObject String representing the object's type. Objects of the same type share the same value.
+type AccountBillingInvoiceObject string
+
+// AccountBillingPeriod defines model for AccountBillingPeriod.
+type AccountBillingPeriod struct {
+	// EndsAt Billing period end time in milliseconds since epoch.
+	EndsAt int64 `json:"ends_at"`
+
+	// StartsAt Billing period start time in milliseconds since epoch.
+	StartsAt             int64                  `json:"starts_at"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// AccountBillingTrackedRevenue defines model for AccountBillingTrackedRevenue.
+type AccountBillingTrackedRevenue struct {
+	// CurrentPeriodTrackedRevenue Current billing period tracked revenue in cents.
+	CurrentPeriodTrackedRevenue int `json:"current_period_tracked_revenue"`
+
+	// Last30DTrackedRevenue Last 30 days tracked revenue in cents.
+	Last30DTrackedRevenue int                    `json:"last_30d_tracked_revenue"`
+	AdditionalProperties  map[string]interface{} `json:"-"`
 }
 
 // AdIntegrationWarning A likely problem in the project's ad monetization integration.
@@ -20296,6 +21289,66 @@ type AuthenticatedManagementURL struct {
 // AuthenticatedManagementURLObject String representing the object's type. Objects of the same type share the same value.
 type AuthenticatedManagementURLObject string
 
+// BenchmarkMetric defines model for BenchmarkMetric.
+type BenchmarkMetric struct {
+	// AppCategory Store category currently assigned to the app.
+	AppCategory *string `json:"app_category"`
+
+	// AppID RevenueCat app id that this metric belongs to.
+	AppID string `json:"app_id"`
+
+	// ComparisonCategory Category used to resolve the benchmark percentiles for this row.
+	ComparisonCategory *string `json:"comparison_category"`
+
+	// ID Stable identifier for this benchmark row, composed of the app id and the metric name separated by a colon.
+	ID string `json:"id"`
+
+	// IsEligibleForBenchmarking Whether the app has enough data for this metric to be reliably compared against the peer group. Rows with `false` should be treated as low-confidence.
+	IsEligibleForBenchmarking bool `json:"is_eligible_for_benchmarking"`
+
+	// IsReverseMetric When `true`, lower values are better for this metric (e.g. churn, refund rate). Callers should not recommend reducing a metric when the app already scores highly.
+	IsReverseMetric bool `json:"is_reverse_metric"`
+
+	// MetricDisplayName Human-readable label for the benchmark metric.
+	MetricDisplayName string `json:"metric_display_name"`
+
+	// MetricName Machine-readable identifier of the benchmark metric.
+	MetricName string `json:"metric_name"`
+
+	// MetricValue The app's own value for this metric for the current period.
+	MetricValue *float64 `json:"metric_value"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object BenchmarkMetricObject `json:"object"`
+
+	// PercentileBucket Human-readable percentile range that the app falls into within the peer group. Expressed as `"<lower>-<upper>"` where lower/upper are the percentile bounds (0-10, 10-20, ..., 90-100). `null` when the app does not have enough data to be placed in a bucket. Higher percentile buckets are better, even for reverse metrics like churn rate.
+	PercentileBucket *BenchmarkMetricPercentileBucket `json:"percentile_bucket"`
+
+	// Store Store the app's metric value was computed for.
+	Store string `json:"store"`
+
+	// UpdatedAt When the app's benchmark data was last refreshed, in ms since epoch.
+	UpdatedAt *int64 `json:"updated_at"`
+}
+
+// BenchmarkMetricObject String representing the object's type. Objects of the same type share the same value.
+type BenchmarkMetricObject string
+
+// BenchmarkMetricPercentileBucket Human-readable percentile range that the app falls into within the peer group. Expressed as `"<lower>-<upper>"` where lower/upper are the percentile bounds (0-10, 10-20, ..., 90-100). `null` when the app does not have enough data to be placed in a bucket. Higher percentile buckets are better, even for reverse metrics like churn rate.
+type BenchmarkMetricPercentileBucket string
+
+// Benchmarks defines model for Benchmarks.
+type Benchmarks struct {
+	// Metrics Benchmark metrics for every app in the project that has data.
+	Metrics []BenchmarkMetric `json:"metrics"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object BenchmarksObject `json:"object"`
+}
+
+// BenchmarksObject String representing the object's type. Objects of the same type share the same value.
+type BenchmarksObject string
+
 // BranchIntegration An integration of a project with Branch.
 type BranchIntegration struct {
 	// CreatedAt The date when the integration was created in ms since epoch
@@ -20328,7 +21381,7 @@ type BranchIntegrationVendor string
 
 // BranchIntegrationSettings The settings of an integration with Branch. Only events that have a price are sent: from the App Store, the Play Store, the Amazon Appstore or the Galaxy Store, or from another store for a customer last seen on iOS or Android. A trial start is sent as the `START_TRIAL` event of Branch. An initial purchase that starts no trial, a renewal, a trial conversion and a non-subscription purchase are sent as its `PURCHASE` event, with their name as its alias. The other events are sent as custom events under their name. An event named like one of those is sent the way that one is. A secret is never returned: `has_<secret>` says whether it is set. Every event the vendor can send is under `events`, whether it is on or off.
 type BranchIntegrationSettings struct {
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events BranchIntegrationSettingsEvents `json:"events"`
 
 	// HasBranchKeyLive Whether `branch_key_live` is set.
@@ -20345,7 +21398,7 @@ type BranchIntegrationSettings struct {
 // BranchIntegrationSettingsRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type BranchIntegrationSettingsRevenueReportingMode string
 
-// BranchIntegrationSettingsEvents The events this integration can send, each with its own settings.
+// BranchIntegrationSettingsEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type BranchIntegrationSettingsEvents struct {
 	// CancellationEvent A cancellation of a paid subscription.
 	CancellationEvent BranchIntegrationSettingsEventsCancellationEvent `json:"cancellation_event"`
@@ -20373,7 +21426,7 @@ type BranchIntegrationSettingsEvents struct {
 
 	// TrialStartedEvent A first purchase of a subscription that starts a free trial.
 	TrialStartedEvent    BranchIntegrationSettingsEventsTrialStartedEvent `json:"trial_started_event"`
-	AdditionalProperties map[string]interface{}                           `json:"-"`
+	AdditionalProperties map[string]map[string]interface{}                `json:"-"`
 }
 
 // BranchIntegrationSettingsEventsCancellationEvent A cancellation of a paid subscription.
@@ -20474,7 +21527,7 @@ type BranchIntegrationSettingsInput struct {
 	// BranchKeyTest The test key of the Branch app, which sandbox events are sent with. Without it they are not sent.
 	BranchKeyTest *string `json:"branch_key_test,omitempty"`
 
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events *BranchIntegrationSettingsInputEvents `json:"events,omitempty"`
 
 	// RevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
@@ -20484,7 +21537,7 @@ type BranchIntegrationSettingsInput struct {
 // BranchIntegrationSettingsInputRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type BranchIntegrationSettingsInputRevenueReportingMode string
 
-// BranchIntegrationSettingsInputEvents The events this integration can send, each with its own settings.
+// BranchIntegrationSettingsInputEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type BranchIntegrationSettingsInputEvents struct {
 	// CancellationEvent A cancellation of a paid subscription.
 	CancellationEvent *BranchIntegrationSettingsInputEventsCancellationEvent `json:"cancellation_event,omitempty"`
@@ -20511,7 +21564,8 @@ type BranchIntegrationSettingsInputEvents struct {
 	TrialConvertedEvent *BranchIntegrationSettingsInputEventsTrialConvertedEvent `json:"trial_converted_event,omitempty"`
 
 	// TrialStartedEvent A first purchase of a subscription that starts a free trial.
-	TrialStartedEvent *BranchIntegrationSettingsInputEventsTrialStartedEvent `json:"trial_started_event,omitempty"`
+	TrialStartedEvent    *BranchIntegrationSettingsInputEventsTrialStartedEvent `json:"trial_started_event,omitempty"`
+	AdditionalProperties map[string]map[string]interface{}                      `json:"-"`
 }
 
 // BranchIntegrationSettingsInputEventsCancellationEvent A cancellation of a paid subscription.
@@ -21254,6 +22308,20 @@ type CheckpointFrequencyCapEver struct {
 // CheckpointFrequencyCapEverMode Per user since installation.
 type CheckpointFrequencyCapEverMode string
 
+// CheckpointFrequencyCapEverInput defines model for CheckpointFrequencyCapEverInput.
+type CheckpointFrequencyCapEverInput struct {
+	Max  int                                 `json:"max"`
+	Mode CheckpointFrequencyCapEverInputMode `json:"mode"`
+}
+
+// CheckpointFrequencyCapEverInputMode defines model for CheckpointFrequencyCapEverInput.Mode.
+type CheckpointFrequencyCapEverInputMode string
+
+// CheckpointFrequencyCapInput defines model for CheckpointFrequencyCapInput.
+type CheckpointFrequencyCapInput struct {
+	union json.RawMessage
+}
+
 // CheckpointFrequencyCapPeriod Limits deliveries within a rolling time window.
 type CheckpointFrequencyCapPeriod struct {
 	// Max Maximum number of deliveries within the window.
@@ -21270,6 +22338,16 @@ type CheckpointFrequencyCapPeriod struct {
 // CheckpointFrequencyCapPeriodMode A rolling time window.
 type CheckpointFrequencyCapPeriodMode string
 
+// CheckpointFrequencyCapPeriodInput defines model for CheckpointFrequencyCapPeriodInput.
+type CheckpointFrequencyCapPeriodInput struct {
+	Max           int                                   `json:"max"`
+	Mode          CheckpointFrequencyCapPeriodInputMode `json:"mode"`
+	WindowSeconds int                                   `json:"window_seconds"`
+}
+
+// CheckpointFrequencyCapPeriodInputMode defines model for CheckpointFrequencyCapPeriodInput.Mode.
+type CheckpointFrequencyCapPeriodInputMode string
+
 // CheckpointFrequencyCapSession Limits deliveries within a session.
 type CheckpointFrequencyCapSession struct {
 	// Max Maximum number of deliveries per session.
@@ -21282,6 +22360,30 @@ type CheckpointFrequencyCapSession struct {
 
 // CheckpointFrequencyCapSessionMode Per session.
 type CheckpointFrequencyCapSessionMode string
+
+// CheckpointFrequencyCapSessionInput defines model for CheckpointFrequencyCapSessionInput.
+type CheckpointFrequencyCapSessionInput struct {
+	Max  int                                    `json:"max"`
+	Mode CheckpointFrequencyCapSessionInputMode `json:"mode"`
+}
+
+// CheckpointFrequencyCapSessionInputMode defines model for CheckpointFrequencyCapSessionInput.Mode.
+type CheckpointFrequencyCapSessionInputMode string
+
+// CheckpointRuleOrder defines model for CheckpointRuleOrder.
+type CheckpointRuleOrder struct {
+	// CheckpointID The id of the Checkpoint the order applies to
+	CheckpointID string `json:"checkpoint_id"`
+
+	// Object String representing the object's type. Always has the value `checkpoint_rule_order`.
+	Object CheckpointRuleOrderObject `json:"object"`
+
+	// RuleIds The IDs of the Checkpoint's rules, in evaluation order
+	RuleIds []string `json:"rule_ids"`
+}
+
+// CheckpointRuleOrderObject String representing the object's type. Always has the value `checkpoint_rule_order`.
+type CheckpointRuleOrderObject string
 
 // ClevertapIntegration An integration of a project with CleverTap.
 type ClevertapIntegration struct {
@@ -21656,6 +22758,36 @@ type ClevertapIntegrationSettingsInputEventsUncancellationEvent struct {
 	Name *string `json:"name,omitempty"`
 }
 
+// Collaborator defines model for Collaborator.
+type Collaborator struct {
+	// AcceptedAt The date when the collaborator accepted the invitation in ms since epoch
+	AcceptedAt *int64 `json:"accepted_at"`
+
+	// Email The email address of the collaborator
+	Email openapi_types.Email `json:"email"`
+
+	// HasMfa Whether the collaborator has 2FA enabled
+	HasMfa bool `json:"has_mfa"`
+
+	// ID The id of the collaborator
+	ID string `json:"id"`
+
+	// Name The name of the collaborator
+	Name *string `json:"name,omitempty"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object CollaboratorObject `json:"object"`
+
+	// Role The role of the collaborator. The project owner is included in the list with the role `owner`.
+	Role CollaboratorRole `json:"role"`
+}
+
+// CollaboratorObject String representing the object's type. Objects of the same type share the same value.
+type CollaboratorObject string
+
+// CollaboratorRole The role of the collaborator. The project owner is included in the list with the role `owner`.
+type CollaboratorRole string
+
 // Country The country that the object is associated with, in ISO alpha 2 code
 type Country string
 
@@ -21911,6 +23043,12 @@ type CreateChartSubscriberListExportParamsFiltersItem struct {
 	Values []string `json:"values"`
 }
 
+// CreateCheckpointRequest defines model for CreateCheckpointRequest.
+type CreateCheckpointRequest struct {
+	// Identifier The identifier of the Checkpoint
+	Identifier string `json:"identifier"`
+}
+
 // CreateCheckpointTargetingRule defines model for CreateCheckpointTargetingRule.
 type CreateCheckpointTargetingRule struct {
 	// AudienceID The ID of the Audience the rule targets
@@ -21925,8 +23063,8 @@ type CreateCheckpointTargetingRule struct {
 	// FlowID The ID of the Flow served when the rule matches
 	FlowID string `json:"flow_id"`
 
-	// FrequencyCap Limits how often the rule can deliver its Flow to a matching customer. Omit for no delivery limit. On create, this field accepts a single rolling cap (`mode: period`) with a positive integer `max` and a positive `window_seconds` in whole-minute increments.
-	FrequencyCap *[]CheckpointFrequencyCapPeriod `json:"frequency_cap,omitempty"`
+	// FrequencyCap Limits deliveries per customer. Set a positive integer `max` per app session (`session`), since installation (`ever`), or in a rolling window (`period`). Only `period` takes `window_seconds`, required in whole-minute increments. Send one limit or omit this field for no limit.
+	FrequencyCap *[]CheckpointFrequencyCapInput `json:"frequency_cap,omitempty"`
 
 	// RuleType The kind of Targeting rule to create.
 	RuleType CreateCheckpointTargetingRuleRuleType `json:"rule_type"`
@@ -22444,6 +23582,12 @@ type CreatePaywallRequest0 struct {
 	OfferingID string `json:"offering_id"`
 }
 
+// CreatePaywallVersionRequest defines model for CreatePaywallVersionRequest.
+type CreatePaywallVersionRequest struct {
+	// Name A human-readable name for the paywall version snapshot.
+	Name string `json:"name"`
+}
+
 // CreatePosthogIntegrationRequest defines model for CreatePosthogIntegrationRequest.
 type CreatePosthogIntegrationRequest struct {
 	// Settings The settings of an integration with PostHog that can be written. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
@@ -22738,7 +23882,7 @@ type CreateWebhooksIntegrationRequest struct {
 	// Name A name for the integration. No other integration of the project with this vendor has it.
 	Name string `json:"name"`
 
-	// Settings The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. A paywall event also takes the name it is sent under, whatever the selection.
+	// Settings The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. Whatever the selection, a paywall event also takes the name it is sent under, and an event that waits its `hold_hours`.
 	Settings WebhooksIntegrationSettingsInput `json:"settings"`
 
 	// Status Whether the integration sends events. On create it is `active` unless sent. An integration can be created `disabled` without its credentials, to be completed later; setting it to `active` is refused while a credential it needs is missing, or while no event would be sent.
@@ -23063,6 +24207,18 @@ type CustomerCenterChangePlansProduct struct {
 	// Selected Whether customers can change to this product.
 	Selected bool `json:"selected"`
 }
+
+// CustomerCenterConfig defines model for CustomerCenterConfig.
+type CustomerCenterConfig struct {
+	// CustomerCenter The Customer Center configuration. When no platform is specified, contains the full configuration for all platforms and locales. When a platform is specified, contains the processed configuration for that platform and locale.
+	CustomerCenter map[string]interface{} `json:"customer_center"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object CustomerCenterConfigObject `json:"object"`
+}
+
+// CustomerCenterConfigObject String representing the object's type. Objects of the same type share the same value.
+type CustomerCenterConfigObject string
 
 // CustomerCenterCrossProductPromotion defines model for CustomerCenterCrossProductPromotion.
 type CustomerCenterCrossProductPromotion struct {
@@ -24301,7 +25457,7 @@ type ExperimentPlacementInput struct {
 	// FallbackOfferingDId ID of the fallback offering of variant D, for the placements that are not in `placement_offerings`. It must be null (no fallback offering) or the same offering as `offering_d_id`.
 	FallbackOfferingDId *string `json:"fallback_offering_d_id,omitempty"`
 
-	// PlacementOfferings The offering of each variant on each placement, one entry per placement. With an empty list the API saves no placements, and it also ignores the `fallback_offering_X_id` fields of this object.
+	// PlacementOfferings The offering of each variant on each placement, one entry per placement, with a maximum of 50 entries. With an empty list the API saves no placements, and it also ignores the `fallback_offering_X_id` fields of this object.
 	PlacementOfferings *[]ExperimentPlacementInputPlacementOfferingsItem `json:"placement_offerings,omitempty"`
 }
 
@@ -24373,6 +25529,9 @@ type ExperimentResultsFilters struct {
 
 	// ProductFilter Which products the results count. Defaults to `all`.
 	ProductFilter *ExperimentResultsFiltersProductFilter `json:"product_filter,omitempty"`
+
+	// PurchaseSource Which purchases are counted. Defaults to `this_experiment` for experiments whose customers can move to a higher-priority experiment, and to `all` for other experiments.
+	PurchaseSource *ExperimentResultsFiltersPurchaseSource `json:"purchase_source,omitempty"`
 }
 
 // ExperimentResultsFiltersExposureStatus Which enrolled customers the results count. Defaults to `exposed` for experiments that enroll existing customers, otherwise to `enrolled` (every enrolled customer).
@@ -24380,6 +25539,9 @@ type ExperimentResultsFiltersExposureStatus string
 
 // ExperimentResultsFiltersProductFilter Which products the results count. Defaults to `all`.
 type ExperimentResultsFiltersProductFilter string
+
+// ExperimentResultsFiltersPurchaseSource Which purchases are counted. Defaults to `this_experiment` for experiments whose customers can move to a higher-priority experiment, and to `all` for other experiments.
+type ExperimentResultsFiltersPurchaseSource string
 
 // ExperimentResultsSectionMetricsItem defines model for ExperimentResultsSectionMetricsItem.
 type ExperimentResultsSectionMetricsItem struct {
@@ -25157,6 +26319,140 @@ type GrantCustomerEntitlementRequest struct {
 	// ExpiresAt Expiry in milliseconds since epoch (must be in the future). If another promotional grant for this entitlement already has an expiry within two hours of this value, the request is ignored as a duplicate.
 	ExpiresAt int64 `json:"expires_at"`
 }
+
+// IAMAttributePermissions Who can read and write customer attributes. `authenticated`: your app, for customers signed in with RevenueCat authentication, and your backend. `private`: your backend only, with a secret API key. The `_protected` write permissions only allow setting an attribute while it is unset; clearing it is still allowed. Custom attributes without an override use the custom attribute defaults.
+type IAMAttributePermissions struct {
+	CustomDefaults IAMCustomAttributeDefaults `json:"custom_defaults"`
+
+	// CustomOverrides The custom attributes with their own permissions, sorted by key.
+	CustomOverrides []IAMCustomAttributeOverride `json:"custom_overrides"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object               IAMAttributePermissionsObject `json:"object"`
+	ReservedDefaults     IAMReservedAttributeDefaults  `json:"reserved_defaults"`
+	AdditionalProperties map[string]interface{}        `json:"-"`
+}
+
+// IAMAttributePermissionsObject String representing the object's type. Objects of the same type share the same value.
+type IAMAttributePermissionsObject string
+
+// IAMCustomAttributeDefaults defines model for IAMCustomAttributeDefaults.
+type IAMCustomAttributeDefaults struct {
+	// EffectiveReadPermission The default read permission in effect. It is `authenticated` when none was set.
+	EffectiveReadPermission IAMCustomAttributeDefaultsEffectiveReadPermission `json:"effective_read_permission"`
+
+	// EffectiveWritePermission The default write permission in effect. It is `authenticated` when none was set.
+	EffectiveWritePermission IAMCustomAttributeDefaultsEffectiveWritePermission `json:"effective_write_permission"`
+
+	// ReadPermission The default read permission of custom attributes, or null when it was never set.
+	ReadPermission *IAMCustomAttributeDefaultsReadPermission `json:"read_permission"`
+
+	// WritePermission The default write permission of custom attributes, or null when it was never set.
+	WritePermission      *IAMCustomAttributeDefaultsWritePermission `json:"write_permission"`
+	AdditionalProperties map[string]interface{}                     `json:"-"`
+}
+
+// IAMCustomAttributeDefaultsEffectiveReadPermission The default read permission in effect. It is `authenticated` when none was set.
+type IAMCustomAttributeDefaultsEffectiveReadPermission string
+
+// IAMCustomAttributeDefaultsEffectiveWritePermission The default write permission in effect. It is `authenticated` when none was set.
+type IAMCustomAttributeDefaultsEffectiveWritePermission string
+
+// IAMCustomAttributeDefaultsReadPermission The default read permission of custom attributes, or null when it was never set.
+type IAMCustomAttributeDefaultsReadPermission string
+
+// IAMCustomAttributeDefaultsWritePermission The default write permission of custom attributes, or null when it was never set.
+type IAMCustomAttributeDefaultsWritePermission string
+
+// IAMCustomAttributeOverride defines model for IAMCustomAttributeOverride.
+type IAMCustomAttributeOverride struct {
+	// EffectiveReadPermission The read permission in effect for this attribute.
+	EffectiveReadPermission IAMCustomAttributeOverrideEffectiveReadPermission `json:"effective_read_permission"`
+
+	// EffectiveWritePermission The write permission in effect for this attribute.
+	EffectiveWritePermission IAMCustomAttributeOverrideEffectiveWritePermission `json:"effective_write_permission"`
+
+	// Key The name of the custom attribute.
+	Key string `json:"key"`
+
+	// ReadPermission The read permission of this attribute, or null when it inherits the custom attribute default.
+	ReadPermission *IAMCustomAttributeOverrideReadPermission `json:"read_permission"`
+
+	// WritePermission The write permission of this attribute, or null when it inherits the custom attribute default.
+	WritePermission      *IAMCustomAttributeOverrideWritePermission `json:"write_permission"`
+	AdditionalProperties map[string]interface{}                     `json:"-"`
+}
+
+// IAMCustomAttributeOverrideEffectiveReadPermission The read permission in effect for this attribute.
+type IAMCustomAttributeOverrideEffectiveReadPermission string
+
+// IAMCustomAttributeOverrideEffectiveWritePermission The write permission in effect for this attribute.
+type IAMCustomAttributeOverrideEffectiveWritePermission string
+
+// IAMCustomAttributeOverrideReadPermission The read permission of this attribute, or null when it inherits the custom attribute default.
+type IAMCustomAttributeOverrideReadPermission string
+
+// IAMCustomAttributeOverrideWritePermission The write permission of this attribute, or null when it inherits the custom attribute default.
+type IAMCustomAttributeOverrideWritePermission string
+
+// IAMReservedAttributeDefaults defines model for IAMReservedAttributeDefaults.
+type IAMReservedAttributeDefaults struct {
+	// EffectiveReadPermission The read permission in effect for reserved attributes. It is `authenticated` when none was set.
+	EffectiveReadPermission IAMReservedAttributeDefaultsEffectiveReadPermission `json:"effective_read_permission"`
+
+	// ReadPermission The read permission set for all reserved attributes (prefixed with `$`), or null when it was never set.
+	ReadPermission       *IAMReservedAttributeDefaultsReadPermission `json:"read_permission"`
+	AdditionalProperties map[string]interface{}                      `json:"-"`
+}
+
+// IAMReservedAttributeDefaultsEffectiveReadPermission The read permission in effect for reserved attributes. It is `authenticated` when none was set.
+type IAMReservedAttributeDefaultsEffectiveReadPermission string
+
+// IAMReservedAttributeDefaultsReadPermission The read permission set for all reserved attributes (prefixed with `$`), or null when it was never set.
+type IAMReservedAttributeDefaultsReadPermission string
+
+// IAMSettings defines model for IAMSettings.
+type IAMSettings struct {
+	// AnonymousMigrationMode Which app user ids an anonymous login may pass as `app_user_id` to migrate an existing customer. `disabled`: anonymous logins with an `app_user_id` are rejected. `rc_prefix`: only RevenueCat anonymous ids (prefixed with `$RCAnonymousID:`). `custom`: also ids the project sets itself for customers who haven't logged in. It is `disabled` unless you change it.
+	AnonymousMigrationMode IAMSettingsAnonymousMigrationMode `json:"anonymous_migration_mode"`
+
+	// DefaultSigningAlgorithm The algorithm that signs the tokens of the project when `signing_algorithm` is null. RevenueCat can change the default algorithm. A project that selected an algorithm keeps it.
+	DefaultSigningAlgorithm IAMSettingsDefaultSigningAlgorithm `json:"default_signing_algorithm"`
+
+	// EffectiveMigrationMode The migration mode in effect. It is `dual` when no mode was set.
+	EffectiveMigrationMode IAMSettingsEffectiveMigrationMode `json:"effective_migration_mode"`
+
+	// MigrationMode The migration mode set for the project, or null when it was never set. `dual`: legacy API-key authentication and IAM both work. `protected`: requests made with a public API key are rejected for customers that are linked to an IAM user. `authenticat_only`: requests made with a public API key are rejected for all customers.
+	MigrationMode *IAMSettingsMigrationMode `json:"migration_mode"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object IAMSettingsObject `json:"object"`
+
+	// SdkVirtualCurrencySpendEnabled Whether SDKs may spend virtual currency with a user access token. It is `false` unless you enable it.
+	SdkVirtualCurrencySpendEnabled bool `json:"sdk_virtual_currency_spend_enabled"`
+
+	// SigningAlgorithm The JWS algorithm selected for the tokens that IAM issues for the project, or null when the project uses the default algorithm. `RS256`: RSA 2048 with SHA-256. `ES256`: ECDSA P-256 with SHA-256. `ES384`: ECDSA P-384 with SHA-384. The keys of all algorithms the project used stay in its JWKS, so tokens signed before a change stay valid.
+	SigningAlgorithm     *IAMSettingsSigningAlgorithm `json:"signing_algorithm"`
+	AdditionalProperties map[string]interface{}       `json:"-"`
+}
+
+// IAMSettingsAnonymousMigrationMode Which app user ids an anonymous login may pass as `app_user_id` to migrate an existing customer. `disabled`: anonymous logins with an `app_user_id` are rejected. `rc_prefix`: only RevenueCat anonymous ids (prefixed with `$RCAnonymousID:`). `custom`: also ids the project sets itself for customers who haven't logged in. It is `disabled` unless you change it.
+type IAMSettingsAnonymousMigrationMode string
+
+// IAMSettingsDefaultSigningAlgorithm The algorithm that signs the tokens of the project when `signing_algorithm` is null. RevenueCat can change the default algorithm. A project that selected an algorithm keeps it.
+type IAMSettingsDefaultSigningAlgorithm string
+
+// IAMSettingsEffectiveMigrationMode The migration mode in effect. It is `dual` when no mode was set.
+type IAMSettingsEffectiveMigrationMode string
+
+// IAMSettingsMigrationMode The migration mode set for the project, or null when it was never set. `dual`: legacy API-key authentication and IAM both work. `protected`: requests made with a public API key are rejected for customers that are linked to an IAM user. `authenticat_only`: requests made with a public API key are rejected for all customers.
+type IAMSettingsMigrationMode string
+
+// IAMSettingsObject String representing the object's type. Objects of the same type share the same value.
+type IAMSettingsObject string
+
+// IAMSettingsSigningAlgorithm The JWS algorithm selected for the tokens that IAM issues for the project, or null when the project uses the default algorithm. `RS256`: RSA 2048 with SHA-256. `ES256`: ECDSA P-256 with SHA-256. `ES384`: ECDSA P-384 with SHA-384. The keys of all algorithms the project used stay in its JWKS, so tokens signed before a change stay valid.
+type IAMSettingsSigningAlgorithm string
 
 // IndicativePrice An indicative price for a product, in the default currency/country (USD / US). Uses the same price source as the get-offering-prices endpoint.
 type IndicativePrice struct {
@@ -26456,6 +27752,9 @@ type KochavaIntegrationSettingsInputEventsTrialStartedEvent struct {
 	Name *string `json:"name,omitempty"`
 }
 
+// ListAccountBillingInvoices defines model for ListAccountBillingInvoices.
+type ListAccountBillingInvoices = Page[AccountBillingInvoice]
+
 // ListAdIntegrationWarnings defines model for ListAdIntegrationWarnings.
 type ListAdIntegrationWarnings = Page[AdIntegrationWarning]
 
@@ -26498,6 +27797,9 @@ type ListChartAnnotations = Page[ChartAnnotation]
 
 // ListCheckpoints defines model for ListCheckpoints.
 type ListCheckpoints = Page[Checkpoint]
+
+// ListCollaborators defines model for ListCollaborators.
+type ListCollaborators = Page[Collaborator]
 
 // ListCustomerActiveEntitlements List of the entitlements currently active for the customer. This property is only available in the "Get a customer" endpoint.
 type ListCustomerActiveEntitlements = Page[CustomerEntitlement]
@@ -26595,6 +27897,9 @@ type ListPublicAPIKeys = Page[PublicAPIKey]
 
 // ListPurchases defines model for ListPurchases.
 type ListPurchases = Page[Purchase]
+
+// ListSecretAPIKeys defines model for ListSecretApiKeys.
+type ListSecretAPIKeys = Page[SecretAPIKey]
 
 // ListSubscriptionTransaction defines model for ListSubscriptionTransaction.
 type ListSubscriptionTransaction = Page[SubscriptionTransaction]
@@ -27894,7 +29199,7 @@ type Offering struct {
 	// CreatedAt The date the offering was created at in ms since epoch
 	CreatedAt int64 `json:"created_at"`
 
-	// DefaultFlowID ID of the offering's default Flow, or null if it has none. The default Flow is the paywall Flow whose paywall screen is attached to this offering: apps show it when they present this offering's paywall outside a Checkpoint, once the Flow is published. Other Flows can also use this offering; they aren't listed here. When set, `paywall_id` is that paywall screen. Publish the Flow as a whole, not that paywall on its own: publishing only the paywall leaves the Flow's other screens unpublished.
+	// DefaultFlowID ID of the offering's default Flow, or null if it has none. The default Flow can be a Paywall Flow or a published General Flow that owns this offering. Apps show it when they present this offering's paywall outside a Checkpoint, once the Flow is published. Presenting a General Flow this way requires SDK version 5.83.0 or later on iOS and 10.16.0 or later on Android. Other Flows can also use this offering; they aren't listed here. When set, `paywall_id` is that paywall screen. Publish the Flow as a whole, not that paywall on its own: publishing only the paywall leaves the Flow's other screens unpublished.
 	DefaultFlowID *string `json:"default_flow_id"`
 
 	// DisplayName The display name of the offering
@@ -27916,7 +29221,7 @@ type Offering struct {
 	Object   OfferingObject    `json:"object"`
 	Packages *OfferingPackages `json:"packages,omitempty"`
 
-	// PaywallID ID of the v2-visible paywall attached to this offering, or null if none.
+	// PaywallID ID of the paywall attached to this offering, or null if none.
 	PaywallID *string `json:"paywall_id"`
 
 	// ProjectID ID of the project to which the offering belongs
@@ -28317,6 +29622,49 @@ type PaywallDraftCreate struct {
 // PaywallValidationIssueKey A stable identifier for a paywall validation issue.
 type PaywallValidationIssueKey string
 
+// PaywallVersion defines model for PaywallVersion.
+type PaywallVersion struct {
+	// AutomaticallyScaleFontSize Whether font sizes should automatically scale for this paywall version.
+	AutomaticallyScaleFontSize bool `json:"automatically_scale_font_size"`
+
+	// ComponentsConfig The raw paywall components configuration captured by this version.
+	ComponentsConfig *map[string]interface{} `json:"components_config"`
+
+	// ComponentsLocalizations Localized component values keyed by locale.
+	ComponentsLocalizations *map[string]map[string]interface{} `json:"components_localizations"`
+
+	// CreatedAt The date the paywall version was created at in ms since epoch.
+	CreatedAt int64 `json:"created_at"`
+
+	// DefaultLocale The default locale captured by this version.
+	DefaultLocale *string `json:"default_locale"`
+
+	// ExitOffers Exit offer configuration captured by this version.
+	ExitOffers *map[string]interface{} `json:"exit_offers"`
+
+	// ID The id of the paywall version.
+	ID string `json:"id"`
+
+	// Name The name of the paywall version.
+	Name string `json:"name"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object PaywallVersionObject `json:"object"`
+
+	// PlayStoreProductChangeMode Play Store product change mode configuration captured by this version.
+	PlayStoreProductChangeMode *map[string]interface{} `json:"play_store_product_change_mode"`
+
+	// Revision The paywall revision captured by this version.
+	Revision int `json:"revision"`
+
+	// StateDeclarations State declarations captured by this version, keyed by state key name.
+	StateDeclarations    *map[string]StateDeclaration `json:"state_declarations"`
+	AdditionalProperties map[string]interface{}       `json:"-"`
+}
+
+// PaywallVersionObject String representing the object's type. Objects of the same type share the same value.
+type PaywallVersionObject string
+
 // PinnedAudience The audience rules frozen when they were pinned, from a saved Audience or from custom rules. They stay the same if the Audience changes later.
 type PinnedAudience struct {
 	// Name Name of the saved Audience when the rules were pinned. It does not change if the Audience is renamed later. `null` when no name was stored: custom rules, or an audience pinned before names were stored.
@@ -28330,6 +29678,9 @@ type PinnedAudience struct {
 
 	// Rules Frozen Audience rules captured from the Audience at pin time.
 	Rules AudienceRules `json:"rules"`
+
+	// RulesChanged Only on the experiment's `pinned_audience`. `true` when the saved Audience in `audience_id` has other rules now than when they were pinned. `false` for custom rules and for a deleted Audience.
+	RulesChanged *bool `json:"rules_changed,omitempty"`
 }
 
 // PinnedAudienceObject String representing the object's type. Objects of the same type share the same value.
@@ -31310,11 +32661,44 @@ type Redemption struct {
 // RedemptionObject String representing the object's type. Objects of the same type share the same value.
 type RedemptionObject string
 
+// ReorderCheckpointRulesRequest defines model for ReorderCheckpointRulesRequest.
+type ReorderCheckpointRulesRequest struct {
+	// RuleIds The IDs of every Targeting rule assigned to the Checkpoint, in the order they should be evaluated. It must name exactly the rules currently assigned to the Checkpoint.
+	RuleIds []string `json:"rule_ids"`
+}
+
 // RestorePurchaseByOrderIDRequest defines model for RestorePurchaseByOrderIdRequest.
 type RestorePurchaseByOrderIDRequest struct {
 	// OrderID The Google Play order ID to restore.
 	OrderID string `json:"order_id"`
 }
+
+// RevenueMetric defines model for RevenueMetric.
+type RevenueMetric struct {
+	// Currency The ISO 4217 currency code that the revenue value is expressed in.
+	Currency string `json:"currency"`
+
+	// EndDate End date of the revenue range, inclusive (ISO 8601 format).
+	EndDate openapi_types.Date `json:"end_date"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object RevenueMetricObject `json:"object"`
+
+	// RevenueType The revenue definition that `value` represents: `revenue` (gross), `revenue_net_of_taxes`, or `proceeds` (net of both taxes and store commission). Matches the `revenue_type` request parameter.
+	RevenueType RevenueMetricRevenueType `json:"revenue_type"`
+
+	// StartDate Start date of the revenue range, inclusive (ISO 8601 format).
+	StartDate openapi_types.Date `json:"start_date"`
+
+	// Value Revenue for the date range, expressed in `currency`, for the revenue definition selected by the `revenue_type` request parameter. Two-decimal precision.
+	Value float32 `json:"value"`
+}
+
+// RevenueMetricObject String representing the object's type. Objects of the same type share the same value.
+type RevenueMetricObject string
+
+// RevenueMetricRevenueType The revenue definition that `value` represents: `revenue` (gross), `revenue_net_of_taxes`, or `proceeds` (net of both taxes and store commission). Matches the `revenue_type` request parameter.
+type RevenueMetricRevenueType string
 
 // RevokeCustomerGrantedEntitlementRequest defines model for RevokeCustomerGrantedEntitlementRequest.
 type RevokeCustomerGrantedEntitlementRequest struct {
@@ -31394,6 +32778,34 @@ type RokuAppRoku struct {
 	RokuChannelName      *string                `json:"roku_channel_name,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
+
+// SecretAPIKey A secret API key of the project. The key value is returned only once,
+// when the key is created.
+type SecretAPIKey struct {
+	// APIVersion The version of the RevenueCat API that the key can use.
+	APIVersion SecretAPIKeyAPIVersion `json:"api_version"`
+
+	// CreatedAt The date when the key was created in ms since epoch.
+	CreatedAt int64 `json:"created_at"`
+
+	// ID The ID of the secret API key.
+	ID string `json:"id"`
+
+	// Label The name of the secret API key.
+	Label string `json:"label"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object SecretAPIKeyObject `json:"object"`
+
+	// Permissions The API v2 permissions of the key, as `domain:entity:access_level`. Empty for a v1 key.
+	Permissions []string `json:"permissions"`
+}
+
+// SecretAPIKeyAPIVersion The version of the RevenueCat API that the key can use.
+type SecretAPIKeyAPIVersion string
+
+// SecretAPIKeyObject String representing the object's type. Objects of the same type share the same value.
+type SecretAPIKeyObject string
 
 // SegmentIntegration An integration of a project with Segment.
 type SegmentIntegration struct {
@@ -33029,7 +34441,7 @@ type SplitmetricsIntegrationVendor string
 
 // SplitmetricsIntegrationSettings The settings of an integration with SplitMetrics Acquire. Only App Store events of customers attributed to Apple Search Ads are sent, and only for an app that has its App Store ID set. A secret is never returned: `has_<secret>` says whether it is set. Every event the vendor can send is under `events`, whether it is on or off.
 type SplitmetricsIntegrationSettings struct {
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events SplitmetricsIntegrationSettingsEvents `json:"events"`
 
 	// HasClientID Whether `client_id` is set.
@@ -33043,7 +34455,7 @@ type SplitmetricsIntegrationSettings struct {
 // SplitmetricsIntegrationSettingsRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type SplitmetricsIntegrationSettingsRevenueReportingMode string
 
-// SplitmetricsIntegrationSettingsEvents The events this integration can send, each with its own settings.
+// SplitmetricsIntegrationSettingsEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type SplitmetricsIntegrationSettingsEvents struct {
 	// CancellationEvent A cancellation of a paid subscription.
 	CancellationEvent SplitmetricsIntegrationSettingsEventsCancellationEvent `json:"cancellation_event"`
@@ -33071,7 +34483,7 @@ type SplitmetricsIntegrationSettingsEvents struct {
 
 	// UncancellationEvent A cancelled subscription set to renew again.
 	UncancellationEvent  SplitmetricsIntegrationSettingsEventsUncancellationEvent `json:"uncancellation_event"`
-	AdditionalProperties map[string]interface{}                                   `json:"-"`
+	AdditionalProperties map[string]map[string]interface{}                        `json:"-"`
 }
 
 // SplitmetricsIntegrationSettingsEventsCancellationEvent A cancellation of a paid subscription.
@@ -33169,7 +34581,7 @@ type SplitmetricsIntegrationSettingsInput struct {
 	// ClientID The client ID of the SplitMetrics Acquire account events are sent to. An active integration needs it.
 	ClientID *string `json:"client_id,omitempty"`
 
-	// Events The events this integration can send, each with its own settings.
+	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 	Events *SplitmetricsIntegrationSettingsInputEvents `json:"events,omitempty"`
 
 	// RevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
@@ -33179,7 +34591,7 @@ type SplitmetricsIntegrationSettingsInput struct {
 // SplitmetricsIntegrationSettingsInputRevenueReportingMode The revenue reported with each event: gross, net of the store commission, or net of the commission and taxes. When not set: gross, or net of the store commission if the integration has the older report-proceeds option on.
 type SplitmetricsIntegrationSettingsInputRevenueReportingMode string
 
-// SplitmetricsIntegrationSettingsInputEvents The events this integration can send, each with its own settings.
+// SplitmetricsIntegrationSettingsInputEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
 type SplitmetricsIntegrationSettingsInputEvents struct {
 	// CancellationEvent A cancellation of a paid subscription.
 	CancellationEvent *SplitmetricsIntegrationSettingsInputEventsCancellationEvent `json:"cancellation_event,omitempty"`
@@ -33206,7 +34618,8 @@ type SplitmetricsIntegrationSettingsInputEvents struct {
 	TrialStartedEvent *SplitmetricsIntegrationSettingsInputEventsTrialStartedEvent `json:"trial_started_event,omitempty"`
 
 	// UncancellationEvent A cancelled subscription set to renew again.
-	UncancellationEvent *SplitmetricsIntegrationSettingsInputEventsUncancellationEvent `json:"uncancellation_event,omitempty"`
+	UncancellationEvent  *SplitmetricsIntegrationSettingsInputEventsUncancellationEvent `json:"uncancellation_event,omitempty"`
+	AdditionalProperties map[string]map[string]interface{}                              `json:"-"`
 }
 
 // SplitmetricsIntegrationSettingsInputEventsCancellationEvent A cancellation of a paid subscription.
@@ -35208,8 +36621,8 @@ type UpdateTargetingRule struct {
 	// FlowID The ID of the Flow served when the rule matches. Only applies to Checkpoint rules.
 	FlowID *string `json:"flow_id,omitempty"`
 
-	// FrequencyCap Limits how often this rule can show its Flow to a matching customer. For example, `max: 3` and `window_seconds: 86400` let the rule show its Flow up to three times in any 24-hour period. Send one limit to replace the current one, omit this field to keep it, or send null to remove it. If a Dashboard draft changes the limit, publish or discard it before updating this field, or set `discard_draft`.
-	FrequencyCap *[]CheckpointFrequencyCapPeriod `json:"frequency_cap,omitempty"`
+	// FrequencyCap Limits deliveries per customer. Set a positive integer `max` per app session (`session`), since installation (`ever`), or in a rolling window (`period`). Only `period` takes `window_seconds`, required in whole-minute increments. Send one limit to replace the current one, omit this field to keep it, or send null to remove it. If a Dashboard draft changes the limit, publish or discard it before updating this field, or set `discard_draft`.
+	FrequencyCap *[]CheckpointFrequencyCapInput `json:"frequency_cap,omitempty"`
 
 	// OfferingID The ID of the offering served when the Targeting rule matches. An active rule can't start using an offering, here or in `placements`, that has no product in any of its packages.
 	OfferingID *string `json:"offering_id,omitempty"`
@@ -35361,7 +36774,7 @@ type UpdateWebhooksIntegrationRequest struct {
 	// Name A name for the integration. No other integration of the project with this vendor has it.
 	Name *string `json:"name,omitempty"`
 
-	// Settings The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. A paywall event also takes the name it is sent under, whatever the selection.
+	// Settings The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. Whatever the selection, a paywall event also takes the name it is sent under, and an event that waits its `hold_hours`.
 	Settings *WebhooksIntegrationSettingsInput `json:"settings,omitempty"`
 
 	// Status Whether the integration sends events. On create it is `active` unless sent. An integration can be created `disabled` without its credentials, to be completed later; setting it to `active` is refused while a credential it needs is missing, or while no event would be sent.
@@ -35604,7 +37017,7 @@ type WebhooksIntegrationSettings struct {
 	// Environment The environment whose events are sent. When not set, the events of both are sent.
 	Environment *WebhooksIntegrationSettingsEnvironment `json:"environment"`
 
-	// EventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the paywall events, with the name each is sent under, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled.
+	// EventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the name each paywall event is sent under and the `hold_hours` of an event that waits, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled.
 	EventSelection WebhooksIntegrationSettingsEventSelection `json:"event_selection"`
 
 	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
@@ -35627,7 +37040,7 @@ type WebhooksIntegrationSettings struct {
 // WebhooksIntegrationSettingsEnvironment The environment whose events are sent. When not set, the events of both are sent.
 type WebhooksIntegrationSettingsEnvironment string
 
-// WebhooksIntegrationSettingsEventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the paywall events, with the name each is sent under, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled.
+// WebhooksIntegrationSettingsEventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the name each paywall event is sent under and the `hold_hours` of an event that waits, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled.
 type WebhooksIntegrationSettingsEventSelection string
 
 // WebhooksIntegrationSettingsEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
@@ -35987,7 +37400,7 @@ type WebhooksIntegrationSettingsEventsVirtualCurrencyTransactionEvent struct {
 // WebhooksIntegrationSettingsEventsVirtualCurrencyTransactionEventName The name the event is sent under. Read-only.
 type WebhooksIntegrationSettingsEventsVirtualCurrencyTransactionEventName string
 
-// WebhooksIntegrationSettingsInput The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. A paywall event also takes the name it is sent under, whatever the selection.
+// WebhooksIntegrationSettingsInput The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. Whatever the selection, a paywall event also takes the name it is sent under, and an event that waits its `hold_hours`.
 type WebhooksIntegrationSettingsInput struct {
 	// AuthorizationHeader The value of the `Authorization` header every request is sent with, so the receiver can tell it comes from RevenueCat.
 	AuthorizationHeader *string `json:"authorization_header,omitempty"`
@@ -35995,7 +37408,7 @@ type WebhooksIntegrationSettingsInput struct {
 	// Environment The environment whose events are sent. When not set, the events of both are sent.
 	Environment *WebhooksIntegrationSettingsInputEnvironment `json:"environment,omitempty"`
 
-	// EventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the paywall events, with the name each is sent under, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled. `"recommended"` on create unless sent.
+	// EventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the name each paywall event is sent under and the `hold_hours` of an event that waits, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled. `"recommended"` on create unless sent.
 	EventSelection *WebhooksIntegrationSettingsInputEventSelection `json:"event_selection,omitempty"`
 
 	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
@@ -36011,7 +37424,7 @@ type WebhooksIntegrationSettingsInput struct {
 // WebhooksIntegrationSettingsInputEnvironment The environment whose events are sent. When not set, the events of both are sent.
 type WebhooksIntegrationSettingsInputEnvironment string
 
-// WebhooksIntegrationSettingsInputEventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the paywall events, with the name each is sent under, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled. `"recommended"` on create unless sent.
+// WebhooksIntegrationSettingsInputEventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the name each paywall event is sent under and the `hold_hours` of an event that waits, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled. `"recommended"` on create unless sent.
 type WebhooksIntegrationSettingsInputEventSelection string
 
 // WebhooksIntegrationSettingsInputEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
@@ -36348,6 +37761,15 @@ type WebhooksIntegrationSettingsInputEventsVirtualCurrencyTransactionEvent struc
 // WebhooksIntegrationSettingsInputEventsVirtualCurrencyTransactionEventName The name the event is sent under. Read-only.
 type WebhooksIntegrationSettingsInputEventsVirtualCurrencyTransactionEventName string
 
+// ListAccountBillingInvoicesParams defines parameters for ListAccountBillingInvoices.
+type ListAccountBillingInvoicesParams struct {
+	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
+	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
+
+	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // ListProjectsParams defines parameters for ListProjects.
 type ListProjectsParams struct {
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
@@ -36475,6 +37897,18 @@ type ListAuditLogsParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// GetBenchmarksParams defines parameters for GetBenchmarks.
+type GetBenchmarksParams struct {
+	// AppID Optional filter that restricts the response to benchmarks for a single app within the project. When omitted, benchmarks for every app in the project are returned.
+	AppID *string `form:"app_id,omitempty" json:"app_id,omitempty"`
+
+	// ComparisonCategory Overrides the default peer group used to compute the benchmark percentiles. When omitted, each app is compared against its own store category.
+	ComparisonCategory *GetBenchmarksParamsComparisonCategory `form:"comparison_category,omitempty" json:"comparison_category,omitempty"`
+}
+
+// GetBenchmarksParamsComparisonCategory defines parameters for GetBenchmarks.
+type GetBenchmarksParamsComparisonCategory string
+
 // GetChartDataParams defines parameters for GetChartData.
 type GetChartDataParams struct {
 	// Realtime Whether to request real-time (v3) charts. Defaults to true. Set to false to request the v2 charts.
@@ -36553,6 +37987,15 @@ type ListCheckpointsParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// ListCollaboratorsParams defines parameters for ListCollaborators.
+type ListCollaboratorsParams struct {
+	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
+	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
+
+	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // GetProjectCustomerCenterParams defines parameters for GetProjectCustomerCenter.
 type GetProjectCustomerCenterParams struct {
 	// Locales Which locales to return localized strings for. Defaults to the default locale (`localization.default`) only. Listing locales replaces that default, so include the default locale too if you want its strings. Use codes from `localization.supported` exactly as they appear (e.g. `en`, `zh_Hant`); a code that isn't supported returns a 400. It only filters the response; it doesn't change what is saved.
@@ -36604,7 +38047,7 @@ type ListCustomerAdRewardGrantsParams struct {
 
 // GetCustomerAdStatsParams defines parameters for GetCustomerAdStats.
 type GetCustomerAdStatsParams struct {
-	// Environment Filter by environment, omit to include both.
+	// Environment Filter by environment. Omit to include both, unless the endpoint's description says otherwise.
 	Environment *GetCustomerAdStatsParamsEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
 }
 
@@ -36629,9 +38072,21 @@ type ListCustomerAttributesParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// GetCustomerCenterConfigParams defines parameters for GetCustomerCenterConfig.
+type GetCustomerCenterConfigParams struct {
+	// Platform The platform to process the Customer Center configuration for. When provided, returns the locale-selected, platform-filtered configuration the customer would see. When omitted, returns the full unprocessed configuration for all platforms. Must match a store configured on this project.
+	Platform *GetCustomerCenterConfigParamsPlatform `form:"platform,omitempty" json:"platform,omitempty"`
+
+	// Locale BCP 47 locale string (e.g. en_US) used to select the appropriate localization when platform is provided. When omitted, the configuration's default locale is used. Has no effect if platform is not provided.
+	Locale *string `form:"locale,omitempty" json:"locale,omitempty"`
+}
+
+// GetCustomerCenterConfigParamsPlatform defines parameters for GetCustomerCenterConfig.
+type GetCustomerCenterConfigParamsPlatform string
+
 // ListCustomerEventsParams defines parameters for ListCustomerEvents.
 type ListCustomerEventsParams struct {
-	// Environment Filter by environment, omit to include both.
+	// Environment Filter by environment. Omit to include both, unless the endpoint's description says otherwise.
 	Environment *ListCustomerEventsParamsEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
 
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
@@ -36655,7 +38110,7 @@ type ListCustomerInvoicesParams struct {
 
 // ListPurchasesParams defines parameters for ListPurchases.
 type ListPurchasesParams struct {
-	// Environment Filter by environment, omit to include both.
+	// Environment Filter by environment. Omit to include both, unless the endpoint's description says otherwise.
 	Environment *ListPurchasesParamsEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
 
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
@@ -36677,7 +38132,7 @@ type ListPurchasesParamsExpand string
 
 // ListSubscriptionsParams defines parameters for ListSubscriptions.
 type ListSubscriptionsParams struct {
-	// Environment Filter by environment, omit to include both.
+	// Environment Filter by environment. Omit to include both, unless the endpoint's description says otherwise.
 	Environment *ListSubscriptionsParamsEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
 
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
@@ -36837,6 +38292,9 @@ type GetExperimentResultsParams struct {
 	// ProductFilter Filter the results by product. Use "in_experiment" for products included in the experiment setup (any variant's offering, including placement and fallback offerings) and "not_in_experiment" for the other products. Enrollment counts are not filtered.
 	ProductFilter *GetExperimentResultsParamsProductFilter `form:"product_filter,omitempty" json:"product_filter,omitempty"`
 
+	// PurchaseSource Which purchases to count. `this_experiment` counts only purchases credited to the experiment and variant. It is the default, and only available, for experiments whose customers can move to a higher-priority experiment. `all` counts any purchase from enrolled customers, and is the default for other experiments.
+	PurchaseSource *GetExperimentResultsParamsPurchaseSource `form:"purchase_source,omitempty" json:"purchase_source,omitempty"`
+
 	// IterationID ID of the iteration to get results for. Get it from the experiment's iterations list or its `iteration.id`. When omitted, the results cover the current iteration, or all enrollments for an experiment without iterations. Results of different iterations are not comparable.
 	IterationID *string `form:"iteration_id,omitempty" json:"iteration_id,omitempty"`
 }
@@ -36852,6 +38310,9 @@ type GetExperimentResultsParamsSegment string
 
 // GetExperimentResultsParamsProductFilter defines parameters for GetExperimentResults.
 type GetExperimentResultsParamsProductFilter string
+
+// GetExperimentResultsParamsPurchaseSource defines parameters for GetExperimentResults.
+type GetExperimentResultsParamsPurchaseSource string
 
 // ListFlowsParams defines parameters for ListFlows.
 type ListFlowsParams struct {
@@ -36967,6 +38428,31 @@ type GetOverviewMetricsParams struct {
 
 // GetOverviewMetricsParamsCurrency defines parameters for GetOverviewMetrics.
 type GetOverviewMetricsParamsCurrency string
+
+// GetRevenueMetricParams defines parameters for GetRevenueMetric.
+type GetRevenueMetricParams struct {
+	// StartDate Start date for the data range (ISO 8601 format)
+	StartDate openapi_types.Date `form:"start_date" json:"start_date"`
+
+	// EndDate End date for the data range (ISO 8601 format)
+	EndDate openapi_types.Date `form:"end_date" json:"end_date"`
+
+	// Currency The currency to return metrics data in
+	Currency *GetRevenueMetricParamsCurrency `form:"currency,omitempty" json:"currency,omitempty"`
+
+	// RevenueType Which revenue definition to return as the metric value:
+	// - `revenue`: gross revenue.
+	// - `revenue_net_of_taxes`: revenue with taxes subtracted.
+	// - `proceeds`: revenue net of both taxes and store commission (the amount the
+	//   developer keeps).
+	RevenueType *GetRevenueMetricParamsRevenueType `form:"revenue_type,omitempty" json:"revenue_type,omitempty"`
+}
+
+// GetRevenueMetricParamsCurrency defines parameters for GetRevenueMetric.
+type GetRevenueMetricParamsCurrency string
+
+// GetRevenueMetricParamsRevenueType defines parameters for GetRevenueMetric.
+type GetRevenueMetricParamsRevenueType string
 
 // ListOfferingsParams defines parameters for ListOfferings.
 type ListOfferingsParams struct {
@@ -37100,6 +38586,19 @@ type GetProductStoreStateParams struct {
 	Refresh *bool `form:"refresh,omitempty" json:"refresh,omitempty"`
 }
 
+// SearchPurchasesParams defines parameters for SearchPurchases.
+type SearchPurchasesParams struct {
+	// StorePurchaseIdentifier Store ID associated with the one-time purchase.
+	StorePurchaseIdentifier string `form:"store_purchase_identifier" json:"store_purchase_identifier"`
+
+	// Expand Specifies which fields in the response should be expanded.
+	//  Accepted values are: `items.redemption` (requires `customer_information:purchases:read` permission).
+	Expand *[]SearchPurchasesParamsExpand `form:"expand,omitempty" json:"expand,omitempty"`
+}
+
+// SearchPurchasesParamsExpand defines parameters for SearchPurchases.
+type SearchPurchasesParamsExpand string
+
 // GetPurchaseParams defines parameters for GetPurchase.
 type GetPurchaseParams struct {
 	// Expand Specifies which fields in the response should be expanded.
@@ -37119,6 +38618,15 @@ type ListPurchaseEntitlementsParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// ListSecretAPIKeysParams defines parameters for ListSecretAPIKeys.
+type ListSecretAPIKeysParams struct {
+	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
+	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
+}
+
 // ListProductStoreStatePlansParams defines parameters for ListProductStoreStatePlans.
 type ListProductStoreStatePlansParams struct {
 	// Status Filter plans by status
@@ -37133,6 +38641,22 @@ type ListProductStoreStatePlansParams struct {
 
 // ListProductStoreStatePlansParamsStatus defines parameters for ListProductStoreStatePlans.
 type ListProductStoreStatePlansParamsStatus string
+
+// SearchSubscriptionsParams defines parameters for SearchSubscriptions.
+type SearchSubscriptionsParams struct {
+	// StoreSubscriptionIdentifier Store ID associated with the subscription for the current or next period.
+	StoreSubscriptionIdentifier string `form:"store_subscription_identifier" json:"store_subscription_identifier"`
+
+	// IncludeScheduled When true, includes subscriptions scheduled to start in the future in the response.
+	IncludeScheduled *bool `form:"include_scheduled,omitempty" json:"include_scheduled,omitempty"`
+
+	// Expand Specifies which fields in the response should be expanded.
+	//  Accepted values are: `items.redemption` (requires `customer_information:subscriptions:read` permission).
+	Expand *[]SearchSubscriptionsParamsExpand `form:"expand,omitempty" json:"expand,omitempty"`
+}
+
+// SearchSubscriptionsParamsExpand defines parameters for SearchSubscriptions.
+type SearchSubscriptionsParamsExpand string
 
 // GetSubscriptionParams defines parameters for GetSubscription.
 type GetSubscriptionParams struct {
@@ -37252,6 +38776,12 @@ type UpdateAudienceJSONRequestBody = UpdateAudienceRequest
 
 // CreateChartSubscriberListExportJSONRequestBody defines body for CreateChartSubscriberListExport for application/json ContentType.
 type CreateChartSubscriberListExportJSONRequestBody = CreateChartSubscriberListExportParams
+
+// CreateCheckpointJSONRequestBody defines body for CreateCheckpoint for application/json ContentType.
+type CreateCheckpointJSONRequestBody = CreateCheckpointRequest
+
+// ReorderCheckpointRulesJSONRequestBody defines body for ReorderCheckpointRules for application/json ContentType.
+type ReorderCheckpointRulesJSONRequestBody = ReorderCheckpointRulesRequest
 
 // UpdateProjectCustomerCenterJSONRequestBody defines body for UpdateProjectCustomerCenter for application/json ContentType.
 type UpdateProjectCustomerCenterJSONRequestBody = UpdateProjectCustomerCenterRequest
@@ -37376,6 +38906,9 @@ type CreatePaywallJSONRequestBody = CreatePaywallRequest
 // UpdatePaywallJSONRequestBody defines body for UpdatePaywall for application/json ContentType.
 type UpdatePaywallJSONRequestBody = PaywallDraftUpdate
 
+// CreatePaywallVersionJSONRequestBody defines body for CreatePaywallVersion for application/json ContentType.
+type CreatePaywallVersionJSONRequestBody = CreatePaywallVersionRequest
+
 // CreateProductJSONRequestBody defines body for CreateProduct for application/json ContentType.
 type CreateProductJSONRequestBody = CreateProductRequest
 
@@ -37426,6 +38959,164 @@ type CreateVirtualCurrencyJSONRequestBody = CreateVirtualCurrencyRequest
 
 // UpdateVirtualCurrencyJSONRequestBody defines body for UpdateVirtualCurrency for application/json ContentType.
 type UpdateVirtualCurrencyJSONRequestBody = UpdateVirtualCurrencyRequest
+
+// Getter for additional properties for AccountBillingPeriod. Returns the specified
+// element and whether it was found
+func (a AccountBillingPeriod) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AccountBillingPeriod
+func (a *AccountBillingPeriod) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AccountBillingPeriod to handle AdditionalProperties
+func (a *AccountBillingPeriod) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ends_at"]; found {
+		err = json.Unmarshal(raw, &a.EndsAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'ends_at': %w", err)
+		}
+		delete(object, "ends_at")
+	}
+
+	if raw, found := object["starts_at"]; found {
+		err = json.Unmarshal(raw, &a.StartsAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'starts_at': %w", err)
+		}
+		delete(object, "starts_at")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AccountBillingPeriod to handle AdditionalProperties
+func (a AccountBillingPeriod) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["ends_at"], err = json.Marshal(a.EndsAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ends_at': %w", err)
+	}
+
+	object["starts_at"], err = json.Marshal(a.StartsAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'starts_at': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for AccountBillingTrackedRevenue. Returns the specified
+// element and whether it was found
+func (a AccountBillingTrackedRevenue) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AccountBillingTrackedRevenue
+func (a *AccountBillingTrackedRevenue) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AccountBillingTrackedRevenue to handle AdditionalProperties
+func (a *AccountBillingTrackedRevenue) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["current_period_tracked_revenue"]; found {
+		err = json.Unmarshal(raw, &a.CurrentPeriodTrackedRevenue)
+		if err != nil {
+			return fmt.Errorf("error reading 'current_period_tracked_revenue': %w", err)
+		}
+		delete(object, "current_period_tracked_revenue")
+	}
+
+	if raw, found := object["last_30d_tracked_revenue"]; found {
+		err = json.Unmarshal(raw, &a.Last30DTrackedRevenue)
+		if err != nil {
+			return fmt.Errorf("error reading 'last_30d_tracked_revenue': %w", err)
+		}
+		delete(object, "last_30d_tracked_revenue")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AccountBillingTrackedRevenue to handle AdditionalProperties
+func (a AccountBillingTrackedRevenue) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["current_period_tracked_revenue"], err = json.Marshal(a.CurrentPeriodTrackedRevenue)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'current_period_tracked_revenue': %w", err)
+	}
+
+	object["last_30d_tracked_revenue"], err = json.Marshal(a.Last30DTrackedRevenue)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'last_30d_tracked_revenue': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
 
 // Getter for additional properties for AdIntegrationWarning. Returns the specified
 // element and whether it was found
@@ -49100,7 +50791,7 @@ func (a BranchIntegrationSettings) MarshalJSON() ([]byte, error) {
 
 // Getter for additional properties for BranchIntegrationSettingsEvents. Returns the specified
 // element and whether it was found
-func (a BranchIntegrationSettingsEvents) Get(fieldName string) (value interface{}, found bool) {
+func (a BranchIntegrationSettingsEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
@@ -49108,9 +50799,9 @@ func (a BranchIntegrationSettingsEvents) Get(fieldName string) (value interface{
 }
 
 // Setter for additional properties for BranchIntegrationSettingsEvents
-func (a *BranchIntegrationSettingsEvents) Set(fieldName string, value interface{}) {
+func (a *BranchIntegrationSettingsEvents) Set(fieldName string, value map[string]interface{}) {
 	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 	}
 	a.AdditionalProperties[fieldName] = value
 }
@@ -49196,9 +50887,9 @@ func (a *BranchIntegrationSettingsEvents) UnmarshalJSON(b []byte) error {
 	}
 
 	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
+			var fieldVal map[string]interface{}
 			err := json.Unmarshal(fieldBuf, &fieldVal)
 			if err != nil {
 				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
@@ -49968,6 +51659,194 @@ func (a BranchIntegrationSettingsEventsTrialStartedEvent) MarshalJSON() ([]byte,
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BranchIntegrationSettingsInputEvents. Returns the specified
+// element and whether it was found
+func (a BranchIntegrationSettingsInputEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BranchIntegrationSettingsInputEvents
+func (a *BranchIntegrationSettingsInputEvents) Set(fieldName string, value map[string]interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BranchIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a *BranchIntegrationSettingsInputEvents) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["cancellation_event"]; found {
+		err = json.Unmarshal(raw, &a.CancellationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'cancellation_event': %w", err)
+		}
+		delete(object, "cancellation_event")
+	}
+
+	if raw, found := object["expiration_event"]; found {
+		err = json.Unmarshal(raw, &a.ExpirationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'expiration_event': %w", err)
+		}
+		delete(object, "expiration_event")
+	}
+
+	if raw, found := object["initial_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.InitialPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'initial_purchase_event': %w", err)
+		}
+		delete(object, "initial_purchase_event")
+	}
+
+	if raw, found := object["non_renewing_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'non_renewing_purchase_event': %w", err)
+		}
+		delete(object, "non_renewing_purchase_event")
+	}
+
+	if raw, found := object["product_change_event"]; found {
+		err = json.Unmarshal(raw, &a.ProductChangeEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'product_change_event': %w", err)
+		}
+		delete(object, "product_change_event")
+	}
+
+	if raw, found := object["renewal_event"]; found {
+		err = json.Unmarshal(raw, &a.RenewalEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'renewal_event': %w", err)
+		}
+		delete(object, "renewal_event")
+	}
+
+	if raw, found := object["trial_cancelled_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialCancelledEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_cancelled_event': %w", err)
+		}
+		delete(object, "trial_cancelled_event")
+	}
+
+	if raw, found := object["trial_converted_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialConvertedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_converted_event': %w", err)
+		}
+		delete(object, "trial_converted_event")
+	}
+
+	if raw, found := object["trial_started_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialStartedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_started_event': %w", err)
+		}
+		delete(object, "trial_started_event")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal map[string]interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BranchIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a BranchIntegrationSettingsInputEvents) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CancellationEvent != nil {
+		object["cancellation_event"], err = json.Marshal(a.CancellationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'cancellation_event': %w", err)
+		}
+	}
+
+	if a.ExpirationEvent != nil {
+		object["expiration_event"], err = json.Marshal(a.ExpirationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'expiration_event': %w", err)
+		}
+	}
+
+	if a.InitialPurchaseEvent != nil {
+		object["initial_purchase_event"], err = json.Marshal(a.InitialPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'initial_purchase_event': %w", err)
+		}
+	}
+
+	if a.NonRenewingPurchaseEvent != nil {
+		object["non_renewing_purchase_event"], err = json.Marshal(a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'non_renewing_purchase_event': %w", err)
+		}
+	}
+
+	if a.ProductChangeEvent != nil {
+		object["product_change_event"], err = json.Marshal(a.ProductChangeEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'product_change_event': %w", err)
+		}
+	}
+
+	if a.RenewalEvent != nil {
+		object["renewal_event"], err = json.Marshal(a.RenewalEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'renewal_event': %w", err)
+		}
+	}
+
+	if a.TrialCancelledEvent != nil {
+		object["trial_cancelled_event"], err = json.Marshal(a.TrialCancelledEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_cancelled_event': %w", err)
+		}
+	}
+
+	if a.TrialConvertedEvent != nil {
+		object["trial_converted_event"], err = json.Marshal(a.TrialConvertedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_converted_event': %w", err)
+		}
+	}
+
+	if a.TrialStartedEvent != nil {
+		object["trial_started_event"], err = json.Marshal(a.TrialStartedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_started_event': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -57958,6 +59837,559 @@ func (a GoogleTagManagerIntegrationSettings) MarshalJSON() ([]byte, error) {
 	object["sandbox_container_id"], err = json.Marshal(a.SandboxContainerID)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'sandbox_container_id': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for IAMAttributePermissions. Returns the specified
+// element and whether it was found
+func (a IAMAttributePermissions) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for IAMAttributePermissions
+func (a *IAMAttributePermissions) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for IAMAttributePermissions to handle AdditionalProperties
+func (a *IAMAttributePermissions) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["custom_defaults"]; found {
+		err = json.Unmarshal(raw, &a.CustomDefaults)
+		if err != nil {
+			return fmt.Errorf("error reading 'custom_defaults': %w", err)
+		}
+		delete(object, "custom_defaults")
+	}
+
+	if raw, found := object["custom_overrides"]; found {
+		err = json.Unmarshal(raw, &a.CustomOverrides)
+		if err != nil {
+			return fmt.Errorf("error reading 'custom_overrides': %w", err)
+		}
+		delete(object, "custom_overrides")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["reserved_defaults"]; found {
+		err = json.Unmarshal(raw, &a.ReservedDefaults)
+		if err != nil {
+			return fmt.Errorf("error reading 'reserved_defaults': %w", err)
+		}
+		delete(object, "reserved_defaults")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for IAMAttributePermissions to handle AdditionalProperties
+func (a IAMAttributePermissions) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["custom_defaults"], err = json.Marshal(a.CustomDefaults)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'custom_defaults': %w", err)
+	}
+
+	if a.CustomOverrides != nil {
+		object["custom_overrides"], err = json.Marshal(a.CustomOverrides)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'custom_overrides': %w", err)
+		}
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["reserved_defaults"], err = json.Marshal(a.ReservedDefaults)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'reserved_defaults': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for IAMCustomAttributeDefaults. Returns the specified
+// element and whether it was found
+func (a IAMCustomAttributeDefaults) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for IAMCustomAttributeDefaults
+func (a *IAMCustomAttributeDefaults) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for IAMCustomAttributeDefaults to handle AdditionalProperties
+func (a *IAMCustomAttributeDefaults) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["effective_read_permission"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveReadPermission)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_read_permission': %w", err)
+		}
+		delete(object, "effective_read_permission")
+	}
+
+	if raw, found := object["effective_write_permission"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveWritePermission)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_write_permission': %w", err)
+		}
+		delete(object, "effective_write_permission")
+	}
+
+	if raw, found := object["read_permission"]; found {
+		err = json.Unmarshal(raw, &a.ReadPermission)
+		if err != nil {
+			return fmt.Errorf("error reading 'read_permission': %w", err)
+		}
+		delete(object, "read_permission")
+	}
+
+	if raw, found := object["write_permission"]; found {
+		err = json.Unmarshal(raw, &a.WritePermission)
+		if err != nil {
+			return fmt.Errorf("error reading 'write_permission': %w", err)
+		}
+		delete(object, "write_permission")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for IAMCustomAttributeDefaults to handle AdditionalProperties
+func (a IAMCustomAttributeDefaults) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["effective_read_permission"], err = json.Marshal(a.EffectiveReadPermission)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'effective_read_permission': %w", err)
+	}
+
+	object["effective_write_permission"], err = json.Marshal(a.EffectiveWritePermission)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'effective_write_permission': %w", err)
+	}
+
+	object["read_permission"], err = json.Marshal(a.ReadPermission)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'read_permission': %w", err)
+	}
+
+	object["write_permission"], err = json.Marshal(a.WritePermission)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'write_permission': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for IAMCustomAttributeOverride. Returns the specified
+// element and whether it was found
+func (a IAMCustomAttributeOverride) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for IAMCustomAttributeOverride
+func (a *IAMCustomAttributeOverride) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for IAMCustomAttributeOverride to handle AdditionalProperties
+func (a *IAMCustomAttributeOverride) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["effective_read_permission"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveReadPermission)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_read_permission': %w", err)
+		}
+		delete(object, "effective_read_permission")
+	}
+
+	if raw, found := object["effective_write_permission"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveWritePermission)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_write_permission': %w", err)
+		}
+		delete(object, "effective_write_permission")
+	}
+
+	if raw, found := object["key"]; found {
+		err = json.Unmarshal(raw, &a.Key)
+		if err != nil {
+			return fmt.Errorf("error reading 'key': %w", err)
+		}
+		delete(object, "key")
+	}
+
+	if raw, found := object["read_permission"]; found {
+		err = json.Unmarshal(raw, &a.ReadPermission)
+		if err != nil {
+			return fmt.Errorf("error reading 'read_permission': %w", err)
+		}
+		delete(object, "read_permission")
+	}
+
+	if raw, found := object["write_permission"]; found {
+		err = json.Unmarshal(raw, &a.WritePermission)
+		if err != nil {
+			return fmt.Errorf("error reading 'write_permission': %w", err)
+		}
+		delete(object, "write_permission")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for IAMCustomAttributeOverride to handle AdditionalProperties
+func (a IAMCustomAttributeOverride) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["effective_read_permission"], err = json.Marshal(a.EffectiveReadPermission)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'effective_read_permission': %w", err)
+	}
+
+	object["effective_write_permission"], err = json.Marshal(a.EffectiveWritePermission)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'effective_write_permission': %w", err)
+	}
+
+	object["key"], err = json.Marshal(a.Key)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'key': %w", err)
+	}
+
+	object["read_permission"], err = json.Marshal(a.ReadPermission)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'read_permission': %w", err)
+	}
+
+	object["write_permission"], err = json.Marshal(a.WritePermission)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'write_permission': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for IAMReservedAttributeDefaults. Returns the specified
+// element and whether it was found
+func (a IAMReservedAttributeDefaults) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for IAMReservedAttributeDefaults
+func (a *IAMReservedAttributeDefaults) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for IAMReservedAttributeDefaults to handle AdditionalProperties
+func (a *IAMReservedAttributeDefaults) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["effective_read_permission"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveReadPermission)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_read_permission': %w", err)
+		}
+		delete(object, "effective_read_permission")
+	}
+
+	if raw, found := object["read_permission"]; found {
+		err = json.Unmarshal(raw, &a.ReadPermission)
+		if err != nil {
+			return fmt.Errorf("error reading 'read_permission': %w", err)
+		}
+		delete(object, "read_permission")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for IAMReservedAttributeDefaults to handle AdditionalProperties
+func (a IAMReservedAttributeDefaults) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["effective_read_permission"], err = json.Marshal(a.EffectiveReadPermission)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'effective_read_permission': %w", err)
+	}
+
+	object["read_permission"], err = json.Marshal(a.ReadPermission)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'read_permission': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for IAMSettings. Returns the specified
+// element and whether it was found
+func (a IAMSettings) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for IAMSettings
+func (a *IAMSettings) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for IAMSettings to handle AdditionalProperties
+func (a *IAMSettings) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["anonymous_migration_mode"]; found {
+		err = json.Unmarshal(raw, &a.AnonymousMigrationMode)
+		if err != nil {
+			return fmt.Errorf("error reading 'anonymous_migration_mode': %w", err)
+		}
+		delete(object, "anonymous_migration_mode")
+	}
+
+	if raw, found := object["default_signing_algorithm"]; found {
+		err = json.Unmarshal(raw, &a.DefaultSigningAlgorithm)
+		if err != nil {
+			return fmt.Errorf("error reading 'default_signing_algorithm': %w", err)
+		}
+		delete(object, "default_signing_algorithm")
+	}
+
+	if raw, found := object["effective_migration_mode"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveMigrationMode)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_migration_mode': %w", err)
+		}
+		delete(object, "effective_migration_mode")
+	}
+
+	if raw, found := object["migration_mode"]; found {
+		err = json.Unmarshal(raw, &a.MigrationMode)
+		if err != nil {
+			return fmt.Errorf("error reading 'migration_mode': %w", err)
+		}
+		delete(object, "migration_mode")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["sdk_virtual_currency_spend_enabled"]; found {
+		err = json.Unmarshal(raw, &a.SdkVirtualCurrencySpendEnabled)
+		if err != nil {
+			return fmt.Errorf("error reading 'sdk_virtual_currency_spend_enabled': %w", err)
+		}
+		delete(object, "sdk_virtual_currency_spend_enabled")
+	}
+
+	if raw, found := object["signing_algorithm"]; found {
+		err = json.Unmarshal(raw, &a.SigningAlgorithm)
+		if err != nil {
+			return fmt.Errorf("error reading 'signing_algorithm': %w", err)
+		}
+		delete(object, "signing_algorithm")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for IAMSettings to handle AdditionalProperties
+func (a IAMSettings) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["anonymous_migration_mode"], err = json.Marshal(a.AnonymousMigrationMode)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'anonymous_migration_mode': %w", err)
+	}
+
+	object["default_signing_algorithm"], err = json.Marshal(a.DefaultSigningAlgorithm)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'default_signing_algorithm': %w", err)
+	}
+
+	object["effective_migration_mode"], err = json.Marshal(a.EffectiveMigrationMode)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'effective_migration_mode': %w", err)
+	}
+
+	object["migration_mode"], err = json.Marshal(a.MigrationMode)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'migration_mode': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["sdk_virtual_currency_spend_enabled"], err = json.Marshal(a.SdkVirtualCurrencySpendEnabled)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'sdk_virtual_currency_spend_enabled': %w", err)
+	}
+
+	object["signing_algorithm"], err = json.Marshal(a.SigningAlgorithm)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'signing_algorithm': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -66635,6 +69067,225 @@ func (a PaddleAppPaddle) MarshalJSON() ([]byte, error) {
 		object["paddle_is_sandbox"], err = json.Marshal(a.PaddleIsSandbox)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'paddle_is_sandbox': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for PaywallVersion. Returns the specified
+// element and whether it was found
+func (a PaywallVersion) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for PaywallVersion
+func (a *PaywallVersion) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for PaywallVersion to handle AdditionalProperties
+func (a *PaywallVersion) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["automatically_scale_font_size"]; found {
+		err = json.Unmarshal(raw, &a.AutomaticallyScaleFontSize)
+		if err != nil {
+			return fmt.Errorf("error reading 'automatically_scale_font_size': %w", err)
+		}
+		delete(object, "automatically_scale_font_size")
+	}
+
+	if raw, found := object["components_config"]; found {
+		err = json.Unmarshal(raw, &a.ComponentsConfig)
+		if err != nil {
+			return fmt.Errorf("error reading 'components_config': %w", err)
+		}
+		delete(object, "components_config")
+	}
+
+	if raw, found := object["components_localizations"]; found {
+		err = json.Unmarshal(raw, &a.ComponentsLocalizations)
+		if err != nil {
+			return fmt.Errorf("error reading 'components_localizations': %w", err)
+		}
+		delete(object, "components_localizations")
+	}
+
+	if raw, found := object["created_at"]; found {
+		err = json.Unmarshal(raw, &a.CreatedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'created_at': %w", err)
+		}
+		delete(object, "created_at")
+	}
+
+	if raw, found := object["default_locale"]; found {
+		err = json.Unmarshal(raw, &a.DefaultLocale)
+		if err != nil {
+			return fmt.Errorf("error reading 'default_locale': %w", err)
+		}
+		delete(object, "default_locale")
+	}
+
+	if raw, found := object["exit_offers"]; found {
+		err = json.Unmarshal(raw, &a.ExitOffers)
+		if err != nil {
+			return fmt.Errorf("error reading 'exit_offers': %w", err)
+		}
+		delete(object, "exit_offers")
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.ID)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["name"]; found {
+		err = json.Unmarshal(raw, &a.Name)
+		if err != nil {
+			return fmt.Errorf("error reading 'name': %w", err)
+		}
+		delete(object, "name")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["play_store_product_change_mode"]; found {
+		err = json.Unmarshal(raw, &a.PlayStoreProductChangeMode)
+		if err != nil {
+			return fmt.Errorf("error reading 'play_store_product_change_mode': %w", err)
+		}
+		delete(object, "play_store_product_change_mode")
+	}
+
+	if raw, found := object["revision"]; found {
+		err = json.Unmarshal(raw, &a.Revision)
+		if err != nil {
+			return fmt.Errorf("error reading 'revision': %w", err)
+		}
+		delete(object, "revision")
+	}
+
+	if raw, found := object["state_declarations"]; found {
+		err = json.Unmarshal(raw, &a.StateDeclarations)
+		if err != nil {
+			return fmt.Errorf("error reading 'state_declarations': %w", err)
+		}
+		delete(object, "state_declarations")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for PaywallVersion to handle AdditionalProperties
+func (a PaywallVersion) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["automatically_scale_font_size"], err = json.Marshal(a.AutomaticallyScaleFontSize)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'automatically_scale_font_size': %w", err)
+	}
+
+	if a.ComponentsConfig != nil {
+		object["components_config"], err = json.Marshal(a.ComponentsConfig)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'components_config': %w", err)
+		}
+	}
+
+	if a.ComponentsLocalizations != nil {
+		object["components_localizations"], err = json.Marshal(a.ComponentsLocalizations)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'components_localizations': %w", err)
+		}
+	}
+
+	object["created_at"], err = json.Marshal(a.CreatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'created_at': %w", err)
+	}
+
+	object["default_locale"], err = json.Marshal(a.DefaultLocale)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'default_locale': %w", err)
+	}
+
+	if a.ExitOffers != nil {
+		object["exit_offers"], err = json.Marshal(a.ExitOffers)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'exit_offers': %w", err)
+		}
+	}
+
+	object["id"], err = json.Marshal(a.ID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["name"], err = json.Marshal(a.Name)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	if a.PlayStoreProductChangeMode != nil {
+		object["play_store_product_change_mode"], err = json.Marshal(a.PlayStoreProductChangeMode)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'play_store_product_change_mode': %w", err)
+		}
+	}
+
+	object["revision"], err = json.Marshal(a.Revision)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'revision': %w", err)
+	}
+
+	if a.StateDeclarations != nil {
+		object["state_declarations"], err = json.Marshal(a.StateDeclarations)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'state_declarations': %w", err)
 		}
 	}
 
@@ -75758,7 +78409,7 @@ func (a SplitmetricsIntegrationSettings) MarshalJSON() ([]byte, error) {
 
 // Getter for additional properties for SplitmetricsIntegrationSettingsEvents. Returns the specified
 // element and whether it was found
-func (a SplitmetricsIntegrationSettingsEvents) Get(fieldName string) (value interface{}, found bool) {
+func (a SplitmetricsIntegrationSettingsEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
@@ -75766,9 +78417,9 @@ func (a SplitmetricsIntegrationSettingsEvents) Get(fieldName string) (value inte
 }
 
 // Setter for additional properties for SplitmetricsIntegrationSettingsEvents
-func (a *SplitmetricsIntegrationSettingsEvents) Set(fieldName string, value interface{}) {
+func (a *SplitmetricsIntegrationSettingsEvents) Set(fieldName string, value map[string]interface{}) {
 	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 	}
 	a.AdditionalProperties[fieldName] = value
 }
@@ -75854,9 +78505,9 @@ func (a *SplitmetricsIntegrationSettingsEvents) UnmarshalJSON(b []byte) error {
 	}
 
 	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
+		a.AdditionalProperties = make(map[string]map[string]interface{})
 		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
+			var fieldVal map[string]interface{}
 			err := json.Unmarshal(fieldBuf, &fieldVal)
 			if err != nil {
 				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
@@ -76626,6 +79277,194 @@ func (a SplitmetricsIntegrationSettingsEventsUncancellationEvent) MarshalJSON() 
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for SplitmetricsIntegrationSettingsInputEvents. Returns the specified
+// element and whether it was found
+func (a SplitmetricsIntegrationSettingsInputEvents) Get(fieldName string) (value map[string]interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for SplitmetricsIntegrationSettingsInputEvents
+func (a *SplitmetricsIntegrationSettingsInputEvents) Set(fieldName string, value map[string]interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for SplitmetricsIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a *SplitmetricsIntegrationSettingsInputEvents) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["cancellation_event"]; found {
+		err = json.Unmarshal(raw, &a.CancellationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'cancellation_event': %w", err)
+		}
+		delete(object, "cancellation_event")
+	}
+
+	if raw, found := object["expiration_event"]; found {
+		err = json.Unmarshal(raw, &a.ExpirationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'expiration_event': %w", err)
+		}
+		delete(object, "expiration_event")
+	}
+
+	if raw, found := object["initial_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.InitialPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'initial_purchase_event': %w", err)
+		}
+		delete(object, "initial_purchase_event")
+	}
+
+	if raw, found := object["non_renewing_purchase_event"]; found {
+		err = json.Unmarshal(raw, &a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'non_renewing_purchase_event': %w", err)
+		}
+		delete(object, "non_renewing_purchase_event")
+	}
+
+	if raw, found := object["renewal_event"]; found {
+		err = json.Unmarshal(raw, &a.RenewalEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'renewal_event': %w", err)
+		}
+		delete(object, "renewal_event")
+	}
+
+	if raw, found := object["trial_cancelled_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialCancelledEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_cancelled_event': %w", err)
+		}
+		delete(object, "trial_cancelled_event")
+	}
+
+	if raw, found := object["trial_converted_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialConvertedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_converted_event': %w", err)
+		}
+		delete(object, "trial_converted_event")
+	}
+
+	if raw, found := object["trial_started_event"]; found {
+		err = json.Unmarshal(raw, &a.TrialStartedEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'trial_started_event': %w", err)
+		}
+		delete(object, "trial_started_event")
+	}
+
+	if raw, found := object["uncancellation_event"]; found {
+		err = json.Unmarshal(raw, &a.UncancellationEvent)
+		if err != nil {
+			return fmt.Errorf("error reading 'uncancellation_event': %w", err)
+		}
+		delete(object, "uncancellation_event")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal map[string]interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for SplitmetricsIntegrationSettingsInputEvents to handle AdditionalProperties
+func (a SplitmetricsIntegrationSettingsInputEvents) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CancellationEvent != nil {
+		object["cancellation_event"], err = json.Marshal(a.CancellationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'cancellation_event': %w", err)
+		}
+	}
+
+	if a.ExpirationEvent != nil {
+		object["expiration_event"], err = json.Marshal(a.ExpirationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'expiration_event': %w", err)
+		}
+	}
+
+	if a.InitialPurchaseEvent != nil {
+		object["initial_purchase_event"], err = json.Marshal(a.InitialPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'initial_purchase_event': %w", err)
+		}
+	}
+
+	if a.NonRenewingPurchaseEvent != nil {
+		object["non_renewing_purchase_event"], err = json.Marshal(a.NonRenewingPurchaseEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'non_renewing_purchase_event': %w", err)
+		}
+	}
+
+	if a.RenewalEvent != nil {
+		object["renewal_event"], err = json.Marshal(a.RenewalEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'renewal_event': %w", err)
+		}
+	}
+
+	if a.TrialCancelledEvent != nil {
+		object["trial_cancelled_event"], err = json.Marshal(a.TrialCancelledEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_cancelled_event': %w", err)
+		}
+	}
+
+	if a.TrialConvertedEvent != nil {
+		object["trial_converted_event"], err = json.Marshal(a.TrialConvertedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_converted_event': %w", err)
+		}
+	}
+
+	if a.TrialStartedEvent != nil {
+		object["trial_started_event"], err = json.Marshal(a.TrialStartedEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'trial_started_event': %w", err)
+		}
+	}
+
+	if a.UncancellationEvent != nil {
+		object["uncancellation_event"], err = json.Marshal(a.UncancellationEvent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'uncancellation_event': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -82019,6 +84858,143 @@ func (t CheckpointFrequencyCap) MarshalJSON() ([]byte, error) {
 }
 
 func (t *CheckpointFrequencyCap) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCheckpointFrequencyCapPeriodInput returns the union data inside the CheckpointFrequencyCapInput as a CheckpointFrequencyCapPeriodInput
+func (t CheckpointFrequencyCapInput) AsCheckpointFrequencyCapPeriodInput() (CheckpointFrequencyCapPeriodInput, error) {
+	var body CheckpointFrequencyCapPeriodInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointFrequencyCapPeriodInput overwrites any union data inside the CheckpointFrequencyCapInput as the provided CheckpointFrequencyCapPeriodInput
+func (t *CheckpointFrequencyCapInput) FromCheckpointFrequencyCapPeriodInput(v CheckpointFrequencyCapPeriodInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"period"}`))
+	t.union = b
+	return err
+}
+
+// MergeCheckpointFrequencyCapPeriodInput performs a merge with any union data inside the CheckpointFrequencyCapInput, using the provided CheckpointFrequencyCapPeriodInput
+func (t *CheckpointFrequencyCapInput) MergeCheckpointFrequencyCapPeriodInput(v CheckpointFrequencyCapPeriodInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"period"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCheckpointFrequencyCapSessionInput returns the union data inside the CheckpointFrequencyCapInput as a CheckpointFrequencyCapSessionInput
+func (t CheckpointFrequencyCapInput) AsCheckpointFrequencyCapSessionInput() (CheckpointFrequencyCapSessionInput, error) {
+	var body CheckpointFrequencyCapSessionInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointFrequencyCapSessionInput overwrites any union data inside the CheckpointFrequencyCapInput as the provided CheckpointFrequencyCapSessionInput
+func (t *CheckpointFrequencyCapInput) FromCheckpointFrequencyCapSessionInput(v CheckpointFrequencyCapSessionInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"session"}`))
+	t.union = b
+	return err
+}
+
+// MergeCheckpointFrequencyCapSessionInput performs a merge with any union data inside the CheckpointFrequencyCapInput, using the provided CheckpointFrequencyCapSessionInput
+func (t *CheckpointFrequencyCapInput) MergeCheckpointFrequencyCapSessionInput(v CheckpointFrequencyCapSessionInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"session"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCheckpointFrequencyCapEverInput returns the union data inside the CheckpointFrequencyCapInput as a CheckpointFrequencyCapEverInput
+func (t CheckpointFrequencyCapInput) AsCheckpointFrequencyCapEverInput() (CheckpointFrequencyCapEverInput, error) {
+	var body CheckpointFrequencyCapEverInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointFrequencyCapEverInput overwrites any union data inside the CheckpointFrequencyCapInput as the provided CheckpointFrequencyCapEverInput
+func (t *CheckpointFrequencyCapInput) FromCheckpointFrequencyCapEverInput(v CheckpointFrequencyCapEverInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"ever"}`))
+	t.union = b
+	return err
+}
+
+// MergeCheckpointFrequencyCapEverInput performs a merge with any union data inside the CheckpointFrequencyCapInput, using the provided CheckpointFrequencyCapEverInput
+func (t *CheckpointFrequencyCapInput) MergeCheckpointFrequencyCapEverInput(v CheckpointFrequencyCapEverInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"ever"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CheckpointFrequencyCapInput) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"mode"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t CheckpointFrequencyCapInput) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "ever":
+		return t.AsCheckpointFrequencyCapEverInput()
+	case "period":
+		return t.AsCheckpointFrequencyCapPeriodInput()
+	case "session":
+		return t.AsCheckpointFrequencyCapSessionInput()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t CheckpointFrequencyCapInput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CheckpointFrequencyCapInput) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

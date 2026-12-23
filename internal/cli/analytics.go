@@ -15,8 +15,8 @@ const (
 	headerCLIMode    = "X-RC-CLI-Mode"
 )
 
-// dottedCommandPath turns a cobra command path ("rc paywalls generate") into a
-// dotted identifier ("paywalls.generate"). It is deliberately the command path
+// dottedCommandPath turns a cobra command path ("rc flows publish") into a
+// dotted identifier ("flows.publish"). It is deliberately the command path
 // only — never args, flag values, IDs, emails, or prompts — so the header can't
 // carry user or account data. Returns "" for the bare root command.
 func dottedCommandPath(cmd *cobra.Command) string {

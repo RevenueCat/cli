@@ -69,13 +69,13 @@ func newFontsUploadCmd() *cobra.Command {
 	return &cobra.Command{
 		Annotations: withOperations(nil, "create-font"),
 		Use:         "upload <file>",
-		Short:       "Upload a font to the project for use in Paywalls",
+		Short:       "Upload a font to the project for use in Flows",
 		Long: `Uploads a ttf/otf font file to the project.
 
 The response's font_key (RCFM:…) is the reference. The server registers the
 font project-wide automatically — no further setup call is needed.
 
-Use the font through rc paywalls edit: name the key explicitly in the prompt
+Use the font through rc flows edit: name the key explicitly in the prompt
 and say which text to apply it to ("set headings to font_name RCFM:…"). The
 editor does not list custom fonts, so always name the key.
 

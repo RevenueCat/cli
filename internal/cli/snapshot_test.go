@@ -28,6 +28,8 @@ import (
 	"github.com/revenuecat/cli/internal/cli"
 )
 
+const snapshotAudienceRules = `{"groups":[{"conditions":[{"field":"totalRenewals","operator":"greaterThan","value":"3"},{"field":"country","operator":"is","value":"DE"}]},{"conditions":[{"field":"totalSpent","operator":"greaterThan","value":"100","currency":"EUR"}]}]}`
+
 func snapshotServer(t *testing.T) *httptest.Server {
 	t.Helper()
 	snapshotIteration := `{"object":"experiment_iteration","id":"expiter_snap2","iteration_number":2,"started_at":1785000000000,"ended_at":null,"is_current":true}`
@@ -71,6 +73,8 @@ func snapshotServer(t *testing.T) *httptest.Server {
 			} else {
 				io.WriteString(w, `{"id":"chkptrule_snap","rule_type":"checkpoint","state":"scheduled","display_name":"Onboarding","flow_id":"wf_original","audience_id":"aud_original","checkpoints":[{"checkpoint_id":"chkpt_original","position":0}],"schedule":{"start_date":"2030-12-01T00:00:00Z"}}`)
 			}
+		case strings.HasSuffix(r.URL.Path, "/targeting_rules/trle_custom"):
+			io.WriteString(w, `{"object":"targeting_rule","id":"trle_custom","rule_type":"legacy","state":"active","display_name":"Loyal customers","offering_id":"ofrng_loyal","audience_id":"aud_hidden","audience_rules":`+snapshotAudienceRules+`,"conditions":[]}`)
 		case strings.HasSuffix(r.URL.Path, "/targeting_rules/trle_snap"):
 			io.WriteString(w, `{"object":"targeting_rule","id":"trle_snap","rule_type":"legacy","state":"active","display_name":"US annual paywall","offering_id":"ofrng_us","conditions":[{"field":"platform","operator":"in","value":["ios"]}],"placements":{"fallback_offering_id":"ofrng_default","placement_offerings":[{"placement_identifier":"onboarding","offering_id":"ofrng_us"}]},"schedule":{"start_date":"2026-09-25T12:00:00Z","end_date":null}}`)
 		case strings.HasSuffix(r.URL.Path, "/targeting_rules"):
@@ -83,6 +87,8 @@ func snapshotServer(t *testing.T) *httptest.Server {
 				}
 				if body.DisplayName == "Holiday paywall" {
 					io.WriteString(w, `{"object":"targeting_rule","id":"trle_holiday","rule_type":"legacy","state":"active","display_name":"Holiday paywall","offering_id":"ofrng_holiday","schedule":{"start_date":"2030-12-01T00:00:00Z","end_date":"2030-12-31T23:59:59Z"}}`)
+				} else if body.DisplayName == "Copy of Loyal customers" {
+					io.WriteString(w, `{"object":"targeting_rule","id":"trle_copy","rule_type":"legacy","state":"inactive","display_name":"Copy of Loyal customers","offering_id":"ofrng_loyal","audience_id":"aud_hidden","audience_rules":`+snapshotAudienceRules+`,"conditions":[]}`)
 				} else if body.DisplayName == "Onboarding" {
 					io.WriteString(w, `{"id":"chkptrule_snap","rule_type":"checkpoint","state":"active","display_name":"Onboarding","flow_id":"wf_new","audience_id":"aud_new","checkpoints":[{"checkpoint_id":"chkpt_new","position":3}]}`)
 				} else {
@@ -190,6 +196,7 @@ func TestOutputSnapshots(t *testing.T) {
 		{"targeting-update-checkpoint", []string{"targeting", "update", "chkptrule_snap", "--config", "testdata/checkpoint-targeting-update.json", "--yes", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"targeting-list", []string{"targeting", "list", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"targeting-show", []string{"targeting", "show", "trle_snap", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
+		{"targeting-duplicate", []string{"targeting", "duplicate", "trle_custom", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"targeting-create-active", []string{"targeting", "create", "--name", "Default paywall", "--offering", "ofrng_default", "--state", "active", "--yes", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"targeting-create-checkpoint", []string{"targeting", "create", "--config", "testdata/checkpoint-targeting-create.json", "--yes", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},
 		{"targeting-create-scheduled", []string{"targeting", "create", "--config", "testdata/scheduled-targeting.json", "--yes", "--no-input", "--project-id", "proj_snap", "--api-key", "sk_snap"}},

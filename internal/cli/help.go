@@ -44,7 +44,7 @@ const rcUsageTemplate = `{{rcHead "Usage:"}}{{if rcShowUseLine .}}
 // commandGroups define the sections of `rc --help`, in display order.
 var commandGroups = []*cobra.Group{
 	{ID: "start", Title: "Get started"},
-	{ID: "design", Title: "Design paywalls"},
+	{ID: "design", Title: "Design Flows"},
 	{ID: "catalog", Title: "Manage your catalog"},
 	{ID: "revenue", Title: "Manage customers & revenue"},
 	{ID: "integrations", Title: "Connect apps & integrations"},
