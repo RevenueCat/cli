@@ -12331,6 +12331,39 @@ func (e RedemptionObject) Valid() bool {
 	}
 }
 
+// Defines values for RestoredFlowVersionObject.
+const (
+	RestoredFlowVersionObjectRestoredFlowVersion RestoredFlowVersionObject = "restored_flow_version"
+)
+
+// Valid indicates whether the value is a known member of the RestoredFlowVersionObject enum.
+func (e RestoredFlowVersionObject) Valid() bool {
+	switch e {
+	case RestoredFlowVersionObjectRestoredFlowVersion:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RestoredFlowVersionType.
+const (
+	RestoredFlowVersionTypeAutosave RestoredFlowVersionType = "autosave"
+	RestoredFlowVersionTypeSaved    RestoredFlowVersionType = "saved"
+)
+
+// Valid indicates whether the value is a known member of the RestoredFlowVersionType enum.
+func (e RestoredFlowVersionType) Valid() bool {
+	switch e {
+	case RestoredFlowVersionTypeAutosave:
+		return true
+	case RestoredFlowVersionTypeSaved:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RevenueMetricObject.
 const (
 	RevenueMetricObjectRevenueMetric RevenueMetricObject = "revenue_metric"
@@ -12421,6 +12454,24 @@ const (
 func (e SavedFlowVersionObject) Valid() bool {
 	switch e {
 	case SavedFlowVersionObjectSavedFlowVersion:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SavedFlowVersionType.
+const (
+	SavedFlowVersionTypeAutosave SavedFlowVersionType = "autosave"
+	SavedFlowVersionTypeSaved    SavedFlowVersionType = "saved"
+)
+
+// Valid indicates whether the value is a known member of the SavedFlowVersionType enum.
+func (e SavedFlowVersionType) Valid() bool {
+	switch e {
+	case SavedFlowVersionTypeAutosave:
+		return true
+	case SavedFlowVersionTypeSaved:
 		return true
 	default:
 		return false
@@ -17014,6 +17065,24 @@ func (e GetFlowParamsVersion) Valid() bool {
 	case GetFlowParamsVersionDraft:
 		return true
 	case GetFlowParamsVersionPublished:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListFlowVersionsParamsType.
+const (
+	ListFlowVersionsParamsTypeAutosave ListFlowVersionsParamsType = "autosave"
+	ListFlowVersionsParamsTypeSaved    ListFlowVersionsParamsType = "saved"
+)
+
+// Valid indicates whether the value is a known member of the ListFlowVersionsParamsType enum.
+func (e ListFlowVersionsParamsType) Valid() bool {
+	switch e {
+	case ListFlowVersionsParamsTypeAutosave:
+		return true
+	case ListFlowVersionsParamsTypeSaved:
 		return true
 	default:
 		return false
@@ -32727,6 +32796,30 @@ type RestorePurchaseByOrderIDRequest struct {
 	OrderID string `json:"order_id"`
 }
 
+// RestoredFlowVersion defines model for RestoredFlowVersion.
+type RestoredFlowVersion struct {
+	// CreatedAt The date when the restored version was saved in ms since epoch.
+	CreatedAt int64 `json:"created_at"`
+
+	// ID The ID of the restored version.
+	ID string `json:"id"`
+
+	// Name The name of the restored version.
+	Name string `json:"name"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object RestoredFlowVersionObject `json:"object"`
+
+	// Type Whether the restored version was a saved version or an autosave.
+	Type RestoredFlowVersionType `json:"type"`
+}
+
+// RestoredFlowVersionObject String representing the object's type. Objects of the same type share the same value.
+type RestoredFlowVersionObject string
+
+// RestoredFlowVersionType Whether the restored version was a saved version or an autosave.
+type RestoredFlowVersionType string
+
 // RevenueMetric defines model for RevenueMetric.
 type RevenueMetric struct {
 	// Currency The ISO 4217 currency code that the revenue value is expressed in.
@@ -32835,24 +32928,45 @@ type RokuAppRoku struct {
 
 // SavedFlowVersion defines model for SavedFlowVersion.
 type SavedFlowVersion struct {
-	// CreatedAt The date when the version was saved in ms since epoch.
+	// CreatedAt The date when the version was saved in ms since epoch. For an autosave, the date of the newest save in the group.
 	CreatedAt int64 `json:"created_at"`
+
+	// EditSource Where the change came from: `dashboard`, `astra`, `rico` or `api`. `null` for saved versions and server changes.
+	EditSource *string `json:"edit_source"`
 
 	// FlowID The ID of the Flow.
 	FlowID string `json:"flow_id"`
 
-	// ID The ID of the saved version.
+	// ID The ID of the version. Autosave IDs start with `wfds`.
 	ID string `json:"id"`
 
-	// Name The name of the saved version. Versions that publishing saves are called `Published`.
+	// Name The name of the version. Versions that publishing saves are called `Published`. Autosaves are called `Restored` after a restore, `Discarded changes` after a discard, and `Edit` otherwise.
 	Name string `json:"name"`
 
 	// Object String representing the object's type. Objects of the same type share the same value.
 	Object SavedFlowVersionObject `json:"object"`
+
+	// RestoredFrom The version that this autosave restored. `null` if it is not a restore, or if that version no longer exists.
+	RestoredFrom *RestoredFlowVersion `json:"restored_from"`
+
+	// SavedBy Name of the person who made the change. `null` for saved versions, and always `null` when using a project API key.
+	SavedBy *string `json:"saved_by"`
+
+	// SavesCount The number of saves grouped into this autosave. `null` for saved versions.
+	SavesCount *int `json:"saves_count"`
+
+	// StartedAt The date when the first save in the autosave group was made in ms since epoch. `null` for saved versions.
+	StartedAt *int64 `json:"started_at"`
+
+	// Type `saved` for a version saved by name or by publishing, `autosave` for an automatic save of the draft.
+	Type SavedFlowVersionType `json:"type"`
 }
 
 // SavedFlowVersionObject String representing the object's type. Objects of the same type share the same value.
 type SavedFlowVersionObject string
+
+// SavedFlowVersionType `saved` for a version saved by name or by publishing, `autosave` for an automatic save of the draft.
+type SavedFlowVersionType string
 
 // SecretAPIKey A secret API key of the project. The key value is returned only once,
 // when the key is created.
@@ -38428,12 +38542,18 @@ type GetFlowParamsVersion string
 
 // ListFlowVersionsParams defines parameters for ListFlowVersions.
 type ListFlowVersionsParams struct {
+	// Type Which versions to list: `saved` for those saved by name or by publishing, `autosave` for automatic saves of the draft.
+	Type *ListFlowVersionsParamsType `form:"type,omitempty" json:"type,omitempty"`
+
 	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
 	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
 }
+
+// ListFlowVersionsParamsType defines parameters for ListFlowVersions.
+type ListFlowVersionsParamsType string
 
 // ListFontsParams defines parameters for ListFonts.
 type ListFontsParams struct {

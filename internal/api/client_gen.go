@@ -2881,7 +2881,7 @@ func listFlowVersionsPath(projectID string, flowID string) (string, error) {
 	return buildPath("/projects/%s/flows/%s/versions", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
 }
 
-// Get a list of saved Flow versions
+// Get a list of Flow versions
 //
 // GET /projects/{project_id}/flows/{flow_id}/versions
 func (c *Client) ListFlowVersions(ctx context.Context, projectID string, flowID string, params *ListFlowVersionsParams) (*ListSavedFlowVersions, error) {
@@ -2891,6 +2891,7 @@ func (c *Client) ListFlowVersions(ctx context.Context, projectID string, flowID 
 	}
 	if params != nil {
 		var q queryBuilder
+		q.add("form", true, "type", params.Type, "string", "")
 		q.add("form", true, "limit", params.Limit, "integer", "")
 		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
 		if path, err = q.appendTo(path); err != nil {
@@ -2935,7 +2936,7 @@ func restoreFlowVersionPath(projectID string, flowID string, versionID string) (
 	return buildPath("/projects/%s/flows/%s/versions/%s/actions/restore", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""}, pathParam{"version_id", versionID, "string", ""})
 }
 
-// Restore a saved Flow version
+// Restore a Flow version
 //
 // POST /projects/{project_id}/flows/{flow_id}/versions/{version_id}/actions/restore
 func (c *Client) RestoreFlowVersion(ctx context.Context, projectID string, flowID string, versionID string, body RestoreFlowVersionJSONRequestBody) (*Flow, error) {

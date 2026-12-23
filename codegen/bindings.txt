@@ -52,7 +52,7 @@ list-discount-codes Discounts.ListCodes
 list-discounts Discounts.List
 list-entitlements Entitlements.List
 list-experiments custom
-list-flow-versions Flows.Versions
+list-flow-versions Flows.Versions filters
 list-flows custom
 list-fonts Fonts.List
 list-integration-event-deliveries custom
