@@ -949,6 +949,57 @@ func (e AppStoreAppCreateType) Valid() bool {
 	}
 }
 
+// Defines values for AppStoreServerNotificationsConfigurationEnvironment.
+const (
+	AppStoreServerNotificationsConfigurationEnvironmentProduction AppStoreServerNotificationsConfigurationEnvironment = "production"
+	AppStoreServerNotificationsConfigurationEnvironmentSandbox    AppStoreServerNotificationsConfigurationEnvironment = "sandbox"
+)
+
+// Valid indicates whether the value is a known member of the AppStoreServerNotificationsConfigurationEnvironment enum.
+func (e AppStoreServerNotificationsConfigurationEnvironment) Valid() bool {
+	switch e {
+	case AppStoreServerNotificationsConfigurationEnvironmentProduction:
+		return true
+	case AppStoreServerNotificationsConfigurationEnvironmentSandbox:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AppStoreServerNotificationsConfigurationObject.
+const (
+	AppStoreServerNotificationsConfigurationObjectAppStoreServerNotificationsConfiguration AppStoreServerNotificationsConfigurationObject = "app_store_server_notifications_configuration"
+)
+
+// Valid indicates whether the value is a known member of the AppStoreServerNotificationsConfigurationObject enum.
+func (e AppStoreServerNotificationsConfigurationObject) Valid() bool {
+	switch e {
+	case AppStoreServerNotificationsConfigurationObjectAppStoreServerNotificationsConfiguration:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AppStoreServerNotificationsConfigurationStatus.
+const (
+	AppStoreServerNotificationsConfigurationStatusUnchanged AppStoreServerNotificationsConfigurationStatus = "unchanged"
+	AppStoreServerNotificationsConfigurationStatusUpdated   AppStoreServerNotificationsConfigurationStatus = "updated"
+)
+
+// Valid indicates whether the value is a known member of the AppStoreServerNotificationsConfigurationStatus enum.
+func (e AppStoreServerNotificationsConfigurationStatus) Valid() bool {
+	switch e {
+	case AppStoreServerNotificationsConfigurationStatusUnchanged:
+		return true
+	case AppStoreServerNotificationsConfigurationStatusUpdated:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AppleSearchAdsIntegrationObject.
 const (
 	AppleSearchAdsIntegrationObjectIntegration AppleSearchAdsIntegrationObject = "integration"
@@ -2425,6 +2476,24 @@ func (e CollaboratorRole) Valid() bool {
 	case CollaboratorRoleReadOnly:
 		return true
 	case CollaboratorRoleRevenuecat:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ConfigureAppStoreServerNotificationsRequestEnvironment.
+const (
+	ConfigureAppStoreServerNotificationsRequestEnvironmentProduction ConfigureAppStoreServerNotificationsRequestEnvironment = "production"
+	ConfigureAppStoreServerNotificationsRequestEnvironmentSandbox    ConfigureAppStoreServerNotificationsRequestEnvironment = "sandbox"
+)
+
+// Valid indicates whether the value is a known member of the ConfigureAppStoreServerNotificationsRequestEnvironment enum.
+func (e ConfigureAppStoreServerNotificationsRequestEnvironment) Valid() bool {
+	switch e {
+	case ConfigureAppStoreServerNotificationsRequestEnvironmentProduction:
+		return true
+	case ConfigureAppStoreServerNotificationsRequestEnvironmentSandbox:
 		return true
 	default:
 		return false
@@ -20092,6 +20161,31 @@ type AppStoreAppCreateAppStore struct {
 	SubscriptionPrivateKey *string `json:"subscription_private_key,omitempty"`
 }
 
+// AppStoreServerNotificationsConfiguration The result of setting RevenueCat's App Store Server Notifications URL in App Store Connect for one environment.
+type AppStoreServerNotificationsConfiguration struct {
+	// AppID ID of the app whose App Store Connect app was configured.
+	AppID string `json:"app_id"`
+
+	// Environment The App Store Connect environment that was configured.
+	Environment AppStoreServerNotificationsConfigurationEnvironment `json:"environment"`
+
+	// Object Object type. Always `app_store_server_notifications_configuration`.
+	Object AppStoreServerNotificationsConfigurationObject `json:"object"`
+
+	// Status `updated` if the URL was set by this request, `unchanged` if App Store Connect already had RevenueCat's URL.
+	Status               AppStoreServerNotificationsConfigurationStatus `json:"status"`
+	AdditionalProperties map[string]interface{}                         `json:"-"`
+}
+
+// AppStoreServerNotificationsConfigurationEnvironment The App Store Connect environment that was configured.
+type AppStoreServerNotificationsConfigurationEnvironment string
+
+// AppStoreServerNotificationsConfigurationObject Object type. Always `app_store_server_notifications_configuration`.
+type AppStoreServerNotificationsConfigurationObject string
+
+// AppStoreServerNotificationsConfigurationStatus `updated` if the URL was set by this request, `unchanged` if App Store Connect already had RevenueCat's URL.
+type AppStoreServerNotificationsConfigurationStatus string
+
 // AppleSearchAdsIntegration An integration of a project with Apple Search Ads.
 type AppleSearchAdsIntegration struct {
 	// Connection Whether a person has connected the integration to the account of the vendor from the RevenueCat dashboard, by authorizing RevenueCat in that account. That cannot be done through the API, and this is only read. `connected`: it was connected and the authorization works. `not_connected`: nobody has connected it. `revoked`: the authorization was withdrawn or stopped working, and a person has to connect it again. It does not depend on the `status`: an `active` integration that is not connected does only what its vendor can do with no connection.
@@ -22820,6 +22914,18 @@ type CollaboratorObject string
 
 // CollaboratorRole The role of the collaborator. The project owner is included in the list with the role `owner`.
 type CollaboratorRole string
+
+// ConfigureAppStoreServerNotificationsRequest defines model for ConfigureAppStoreServerNotificationsRequest.
+type ConfigureAppStoreServerNotificationsRequest struct {
+	// Environment The App Store Connect environment whose notification URL to set. One environment per request.
+	Environment *ConfigureAppStoreServerNotificationsRequestEnvironment `json:"environment,omitempty"`
+
+	// Overwrite If true, replace a notification URL for `environment` that App Store Connect already has and that is not this app's, including another RevenueCat app's, which then stops receiving the notifications. If false, such a URL makes the request fail with a 409 and nothing is changed.
+	Overwrite *bool `json:"overwrite,omitempty"`
+}
+
+// ConfigureAppStoreServerNotificationsRequestEnvironment The App Store Connect environment whose notification URL to set. One environment per request.
+type ConfigureAppStoreServerNotificationsRequestEnvironment string
 
 // Country The country that the object is associated with, in ISO alpha 2 code
 type Country string
@@ -38852,6 +38958,9 @@ type CreateAppJSONRequestBody = AppCreate
 // UpdateAppJSONRequestBody defines body for UpdateApp for application/json ContentType.
 type UpdateAppJSONRequestBody = UpdateAppRequest
 
+// ConfigureAppStoreServerNotificationsJSONRequestBody defines body for ConfigureAppStoreServerNotifications for application/json ContentType.
+type ConfigureAppStoreServerNotificationsJSONRequestBody = ConfigureAppStoreServerNotificationsRequest
+
 // CreateProductStoreStateReviewScreenshotJSONRequestBody defines body for CreateProductStoreStateReviewScreenshot for application/json ContentType.
 type CreateProductStoreStateReviewScreenshotJSONRequestBody = CreateProductStoreStateReviewScreenshotRequest
 
@@ -47604,6 +47713,111 @@ func (a AppStoreAppAppStore) MarshalJSON() ([]byte, error) {
 	object["subscription_key_configured"], err = json.Marshal(a.SubscriptionKeyConfigured)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'subscription_key_configured': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for AppStoreServerNotificationsConfiguration. Returns the specified
+// element and whether it was found
+func (a AppStoreServerNotificationsConfiguration) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AppStoreServerNotificationsConfiguration
+func (a *AppStoreServerNotificationsConfiguration) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AppStoreServerNotificationsConfiguration to handle AdditionalProperties
+func (a *AppStoreServerNotificationsConfiguration) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["app_id"]; found {
+		err = json.Unmarshal(raw, &a.AppID)
+		if err != nil {
+			return fmt.Errorf("error reading 'app_id': %w", err)
+		}
+		delete(object, "app_id")
+	}
+
+	if raw, found := object["environment"]; found {
+		err = json.Unmarshal(raw, &a.Environment)
+		if err != nil {
+			return fmt.Errorf("error reading 'environment': %w", err)
+		}
+		delete(object, "environment")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AppStoreServerNotificationsConfiguration to handle AdditionalProperties
+func (a AppStoreServerNotificationsConfiguration) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["app_id"], err = json.Marshal(a.AppID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'app_id': %w", err)
+	}
+
+	object["environment"], err = json.Marshal(a.Environment)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'environment': %w", err)
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["status"], err = json.Marshal(a.Status)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {

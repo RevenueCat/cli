@@ -1418,6 +1418,58 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>project_configuration:apps:read_write</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+  /projects/{project_id}/apps/{app_id}/actions/configure_app_store_server_notifications:
+    post:
+      summary: Configure App Store Server Notifications for an app
+      description: "Sets RevenueCat's App Store Server Notifications URL for one environment,\n`sandbox`
+        (the default) or `production`, on the app in App Store Connect,\nusing the
+        App Store Connect API key saved on the app.\n\nIf App Store Connect already
+        sends that environment's notifications to\nanother URL, the request fails
+        with a 409 unless `overwrite` is true.\n This endpoint requires the following
+        permission(s): <code>project_configuration:apps:read_write</code>. This endpoint
+        belongs to the <strong>Project Configuration</strong> domain, which has a
+        default rate limit of <strong>60 requests per minute</strong>."
+      operationId: configure-app-store-server-notifications
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:apps:read_write
+      tags:
+      - App
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: app_id
+        description: ID of the app
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: app1ab2c3d4
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfigureAppStoreServerNotificationsRequest'
+      responses:
+        '200':
+          description: Success. App Store Connect sends notifications to RevenueCat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppStoreServerNotificationsConfiguration'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/apps/{app_id}/public_api_keys:
     get:
       summary: Get a list of the public API keys of an app
@@ -13979,6 +14031,44 @@ components:
         app_store:
           $ref: '#/components/schemas/AppStoreAppCreateAppStore'
       additionalProperties: false
+    AppStoreServerNotificationsConfiguration:
+      type: object
+      description: The result of setting RevenueCat's App Store Server Notifications
+        URL in App Store Connect for one environment.
+      required:
+      - object
+      - app_id
+      - environment
+      - status
+      properties:
+        object:
+          description: Object type. Always `app_store_server_notifications_configuration`.
+          type: string
+          enum:
+          - app_store_server_notifications_configuration
+          example: app_store_server_notifications_configuration
+        app_id:
+          description: ID of the app whose App Store Connect app was configured.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: app1a2b3c4
+        environment:
+          description: The App Store Connect environment that was configured.
+          type: string
+          enum:
+          - sandbox
+          - production
+          example: sandbox
+        status:
+          description: '`updated` if the URL was set by this request, `unchanged`
+            if App Store Connect already had RevenueCat''s URL.'
+          type: string
+          enum:
+          - updated
+          - unchanged
+          example: updated
+      additionalProperties: true
     AppleSearchAdsIntegration:
       type: object
       description: An integration of a project with Apple Search Ads.
@@ -16762,6 +16852,27 @@ components:
           description: Whether the collaborator has 2FA enabled
           type: boolean
           example: true
+      additionalProperties: false
+    ConfigureAppStoreServerNotificationsRequest:
+      type: object
+      properties:
+        environment:
+          description: The App Store Connect environment whose notification URL to
+            set. One environment per request.
+          type: string
+          enum:
+          - sandbox
+          - production
+          default: sandbox
+          example: sandbox
+        overwrite:
+          description: If true, replace a notification URL for `environment` that
+            App Store Connect already has and that is not this app's, including another
+            RevenueCat app's, which then stops receiving the notifications. If false,
+            such a URL makes the request fail with a 409 and nothing is changed.
+          type: boolean
+          default: false
+          example: false
       additionalProperties: false
     Country:
       type:

@@ -97,6 +97,10 @@ func (s *AppsService) PublicAPIKeys(ctx context.Context, projectID, appID string
 	return s.c.ListAppPublicAPIKeys(ctx, projectID, appID)
 }
 
+func (s *AppsService) ConfigureServerNotifications(ctx context.Context, projectID, appID string, body ConfigureAppStoreServerNotificationsRequest) (*AppStoreServerNotificationsConfiguration, error) {
+	return s.c.ConfigureAppStoreServerNotifications(ctx, projectID, appID, body)
+}
+
 func (s *AppsService) StoreKitConfig(ctx context.Context, projectID, appID string) (*StoreKitConfigFile, error) {
 	return s.c.GetAppStorekitConfig(ctx, projectID, appID)
 }
