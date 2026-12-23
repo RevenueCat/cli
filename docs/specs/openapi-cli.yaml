@@ -6915,16 +6915,16 @@ paths:
     post:
       summary: Restore a saved Flow version
       description: 'Replaces the current draft with a saved version, including the
-        name, metadata, custom parameters and max width of the Flow. A screen that
-        is still in the draft keeps its current Offering, unless that Offering is
-        archived or deleted. The current draft is overwritten without a backup, so
-        save a version first to keep it. Customers see the restored screens after
-        the next publish, but the name, metadata and max width of a published Flow
-        can change for them right away. A version that needs an archived or deleted
-        Offering is refused. This endpoint requires the following permission(s): <code>project_configuration:workflows:read_write</code>,
-        <code>project_configuration:offerings:read_write</code>. This endpoint belongs
-        to the <strong>Project Configuration</strong> domain, which has a default
-        rate limit of <strong>60 requests per minute</strong>.'
+        name, metadata, custom parameters and max width of the Flow. A restored screen
+        can lose its Offering, so check the Offering of each screen afterwards and
+        attach it again if it is missing. The current draft is overwritten without
+        a backup, so save a version first to keep it. Customers see the restored screens
+        after the next publish, but the name, metadata and max width of a published
+        Flow can change for them right away. A version that needs an archived or deleted
+        Offering can be refused. This endpoint requires the following permission(s):
+        <code>project_configuration:workflows:read_write</code>, <code>project_configuration:offerings:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
       operationId: restore-flow-version
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
