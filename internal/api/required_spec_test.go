@@ -20,6 +20,7 @@ var requiredKeyCheckedTypes = map[string]any{
 	"CreateDiscountRequest":              CreateDiscountRequest{},
 	"UpdateDiscountOfferRequest":         UpdateDiscountOfferRequest{},
 	"UpdateProjectCustomerCenterRequest": UpdateProjectCustomerCenterRequest{},
+	"UpdateProjectUIConfigRequest":       UpdateProjectUIConfigRequest{},
 	"CreateVirtualCurrencyRequest":       CreateVirtualCurrencyRequest{},
 	"UpdateVirtualCurrencyRequest":       UpdateVirtualCurrencyRequest{},
 }
@@ -49,7 +50,7 @@ func compareRequired(t *testing.T, path string, schemas map[string]map[string]an
 		typ = typ.Elem()
 	}
 	schema = resolve(schemas, schema, seen)
-	if schema == nil || typ.Kind() != reflect.Struct || reflect.PointerTo(typ).Implements(jsonUnmarshaler) {
+	if schema == nil || typ.Kind() != reflect.Struct || decodesItself(typ) {
 		return
 	}
 	if items, ok := schema["items"].(map[string]any); ok {

@@ -30,6 +30,8 @@ func configFieldsFor(cmd *cobra.Command) map[string]any {
 		}}
 	case "rc customer-center update":
 		return customerCenterConfigFields()
+	case "rc ui-config update":
+		return uiConfigFields()
 	}
 	return nil
 }
@@ -49,6 +51,45 @@ func customerCenterConfigFields() map[string]any {
 		"support":            section("Support email and support ticket settings.", "email"),
 		"change_plans":       map[string]any{"type": "array", "description": "App Store subscription groups for changing plans. Replaces the stored list."},
 		"localization":       map[string]any{"type": "object", "required": []string{"localized_strings"}, "description": "Only localized_strings; the default and supported locales can't be changed, so drop them from what rc customer-center show returns. localized_strings merges by key and locale: null removes a string or a translation, and {} changes no strings."},
+	}}
+}
+
+func uiConfigFields() map[string]any {
+	const replaces = " Replaces the whole stored section: entries left out are removed, so start from the one rc ui-config show returns."
+	keyed := func(description string, entry map[string]any) map[string]any {
+		return map[string]any{"type": "object", "description": description + replaces, "additionalProperties": entry}
+	}
+	platformFont := func(platform string) map[string]any {
+		return map[string]any{"type": "object", "required": []string{"type"}, "description": platform + " font.", "properties": map[string]any{
+			"type":   configEnum("How the font is referenced.", "name", "google_fonts", "url"),
+			"value":  map[string]any{"type": []string{"string", "null"}, "description": "Font family name, Google Fonts name, or URL, depending on type."},
+			"family": configField("string", "Family name of an uploaded font."),
+			"style":  configField("string", "Style of an uploaded font."),
+			"weight": configField("integer", "Weight of an uploaded font."),
+			"url":    configField("string", "URL of an uploaded font file."),
+			"hash":   map[string]any{"type": []string{"string", "null"}, "description": "Hash of an uploaded font file."},
+		}}
+	}
+	return map[string]any{"type": "object", "additionalProperties": false, "description": "Send only the sections to change; sections left out are unchanged.", "properties": map[string]any{
+		"fonts": keyed("Fonts keyed by name.", map[string]any{"type": "object", "additionalProperties": false, "properties": map[string]any{
+			"ios": platformFont("iOS"), "android": platformFont("Android"), "web": platformFont("Web"),
+		}}),
+		"presets": map[string]any{"type": "object", "required": []string{"saved_colors", "saved_gradients"}, "description": "Saved colors and gradients offered in the paywall editor." + replaces, "properties": map[string]any{
+			"saved_colors": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Hex colors."},
+			"saved_gradients": map[string]any{"type": "array", "items": map[string]any{"type": "object", "required": []string{"type", "points"}, "properties": map[string]any{
+				"type":    configEnum("Gradient type.", "linear", "radial"),
+				"name":    map[string]any{"type": []string{"string", "null"}, "description": "Gradient name."},
+				"degrees": map[string]any{"type": []string{"number", "null"}, "description": "Angle of a linear gradient."},
+				"points": map[string]any{"type": "array", "items": map[string]any{"type": "object", "additionalProperties": false, "required": []string{"color", "percent"}, "properties": map[string]any{
+					"color":   configField("string", "Hex color at this stop."),
+					"percent": configField("number", "Position from 0 to 100."),
+				}}},
+			}}},
+		}},
+		"custom_variables": keyed("Custom variables keyed by name. Use only letters, numbers and underscores in names.", map[string]any{"type": "object", "required": []string{"type", "default_value"}, "properties": map[string]any{
+			"type":          configEnum("Variable type.", "string", "boolean", "number"),
+			"default_value": configField("string", `Always a string: "true" or "false" for a boolean, a valid number for a number.`),
+		}}),
 	}}
 }
 
