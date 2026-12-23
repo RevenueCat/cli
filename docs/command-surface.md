@@ -158,7 +158,7 @@ rc profiles delete <name>                                # remove a profile
 rc apps list [--bundle-id <id>] [--package-name <name>] [--all-projects]   # --all-projects + a filter: locate an app org-wide by store identifier
 rc apps show <id>
 rc apps create
-rc apps update <id>
+rc apps update <id>                                      # name and store credentials; secrets come from --*-file flags
 rc apps delete <id>
 rc apps keys <app-id>                                    # typed public SDK keys for app integration
 rc apps storekit-config <app-id>                         # store_kit_config; optionally writes .storekit JSON
