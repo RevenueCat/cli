@@ -41,6 +41,7 @@ func TestExperimentDuplicateAudience(t *testing.T) {
 		deletedAudience = `"audience_id":null,"pinned_audience":{"object":"pinned_audience","name":"US users","pinned_at":1785000000000,"rules":{"groups":[]}}`
 		conditions      = `"audience_id":null,"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]`
 		customRules     = `"audience_id":"aud_hidden","audience_rules":{"groups":[]}`
+		savedAudience   = `"audience_id":"aud_source","pinned_audience":{"object":"pinned_audience","name":"US users","pinned_at":1785000000000,"rules":{"groups":[]},"rules_changed":`
 		pinnedRules     = `"audience_rules":{"groups":[]},"pinned_audience":{"object":"pinned_audience","name":null,"pinned_at":1785000000000,"rules":{"groups":[]}}`
 	)
 	for name, tc := range map[string]struct {
@@ -50,6 +51,9 @@ func TestExperimentDuplicateAudience(t *testing.T) {
 		wantErr string
 	}{
 		"deleted audience stops the copy":     {source: deletedAudience, wantErr: "no longer exists"},
+		"changed audience stops the copy":     {source: savedAudience + "true}", wantErr: "--audience-id aud_source"},
+		"unchanged audience is copied":        {source: savedAudience + "false}", want: "aud_source"},
+		"flag accepts a changed audience":     {source: savedAudience + "true}", flag: []string{"--audience-id", "aud_source"}, want: "aud_source"},
 		"custom rules stop the copy":          {source: customRules, wantErr: "custom rules"},
 		"started custom rules stop the copy":  {source: `"audience_id":"aud_hidden",` + pinnedRules, wantErr: "custom rules"},
 		"deleted custom rules stop the copy":  {source: `"audience_id":null,` + pinnedRules, wantErr: "custom rules"},

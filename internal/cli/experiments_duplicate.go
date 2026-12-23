@@ -124,6 +124,9 @@ func duplicateExperimentConfig(source *api.Experiment, audienceID string) (api.E
 	// Copying without it would silently widen the copy to every customer.
 	case source.PinnedAudience != nil && source.AudienceID == nil:
 		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets an audience that no longer exists; create an audience in the dashboard with the rules that rc experiments show %s lists and pass --audience-id", source.ID, source.ID)
+	// The copy gets the current rules of the audience, not the pinned ones.
+	case source.PinnedAudience != nil && source.PinnedAudience.RulesChanged != nil && *source.PinnedAudience.RulesChanged:
+		return api.ExperimentCreate{}, fmt.Errorf("audience %s changed after experiment %s pinned its rules; pass --audience-id %s to use its current rules, or create an audience with the rules that rc experiments show %s lists and pass its ID", *source.AudienceID, source.ID, *source.AudienceID, source.ID)
 	}
 	body := api.ExperimentCreate{
 		DisplayName:          "Copy of " + source.DisplayName,
