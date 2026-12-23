@@ -107,9 +107,7 @@ func newFlowsVersionsRestoreCmd() *cobra.Command {
 		Use: "restore [flow-id] [version-id]", Short: "Replace a Flow's draft with a saved version", Args: cobra.MaximumNArgs(2),
 		Annotations: withOperations(requiresConfirmation(), "restore-flow-version"),
 		Long: `Replaces the current draft with a saved version, including the Flow's name,
-metadata, custom parameters and max width. A restored screen can lose its
-Offering: check each screen with rc flows show, and put a missing one back with
-rc flows attach.
+metadata, custom parameters and max width.
 
 Customers see the restored screens after the next rc flows publish. The name,
 metadata and max width of a published Flow can change for them right away.
