@@ -6292,6 +6292,24 @@ func (e ExperimentResultsFiltersProductFilter) Valid() bool {
 	}
 }
 
+// Defines values for ExperimentResultsFiltersPurchaseSource.
+const (
+	ExperimentResultsFiltersPurchaseSourceAll            ExperimentResultsFiltersPurchaseSource = "all"
+	ExperimentResultsFiltersPurchaseSourceThisExperiment ExperimentResultsFiltersPurchaseSource = "this_experiment"
+)
+
+// Valid indicates whether the value is a known member of the ExperimentResultsFiltersPurchaseSource enum.
+func (e ExperimentResultsFiltersPurchaseSource) Valid() bool {
+	switch e {
+	case ExperimentResultsFiltersPurchaseSourceAll:
+		return true
+	case ExperimentResultsFiltersPurchaseSourceThisExperiment:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExperimentResultsSegmentObject.
 const (
 	ExperimentResultsSegmentObjectExperimentResultsSegment ExperimentResultsSegmentObject = "experiment_results_segment"
@@ -6971,6 +6989,7 @@ const (
 	FlowValidationIssueKeyWorkflowExperimentPotentialCombosOverLimit    FlowValidationIssueKey = "Workflow_ExperimentPotentialCombosOverLimit"
 	FlowValidationIssueKeyWorkflowExperimentRunningCombosOverLimit      FlowValidationIssueKey = "Workflow_ExperimentRunningCombosOverLimit"
 	FlowValidationIssueKeyWorkflowHasLoop                               FlowValidationIssueKey = "Workflow_HasLoop"
+	FlowValidationIssueKeyWorkflowInconsistentDefaultLocale             FlowValidationIssueKey = "Workflow_InconsistentDefaultLocale"
 	FlowValidationIssueKeyWorkflowInitialStepNotFound                   FlowValidationIssueKey = "Workflow_InitialStepNotFound"
 	FlowValidationIssueKeyWorkflowNoAuthenticationStep                  FlowValidationIssueKey = "Workflow_NoAuthenticationStep"
 	FlowValidationIssueKeyWorkflowNoCheckoutStep                        FlowValidationIssueKey = "Workflow_NoCheckoutStep"
@@ -7128,6 +7147,8 @@ func (e FlowValidationIssueKey) Valid() bool {
 	case FlowValidationIssueKeyWorkflowExperimentRunningCombosOverLimit:
 		return true
 	case FlowValidationIssueKeyWorkflowHasLoop:
+		return true
+	case FlowValidationIssueKeyWorkflowInconsistentDefaultLocale:
 		return true
 	case FlowValidationIssueKeyWorkflowInitialStepNotFound:
 		return true
@@ -13882,6 +13903,21 @@ func (e TestStoreAppType) Valid() bool {
 	}
 }
 
+// Defines values for UIConfigObject.
+const (
+	UIConfigObjectUIConfig UIConfigObject = "ui_config"
+)
+
+// Valid indicates whether the value is a known member of the UIConfigObject enum.
+func (e UIConfigObject) Valid() bool {
+	switch e {
+	case UIConfigObjectUIConfig:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UIConfigColorInfo0Type.
 const (
 	UIConfigColorInfo0TypeHex UIConfigColorInfo0Type = "hex"
@@ -13936,6 +13972,66 @@ const (
 func (e UIConfigColorInfo3Type) Valid() bool {
 	switch e {
 	case UIConfigColorInfo3TypeRadial:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UIConfigCustomVariableType.
+const (
+	UIConfigCustomVariableTypeBoolean UIConfigCustomVariableType = "boolean"
+	UIConfigCustomVariableTypeNumber  UIConfigCustomVariableType = "number"
+	UIConfigCustomVariableTypeString  UIConfigCustomVariableType = "string"
+)
+
+// Valid indicates whether the value is a known member of the UIConfigCustomVariableType enum.
+func (e UIConfigCustomVariableType) Valid() bool {
+	switch e {
+	case UIConfigCustomVariableTypeBoolean:
+		return true
+	case UIConfigCustomVariableTypeNumber:
+		return true
+	case UIConfigCustomVariableTypeString:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UIConfigFontFamilyType.
+const (
+	UIConfigFontFamilyTypeGoogleFonts UIConfigFontFamilyType = "google_fonts"
+	UIConfigFontFamilyTypeName        UIConfigFontFamilyType = "name"
+	UIConfigFontFamilyTypeURL         UIConfigFontFamilyType = "url"
+)
+
+// Valid indicates whether the value is a known member of the UIConfigFontFamilyType enum.
+func (e UIConfigFontFamilyType) Valid() bool {
+	switch e {
+	case UIConfigFontFamilyTypeGoogleFonts:
+		return true
+	case UIConfigFontFamilyTypeName:
+		return true
+	case UIConfigFontFamilyTypeURL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UIConfigGradientType.
+const (
+	UIConfigGradientTypeLinear UIConfigGradientType = "linear"
+	UIConfigGradientTypeRadial UIConfigGradientType = "radial"
+)
+
+// Valid indicates whether the value is a known member of the UIConfigGradientType enum.
+func (e UIConfigGradientType) Valid() bool {
+	switch e {
+	case UIConfigGradientTypeLinear:
+		return true
+	case UIConfigGradientTypeRadial:
 		return true
 	default:
 		return false
@@ -16831,6 +16927,24 @@ func (e GetExperimentResultsParamsProductFilter) Valid() bool {
 	}
 }
 
+// Defines values for GetExperimentResultsParamsPurchaseSource.
+const (
+	GetExperimentResultsParamsPurchaseSourceAll            GetExperimentResultsParamsPurchaseSource = "all"
+	GetExperimentResultsParamsPurchaseSourceThisExperiment GetExperimentResultsParamsPurchaseSource = "this_experiment"
+)
+
+// Valid indicates whether the value is a known member of the GetExperimentResultsParamsPurchaseSource enum.
+func (e GetExperimentResultsParamsPurchaseSource) Valid() bool {
+	switch e {
+	case GetExperimentResultsParamsPurchaseSourceAll:
+		return true
+	case GetExperimentResultsParamsPurchaseSourceThisExperiment:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListFlowsParamsType.
 const (
 	ListFlowsParamsTypeGeneral   ListFlowsParamsType = "general"
@@ -16882,6 +16996,24 @@ const (
 func (e GetFlowParamsExpand) Valid() bool {
 	switch e {
 	case GetFlowParamsExpandSteps:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetFlowParamsVersion.
+const (
+	GetFlowParamsVersionDraft     GetFlowParamsVersion = "draft"
+	GetFlowParamsVersionPublished GetFlowParamsVersion = "published"
+)
+
+// Valid indicates whether the value is a known member of the GetFlowParamsVersion enum.
+func (e GetFlowParamsVersion) Valid() bool {
+	switch e {
+	case GetFlowParamsVersionDraft:
+		return true
+	case GetFlowParamsVersionPublished:
 		return true
 	default:
 		return false
@@ -17480,6 +17612,10 @@ type AccountBillingInvoice struct {
 
 	// Object String representing the object's type. Objects of the same type share the same value.
 	Object AccountBillingInvoiceObject `json:"object"`
+
+	// PdfURL URL of the Stripe-hosted invoice PDF, when available.
+	PdfURL *string              `json:"pdf_url"`
+	Period AccountBillingPeriod `json:"period"`
 
 	// Status Stripe invoice status.
 	Status string `json:"status"`
@@ -23785,7 +23921,7 @@ type CreateWebhooksIntegrationRequest struct {
 	// Name A name for the integration. No other integration of the project with this vendor has it.
 	Name string `json:"name"`
 
-	// Settings The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. A paywall event also takes the name it is sent under, whatever the selection.
+	// Settings The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. Whatever the selection, a paywall event also takes the name it is sent under, and an event that waits its `hold_hours`.
 	Settings WebhooksIntegrationSettingsInput `json:"settings"`
 
 	// Status Whether the integration sends events. On create it is `active` unless sent. An integration can be created `disabled` without its credentials, to be completed later; setting it to `active` is refused while a credential it needs is missing, or while no event would be sent.
@@ -25438,6 +25574,9 @@ type ExperimentResultsFilters struct {
 
 	// ProductFilter Which products the results count. Defaults to `all`.
 	ProductFilter *ExperimentResultsFiltersProductFilter `json:"product_filter,omitempty"`
+
+	// PurchaseSource Which purchases are counted. Defaults to `this_experiment` for experiments whose customers can move to a higher-priority experiment, and to `all` for other experiments.
+	PurchaseSource *ExperimentResultsFiltersPurchaseSource `json:"purchase_source,omitempty"`
 }
 
 // ExperimentResultsFiltersExposureStatus Which enrolled customers the results count. Defaults to `exposed` for experiments that enroll existing customers, otherwise to `enrolled` (every enrolled customer).
@@ -25445,6 +25584,9 @@ type ExperimentResultsFiltersExposureStatus string
 
 // ExperimentResultsFiltersProductFilter Which products the results count. Defaults to `all`.
 type ExperimentResultsFiltersProductFilter string
+
+// ExperimentResultsFiltersPurchaseSource Which purchases are counted. Defaults to `this_experiment` for experiments whose customers can move to a higher-priority experiment, and to `all` for other experiments.
+type ExperimentResultsFiltersPurchaseSource string
 
 // ExperimentResultsSectionMetricsItem defines model for ExperimentResultsSectionMetricsItem.
 type ExperimentResultsSectionMetricsItem struct {
@@ -29105,7 +29247,7 @@ type Offering struct {
 	// CreatedAt The date the offering was created at in ms since epoch
 	CreatedAt int64 `json:"created_at"`
 
-	// DefaultFlowID ID of the offering's default Flow, or null if it has none. The default Flow is the paywall Flow whose paywall screen is attached to this offering: apps show it when they present this offering's paywall outside a Checkpoint, once the Flow is published. Other Flows can also use this offering; they aren't listed here. When set, `paywall_id` is that paywall screen. Publish the Flow as a whole, not that paywall on its own: publishing only the paywall leaves the Flow's other screens unpublished.
+	// DefaultFlowID ID of the offering's default Flow, or null if it has none. The default Flow can be a Paywall Flow or a published General Flow that owns this offering. Apps show it when they present this offering's paywall outside a Checkpoint, once the Flow is published. Presenting a General Flow this way requires SDK version 5.83.0 or later on iOS and 10.16.0 or later on Android. Other Flows can also use this offering; they aren't listed here. When set, `paywall_id` is that paywall screen. Publish the Flow as a whole, not that paywall on its own: publishing only the paywall leaves the Flow's other screens unpublished.
 	DefaultFlowID *string `json:"default_flow_id"`
 
 	// DisplayName The display name of the offering
@@ -29127,7 +29269,7 @@ type Offering struct {
 	Object   OfferingObject    `json:"object"`
 	Packages *OfferingPackages `json:"packages,omitempty"`
 
-	// PaywallID ID of the v2-visible paywall attached to this offering, or null if none.
+	// PaywallID ID of the paywall attached to this offering, or null if none.
 	PaywallID *string `json:"paywall_id"`
 
 	// ProjectID ID of the project to which the offering belongs
@@ -35487,6 +35629,28 @@ type TransferCustomerDataRequest struct {
 	TargetCustomerID string `json:"target_customer_id"`
 }
 
+// UIConfig The paywall UI configuration for a project: fonts, colors, saved color and gradient presets, and custom variables.
+type UIConfig struct {
+	// Colors Freeform color configuration keyed by color variable name.
+	Colors map[string]interface{} `json:"colors"`
+
+	// CustomVariables Custom variables keyed by name.
+	CustomVariables map[string]UIConfigCustomVariable `json:"custom_variables"`
+
+	// Fonts Font configuration keyed by font role/name. Each value is either a font family name (string) or a per-platform configuration.
+	Fonts map[string]UIConfigFontConfig `json:"fonts"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object UIConfigObject `json:"object"`
+
+	// Presets Saved color and gradient presets used in the paywall editor.
+	Presets              UIConfigPresets        `json:"presets"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// UIConfigObject String representing the object's type. Objects of the same type share the same value.
+type UIConfigObject string
+
 // UIConfigColorGradientPoint A color stop in a gradient.
 type UIConfigColorGradientPoint struct {
 	// Color The color at this stop, as a hex string.
@@ -35558,6 +35722,117 @@ type UIConfigColorScheme struct {
 
 	// Light A single color value for one appearance mode: a solid hex color, an alias of another color variable, or a linear/radial gradient.
 	Light UIConfigColorInfo `json:"light"`
+}
+
+// UIConfigCustomVariable A custom variable with a typed default value.
+type UIConfigCustomVariable struct {
+	// DefaultValue The default value for the variable, as a string. For the boolean type it must be "true" or "false"; for the number type it must be a valid number.
+	DefaultValue string `json:"default_value"`
+
+	// Type The type of the variable.
+	Type                 UIConfigCustomVariableType `json:"type"`
+	AdditionalProperties map[string]interface{}     `json:"-"`
+}
+
+// UIConfigCustomVariableType The type of the variable.
+type UIConfigCustomVariableType string
+
+// UIConfigFontConfig Font configuration for a single font role. Either a font family name applied to all platforms (string), or a per-platform configuration.
+type UIConfigFontConfig struct {
+	union json.RawMessage
+}
+
+// UIConfigFontConfig0 A font family name applied to all platforms.
+type UIConfigFontConfig0 = string
+
+// UIConfigFontConfig1 Per-platform font configuration.
+type UIConfigFontConfig1 struct {
+	// Android Font family configuration for a single platform.
+	Android *UIConfigFontFamily `json:"android,omitempty"`
+
+	// Ios Font family configuration for a single platform.
+	Ios *UIConfigFontFamily `json:"ios,omitempty"`
+
+	// Web Font family configuration for a single platform.
+	Web *UIConfigFontFamily `json:"web,omitempty"`
+}
+
+// UIConfigFontFamily Font family configuration for a single platform.
+type UIConfigFontFamily struct {
+	// Family The family name of an uploaded font.
+	Family *string `json:"family,omitempty"`
+
+	// Hash The hash of an uploaded font file.
+	Hash *string `json:"hash,omitempty"`
+
+	// Style The style of an uploaded font.
+	Style *string `json:"style,omitempty"`
+
+	// Type How the font is referenced.
+	Type UIConfigFontFamilyType `json:"type"`
+
+	// URL The URL of an uploaded font file.
+	URL *string `json:"url,omitempty"`
+
+	// Value The font family name, Google Fonts name, or URL, depending on the type.
+	Value *string `json:"value,omitempty"`
+
+	// Weight The weight of an uploaded font.
+	Weight               *int                   `json:"weight,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// UIConfigFontFamilyType How the font is referenced.
+type UIConfigFontFamilyType string
+
+// UIConfigFontPlatformConfig Per-platform font configuration for a single font role.
+type UIConfigFontPlatformConfig struct {
+	// Android Font family configuration for a single platform.
+	Android *UIConfigFontFamily `json:"android,omitempty"`
+
+	// Ios Font family configuration for a single platform.
+	Ios *UIConfigFontFamily `json:"ios,omitempty"`
+
+	// Web Font family configuration for a single platform.
+	Web *UIConfigFontFamily `json:"web,omitempty"`
+}
+
+// UIConfigGradient A gradient definition.
+type UIConfigGradient struct {
+	// Degrees The angle of a linear gradient, in degrees.
+	Degrees *float32 `json:"degrees,omitempty"`
+
+	// Name Optional name for the gradient.
+	Name *string `json:"name,omitempty"`
+
+	// Points The color stops that make up the gradient.
+	Points []UIConfigGradientPointsItem `json:"points"`
+
+	// Type The gradient type.
+	Type                 UIConfigGradientType   `json:"type"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// UIConfigGradientType The gradient type.
+type UIConfigGradientType string
+
+// UIConfigGradientPointsItem defines model for UiConfigGradientPointsItem.
+type UIConfigGradientPointsItem struct {
+	// Color The color at this stop (e.g. a hex string).
+	Color string `json:"color"`
+
+	// Percent Position of the color stop, from 0 to 100.
+	Percent float32 `json:"percent"`
+}
+
+// UIConfigPresets Saved color and gradient presets used in the paywall editor. When provided in an update, the whole presets object is replaced.
+type UIConfigPresets struct {
+	// SavedColors List of saved colors (e.g. hex strings).
+	SavedColors []string `json:"saved_colors"`
+
+	// SavedGradients List of saved gradients.
+	SavedGradients       []UIConfigGradient     `json:"saved_gradients"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // UnarchiveOfferingRequest defines model for UnarchiveOfferingRequest.
@@ -36293,6 +36568,21 @@ type UpdateProjectCustomerCenterRequest struct {
 	Support *CustomerCenterSupport `json:"support,omitempty"`
 }
 
+// UpdateProjectUIConfigRequest defines model for UpdateProjectUiConfigRequest.
+type UpdateProjectUIConfigRequest struct {
+	// Colors Color configuration keyed by color variable name. Each value is the color's per-appearance-mode color scheme. Replaces the whole colors object when provided.
+	Colors *map[string]UIConfigColorScheme `json:"colors,omitempty"`
+
+	// CustomVariables Custom variables keyed by name. Replaces the whole custom variables object when provided.
+	CustomVariables *map[string]UIConfigCustomVariable `json:"custom_variables,omitempty"`
+
+	// Fonts Font configuration keyed by font role/name. Each value must be a per-platform configuration. Replaces the whole fonts object when provided.
+	Fonts *map[string]UIConfigFontPlatformConfig `json:"fonts,omitempty"`
+
+	// Presets Saved color and gradient presets. Replaces the whole presets object when provided.
+	Presets *UIConfigPresets `json:"presets,omitempty"`
+}
+
 // UpdateSegmentIntegrationRequest defines model for UpdateSegmentIntegrationRequest.
 type UpdateSegmentIntegrationRequest struct {
 	// Settings The settings of an integration with Segment that can be written. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
@@ -36559,7 +36849,7 @@ type UpdateWebhooksIntegrationRequest struct {
 	// Name A name for the integration. No other integration of the project with this vendor has it.
 	Name *string `json:"name,omitempty"`
 
-	// Settings The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. A paywall event also takes the name it is sent under, whatever the selection.
+	// Settings The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. Whatever the selection, a paywall event also takes the name it is sent under, and an event that waits its `hold_hours`.
 	Settings *WebhooksIntegrationSettingsInput `json:"settings,omitempty"`
 
 	// Status Whether the integration sends events. On create it is `active` unless sent. An integration can be created `disabled` without its credentials, to be completed later; setting it to `active` is refused while a credential it needs is missing, or while no event would be sent.
@@ -36802,7 +37092,7 @@ type WebhooksIntegrationSettings struct {
 	// Environment The environment whose events are sent. When not set, the events of both are sent.
 	Environment *WebhooksIntegrationSettingsEnvironment `json:"environment"`
 
-	// EventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the paywall events, with the name each is sent under, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled.
+	// EventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the name each paywall event is sent under and the `hold_hours` of an event that waits, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled.
 	EventSelection WebhooksIntegrationSettingsEventSelection `json:"event_selection"`
 
 	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
@@ -36825,7 +37115,7 @@ type WebhooksIntegrationSettings struct {
 // WebhooksIntegrationSettingsEnvironment The environment whose events are sent. When not set, the events of both are sent.
 type WebhooksIntegrationSettingsEnvironment string
 
-// WebhooksIntegrationSettingsEventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the paywall events, with the name each is sent under, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled.
+// WebhooksIntegrationSettingsEventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the name each paywall event is sent under and the `hold_hours` of an event that waits, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled.
 type WebhooksIntegrationSettingsEventSelection string
 
 // WebhooksIntegrationSettingsEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
@@ -37185,7 +37475,7 @@ type WebhooksIntegrationSettingsEventsVirtualCurrencyTransactionEvent struct {
 // WebhooksIntegrationSettingsEventsVirtualCurrencyTransactionEventName The name the event is sent under. Read-only.
 type WebhooksIntegrationSettingsEventsVirtualCurrencyTransactionEventName string
 
-// WebhooksIntegrationSettingsInput The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. A paywall event also takes the name it is sent under, whatever the selection.
+// WebhooksIntegrationSettingsInput The settings of an integration with Webhooks that can be written. Each event is sent as a POST request to `url`, under the `type` its `name` says. With `environment` set, only the events of that environment are sent. A webhook limited to an app is sent only the events of that app. A project has a limited number of webhooks, each with a name and a `url` of its own. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an event is switched only with `event_selection` set to `specific`: one that is not sent then keeps its value, and on create it starts as one of the recommended events or not. Whatever the selection, a paywall event also takes the name it is sent under, and an event that waits its `hold_hours`.
 type WebhooksIntegrationSettingsInput struct {
 	// AuthorizationHeader The value of the `Authorization` header every request is sent with, so the receiver can tell it comes from RevenueCat.
 	AuthorizationHeader *string `json:"authorization_header,omitempty"`
@@ -37193,7 +37483,7 @@ type WebhooksIntegrationSettingsInput struct {
 	// Environment The environment whose events are sent. When not set, the events of both are sent.
 	Environment *WebhooksIntegrationSettingsInputEnvironment `json:"environment,omitempty"`
 
-	// EventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the paywall events, with the name each is sent under, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled. `"recommended"` on create unless sent.
+	// EventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the name each paywall event is sent under and the `hold_hours` of an event that waits, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled. `"recommended"` on create unless sent.
 	EventSelection *WebhooksIntegrationSettingsInputEventSelection `json:"event_selection,omitempty"`
 
 	// Events The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
@@ -37209,7 +37499,7 @@ type WebhooksIntegrationSettingsInput struct {
 // WebhooksIntegrationSettingsInputEnvironment The environment whose events are sent. When not set, the events of both are sent.
 type WebhooksIntegrationSettingsInputEnvironment string
 
-// WebhooksIntegrationSettingsInputEventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the paywall events, with the name each is sent under, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled. `"recommended"` on create unless sent.
+// WebhooksIntegrationSettingsInputEventSelection Which events are sent. With `recommended`, the ones RevenueCat recommends, including the ones it adds later: `events` then has only the name each paywall event is sent under and the `hold_hours` of an event that waits, and no event is switched. With `specific`, the ones enabled under `events`: they start as the recommended ones, and at least one stays enabled. `"recommended"` on create unless sent.
 type WebhooksIntegrationSettingsInputEventSelection string
 
 // WebhooksIntegrationSettingsInputEvents The events this integration can send, each with its own settings. A project can have events that are not listed here. Read the events of a project from `GET /projects/{project_id}/integrations/vendors/{integration_vendor}` (`get-integration-vendor`) before writing them.
@@ -38077,6 +38367,9 @@ type GetExperimentResultsParams struct {
 	// ProductFilter Filter the results by product. Use "in_experiment" for products included in the experiment setup (any variant's offering, including placement and fallback offerings) and "not_in_experiment" for the other products. Enrollment counts are not filtered.
 	ProductFilter *GetExperimentResultsParamsProductFilter `form:"product_filter,omitempty" json:"product_filter,omitempty"`
 
+	// PurchaseSource Which purchases to count. `this_experiment` counts only purchases credited to the experiment and variant. It is the default, and only available, for experiments whose customers can move to a higher-priority experiment. `all` counts any purchase from enrolled customers, and is the default for other experiments.
+	PurchaseSource *GetExperimentResultsParamsPurchaseSource `form:"purchase_source,omitempty" json:"purchase_source,omitempty"`
+
 	// IterationID ID of the iteration to get results for. Get it from the experiment's iterations list or its `iteration.id`. When omitted, the results cover the current iteration, or all enrollments for an experiment without iterations. Results of different iterations are not comparable.
 	IterationID *string `form:"iteration_id,omitempty" json:"iteration_id,omitempty"`
 }
@@ -38092,6 +38385,9 @@ type GetExperimentResultsParamsSegment string
 
 // GetExperimentResultsParamsProductFilter defines parameters for GetExperimentResults.
 type GetExperimentResultsParamsProductFilter string
+
+// GetExperimentResultsParamsPurchaseSource defines parameters for GetExperimentResults.
+type GetExperimentResultsParamsPurchaseSource string
 
 // ListFlowsParams defines parameters for ListFlows.
 type ListFlowsParams struct {
@@ -38119,10 +38415,16 @@ type GetFlowParams struct {
 	// Expand Specifies which fields in the response should be expanded.
 	//  Accepted values are: `steps` (requires `project_configuration:offerings:read` permission).
 	Expand *[]GetFlowParamsExpand `form:"expand,omitempty" json:"expand,omitempty"`
+
+	// Version Which version of the Flow to return. `published` is what customers are served, and only exists for a published Flow. It leaves out `metadata`, `content_max_width` and `custom_parameters`, which have no published copy.
+	Version *GetFlowParamsVersion `form:"version,omitempty" json:"version,omitempty"`
 }
 
 // GetFlowParamsExpand defines parameters for GetFlow.
 type GetFlowParamsExpand string
+
+// GetFlowParamsVersion defines parameters for GetFlow.
+type GetFlowParamsVersion string
 
 // ListFlowVersionsParams defines parameters for ListFlowVersions.
 type ListFlowVersionsParams struct {
@@ -38747,6 +39049,9 @@ type CreateTargetingRuleJSONRequestBody = CreateTargetingRule
 
 // UpdateTargetingRuleJSONRequestBody defines body for UpdateTargetingRule for application/json ContentType.
 type UpdateTargetingRuleJSONRequestBody = UpdateTargetingRule
+
+// UpdateProjectUIConfigJSONRequestBody defines body for UpdateProjectUIConfig for application/json ContentType.
+type UpdateProjectUIConfigJSONRequestBody = UpdateProjectUIConfigRequest
 
 // CreateVirtualCurrencyJSONRequestBody defines body for CreateVirtualCurrency for application/json ContentType.
 type CreateVirtualCurrencyJSONRequestBody = CreateVirtualCurrencyRequest
@@ -80872,6 +81177,559 @@ func (a Transfer) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for UIConfig. Returns the specified
+// element and whether it was found
+func (a UIConfig) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UIConfig
+func (a *UIConfig) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UIConfig to handle AdditionalProperties
+func (a *UIConfig) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["colors"]; found {
+		err = json.Unmarshal(raw, &a.Colors)
+		if err != nil {
+			return fmt.Errorf("error reading 'colors': %w", err)
+		}
+		delete(object, "colors")
+	}
+
+	if raw, found := object["custom_variables"]; found {
+		err = json.Unmarshal(raw, &a.CustomVariables)
+		if err != nil {
+			return fmt.Errorf("error reading 'custom_variables': %w", err)
+		}
+		delete(object, "custom_variables")
+	}
+
+	if raw, found := object["fonts"]; found {
+		err = json.Unmarshal(raw, &a.Fonts)
+		if err != nil {
+			return fmt.Errorf("error reading 'fonts': %w", err)
+		}
+		delete(object, "fonts")
+	}
+
+	if raw, found := object["object"]; found {
+		err = json.Unmarshal(raw, &a.Object)
+		if err != nil {
+			return fmt.Errorf("error reading 'object': %w", err)
+		}
+		delete(object, "object")
+	}
+
+	if raw, found := object["presets"]; found {
+		err = json.Unmarshal(raw, &a.Presets)
+		if err != nil {
+			return fmt.Errorf("error reading 'presets': %w", err)
+		}
+		delete(object, "presets")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UIConfig to handle AdditionalProperties
+func (a UIConfig) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Colors != nil {
+		object["colors"], err = json.Marshal(a.Colors)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'colors': %w", err)
+		}
+	}
+
+	if a.CustomVariables != nil {
+		object["custom_variables"], err = json.Marshal(a.CustomVariables)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'custom_variables': %w", err)
+		}
+	}
+
+	if a.Fonts != nil {
+		object["fonts"], err = json.Marshal(a.Fonts)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'fonts': %w", err)
+		}
+	}
+
+	object["object"], err = json.Marshal(a.Object)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'object': %w", err)
+	}
+
+	object["presets"], err = json.Marshal(a.Presets)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'presets': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for UIConfigCustomVariable. Returns the specified
+// element and whether it was found
+func (a UIConfigCustomVariable) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UIConfigCustomVariable
+func (a *UIConfigCustomVariable) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UIConfigCustomVariable to handle AdditionalProperties
+func (a *UIConfigCustomVariable) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["default_value"]; found {
+		err = json.Unmarshal(raw, &a.DefaultValue)
+		if err != nil {
+			return fmt.Errorf("error reading 'default_value': %w", err)
+		}
+		delete(object, "default_value")
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UIConfigCustomVariable to handle AdditionalProperties
+func (a UIConfigCustomVariable) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["default_value"], err = json.Marshal(a.DefaultValue)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'default_value': %w", err)
+	}
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for UIConfigFontFamily. Returns the specified
+// element and whether it was found
+func (a UIConfigFontFamily) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UIConfigFontFamily
+func (a *UIConfigFontFamily) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UIConfigFontFamily to handle AdditionalProperties
+func (a *UIConfigFontFamily) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["family"]; found {
+		err = json.Unmarshal(raw, &a.Family)
+		if err != nil {
+			return fmt.Errorf("error reading 'family': %w", err)
+		}
+		delete(object, "family")
+	}
+
+	if raw, found := object["hash"]; found {
+		err = json.Unmarshal(raw, &a.Hash)
+		if err != nil {
+			return fmt.Errorf("error reading 'hash': %w", err)
+		}
+		delete(object, "hash")
+	}
+
+	if raw, found := object["style"]; found {
+		err = json.Unmarshal(raw, &a.Style)
+		if err != nil {
+			return fmt.Errorf("error reading 'style': %w", err)
+		}
+		delete(object, "style")
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if raw, found := object["url"]; found {
+		err = json.Unmarshal(raw, &a.URL)
+		if err != nil {
+			return fmt.Errorf("error reading 'url': %w", err)
+		}
+		delete(object, "url")
+	}
+
+	if raw, found := object["value"]; found {
+		err = json.Unmarshal(raw, &a.Value)
+		if err != nil {
+			return fmt.Errorf("error reading 'value': %w", err)
+		}
+		delete(object, "value")
+	}
+
+	if raw, found := object["weight"]; found {
+		err = json.Unmarshal(raw, &a.Weight)
+		if err != nil {
+			return fmt.Errorf("error reading 'weight': %w", err)
+		}
+		delete(object, "weight")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UIConfigFontFamily to handle AdditionalProperties
+func (a UIConfigFontFamily) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Family != nil {
+		object["family"], err = json.Marshal(a.Family)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'family': %w", err)
+		}
+	}
+
+	if a.Hash != nil {
+		object["hash"], err = json.Marshal(a.Hash)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'hash': %w", err)
+		}
+	}
+
+	if a.Style != nil {
+		object["style"], err = json.Marshal(a.Style)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'style': %w", err)
+		}
+	}
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	if a.URL != nil {
+		object["url"], err = json.Marshal(a.URL)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'url': %w", err)
+		}
+	}
+
+	if a.Value != nil {
+		object["value"], err = json.Marshal(a.Value)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'value': %w", err)
+		}
+	}
+
+	if a.Weight != nil {
+		object["weight"], err = json.Marshal(a.Weight)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'weight': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for UIConfigGradient. Returns the specified
+// element and whether it was found
+func (a UIConfigGradient) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UIConfigGradient
+func (a *UIConfigGradient) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UIConfigGradient to handle AdditionalProperties
+func (a *UIConfigGradient) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["degrees"]; found {
+		err = json.Unmarshal(raw, &a.Degrees)
+		if err != nil {
+			return fmt.Errorf("error reading 'degrees': %w", err)
+		}
+		delete(object, "degrees")
+	}
+
+	if raw, found := object["name"]; found {
+		err = json.Unmarshal(raw, &a.Name)
+		if err != nil {
+			return fmt.Errorf("error reading 'name': %w", err)
+		}
+		delete(object, "name")
+	}
+
+	if raw, found := object["points"]; found {
+		err = json.Unmarshal(raw, &a.Points)
+		if err != nil {
+			return fmt.Errorf("error reading 'points': %w", err)
+		}
+		delete(object, "points")
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UIConfigGradient to handle AdditionalProperties
+func (a UIConfigGradient) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Degrees != nil {
+		object["degrees"], err = json.Marshal(a.Degrees)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'degrees': %w", err)
+		}
+	}
+
+	if a.Name != nil {
+		object["name"], err = json.Marshal(a.Name)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'name': %w", err)
+		}
+	}
+
+	if a.Points != nil {
+		object["points"], err = json.Marshal(a.Points)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'points': %w", err)
+		}
+	}
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for UIConfigPresets. Returns the specified
+// element and whether it was found
+func (a UIConfigPresets) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UIConfigPresets
+func (a *UIConfigPresets) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UIConfigPresets to handle AdditionalProperties
+func (a *UIConfigPresets) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["saved_colors"]; found {
+		err = json.Unmarshal(raw, &a.SavedColors)
+		if err != nil {
+			return fmt.Errorf("error reading 'saved_colors': %w", err)
+		}
+		delete(object, "saved_colors")
+	}
+
+	if raw, found := object["saved_gradients"]; found {
+		err = json.Unmarshal(raw, &a.SavedGradients)
+		if err != nil {
+			return fmt.Errorf("error reading 'saved_gradients': %w", err)
+		}
+		delete(object, "saved_gradients")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UIConfigPresets to handle AdditionalProperties
+func (a UIConfigPresets) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.SavedColors != nil {
+		object["saved_colors"], err = json.Marshal(a.SavedColors)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'saved_colors': %w", err)
+		}
+	}
+
+	if a.SavedGradients != nil {
+		object["saved_gradients"], err = json.Marshal(a.SavedGradients)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'saved_gradients': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for VirtualCurrencyAdReward. Returns the specified
 // element and whether it was found
 func (a VirtualCurrencyAdReward) Get(fieldName string) (value interface{}, found bool) {
@@ -89675,6 +90533,68 @@ func (t UIConfigColorInfo) MarshalJSON() ([]byte, error) {
 }
 
 func (t *UIConfigColorInfo) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUIConfigFontConfig0 returns the union data inside the UIConfigFontConfig as a UIConfigFontConfig0
+func (t UIConfigFontConfig) AsUIConfigFontConfig0() (UIConfigFontConfig0, error) {
+	var body UIConfigFontConfig0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUIConfigFontConfig0 overwrites any union data inside the UIConfigFontConfig as the provided UIConfigFontConfig0
+func (t *UIConfigFontConfig) FromUIConfigFontConfig0(v UIConfigFontConfig0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUIConfigFontConfig0 performs a merge with any union data inside the UIConfigFontConfig, using the provided UIConfigFontConfig0
+func (t *UIConfigFontConfig) MergeUIConfigFontConfig0(v UIConfigFontConfig0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUIConfigFontConfig1 returns the union data inside the UIConfigFontConfig as a UIConfigFontConfig1
+func (t UIConfigFontConfig) AsUIConfigFontConfig1() (UIConfigFontConfig1, error) {
+	var body UIConfigFontConfig1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUIConfigFontConfig1 overwrites any union data inside the UIConfigFontConfig as the provided UIConfigFontConfig1
+func (t *UIConfigFontConfig) FromUIConfigFontConfig1(v UIConfigFontConfig1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUIConfigFontConfig1 performs a merge with any union data inside the UIConfigFontConfig, using the provided UIConfigFontConfig1
+func (t *UIConfigFontConfig) MergeUIConfigFontConfig1(v UIConfigFontConfig1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UIConfigFontConfig) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UIConfigFontConfig) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

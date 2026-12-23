@@ -2599,6 +2599,7 @@ func (c *Client) GetExperimentResults(ctx context.Context, projectID string, exp
 		q.add("form", true, "currency", params.Currency, "string", "")
 		q.add("form", true, "segment", params.Segment, "string", "")
 		q.add("form", true, "product_filter", params.ProductFilter, "string", "")
+		q.add("form", true, "purchase_source", params.PurchaseSource, "string", "")
 		q.add("form", true, "iteration_id", params.IterationID, "string", "")
 		if path, err = q.appendTo(path); err != nil {
 			return nil, err
@@ -2703,6 +2704,7 @@ func (c *Client) GetFlow(ctx context.Context, projectID string, flowID string, p
 	if params != nil {
 		var q queryBuilder
 		q.add("form", true, "expand", params.Expand, "array", "")
+		q.add("form", true, "version", params.Version, "string", "")
 		if path, err = q.appendTo(path); err != nil {
 			return nil, err
 		}
@@ -5028,6 +5030,46 @@ func (c *Client) UpdateTargetingRule(ctx context.Context, projectID string, targ
 		return nil, err
 	}
 	var out TargetingRule
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getProjectUIConfigPath builds the GET /projects/{project_id}/ui_config path.
+func getProjectUIConfigPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ui_config", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get the UI configuration for a project
+//
+// GET /projects/{project_id}/ui_config
+func (c *Client) GetProjectUIConfig(ctx context.Context, projectID string) (*UIConfig, error) {
+	path, err := getProjectUIConfigPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out UIConfig
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateProjectUIConfigPath builds the POST /projects/{project_id}/ui_config path.
+func updateProjectUIConfigPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ui_config", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Update the UI configuration for a project
+//
+// POST /projects/{project_id}/ui_config
+func (c *Client) UpdateProjectUIConfig(ctx context.Context, projectID string, body UpdateProjectUIConfigJSONRequestBody) (*UIConfig, error) {
+	path, err := updateProjectUIConfigPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out UIConfig
 	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
 		return nil, err
 	}

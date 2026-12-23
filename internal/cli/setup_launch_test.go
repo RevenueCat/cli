@@ -71,3 +71,18 @@ func TestSetupSessionName(t *testing.T) {
 		t.Fatalf("setupSessionName() = %q, want RevenueCat setup (<dir>)", got)
 	}
 }
+
+// Only full autonomy gets the launch confirmation, so only full may turn approvals off.
+func TestApprovalsOffOnlyAtFullAutonomy(t *testing.T) {
+	approvalsOff := []string{"--dangerously-skip-permissions", "--dangerously-bypass-approvals-and-sandbox", "--force", "--yolo"}
+	for _, agent := range agentClients {
+		for _, autonomy := range []string{autonomyAuto, autonomyTrusted, autonomyManual} {
+			args := agent.LaunchArgs("prompt", autonomy)
+			for _, flag := range approvalsOff {
+				if containsArg(args, flag) {
+					t.Errorf("%s at %q autonomy launches with %s: %v", agent.Name, autonomy, flag, args)
+				}
+			}
+		}
+	}
+}
