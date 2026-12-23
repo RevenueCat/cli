@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -70,7 +71,7 @@ func newFlowsVersionsListCmd() *cobra.Command {
 	cmd.Command.Example = `  rc flows versions list wf_abc
   rc flows versions list wf_abc --json | jq '.data.items[] | {id, name}'`
 	cmd.SetRows([]string{"ID", "NAME", "CREATED"}, func(v api.SavedFlowVersion) []string {
-		return []string{v.ID, v.Name, formatMillis(v.CreatedAt)}
+		return []string{v.ID, v.Name, formatVersionTime(v.CreatedAt)}
 	})
 	return cmd.Command
 }
@@ -155,9 +156,14 @@ func flowVersionPickerItems(ctx context.Context, client *api.Client, projectID, 
 	}
 	items := make([]PickerItem, len(page.Items))
 	for i, v := range page.Items {
-		items[i] = PickerItem{ID: v.ID, Label: fmt.Sprintf("%s  (%s)", v.Name, formatMillis(v.CreatedAt))}
+		items[i] = PickerItem{ID: v.ID, Label: fmt.Sprintf("%s  (%s, %s)", v.Name, formatVersionTime(v.CreatedAt), v.ID)}
 	}
 	return items, nil
+}
+
+// formatVersionTime includes the time, because every publish saves a version with the same name.
+func formatVersionTime(ms int64) string {
+	return time.UnixMilli(ms).UTC().Format("2006-01-02 15:04 MST")
 }
 
 // changedRevision tells an omitted --revision from 0, a valid revision.
