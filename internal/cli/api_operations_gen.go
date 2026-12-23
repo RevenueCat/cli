@@ -2,6 +2,9 @@
 package cli
 
 import (
+	"fmt"
+	"slices"
+
 	"github.com/google/uuid"
 	"github.com/revenuecat/cli/internal/api"
 	"github.com/spf13/cobra"
@@ -551,12 +554,33 @@ var ListEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
 
 var ListExperimentsBinding = binding{ID: "list-experiments", Method: "GET", Summary: "Get a list of experiments", Args: []string{}}
 
-var ListFlowVersionsBinding = listBinding[api.SavedFlowVersion, struct{}]{
-	binding: binding{ID: "list-flow-versions", Method: "GET", Summary: "Get a list of saved Flow versions", Args: []string{"flow_id"}},
+type ListFlowVersionsFlags struct{ Type flagChoice }
 
-	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.SavedFlowVersion], error) {
-		return t.client.Flows.Versions(t.Ctx, t.project, t.id, opts)
-	},
+func (flags ListFlowVersionsFlags) Binding() listBinding[api.SavedFlowVersion, api.ListFlowVersionsParams] {
+	return listBinding[api.SavedFlowVersion, api.ListFlowVersionsParams]{
+		binding: binding{ID: "list-flow-versions", Method: "GET", Summary: "Get a list of Flow versions", Args: []string{"flow_id"}},
+		Flags: func(cmd *cobra.Command) func() (api.ListFlowVersionsParams, error) {
+			flagType := bindFlag(cmd, flags.Type, "type", "Which versions to list: saved for those saved by name or by publishing, autosave for automatic saves of the draft. (saved, autosave)", false, cmd.Flags().String, cmd.Flags().GetString)
+			return func() (api.ListFlowVersionsParams, error) {
+				var input api.ListFlowVersionsParams
+				if raw, err := flagType.read(); err != nil {
+					return input, err
+				} else if raw != nil {
+					v := *raw
+					if !slices.Contains([]string{"saved", "autosave"}, v) {
+						return input, usageError{fmt.Errorf("--%s must be one of %s", flagType.name, "saved, autosave")}
+					}
+					typed := api.ListFlowVersionsParamsType(v)
+					value := &typed
+					input.Type = value
+				}
+				return input, nil
+			}
+		},
+		Fetch: func(t operationTarget, opts api.ListOptions, input api.ListFlowVersionsParams) (*api.Page[api.SavedFlowVersion], error) {
+			return t.client.Flows.Versions(t.Ctx, t.project, t.id, opts, input)
+		},
+	}
 }
 
 var ListFlowsBinding = binding{ID: "list-flows", Method: "GET", Summary: "Get a list of Flows", Args: []string{}}

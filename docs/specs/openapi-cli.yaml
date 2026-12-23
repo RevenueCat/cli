@@ -6580,12 +6580,12 @@ paths:
         What customers see does not change. The name, metadata, custom parameters
         and max width of the Flow are not reverted. Discarding cannot be undone, so
         save a version first to keep the draft. The revision goes back to the published
-        one, so later edits reuse revision numbers: read the Flow again before you
-        send a revision. A Flow without draft changes is returned as it is, and a
-        Flow that is not published is refused. This endpoint requires the following
-        permission(s): <code>project_configuration:workflows:read_write</code>, <code>project_configuration:offerings:read_write</code>.
-        This endpoint belongs to the <strong>Project Configuration</strong> domain,
-        which has a default rate limit of <strong>60 requests per minute</strong>.'
+        one: read the Flow again before you send a revision. A Flow without draft
+        changes is returned as it is, and a Flow that is not published is refused.
+        This endpoint requires the following permission(s): <code>project_configuration:workflows:read_write</code>,
+        <code>project_configuration:offerings:read_write</code>. This endpoint belongs
+        to the <strong>Project Configuration</strong> domain, which has a default
+        rate limit of <strong>60 requests per minute</strong>.'
       operationId: discard-flow-draft
       x-revenuecat-rate-limiting-domain: project_configuration
       x-scopes:
@@ -6831,9 +6831,13 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/flows/{flow_id}/versions:
     get:
-      summary: Get a list of saved Flow versions
-      description: 'Lists the saved versions of a Flow, newest first. Each publish
-        saves a version named `Published`. This endpoint requires the following permission(s):
+      summary: Get a list of Flow versions
+      description: 'Lists the versions of a Flow, newest first. With `type=saved`,
+        the default, these are the versions saved by name or by publishing, and each
+        publish saves a version named `Published`. With `type=autosave`, these are
+        automatic saves of the draft, made on each save. Saves made close together
+        are grouped into one item. Autosaves are kept for at least 7 days, and not
+        every project has them yet. This endpoint requires the following permission(s):
         <code>project_configuration:workflows:read</code>. This endpoint belongs to
         the <strong>Project Configuration</strong> domain, which has a default rate
         limit of <strong>60 requests per minute</strong>.'
@@ -6861,6 +6865,18 @@ paths:
           minLength: 1
           maxLength: 255
           example: wf1a2b3c4d5e6f7g8
+      - name: type
+        description: 'Which versions to list: `saved` for those saved by name or by
+          publishing, `autosave` for automatic saves of the draft.'
+        required: false
+        in: query
+        schema:
+          enum:
+          - saved
+          - autosave
+          type: string
+          example: autosave
+          default: saved
       - name: limit
         in: query
         required: false
@@ -6941,14 +6957,14 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/flows/{flow_id}/versions/{version_id}/actions/restore:
     post:
-      summary: Restore a saved Flow version
-      description: 'Replaces the current draft with a saved version, including the
-        name, metadata, custom parameters and max width of the Flow. The current draft
-        is overwritten without a backup, so save a version first to keep it. Customers
-        see the restored screens after the next publish, but the name, metadata and
-        max width of a published Flow can change for them right away. A version that
-        needs an archived or deleted Offering can be refused. This endpoint requires
-        the following permission(s): <code>project_configuration:workflows:read_write</code>,
+      summary: Restore a Flow version
+      description: 'Replaces the current draft with a saved version or an autosave,
+        including the name, metadata, custom parameters and max width of the Flow.
+        The current draft is overwritten without a backup, so save a version first
+        to keep it. Customers see the restored screens after the next publish, but
+        the name, metadata and max width of a published Flow can change for them right
+        away. A version that needs an archived or deleted Offering can be refused.
+        This endpoint requires the following permission(s): <code>project_configuration:workflows:read_write</code>,
         <code>project_configuration:offerings:read_write</code>. This endpoint belongs
         to the <strong>Project Configuration</strong> domain, which has a default
         rate limit of <strong>60 requests per minute</strong>.'
@@ -32918,6 +32934,42 @@ components:
           description: The Google Play order ID to restore.
           minLength: 1
           example: GPA.1234-5678-9012-34567
+    RestoredFlowVersion:
+      type: object
+      required:
+      - object
+      - id
+      - type
+      - name
+      - created_at
+      title: RestoredFlowVersion
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - restored_flow_version
+          type: string
+        id:
+          description: The ID of the restored version.
+          type: string
+          example: wfv1a2b3c4d5e6f7g8
+        type:
+          description: Whether the restored version was a saved version or an autosave.
+          enum:
+          - saved
+          - autosave
+          type: string
+          example: saved
+        name:
+          description: The name of the restored version.
+          type: string
+          example: Before the pricing test
+        created_at:
+          description: The date when the restored version was saved in ms since epoch.
+          type: integer
+          format: int64
+          example: 1658399423658
     RevenueMetric:
       type: object
       additionalProperties: false
@@ -33065,6 +33117,12 @@ components:
       - flow_id
       - name
       - created_at
+      - type
+      - edit_source
+      - saved_by
+      - saves_count
+      - started_at
+      - restored_from
       title: SavedFlowVersion
       properties:
         object:
@@ -33074,7 +33132,7 @@ components:
           - saved_flow_version
           type: string
         id:
-          description: The ID of the saved version.
+          description: The ID of the version. Autosave IDs start with `wfds`.
           type: string
           example: wfv1a2b3c4d5e6f7g8
         flow_id:
@@ -33082,15 +33140,60 @@ components:
           type: string
           example: wf1a2b3c4d5e6f7g8
         name:
-          description: The name of the saved version. Versions that publishing saves
-            are called `Published`.
+          description: The name of the version. Versions that publishing saves are
+            called `Published`. Autosaves are called `Restored` after a restore, `Discarded
+            changes` after a discard, and `Edit` otherwise.
           type: string
           example: Before the pricing test
         created_at:
-          description: The date when the version was saved in ms since epoch.
+          description: The date when the version was saved in ms since epoch. For
+            an autosave, the date of the newest save in the group.
           type: integer
           format: int64
           example: 1658399423658
+        type:
+          description: '`saved` for a version saved by name or by publishing, `autosave`
+            for an automatic save of the draft.'
+          enum:
+          - saved
+          - autosave
+          type: string
+          example: saved
+        edit_source:
+          description: 'Where the change came from: `dashboard`, `astra`, `rico` or
+            `api`. `null` for saved versions and server changes.'
+          type:
+          - string
+          - 'null'
+          example: api
+        saved_by:
+          description: Name of the person who made the change. `null` for saved versions,
+            and always `null` when using a project API key.
+          type:
+          - string
+          - 'null'
+          example: Jane Appleseed
+        saves_count:
+          description: The number of saves grouped into this autosave. `null` for
+            saved versions.
+          type:
+          - integer
+          - 'null'
+          example: 3
+        started_at:
+          description: The date when the first save in the autosave group was made
+            in ms since epoch. `null` for saved versions.
+          type:
+          - integer
+          - 'null'
+          format: int64
+          example: 1797242370000
+        restored_from:
+          description: The version that this autosave restored. `null` if it is not
+            a restore, or if that version no longer exists.
+          anyOf:
+          - $ref: '#/components/schemas/RestoredFlowVersion'
+          - type: 'null'
     SecretApiKey:
       type: object
       description: 'A secret API key of the project. The key value is returned only

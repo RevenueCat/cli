@@ -131,8 +131,8 @@ func (s *FlowsService) DiscardDraft(ctx context.Context, projectID, id string, b
 }
 
 // Versions lists saved versions, newest first.
-func (s *FlowsService) Versions(ctx context.Context, projectID, id string, opts ListOptions) (*Page[SavedFlowVersion], error) {
-	return listPages(ctx, opts, &ListFlowVersionsParams{}, func(ctx context.Context, p *ListFlowVersionsParams) (*Page[SavedFlowVersion], error) {
+func (s *FlowsService) Versions(ctx context.Context, projectID, id string, opts ListOptions, filters ListFlowVersionsParams) (*Page[SavedFlowVersion], error) {
+	return listPages(ctx, opts, &filters, func(ctx context.Context, p *ListFlowVersionsParams) (*Page[SavedFlowVersion], error) {
 		return s.c.ListFlowVersions(ctx, projectID, id, p)
 	})
 }

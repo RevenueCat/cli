@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/revenuecat/cli/internal/api"
+	"github.com/revenuecat/cli/internal/output"
 )
 
 func newFlowsDiscardDraftCmd() *cobra.Command {
@@ -57,8 +58,10 @@ func newFlowsVersionsCmd() *cobra.Command {
 		Aliases: []string{"version"},
 		Short:   "Save and restore versions of a Flow",
 		Long: `A version is a saved copy of a Flow's draft. Each publish also saves one, named
-Published.`,
+Published. An autosave is an automatic save of the draft, kept for at least 7
+days. Not every project has autosaves yet.`,
 		Example: `  rc flows versions list wf_abc
+  rc flows versions list wf_abc --type autosave
   rc flows versions save wf_abc --name "Before the redesign"`,
 	}
 	cmd.AddCommand(newFlowsVersionsListCmd(), newFlowsVersionsSaveCmd(), newFlowsVersionsRestoreCmd())
@@ -66,14 +69,43 @@ Published.`,
 }
 
 func newFlowsVersionsListCmd() *cobra.Command {
-	cmd := fromAPI(ListFlowVersionsBinding).WithPicker("list [flow-id]", resourcePicker("flow", flowPickerItems))
-	cmd.Command.Short = "List a Flow's saved versions, newest first"
+	op := ListFlowVersionsFlags{Type: Default()}.Binding()
+	cmd := fromAPI(op).WithPicker("list [flow-id]", resourcePicker("flow", flowPickerItems))
+	cmd.Command.Short = "List a Flow's versions, newest first"
 	cmd.Command.Example = `  rc flows versions list wf_abc
+  rc flows versions list wf_abc --type autosave
   rc flows versions list wf_abc --json | jq '.data.items[] | {id, name}'`
-	cmd.SetRows([]string{"ID", "NAME", "CREATED"}, func(v api.SavedFlowVersion) []string {
-		return []string{v.ID, v.Name, formatVersionTime(v.CreatedAt)}
-	})
+	cmd.Table = func(items []api.SavedFlowVersion) (output.Table, error) {
+		table := output.Table{Columns: []string{"ID", "NAME", "CREATED"}}
+		autosaves := len(items) > 0 && items[0].Type == api.SavedFlowVersionTypeAutosave
+		if autosaves {
+			table.Columns = append(table.Columns, "BY", "SOURCE")
+		}
+		for _, v := range items {
+			row := []string{v.ID, v.Name, formatVersionTime(v.CreatedAt)}
+			if autosaves {
+				row = []string{v.ID, autosaveName(v), formatVersionTime(v.CreatedAt), derefStr(v.SavedBy), derefStr(v.EditSource)}
+			}
+			table.Rows = append(table.Rows, row)
+		}
+		return table, nil
+	}
 	return cmd.Command
+}
+
+// autosaveName says what a restore brought back; other autosaves keep their name.
+func autosaveName(v api.SavedFlowVersion) string {
+	from := v.RestoredFrom
+	switch {
+	case from == nil:
+		return v.Name
+	case from.Type == api.RestoredFlowVersionTypeAutosave:
+		return "Restored draft from " + formatVersionTime(from.CreatedAt)
+	case from.Name == "Published":
+		// Every publish saves this same name, so only the time tells them apart.
+		return `Restored "Published" from ` + formatVersionTime(from.CreatedAt)
+	}
+	return `Restored "` + from.Name + `"`
 }
 
 func newFlowsVersionsSaveCmd() *cobra.Command {
@@ -105,10 +137,12 @@ bring back. The draft and the published Flow do not change.`,
 func newFlowsVersionsRestoreCmd() *cobra.Command {
 	var revision int
 	cmd := &cobra.Command{
-		Use: "restore [flow-id] [version-id]", Short: "Replace a Flow's draft with a saved version", Args: cobra.MaximumNArgs(2),
+		Use: "restore [flow-id] [version-id]", Short: "Replace a Flow's draft with a saved version or autosave", Args: cobra.MaximumNArgs(2),
 		Annotations: withOperations(requiresConfirmation(), "restore-flow-version"),
-		Long: `Replaces the current draft with a saved version, including the Flow's name,
-metadata, custom parameters and max width.
+		Long: `Replaces the current draft with a saved version or an autosave, including the
+Flow's name, metadata, custom parameters and max width. To find an autosave ID,
+run rc flows versions list --type autosave. Autosaves are kept for at least
+7 days, and not every project has them yet.
 
 Customers see the restored screens after the next rc flows publish. The name,
 metadata and max width of a published Flow can change for them right away.
@@ -150,7 +184,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 }
 
 func flowVersionPickerItems(ctx context.Context, client *api.Client, projectID, flowID string) ([]PickerItem, error) {
-	page, err := pickerPage(client.Flows.Versions(ctx, projectID, flowID, pickerListOptions))
+	page, err := pickerPage(client.Flows.Versions(ctx, projectID, flowID, pickerListOptions, api.ListFlowVersionsParams{}))
 	if err != nil {
 		return nil, err
 	}
