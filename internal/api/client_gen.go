@@ -2704,6 +2704,7 @@ func (c *Client) GetFlow(ctx context.Context, projectID string, flowID string, p
 	if params != nil {
 		var q queryBuilder
 		q.add("form", true, "expand", params.Expand, "array", "")
+		q.add("form", true, "version", params.Version, "string", "")
 		if path, err = q.appendTo(path); err != nil {
 			return nil, err
 		}

@@ -16987,6 +16987,24 @@ func (e GetFlowParamsExpand) Valid() bool {
 	}
 }
 
+// Defines values for GetFlowParamsVersion.
+const (
+	GetFlowParamsVersionDraft     GetFlowParamsVersion = "draft"
+	GetFlowParamsVersionPublished GetFlowParamsVersion = "published"
+)
+
+// Valid indicates whether the value is a known member of the GetFlowParamsVersion enum.
+func (e GetFlowParamsVersion) Valid() bool {
+	switch e {
+	case GetFlowParamsVersionDraft:
+		return true
+	case GetFlowParamsVersionPublished:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListIntegrationEventDeliveriesParamsStatus.
 const (
 	ListIntegrationEventDeliveriesParamsStatusFailed    ListIntegrationEventDeliveriesParamsStatus = "failed"
@@ -38340,10 +38358,16 @@ type GetFlowParams struct {
 	// Expand Specifies which fields in the response should be expanded.
 	//  Accepted values are: `steps` (requires `project_configuration:offerings:read` permission).
 	Expand *[]GetFlowParamsExpand `form:"expand,omitempty" json:"expand,omitempty"`
+
+	// Version Which version of the Flow to return. `published` is what customers are served, and only exists for a published Flow. It leaves out `metadata`, `content_max_width` and `custom_parameters`, which have no published copy.
+	Version *GetFlowParamsVersion `form:"version,omitempty" json:"version,omitempty"`
 }
 
 // GetFlowParamsExpand defines parameters for GetFlow.
 type GetFlowParamsExpand string
+
+// GetFlowParamsVersion defines parameters for GetFlow.
+type GetFlowParamsVersion string
 
 // ListFontsParams defines parameters for ListFonts.
 type ListFontsParams struct {
