@@ -119,14 +119,14 @@ func duplicateExperimentConfig(source *api.Experiment, audienceID string) (api.E
 		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets with conditions, which can no longer be copied; create an audience in the dashboard and pass --audience-id", source.ID)
 	// Create accepts only a saved audience, and custom rules have none.
 	case source.AudienceRules != nil:
-		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets custom rules, which cannot be copied; pass --audience-id with the ID of a new audience: rc audiences create --config with the audience_rules from rc experiments show %s --json", source.ID, source.ID)
+		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets custom rules, which cannot be copied; pass --audience-id with the ID of a new audience: rc audiences create --config with a name and the audience_rules from rc experiments show %s --json", source.ID, source.ID)
 	// A pinned audience with no audience_id is an audience that no longer exists.
 	// Copying without it would silently widen the copy to every customer.
 	case source.PinnedAudience != nil && source.AudienceID == nil:
-		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets an audience that no longer exists; pass --audience-id with the ID of a new audience: rc audiences create --config with the pinned_audience.rules from rc experiments show %s --json", source.ID, source.ID)
+		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets an audience that no longer exists; pass --audience-id with the ID of a new audience: rc audiences create --config with a name and the pinned_audience.rules from rc experiments show %s --json", source.ID, source.ID)
 	// The copy gets the current rules of the audience, not the pinned ones.
 	case source.PinnedAudience != nil && source.PinnedAudience.RulesChanged != nil && *source.PinnedAudience.RulesChanged:
-		return api.ExperimentCreate{}, fmt.Errorf("audience %s changed after experiment %s pinned its rules; pass --audience-id %s to use its current rules, or pass the ID of a new audience: rc audiences create --config with the pinned_audience.rules from rc experiments show %s --json", *source.AudienceID, source.ID, *source.AudienceID, source.ID)
+		return api.ExperimentCreate{}, fmt.Errorf("audience %s changed after experiment %s pinned its rules; pass --audience-id %s to use its current rules, or pass the ID of a new audience: rc audiences create --config with a name and the pinned_audience.rules from rc experiments show %s --json", *source.AudienceID, source.ID, *source.AudienceID, source.ID)
 	}
 	body := api.ExperimentCreate{
 		DisplayName:          "Copy of " + source.DisplayName,
