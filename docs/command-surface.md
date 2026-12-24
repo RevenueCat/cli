@@ -162,7 +162,7 @@ rc apps update <id>
 rc apps delete <id>
 rc apps keys <app-id>                                    # typed public SDK keys for app integration
 rc apps storekit-config <app-id>                         # store_kit_config; optionally writes .storekit JSON
-rc apps server-notifications [app-id] [--environment sandbox|production] [--overwrite]   # point Apple server notifications at RevenueCat; --overwrite requires confirmation
+rc apps server-notifications [app-id] --environment sandbox|production [--overwrite]   # point Apple server notifications at RevenueCat; --overwrite requires confirmation
 rc apps apple check [app-id]                             # validate Apple login, 2FA, team, and key access (read-only)
 rc apps apple setup [app-id]                             # hidden alias of rc setup apple (kept for back-compat)
 
