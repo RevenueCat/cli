@@ -1,6 +1,7 @@
 package cli_test
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -33,7 +34,7 @@ func TestAppsServerNotifications(t *testing.T) {
 				w.Header().Set("Content-Type", "application/json")
 				if tc.conflict {
 					w.WriteHeader(http.StatusConflict)
-					_, _ = io.WriteString(w, `{"object":"error","type":"resource_already_exists","message":"another URL"}`)
+					_, _ = io.WriteString(w, `{"object":"error","type":"invalid_request","param":"overwrite","message":"another URL"}`)
 					return
 				}
 				_, _ = io.WriteString(w, `{"object":"app_store_server_notifications_configuration","app_id":"app_1","environment":"sandbox","status":"updated"}`)
@@ -42,6 +43,10 @@ func TestAppsServerNotifications(t *testing.T) {
 			out, _, err := runProjectSetupCommand(t, srv.URL, strings.Fields("apps server-notifications app_1 --no-input --json "+tc.flags)...)
 			if tc.wantErr == "" && err != nil || tc.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tc.wantErr)) {
 				t.Fatalf("got %v, want %q", err, tc.wantErr)
+			}
+			var hinted interface{ Hint() string }
+			if tc.conflict && (!errors.As(err, &hinted) || !strings.Contains(hinted.Hint(), "--overwrite")) {
+				t.Fatalf("got %v, want a hint to --overwrite", err)
 			}
 			if sent != tc.body {
 				t.Fatalf("sent %s, want %s", sent, tc.body)
