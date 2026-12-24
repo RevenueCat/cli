@@ -3025,14 +3025,6 @@ paths:
           type: string
           maxLength: 255
           example: proj1ab2c3d4
-      - name: starting_after
-        in: query
-        required: false
-        description: Pagination cursor. Pass the id of the last item from the previous
-          page to fetch the next page; omit for the first page.
-        schema:
-          type: string
-          example: ent12354
       - name: limit
         in: query
         required: false
@@ -3042,6 +3034,14 @@ paths:
           type: integer
           example: 10
           default: 20
+      - name: starting_after
+        in: query
+        required: false
+        description: Pagination cursor. Pass the id of the last item from the previous
+          page to fetch the next page; omit for the first page.
+        schema:
+          type: string
+          example: ent12354
       responses:
         '200':
           description: Success
@@ -3057,6 +3057,150 @@ paths:
       description: 'This endpoint requires the following permission(s): <code>project_configuration:collaborators:read</code>.
         This endpoint belongs to the <strong>Project Configuration</strong> domain,
         which has a default rate limit of <strong>60 requests per minute</strong>.'
+    post:
+      summary: Invite a collaborator
+      description: 'Emails an invitation to join the project. The person has no access
+        until they accept it. If they already have a pending invitation, it is sent
+        again with a new link and keeps its role: update the collaborator to change
+        it. Only a developer can use this endpoint, with an OAuth access token or
+        a developer API key: secret API keys of the project are refused. This endpoint
+        requires the following permission(s): <code>project_configuration:collaborators:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: invite-collaborator
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:collaborators:read_write
+      x-revenuecat-principal-types:
+      - developer
+      tags:
+      - Collaborator
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteCollaboratorRequest'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collaborator'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+  /projects/{project_id}/collaborators/{collaborator_id}:
+    delete:
+      summary: Remove a collaborator
+      description: 'Ends the access of a collaborator to the project, or cancels a
+        pending invitation. Only a developer can use this endpoint, with an OAuth
+        access token or a developer API key: secret API keys of the project are refused.
+        This endpoint requires the following permission(s): <code>project_configuration:collaborators:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: remove-collaborator
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:collaborators:read_write
+      x-revenuecat-principal-types:
+      - developer
+      tags:
+      - Collaborator
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: collaborator_id
+        description: The id of the collaborator, as returned by the list of collaborators.
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: collab1a2b3c4d5
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RemovedCollaborator'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
+    patch:
+      summary: Update a collaborator
+      description: 'Changes the role of a collaborator or of a pending invitation.
+        You cannot change your own role. Only a developer can use this endpoint, with
+        an OAuth access token or a developer API key: secret API keys of the project
+        are refused. This endpoint requires the following permission(s): <code>project_configuration:collaborators:read_write</code>.
+        This endpoint belongs to the <strong>Project Configuration</strong> domain,
+        which has a default rate limit of <strong>60 requests per minute</strong>.'
+      operationId: update-collaborator
+      x-revenuecat-rate-limiting-domain: project_configuration
+      x-scopes:
+      - project_configuration:collaborators:read_write
+      x-revenuecat-principal-types:
+      - developer
+      tags:
+      - Collaborator
+      parameters:
+      - name: project_id
+        description: ID of the project
+        required: true
+        in: path
+        schema:
+          type: string
+          maxLength: 255
+          example: proj1ab2c3d4
+      - name: collaborator_id
+        description: The id of the collaborator, as returned by the list of collaborators.
+        required: true
+        in: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: collab1a2b3c4d5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCollaboratorRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collaborator'
+          headers:
+            RevenueCat-Rate-Limit-Current-Usage:
+              $ref: '#/components/headers/RateLimitCurrentUsage'
+            RevenueCat-Rate-Limit-Current-Limit:
+              $ref: '#/components/headers/RateLimitCurrentLimit'
   /projects/{project_id}/customer_center:
     get:
       summary: Get the Customer Center configuration
@@ -17090,12 +17234,14 @@ components:
     Collaborator:
       type: object
       required:
+      - object
       - id
+      - name
       - email
       - role
       - accepted_at
       - has_mfa
-      - object
+      title: Collaborator
       properties:
         object:
           description: String representing the object's type. Objects of the same
@@ -17122,7 +17268,6 @@ components:
         role:
           description: The role of the collaborator. The project owner is included
             in the list with the role `owner`.
-          type: string
           enum:
           - owner
           - admin
@@ -17132,6 +17277,7 @@ components:
           - growth_specialist
           - operations
           - revenuecat
+          type: string
           example: admin
         accepted_at:
           description: The date when the collaborator accepted the invitation in ms
@@ -17145,7 +17291,6 @@ components:
           description: Whether the collaborator has 2FA enabled
           type: boolean
           example: true
-      additionalProperties: false
     ConfigureAppStoreServerNotificationsRequest:
       type: object
       properties:
@@ -25288,6 +25433,32 @@ components:
           type: boolean
           description: Whether sandbox events are sent too. `false` on create unless
             sent.
+    InviteCollaboratorRequest:
+      type: object
+      required:
+      - email
+      - role
+      title: InviteCollaboratorRequest
+      properties:
+        email:
+          description: The email address to send the invitation to.
+          type: string
+          minLength: 1
+          maxLength: 256
+          example: john.doe@example.com
+        role:
+          description: The role the person gets when they accept. An invitation that
+            is already pending keeps the role it has.
+          enum:
+          - admin
+          - read_only
+          - customer_support
+          - developer
+          - growth_specialist
+          - operations
+          type: string
+          example: read_only
+      additionalProperties: false
     Invoice:
       type: object
       required:
@@ -26177,11 +26348,11 @@ components:
     ListCollaborators:
       type: object
       required:
-      - items
-      - next_page
       - object
+      - items
       - url
-      title: CollaboratorList
+      - next_page
+      title: ListCollaborators
       properties:
         object:
           description: String representing the object's type. Objects of the same
@@ -26194,6 +26365,11 @@ components:
           items:
             $ref: '#/components/schemas/Collaborator'
           type: array
+        url:
+          description: The URL where this list can be accessed.
+          type: string
+          maxLength: 5000
+          example: /v2/projects/proj1ab2c3d4/collaborators
         next_page:
           description: URL to access the next page of the project's collaborators.
             If not present / null, there is no next page
@@ -26201,12 +26377,6 @@ components:
           - string
           - 'null'
           example: /v2/projects/proj1ab2c3d4/collaborators?starting_after=collab1a2b3c4d5
-        url:
-          description: The URL where this list can be accessed.
-          maxLength: 5000
-          type: string
-          example: /v2/projects/proj1ab2c3d4/collaborators
-      additionalProperties: false
     ListCustomerActiveEntitlements:
       type: object
       required:
@@ -33548,6 +33718,29 @@ components:
           format: int64
           example: 1658399423658
       additionalProperties: false
+    RemovedCollaborator:
+      type: object
+      required:
+      - object
+      - id
+      - deleted_at
+      title: RemovedCollaborator
+      properties:
+        object:
+          description: String representing the object's type. Objects of the same
+            type share the same value.
+          enum:
+          - collaborator
+          type: string
+        id:
+          description: The id of the removed collaborator
+          type: string
+          example: collab1a2b3c4d5
+        deleted_at:
+          description: The date when the collaborator was removed in ms since epoch
+          type: integer
+          format: int64
+          example: 1658399423658
     ReorderCheckpointRulesRequest:
       type: object
       required:
@@ -36691,6 +36884,24 @@ components:
           $ref: '#/components/schemas/IntegrationStatusInput'
         settings:
           $ref: '#/components/schemas/ClevertapIntegrationSettingsInput'
+    UpdateCollaboratorRequest:
+      type: object
+      required:
+      - role
+      title: UpdateCollaboratorRequest
+      properties:
+        role:
+          description: The new role of the collaborator.
+          enum:
+          - admin
+          - read_only
+          - customer_support
+          - developer
+          - growth_specialist
+          - operations
+          type: string
+          example: developer
+      additionalProperties: false
     UpdateCustomerioIntegrationRequest:
       type: object
       additionalProperties: false

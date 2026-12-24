@@ -436,6 +436,9 @@ rc ads rewards delete <id>                               # confirms
 # Cross-resource
 rc audit [--start-date YYYY-MM-DD] [--end-date YYYY-MM-DD]  # inclusive, paginated
 rc collaborators list                                    # people with access, the owner included; an invitation not yet accepted shows as pending
+rc collaborators invite --email <email> --role <role>    # emails an invitation; confirms; a pending address gets it again and keeps its role, and the output says so if you asked for another
+rc collaborators update [id] --role <role>               # also works on a pending invitation; confirms, naming the person; your own role is refused
+rc collaborators remove [id]                             # ends access or cancels a pending invitation; confirms, naming the person
 ```
 
 Experiment results accept both the legacy labels (`Control`, `Treatment`,
