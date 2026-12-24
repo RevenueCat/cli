@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"strings"
 
@@ -435,7 +436,7 @@ func newAppsUpdateCmd() *cobra.Command {
 		Roku:        Ignore(),
 		Paddle:      Ignore(),
 	}.Binding()
-	var storeValues []appStoreValue
+	var storeValues map[string]*string
 	bindName, update := op.Flags, op.Call
 	op.Flags = func(cmd *cobra.Command) func() (api.UpdateAppRequest, error) {
 		readName := bindName(cmd)
@@ -458,18 +459,25 @@ func newAppsUpdateCmd() *cobra.Command {
 			if err := applyAppStoreValues(&input, string(app.Type), storeValues); err != nil {
 				return nil, err
 			}
+			if err := confirmOrAbort(t.Runtime, fmt.Sprintf("Update store credentials for app %q? Saved secrets are replaced and can't be read back.", args[0])); err != nil {
+				return nil, err
+			}
 		}
 		return update(t, args, input)
 	}
 	cmd := bindOperation("update", op, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("app", appPickerItems))
 	cmd.Command.Annotations = withOperations(cmd.Command.Annotations, "get-app")
+	maps.Copy(cmd.Command.Annotations, requiresConfirmationWhen("Only when a store credential flag is passed."))
 	cmd.Command.Short = "Update an app"
 	cmd.Command.Long = `Updates an app's name or store credentials. Only the flags you pass change; omit
 the ID in a terminal to pick from a list.
 
 Secrets are read from a file, or from stdin with -. A new credential replaces
 the saved one, which can't be read back. Credential flags must match the app's
-store.
+store, and an Apple key file needs its key ID.
+
+Confirmation: only when a store credential flag is passed. Prompts under TTY;
+pass --yes to skip. Required under --no-input.
 
 To create new Apple or Google credentials instead of using existing ones, run
 rc setup apple or rc setup google.`

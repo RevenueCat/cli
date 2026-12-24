@@ -31,6 +31,8 @@ func TestAppsUpdateStoreCredentials(t *testing.T) {
 		{"roku", "--roku-api-key-file FILE --roku-channel-id C1 --roku-channel-name Chan", `{"roku":{"roku_api_key":"s3cret","roku_channel_id":"C1","roku_channel_name":"Chan"}}`, ""},
 		{"paddle", "--paddle-api-key-file FILE", `{"paddle":{"paddle_api_key":"s3cret"}}`, ""},
 		{"play_store", "--shared-secret-file FILE", "", "--shared-secret-file only works on app_store, mac_app_store, amazon apps; this app is play_store"},
+		{"app_store", "--subscription-private-key-file FILE", "", "--subscription-private-key-file needs --subscription-key-id"},
+		{"app_store", "--app-store-connect-api-key-file FILE", "", "--app-store-connect-api-key-file needs --app-store-connect-api-key-id"},
 		{"app_store", "--shared-secret-file /does/not/exist", "", "--shared-secret-file: open /does/not/exist"},
 		{"app_store", "--shared-secret-file /dev/null", "", "the file is empty"},
 		{"app_store", "--shared-secret-file - --subscription-private-key-file -", "", "can read from stdin"},
@@ -45,7 +47,7 @@ func TestAppsUpdateStoreCredentials(t *testing.T) {
 				_, _ = io.WriteString(w, `{"id":"app_1","name":"Demo","type":"`+tc.appType+`"}`)
 			}))
 			defer srv.Close()
-			args := append([]string{"apps", "update", "app_1", "--no-input"}, strings.Fields(strings.ReplaceAll(tc.flags, "FILE", secret))...)
+			args := append([]string{"apps", "update", "app_1", "--no-input", "--yes"}, strings.Fields(strings.ReplaceAll(tc.flags, "FILE", secret))...)
 			out, stderr, err := runProjectSetupCommand(t, srv.URL, args...)
 			if tc.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {

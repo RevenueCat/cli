@@ -30,6 +30,7 @@ var consentGuardCases = []struct {
 	{args: []string{"discounts", "disable", "discnt_x"}},
 	{args: []string{"audiences", "update", "aud_1"}, config: `{"name":"Renamed"}`},
 	{args: []string{"apps", "delete", "app_x"}},
+	{args: []string{"apps", "update", "app_x", "--app-store-connect-vendor-number", "123"}, preflight: `{"id":"app_x","type":"app_store"}`},
 	{args: []string{"charts", "annotations", "delete", "ann_x"}},
 	{args: []string{"offerings", "delete", "ofrng_x"}},
 	{args: []string{"entitlements", "delete", "entl_x"}},
