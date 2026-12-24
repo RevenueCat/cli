@@ -3342,13 +3342,13 @@ func (c *Client) ListIntegrationEventDeliveries(ctx context.Context, projectID s
 	}
 	if params != nil {
 		var q queryBuilder
+		q.add("form", true, "start_date", params.StartDate, "string", "date")
+		q.add("form", true, "end_date", params.EndDate, "string", "date")
 		q.add("form", true, "event_id", params.EventID, "string", "uuid")
 		q.add("form", true, "status", params.Status, "string", "")
 		q.add("form", true, "template", params.Template, "string", "")
 		q.add("form", true, "limit", params.Limit, "integer", "")
 		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
-		q.add("form", true, "start_date", params.StartDate, "string", "date")
-		q.add("form", true, "end_date", params.EndDate, "string", "date")
 		if path, err = q.appendTo(path); err != nil {
 			return nil, err
 		}
@@ -5026,6 +5026,26 @@ func updateTargetingRulePath(projectID string, targetingRuleID string) (string, 
 // POST /projects/{project_id}/targeting_rules/{targeting_rule_id}
 func (c *Client) UpdateTargetingRule(ctx context.Context, projectID string, targetingRuleID string, body UpdateTargetingRuleJSONRequestBody) (*TargetingRule, error) {
 	path, err := updateTargetingRulePath(projectID, targetingRuleID)
+	if err != nil {
+		return nil, err
+	}
+	var out TargetingRule
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// duplicateTargetingRulePath builds the POST /projects/{project_id}/targeting_rules/{targeting_rule_id}/actions/duplicate path.
+func duplicateTargetingRulePath(projectID string, targetingRuleID string) (string, error) {
+	return buildPath("/projects/%s/targeting_rules/%s/actions/duplicate", pathParam{"project_id", projectID, "string", ""}, pathParam{"targeting_rule_id", targetingRuleID, "string", ""})
+}
+
+// Duplicate a Targeting rule
+//
+// POST /projects/{project_id}/targeting_rules/{targeting_rule_id}/actions/duplicate
+func (c *Client) DuplicateTargetingRule(ctx context.Context, projectID string, targetingRuleID string, body DuplicateTargetingRuleJSONRequestBody) (*TargetingRule, error) {
+	path, err := duplicateTargetingRulePath(projectID, targetingRuleID)
 	if err != nil {
 		return nil, err
 	}
