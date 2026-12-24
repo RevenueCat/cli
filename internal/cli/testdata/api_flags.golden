@@ -10,7 +10,22 @@ rc apps show [id]
 rc apps storekit-config [app-id]
   --output string default="" required=false write StoreKit JSON contents to a file
 rc apps update [id]
+  --app-store-connect-api-key-file string default="" required=false App Store Connect API key (.p8), from a file or - for stdin
+  --app-store-connect-api-key-id string default="" required=false App Store Connect API key ID
+  --app-store-connect-api-key-issuer string default="" required=false App Store Connect API key issuer ID
+  --app-store-connect-vendor-number string default="" required=false App Store Connect vendor number
+  --copy-app-store-connect-api-key-from string default="" required=false ID of an App Store app in this project to copy the App Store Connect API key from
+  --copy-subscription-key-from string default="" required=false ID of an App Store app in this project to copy the In-App Purchase key from
   --name string default="" required=false The name of the app
+  --paddle-api-key-file string default="" required=false Paddle server-side API key, from a file or - for stdin
+  --play-service-account-file string default="" required=false Google Play service account key (JSON), from a file or - for stdin
+  --roku-api-key-file string default="" required=false Roku Pay API key, from a file or - for stdin
+  --roku-channel-id string default="" required=false Roku channel ID
+  --roku-channel-name string default="" required=false Roku channel name
+  --shared-secret-file string default="" required=false App Store, Mac App Store or Amazon shared secret, from a file or - for stdin
+  --subscription-key-id string default="" required=false In-App Purchase key ID
+  --subscription-key-issuer string default="" required=false In-App Purchase key issuer ID
+  --subscription-private-key-file string default="" required=false App Store In-App Purchase key (.p8), from a file or - for stdin
 rc audiences list
 rc audit
   --cursor string default="" required=false resume after this item ID; use the next_cursor from the previous call

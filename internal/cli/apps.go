@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"strings"
 
@@ -436,10 +437,59 @@ func newAppsUpdateCmd() *cobra.Command {
 		Roku:        Ignore(),
 		Paddle:      Ignore(),
 	}.Binding()
+	var storeValues map[string]*string
+	bindName, update := op.Flags, op.Call
+	op.Flags = func(cmd *cobra.Command) func() (api.UpdateAppRequest, error) {
+		readName := bindName(cmd)
+		addAppStoreFlags(cmd)
+		return func() (api.UpdateAppRequest, error) {
+			input, err := readName()
+			if err != nil {
+				return input, err
+			}
+			storeValues, err = readAppStoreFlags(cmd)
+			return input, err
+		}
+	}
+	op.Call = func(t operationTarget, args []string, input api.UpdateAppRequest) (*api.App, error) {
+		if len(storeValues) > 0 {
+			app, err := t.client.Apps.Get(t.Ctx, t.project, args[0])
+			if err != nil {
+				return nil, err
+			}
+			if err := applyAppStoreValues(&input, string(app.Type), storeValues); err != nil {
+				return nil, err
+			}
+			if err := requireAppleKeyIssuer(app, storeValues); err != nil {
+				return nil, err
+			}
+			if err := confirmOrAbort(t.Runtime, fmt.Sprintf("Update store credentials for app %q? Saved secrets are replaced and can't be read back.", args[0])); err != nil {
+				return nil, err
+			}
+		}
+		return update(t, args, input)
+	}
 	cmd := bindOperation("update", op, operationPolicy{unconfirmedWrite: true}).WithPicker(resourcePicker("app", appPickerItems))
+	cmd.Command.Annotations = withOperations(cmd.Command.Annotations, "get-app")
+	maps.Copy(cmd.Command.Annotations, requiresConfirmationWhen("Only when a store credential flag is passed."))
 	cmd.Command.Short = "Update an app"
-	cmd.Command.Long = `Updates an app's name. Only the flags you pass change; omit the ID in a terminal to pick from a list.`
-	cmd.Command.Example = `  rc apps update app_x --name "Acme iOS (prod)"`
+	cmd.Command.Long = `Updates an app's name or store credentials. Only the flags you pass change; omit
+the ID in a terminal to pick from a list.
+
+Secrets are read from a file, or from stdin with -. A new credential replaces
+the saved one, which can't be read back. Credential flags must match the app's
+store. An Apple key file needs its key ID, and its issuer ID too if the app has
+no working key yet.
+
+Confirmation: only when a store credential flag is passed. Prompts under TTY;
+pass --yes to skip. Required under --no-input.
+
+To create new Apple or Google credentials instead of using existing ones, run
+rc setup apple or rc setup google.`
+	cmd.Command.Example = `  rc apps update app_x --name "Acme iOS (prod)"
+  rc apps update app_x --subscription-private-key-file SubscriptionKey_ABC123.p8 \
+    --subscription-key-id ABC123 --subscription-key-issuer 00000000-0000-0000-0000-000000000000
+  rc apps update app_y --play-service-account-file service-account.json`
 	cmd.Render = func(t operationTarget, a *api.App) error {
 		t.Out.Success(fmt.Sprintf("Updated %s", a.ID))
 		return t.Out.Render(a)
