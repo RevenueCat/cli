@@ -110,7 +110,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 				Role:  api.InviteCollaboratorRequestRole(role),
 			})
 			if err != nil {
-				return withCollaboratorKeyHint(err)
+				return withCollaboratorKeyHint(rt, err)
 			}
 			if string(c.Role) == role {
 				rt.Out.Success(fmt.Sprintf("Invited %s as %s", c.Email, c.Role))
@@ -164,7 +164,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			}
 			c, err := client.Collaborators.Update(cmd.Context(), projectID, current.ID, api.UpdateCollaboratorRequest{Role: api.UpdateCollaboratorRequestRole(role)})
 			if err != nil {
-				return withCollaboratorKeyHint(err)
+				return withCollaboratorKeyHint(rt, err)
 			}
 			rt.Out.Success(fmt.Sprintf("Changed %s to %s", c.Email, c.Role))
 			return rt.Out.Render(c)
@@ -216,7 +216,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			}
 			removed, err := client.Collaborators.Remove(cmd.Context(), projectID, c.ID)
 			if err != nil {
-				return withCollaboratorKeyHint(err)
+				return withCollaboratorKeyHint(rt, err)
 			}
 			rt.Out.Success(success)
 			return rt.Out.Render(removed)
@@ -226,9 +226,10 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 
 // A project's secret key can list collaborators but not change them, and the API
 // answers "Invalid API key", which reads as if the key were broken.
-func withCollaboratorKeyHint(err error) error {
+func withCollaboratorKeyHint(rt *Runtime, err error) error {
 	var apiErr *api.APIError
-	if errors.As(err, &apiErr) && apiErr.Status == 401 {
+	token, _ := rt.Config.Credential()
+	if errors.As(err, &apiErr) && apiErr.Status == 401 && strings.HasPrefix(token, "sk_") {
 		return WithHint(err, "A project's secret API key (sk_...) can't manage collaborators. Use rc auth login or a developer API key.")
 	}
 	return err

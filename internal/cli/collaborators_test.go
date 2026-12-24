@@ -1,11 +1,14 @@
 package cli_test
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/revenuecat/cli/internal/cli"
 )
 
 // The API leaves accepted_at empty for the owner as well as for pending
@@ -55,5 +58,34 @@ func TestCollaboratorsInvitePendingKeepsRole(t *testing.T) {
 	}
 	if !strings.Contains(stderr, "keeps its role read_only, not admin") {
 		t.Errorf("stderr doesn't say the role was kept: %q", stderr)
+	}
+}
+
+// Only a project's secret key gets the hint about project keys: with any other
+// credential a 401 means it was revoked or has expired.
+func TestCollaboratorsUnauthorizedHint(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = io.WriteString(w, `{"object":"error","type":"authentication_error","message":"Invalid API key","retryable":false}`)
+	}))
+	defer srv.Close()
+
+	for key, wantHint := range map[string]bool{"sk_test": true, "dk_test": false} {
+		t.Setenv("RC_CONFIG_DIR", t.TempDir())
+		t.Setenv("RC_BASE_URL", srv.URL)
+		root := cli.NewRootCmd("test")
+		root.SetOut(io.Discard)
+		root.SetErr(io.Discard)
+		root.SetArgs([]string{"collaborators", "invite", "--email", "a@example.com", "--role", "admin", "--yes", "--project-id", "proj", "--api-key", key})
+		err := root.ExecuteContext(t.Context())
+		if err == nil {
+			t.Fatalf("%s: want an error", key)
+		}
+		var hinted interface{ Hint() string }
+		got := errors.As(err, &hinted) && strings.Contains(hinted.Hint(), "project's secret API key")
+		if got != wantHint {
+			t.Errorf("%s: project key hint = %v, want %v", key, got, wantHint)
+		}
 	}
 }
