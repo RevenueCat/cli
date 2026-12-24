@@ -8495,12 +8495,13 @@ paths:
         - The attached paywall, copied as a new unpublished draft (unless `include_paywall`
         is false, in which case the new offering won''t be attached to any paywall).
         By default the paywall''s current draft is copied; set `source_paywall_version`
-        to `published` to copy its currently published version instead. If the default
-        Flow is a General Flow, neither the Flow nor its paywall is copied. If it
-        is a Paywall Flow, the whole Flow is copied instead: a new unpublished Flow
+        to `published` to copy its currently published version instead. If the offering
+        has a default Flow, the whole Flow is copied instead: a new unpublished Flow
         with an unpublished copy of every screen, attached to the new offering. Other
         Flows that use the source offering aren''t copied. The response''s `default_flow_id`
-        is the new Flow. Publish it with `POST /projects/{project_id}/flows/{flow_id}/actions/publish`,
+        is the new Flow, or null if the copy is a General Flow, because those are
+        only returned once published; find it by listing the project''s Flows. Publish
+        the new Flow with `POST /projects/{project_id}/flows/{flow_id}/actions/publish`,
         not by publishing `paywall_id`: that publishes only the paywall screen and
         leaves the Flow''s other screens unpublished.
 
