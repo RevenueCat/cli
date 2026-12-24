@@ -403,3 +403,76 @@ func TestFlowsDelete(t *testing.T) {
 		})
 	}
 }
+
+const publishedFlowResponse = `{"id":"wf_1","object":"flow","revision":7,"type":"web-funnel","published_at":1734100000000,"has_unpublished_changes":true,"initial_step_id":"welcome","single_step_fallback_id":null,"app_id":null,"metadata":{"dark_mode_enabled":true,"large":9007199254740993},"content_max_width":480,"steps":{"welcome":{"type":"screen","screen":{"components_config":{},"haptics_enabled":false}}}}`
+
+func publishedFlowServer(t *testing.T) *httptest.Server {
+	t.Helper()
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/projects/proj/flows/wf_1" || r.Method != http.MethodGet {
+			t.Errorf("request = %s %s", r.Method, r.URL.Path)
+		}
+		query := r.URL.Query()
+		if query.Get("expand") != "steps" || query.Get("version") != "published" {
+			t.Errorf("query = %q, want expand=steps&version=published", r.URL.RawQuery)
+		}
+		_, _ = io.WriteString(w, publishedFlowResponse)
+	}))
+}
+
+func TestFlowShowPublishedRequestsThePublishedVersion(t *testing.T) {
+	server := publishedFlowServer(t)
+	defer server.Close()
+	out, _, err := runProjectSetupCommand(t, server.URL, "flows", "show", "wf_1", "--published", "--json", "--no-input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, `"initial_step_id": "welcome"`) || !strings.Contains(out, `"content_max_width": 480`) {
+		t.Fatalf("expected the published settings in output: %s", out)
+	}
+}
+
+func TestFlowShowPublishedNeverPublishedFails(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = io.WriteString(w, `{"object":"error","type":"resource_missing","message":"Flow 'wf_1' has no published version"}`)
+	}))
+	defer server.Close()
+	_, _, err := runProjectSetupCommand(t, server.URL, "flows", "show", "wf_1", "--published", "--json", "--no-input")
+	if err == nil || !strings.Contains(err.Error(), "no published version") {
+		t.Fatalf("expected the API's 'no published version' error, got: %v", err)
+	}
+}
+
+func TestFlowExportPublishedWritesAnUpdateWithTheDraftRevision(t *testing.T) {
+	server := publishedFlowServer(t)
+	defer server.Close()
+	path := filepath.Join(t.TempDir(), "live.json")
+	out, _, err := runProjectSetupCommand(t, server.URL, "flows", "export", "wf_1", "--output", path, "--published", "--json", "--no-input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, `"revision": 7`) {
+		t.Fatalf("expected the draft revision in the envelope: %s", out)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var exported map[string]json.RawMessage
+	if err := json.Unmarshal(data, &exported); err != nil {
+		t.Fatal(err)
+	}
+	if string(exported["revision"]) != "7" {
+		t.Fatalf("exported revision = %s, want 7", exported["revision"])
+	}
+	if _, ok := exported["custom_parameters"]; ok {
+		t.Fatal("custom_parameters has no published copy and must stay omitted")
+	}
+	content := string(data)
+	for _, want := range []string{`"welcome"`, `"haptics_enabled": false`, `9007199254740993`, `"content_max_width": 480`} {
+		if !strings.Contains(content, want) {
+			t.Fatalf("export lost %s:\n%s", want, content)
+		}
+	}
+}
