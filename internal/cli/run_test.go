@@ -184,6 +184,14 @@ func TestWriteJSONError_CarriesAttachedHint(t *testing.T) {
 	}
 }
 
+func TestWriteHumanError_SanitizesErrorAndHint(t *testing.T) {
+	var buf bytes.Buffer
+	writeHumanError(&buf, WithHint(errors.New("bad\r id"), "rc experiments show exp1\r\u202e"))
+	if got := buf.String(); strings.ContainsAny(got, "\r\u202e") || !strings.Contains(got, "bad id") || !strings.Contains(got, "Hint: rc experiments show exp1") {
+		t.Fatalf("output = %q", got)
+	}
+}
+
 func TestHintFor_AttachedHintBeatsAPIFallback(t *testing.T) {
 	wrapped := fmt.Errorf("creating draft: %w", &api.APIError{Status: 409, Type: "resource_already_exists", Message: "conflict"})
 	if got := hintFor(WithHint(wrapped, "omit --offering-id")); got != "omit --offering-id" {

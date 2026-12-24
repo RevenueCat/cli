@@ -41,18 +41,24 @@ func TestExperimentDuplicateAudience(t *testing.T) {
 		deletedAudience = `"audience_id":null,"pinned_audience":{"object":"pinned_audience","name":"US users","pinned_at":1785000000000,"rules":{"groups":[]}}`
 		conditions      = `"audience_id":null,"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]`
 		customRules     = `"audience_id":"aud_hidden","audience_rules":{"groups":[]}`
+		savedAudience   = `"audience_id":"aud_source","pinned_audience":{"object":"pinned_audience","name":"US users","pinned_at":1785000000000,"rules":{"groups":[]},"rules_changed":`
 		pinnedRules     = `"audience_rules":{"groups":[]},"pinned_audience":{"object":"pinned_audience","name":null,"pinned_at":1785000000000,"rules":{"groups":[]}}`
 	)
 	for name, tc := range map[string]struct {
-		source  string
-		flag    []string
-		want    any
-		wantErr string
+		source   string
+		flag     []string
+		want     any
+		wantErr  string
+		wantHint string
 	}{
-		"deleted audience stops the copy":     {source: deletedAudience, wantErr: "no longer exists"},
-		"custom rules stop the copy":          {source: customRules, wantErr: "custom rules"},
+		"deleted audience stops the copy":     {source: deletedAudience, wantErr: "no longer exists", wantHint: "the pinned_audience.rules from rc experiments show exp1 --json"},
+		"changed audience stops the copy":     {source: savedAudience + "true}", wantErr: "audience aud_source changed", wantHint: "--audience-id aud_source"},
+		"unchanged audience is copied":        {source: savedAudience + "false}", want: "aud_source"},
+		"flag accepts a changed audience":     {source: savedAudience + "true}", flag: []string{"--audience-id", "aud_source"}, want: "aud_source"},
+		"custom rules stop the copy":          {source: customRules, wantErr: "custom rules", wantHint: "the audience_rules from rc experiments show exp1 --json"},
 		"started custom rules stop the copy":  {source: `"audience_id":"aud_hidden",` + pinnedRules, wantErr: "custom rules"},
 		"deleted custom rules stop the copy":  {source: `"audience_id":null,` + pinnedRules, wantErr: "custom rules"},
+		"legacy conditions stop the copy":     {source: conditions, wantErr: "targets with conditions", wantHint: "--audience-id"},
 		"null rules are not custom rules":     {source: `"audience_id":"aud_source","audience_rules":null`, want: "aud_source"},
 		"flag replaces custom rules":          {source: customRules, flag: []string{"--audience-id", "aud_new"}, want: "aud_new"},
 		"flag replaces a saved audience":      {source: `"audience_id":"aud_source"`, flag: []string{"--audience-id", "aud_new"}, want: "aud_new"},
@@ -66,6 +72,9 @@ func TestExperimentDuplicateAudience(t *testing.T) {
 			if tc.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.wantErr) || posted != nil {
 					t.Fatalf("err=%v posted=%#v", err, posted)
+				}
+				if got := errorHint(err); !strings.Contains(got, tc.wantHint) {
+					t.Fatalf("hint=%q, want %q", got, tc.wantHint)
 				}
 				return
 			}
