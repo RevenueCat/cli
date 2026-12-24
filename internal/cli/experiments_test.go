@@ -989,11 +989,11 @@ func TestExperimentDuplicateRejectsSourceBeforeWriting(t *testing.T) {
 	for name, tc := range map[string]struct{ source, want string }{
 		"legacy conditions": {
 			source: `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"primary_metric":"initial_conversion_rate","variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}],"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]}`,
-			want:   "--audience-id",
+			want:   "targets with conditions",
 		},
 		"legacy conditions and no primary metric": {
 			source: `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}],"targeting_conditions":[{"field":"platform","operator":"in","value":["ios"]}]}`,
-			want:   "--audience-id",
+			want:   "targets with conditions",
 		},
 		"no primary metric": {
 			source: `{"id":"exp1","display_name":"Original","status":"draft","enrollment_percentage":40,"variants":[{"key":"a","is_control":true,"offering":{"id":"ofrng_a"}},{"key":"b","is_control":false,"offering":{"id":"ofrng_b"}}]}`,

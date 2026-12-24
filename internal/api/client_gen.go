@@ -700,6 +700,26 @@ func (c *Client) UpdateApp(ctx context.Context, projectID string, appID string, 
 	return &out, nil
 }
 
+// configureAppStoreServerNotificationsPath builds the POST /projects/{project_id}/apps/{app_id}/actions/configure_app_store_server_notifications path.
+func configureAppStoreServerNotificationsPath(projectID string, appID string) (string, error) {
+	return buildPath("/projects/%s/apps/%s/actions/configure_app_store_server_notifications", pathParam{"project_id", projectID, "string", ""}, pathParam{"app_id", appID, "string", ""})
+}
+
+// Configure App Store Server Notifications for an app
+//
+// POST /projects/{project_id}/apps/{app_id}/actions/configure_app_store_server_notifications
+func (c *Client) ConfigureAppStoreServerNotifications(ctx context.Context, projectID string, appID string, body ConfigureAppStoreServerNotificationsJSONRequestBody) (*AppStoreServerNotificationsConfiguration, error) {
+	path, err := configureAppStoreServerNotificationsPath(projectID, appID)
+	if err != nil {
+		return nil, err
+	}
+	var out AppStoreServerNotificationsConfiguration
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // listAppPublicAPIKeysPath builds the GET /projects/{project_id}/apps/{app_id}/public_api_keys path.
 func listAppPublicAPIKeysPath(projectID string, appID string) (string, error) {
 	return buildPath("/projects/%s/apps/%s/public_api_keys", pathParam{"project_id", projectID, "string", ""}, pathParam{"app_id", appID, "string", ""})
@@ -3342,13 +3362,13 @@ func (c *Client) ListIntegrationEventDeliveries(ctx context.Context, projectID s
 	}
 	if params != nil {
 		var q queryBuilder
+		q.add("form", true, "start_date", params.StartDate, "string", "date")
+		q.add("form", true, "end_date", params.EndDate, "string", "date")
 		q.add("form", true, "event_id", params.EventID, "string", "uuid")
 		q.add("form", true, "status", params.Status, "string", "")
 		q.add("form", true, "template", params.Template, "string", "")
 		q.add("form", true, "limit", params.Limit, "integer", "")
 		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
-		q.add("form", true, "start_date", params.StartDate, "string", "date")
-		q.add("form", true, "end_date", params.EndDate, "string", "date")
 		if path, err = q.appendTo(path); err != nil {
 			return nil, err
 		}
@@ -5026,6 +5046,26 @@ func updateTargetingRulePath(projectID string, targetingRuleID string) (string, 
 // POST /projects/{project_id}/targeting_rules/{targeting_rule_id}
 func (c *Client) UpdateTargetingRule(ctx context.Context, projectID string, targetingRuleID string, body UpdateTargetingRuleJSONRequestBody) (*TargetingRule, error) {
 	path, err := updateTargetingRulePath(projectID, targetingRuleID)
+	if err != nil {
+		return nil, err
+	}
+	var out TargetingRule
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// duplicateTargetingRulePath builds the POST /projects/{project_id}/targeting_rules/{targeting_rule_id}/actions/duplicate path.
+func duplicateTargetingRulePath(projectID string, targetingRuleID string) (string, error) {
+	return buildPath("/projects/%s/targeting_rules/%s/actions/duplicate", pathParam{"project_id", projectID, "string", ""}, pathParam{"targeting_rule_id", targetingRuleID, "string", ""})
+}
+
+// Duplicate a Targeting rule
+//
+// POST /projects/{project_id}/targeting_rules/{targeting_rule_id}/actions/duplicate
+func (c *Client) DuplicateTargetingRule(ctx context.Context, projectID string, targetingRuleID string, body DuplicateTargetingRuleJSONRequestBody) (*TargetingRule, error) {
+	path, err := duplicateTargetingRulePath(projectID, targetingRuleID)
 	if err != nil {
 		return nil, err
 	}

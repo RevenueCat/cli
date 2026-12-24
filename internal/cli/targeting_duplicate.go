@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"encoding/json"
 	"fmt"
 
 	"github.com/spf13/cobra"
@@ -12,10 +11,10 @@ import (
 func newTargetingDuplicateCmd() *cobra.Command {
 	var name string
 	cmd := &cobra.Command{
-		Annotations: withOperations(nil, "get-targeting-rule", "create-targeting-rule"),
+		Annotations: withOperations(requiresConfirmationWhen("Only when the rule is scheduled, because the copy is then scheduled too."), "get-targeting-rule", "duplicate-targeting-rule"),
 		Use:         "duplicate [id]",
-		Short:       "Copy an Offering rule into a new inactive rule",
-		Long:        "Copies an Offering targeting rule into a new rule: its Offering, audience (saved audience, custom rules, or conditions), schedule, and placements. The copy is always inactive, also when the source is active, so it does not change what customers see. Checkpoint rules cannot be copied.",
+		Short:       "Copy a targeting rule into a new rule",
+		Long:        "Copies a targeting rule into a new rule: its audience (saved audience, custom rules, or conditions), plus the Offering, placements, and schedule of an Offering rule, or the Flow, checkpoints, and frequency cap of a checkpoint rule. A checkpoint copy goes last at each checkpoint and serves the same Flow, unless that Flow only serves an Offering: then the copy gets its own published Flow, so changing the Offering of one rule does not change the other. The copy is inactive, also when the source is active. Only the copy of a checkpoint rule that is scheduled to start later is scheduled too, for the same dates, so that needs confirmation. A rule with an experiment between Flows cannot be copied.",
 		Example:     "  rc targeting duplicate trle123\n  rc targeting duplicate trle123 --name 'US paywall, annual first'",
 		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -32,7 +31,7 @@ func newTargetingDuplicateCmd() *cobra.Command {
 				return err
 			}
 			id, err := requireID(rt, argAt(args, 0), "targeting rule", func() ([]PickerItem, error) {
-				return targetingPickerItems(cmd, client, projectID, "legacy")
+				return targetingPickerItems(cmd, client, projectID)
 			})
 			if err != nil {
 				return err
@@ -41,48 +40,27 @@ func newTargetingDuplicateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if source.RuleType == "checkpoint" {
-				return fmt.Errorf("targeting rule %s is a checkpoint rule; only Offering rules can be duplicated", source.ID)
+			if source.State == "scheduled" {
+				rt.Out.Notice("This rule is scheduled, so the copy is scheduled for the same dates and goes live without another step.")
+				if err := confirmOrAbort(rt, "Duplicate scheduled targeting rule "+id+"?"); err != nil {
+					return err
+				}
 			}
-			body := duplicateTargetingConfig(source)
+			var body api.DuplicateTargetingRuleRequest
 			if name != "" {
-				body.DisplayName = name
+				body.DisplayName = &name
 			}
-			copy, err := client.TargetingRules.Create(cmd.Context(), projectID, body)
+			copy, err := client.TargetingRules.Duplicate(cmd.Context(), projectID, id, body)
 			if err != nil {
 				return err
 			}
-			rt.Out.Success("Created inactive targeting rule " + copy.ID)
-			rt.Out.Hint(`echo '{"state":"active"}' | rc targeting update ` + copy.ID + " --config - --yes")
+			rt.Out.Success("Created " + copy.State + " targeting rule " + copy.ID)
+			if copy.State == "inactive" {
+				rt.Out.Hint(`echo '{"state":"active"}' | rc targeting update ` + copy.ID + " --config - --yes")
+			}
 			return renderTargetingShow(rt, copy)
 		},
 	}
-	cmd.Flags().StringVar(&name, "name", "", "name for the new rule (default: Copy of <source name>)")
+	cmd.Flags().StringVar(&name, "name", "", "name for the new rule (default: <source name> (copy))")
 	return cmd
-}
-
-func duplicateTargetingConfig(source *api.TargetingRule) api.TargetingRuleCreate {
-	body := api.TargetingRuleCreate{
-		RuleType:    "legacy",
-		State:       "inactive",
-		DisplayName: "Copy of " + source.DisplayName,
-		OfferingID:  source.OfferingID,
-	}
-	switch {
-	// These rules also return the audience_id of a hidden audience, and the API
-	// refuses both fields together.
-	case hasAudienceRules(source.AudienceRules):
-		body.AudienceRules = source.AudienceRules
-	case source.AudienceID != nil:
-		body.AudienceID = *source.AudienceID
-	case len(source.Conditions) > 0:
-		body.Conditions, _ = json.Marshal(source.Conditions)
-	}
-	if source.Schedule != nil {
-		body.Schedule, _ = json.Marshal(source.Schedule)
-	}
-	if source.Placements != nil {
-		body.Placements, _ = json.Marshal(source.Placements)
-	}
-	return body
 }

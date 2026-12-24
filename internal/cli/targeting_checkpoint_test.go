@@ -55,7 +55,7 @@ func TestCheckpointTargetingCreatePreservesPositionAfterApproval(t *testing.T) {
 }
 
 func TestCheckpointTargetingCreateRejectsInvalidCheckpointsBeforeMutation(t *testing.T) {
-	for _, checkpoints := range []string{`[]`, `null`, `{}`, `[{"checkpoint_id":""}]`, `[{}]`, `[{"checkpoint_id":"a"},{"checkpoint_id":"b"}]`} {
+	for _, checkpoints := range []string{`[]`, `null`, `{}`, `[{"checkpoint_id":""}]`, `[{}]`, `[{"checkpoint_id":"a"},{}]`} {
 		t.Run(checkpoints, func(t *testing.T) {
 			requests := 0
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -151,11 +151,11 @@ func TestTargetingUpdateRejectsFieldsForWrongRuleType(t *testing.T) {
 		{"checkpoint position", "checkpoint", `{"position":1}`, "cannot be set on checkpoint"},
 		{"checkpoint offering", "checkpoint", `{"offering_id":"ofrng1"}`, "cannot be set on checkpoint"},
 		{"checkpoint conditions", "checkpoint", `{"conditions":[]}`, "cannot be set on checkpoint"},
-		{"checkpoint audience rules", "checkpoint", `{"audience_rules":{"groups":[]}}`, "cannot be set on checkpoint"},
 		{"checkpoint placements", "checkpoint", `{"placements":null}`, "cannot be set on checkpoint"},
 		{"checkpoint null audience", "checkpoint", `{"audience_id":null}`, "nonempty string"},
 		{"Offering flow", "legacy", `{"flow_id":"wf1"}`, "only be set on checkpoint"},
 		{"Offering checkpoints", "legacy", `{"checkpoints":[{"checkpoint_id":"chkpt1"}]}`, "only be set on checkpoint"},
+		{"Offering discard draft", "legacy", `{"discard_draft":true}`, "only be set on checkpoint"},
 		{"Offering scheduled state", "legacy", `{"state":"scheduled"}`, "state must be active or inactive"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
