@@ -160,6 +160,12 @@ func showTargetingUpdateChanges(rt *Runtime, changes api.TargetingRuleUpdate) er
 			rt.Out.Field("Change frequency cap", value)
 			continue
 		}
+		if key == "discard_draft" {
+			if string(changes[key]) == "true" {
+				rt.Out.Field("Dashboard draft", "Discard the whole draft if it conflicts with this update")
+			}
+			continue
+		}
 		value, err := targetingConfigSummary(key, changes[key])
 		if err != nil {
 			return err

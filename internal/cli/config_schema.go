@@ -137,7 +137,7 @@ func targetingConfigFields(create bool) map[string]any {
 		"state":          configEnum("Legacy Offering rules use active or inactive; use active with a future schedule.start_date to serve later. The scheduled state is checkpoint-only.", "active", "inactive", "scheduled"),
 		"display_name":   configField("string", "Rule name"),
 		"offering_id":    configField("string", "Offering ID served by a legacy rule"),
-		"audience_id":    map[string]any{"type": []string{"string", "null"}, "description": "Saved audience ID; mutually exclusive with audience_rules and conditions. When switching a rule from conditions to an audience, set conditions to []. To change a rule that has an audience to custom filters, use audience_rules. Checkpoint rules require a non-null audience ID."},
+		"audience_id":    map[string]any{"type": []string{"string", "null"}, "description": "Saved audience ID; mutually exclusive with audience_rules and conditions. When switching a rule from conditions to an audience, set conditions to []. To change a rule that has an audience to custom filters, use audience_rules. A checkpoint rule needs audience_id or audience_rules, and cannot set audience_id to null."},
 		"audience_rules": targetingAudienceRulesSchema(create),
 		"conditions":     targetingConditionsSchema(),
 		"schedule":       schedule,
@@ -149,7 +149,7 @@ func targetingConfigFields(create bool) map[string]any {
 		fields["id"] = configField("string", "Optional custom ID for a legacy rule")
 		fields["flow_id"] = configField("string", "Flow ID served by a checkpoint rule")
 		fields["frequency_cap"] = targetingFrequencyCapSchema(false)
-		fields["checkpoints"] = map[string]any{"type": "array", "minItems": 1, "maxItems": 1, "description": "Exactly one checkpoint for a checkpoint rule", "items": map[string]any{
+		fields["checkpoints"] = map[string]any{"type": "array", "minItems": 1, "maxItems": 50, "description": "1 to 50 checkpoints for a checkpoint rule, each listed once", "items": map[string]any{
 			"type": "object", "required": []string{"checkpoint_id"}, "properties": map[string]any{
 				"checkpoint_id": configField("string", "Checkpoint ID"),
 				"position":      map[string]any{"type": "integer", "minimum": 0, "description": "Priority within the checkpoint"},
@@ -157,7 +157,7 @@ func targetingConfigFields(create bool) map[string]any {
 		}}
 		return map[string]any{
 			"type": "object", "properties": fields,
-			"description": "Legacy: display_name and offering_id required. Checkpoint: rule_type, display_name, audience_id, flow_id, checkpoints required.",
+			"description": "Legacy: display_name and offering_id required. Checkpoint: rule_type, display_name, flow_id, checkpoints, and either audience_id or audience_rules required.",
 			"if":          map[string]any{"required": []string{"frequency_cap"}},
 			"then": map[string]any{
 				"required": []string{"rule_type"},
@@ -189,21 +189,22 @@ func targetingConfigFields(create bool) map[string]any {
 	fields["frequency_cap"] = targetingFrequencyCapSchema(true)
 	fields["flow_id"] = configField("string", "Flow ID served by a checkpoint rule; checkpoint-only")
 	fields["checkpoints"] = map[string]any{
-		"type": "array", "minItems": 1, "maxItems": 1,
-		"description": "Move a checkpoint rule to exactly one checkpoint; appends after that checkpoint's existing rules. Position cannot be set here.",
+		"type": "array", "minItems": 1, "maxItems": 50,
+		"description": "Replaces the checkpoints of a checkpoint rule, 1 to 50, each listed once. A checkpoint the rule already has keeps its position; a new one adds the rule after its existing rules. Position cannot be set here.",
 		"items": map[string]any{
 			"type": "object", "required": []string{"checkpoint_id"}, "additionalProperties": false,
 			"properties": map[string]any{"checkpoint_id": configField("string", "Checkpoint ID")},
 		},
 	}
+	fields["discard_draft"] = configField("boolean", "Checkpoint rules only. Set to true to discard the whole Dashboard draft if it conflicts with this update; otherwise the API refuses the update. Requires confirmation.")
 	return map[string]any{
 		"type": "object", "properties": fields,
-		"description": "Partial update. Active or scheduled rules require confirmation. Checkpoint targeting rules accept state, display_name, audience_id (non-null), flow_id, checkpoints, schedule, and frequency_cap; Offering fields, audience_rules, and position are legacy-only.",
+		"description": "Partial update. Active or scheduled rules, and discard_draft, require confirmation. Checkpoint targeting rules accept state, display_name, audience_id (non-null), audience_rules, flow_id, checkpoints, schedule, frequency_cap, and discard_draft; Offering fields, conditions, and position are legacy-only.",
 	}
 }
 
 func targetingAudienceRulesSchema(create bool) map[string]any {
-	description := "Legacy rules only. Custom audience filters for this rule; mutually exclusive with audience_id and conditions. A customer matches when every condition in any group matches. An empty groups list means every customer."
+	description := "Custom audience filters for this rule; mutually exclusive with audience_id and conditions. A customer matches when every condition in any group matches. An empty groups list means every customer. Checkpoint rules can also filter on custom variables, but not on every customer field."
 	if !create {
 		description += " Replaces the rule's current audience or conditions."
 	}
@@ -215,7 +216,7 @@ func targetingAudienceRulesSchema(create bool) map[string]any {
 				"type": "object", "required": []string{"field", "operator"}, "additionalProperties": false,
 				"description": "Same conditions as rc audiences create. rc api model AudienceRuleCondition lists the fields and operators, and rc audiences filters <field> lists the known values.",
 				"properties": map[string]any{
-					"field":    configField("string", "Customer field, such as country, status, or customAttribute:<key>"),
+					"field":    configField("string", "Customer field, such as country, status, or customAttribute:<key>. On checkpoint rules also customVariable:<key>, customVariable:boolean:<key>, or customVariable:number:<key>."),
 					"operator": configField("string", "Comparison operator, such as is, isNot, or isAnyOf"),
 					"value":    configField("string", "Value to compare with; comma-separated for operators that take several values. Omit for isEmpty and isNotEmpty."),
 					"currency": configField("string", "Currency for totalSpent and totalAdRevenue; defaults to USD"),
@@ -244,7 +245,7 @@ func targetingFrequencyCapSchema(update bool) map[string]any {
 	}
 	if update {
 		field["type"] = []string{"array", "null"}
-		field["description"] = "Checkpoint targeting rules only. Omit to keep the current cap, set null to clear it, or provide one cap to replace it. Publish or discard a conflicting Dashboard draft first."
+		field["description"] = "Checkpoint targeting rules only. Omit to keep the current cap, set null to clear it, or provide one cap to replace it. If a Dashboard draft conflicts, publish it or set discard_draft."
 	}
 	return field
 }
