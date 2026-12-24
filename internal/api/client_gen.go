@@ -2599,6 +2599,7 @@ func (c *Client) GetExperimentResults(ctx context.Context, projectID string, exp
 		q.add("form", true, "currency", params.Currency, "string", "")
 		q.add("form", true, "segment", params.Segment, "string", "")
 		q.add("form", true, "product_filter", params.ProductFilter, "string", "")
+		q.add("form", true, "purchase_source", params.PurchaseSource, "string", "")
 		q.add("form", true, "iteration_id", params.IterationID, "string", "")
 		if path, err = q.appendTo(path); err != nil {
 			return nil, err
@@ -2703,6 +2704,7 @@ func (c *Client) GetFlow(ctx context.Context, projectID string, flowID string, p
 	if params != nil {
 		var q queryBuilder
 		q.add("form", true, "expand", params.Expand, "array", "")
+		q.add("form", true, "version", params.Version, "string", "")
 		if path, err = q.appendTo(path); err != nil {
 			return nil, err
 		}
@@ -2768,6 +2770,26 @@ func (c *Client) DetachOfferingFromFlow(ctx context.Context, projectID string, f
 		return nil, err
 	}
 	var out FlowOffering
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// discardFlowDraftPath builds the POST /projects/{project_id}/flows/{flow_id}/actions/discard_draft path.
+func discardFlowDraftPath(projectID string, flowID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s/actions/discard_draft", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
+}
+
+// Discard the draft changes of a Flow
+//
+// POST /projects/{project_id}/flows/{flow_id}/actions/discard_draft
+func (c *Client) DiscardFlowDraft(ctx context.Context, projectID string, flowID string, body DiscardFlowDraftJSONRequestBody) (*Flow, error) {
+	path, err := discardFlowDraftPath(projectID, flowID)
+	if err != nil {
+		return nil, err
+	}
+	var out Flow
 	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
 		return nil, err
 	}
@@ -2848,6 +2870,80 @@ func (c *Client) ValidateFlow(ctx context.Context, projectID string, flowID stri
 		return nil, err
 	}
 	var out FlowValidation
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// listFlowVersionsPath builds the GET /projects/{project_id}/flows/{flow_id}/versions path.
+func listFlowVersionsPath(projectID string, flowID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s/versions", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
+}
+
+// Get a list of saved Flow versions
+//
+// GET /projects/{project_id}/flows/{flow_id}/versions
+func (c *Client) ListFlowVersions(ctx context.Context, projectID string, flowID string, params *ListFlowVersionsParams) (*ListSavedFlowVersions, error) {
+	path, err := listFlowVersionsPath(projectID, flowID)
+	if err != nil {
+		return nil, err
+	}
+	if params != nil {
+		var q queryBuilder
+		q.add("form", true, "limit", params.Limit, "integer", "")
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
+		if path, err = q.appendTo(path); err != nil {
+			return nil, err
+		}
+	}
+	var out ListSavedFlowVersions
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// setPage sets the cursor-pagination params so listPages can drive this operation.
+func (p *ListFlowVersionsParams) setPage(limit *int, startingAfter *string) {
+	p.Limit = limit
+	p.StartingAfter = startingAfter
+}
+
+// createFlowVersionPath builds the POST /projects/{project_id}/flows/{flow_id}/versions path.
+func createFlowVersionPath(projectID string, flowID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s/versions", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""})
+}
+
+// Save the draft of a Flow as a version
+//
+// POST /projects/{project_id}/flows/{flow_id}/versions
+func (c *Client) CreateFlowVersion(ctx context.Context, projectID string, flowID string, body CreateFlowVersionJSONRequestBody) (*SavedFlowVersion, error) {
+	path, err := createFlowVersionPath(projectID, flowID)
+	if err != nil {
+		return nil, err
+	}
+	var out SavedFlowVersion
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// restoreFlowVersionPath builds the POST /projects/{project_id}/flows/{flow_id}/versions/{version_id}/actions/restore path.
+func restoreFlowVersionPath(projectID string, flowID string, versionID string) (string, error) {
+	return buildPath("/projects/%s/flows/%s/versions/%s/actions/restore", pathParam{"project_id", projectID, "string", ""}, pathParam{"flow_id", flowID, "string", ""}, pathParam{"version_id", versionID, "string", ""})
+}
+
+// Restore a saved Flow version
+//
+// POST /projects/{project_id}/flows/{flow_id}/versions/{version_id}/actions/restore
+func (c *Client) RestoreFlowVersion(ctx context.Context, projectID string, flowID string, versionID string, body RestoreFlowVersionJSONRequestBody) (*Flow, error) {
+	path, err := restoreFlowVersionPath(projectID, flowID, versionID)
+	if err != nil {
+		return nil, err
+	}
+	var out Flow
 	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
 		return nil, err
 	}
@@ -3246,13 +3342,13 @@ func (c *Client) ListIntegrationEventDeliveries(ctx context.Context, projectID s
 	}
 	if params != nil {
 		var q queryBuilder
+		q.add("form", true, "start_date", params.StartDate, "string", "date")
+		q.add("form", true, "end_date", params.EndDate, "string", "date")
 		q.add("form", true, "event_id", params.EventID, "string", "uuid")
 		q.add("form", true, "status", params.Status, "string", "")
 		q.add("form", true, "template", params.Template, "string", "")
 		q.add("form", true, "limit", params.Limit, "integer", "")
 		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
-		q.add("form", true, "start_date", params.StartDate, "string", "date")
-		q.add("form", true, "end_date", params.EndDate, "string", "date")
 		if path, err = q.appendTo(path); err != nil {
 			return nil, err
 		}
@@ -4954,6 +5050,46 @@ func (c *Client) DuplicateTargetingRule(ctx context.Context, projectID string, t
 		return nil, err
 	}
 	var out TargetingRule
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// getProjectUIConfigPath builds the GET /projects/{project_id}/ui_config path.
+func getProjectUIConfigPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ui_config", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Get the UI configuration for a project
+//
+// GET /projects/{project_id}/ui_config
+func (c *Client) GetProjectUIConfig(ctx context.Context, projectID string) (*UIConfig, error) {
+	path, err := getProjectUIConfigPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out UIConfig
+	if err := c.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateProjectUIConfigPath builds the POST /projects/{project_id}/ui_config path.
+func updateProjectUIConfigPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/ui_config", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Update the UI configuration for a project
+//
+// POST /projects/{project_id}/ui_config
+func (c *Client) UpdateProjectUIConfig(ctx context.Context, projectID string, body UpdateProjectUIConfigJSONRequestBody) (*UIConfig, error) {
+	path, err := updateProjectUIConfigPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out UIConfig
 	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
 		return nil, err
 	}

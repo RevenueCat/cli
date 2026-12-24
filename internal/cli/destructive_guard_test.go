@@ -43,6 +43,8 @@ var consentGuardCases = []struct {
 	{args: []string{"flows", "publish", "wf_x"}},
 	{args: []string{"flows", "unpublish", "wf_x"}},
 	{args: []string{"flows", "delete", "wf_x"}},
+	{args: []string{"flows", "discard-draft", "wf_x"}},
+	{args: []string{"flows", "versions", "restore", "wf_x", "wfv_x"}},
 	{args: []string{"integrations", "create"}, config: `{"vendor":"adjust","name":"Example","settings":{},"status":"disabled"}`},
 	{args: []string{"integrations", "update", "intg_x"}, config: `{"vendor":"adjust","status":"disabled"}`},
 	{args: []string{"integrations", "delete", "intg_x"}},
@@ -74,6 +76,7 @@ var consentGuardCases = []struct {
 	{args: []string{"targeting", "update", "chkptrule_x"}, preflight: `{"id":"chkptrule_x","rule_type":"checkpoint","state":"inactive"}`, config: `{"flow_id":"wf_x","discard_draft":true}`},
 	{args: []string{"checkpoints", "reorder", "chkpt_x", "--rule-ids", "rule_b,rule_a"}, preflight: `{"items":[{"id":"rule_a","checkpoints":[{"checkpoint_id":"chkpt_x","position":0}]},{"id":"rule_b","checkpoints":[{"checkpoint_id":"chkpt_x","position":1}]}]}`},
 	{args: []string{"customer-center", "update"}, config: `{"support":{"email":"help@example.com"}}`},
+	{args: []string{"ui-config", "update"}, config: `{"custom_variables":{}}`},
 }
 
 // consentGatedWithoutGuardCase lists commands that reach confirmOrAbort but

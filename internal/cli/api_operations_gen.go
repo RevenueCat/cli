@@ -551,6 +551,14 @@ var ListEntitlementsBinding = listBinding[api.Entitlement, struct{}]{
 
 var ListExperimentsBinding = binding{ID: "list-experiments", Method: "GET", Summary: "Get a list of experiments", Args: []string{}}
 
+var ListFlowVersionsBinding = listBinding[api.SavedFlowVersion, struct{}]{
+	binding: binding{ID: "list-flow-versions", Method: "GET", Summary: "Get a list of saved Flow versions", Args: []string{"flow_id"}},
+
+	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.SavedFlowVersion], error) {
+		return t.client.Flows.Versions(t.Ctx, t.project, t.id, opts)
+	},
+}
+
 var ListFlowsBinding = binding{ID: "list-flows", Method: "GET", Summary: "Get a list of Flows", Args: []string{}}
 
 var ListFontsBinding = listBinding[api.Font, struct{}]{

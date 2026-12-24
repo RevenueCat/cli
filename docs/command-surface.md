@@ -275,6 +275,10 @@ rc flows duplicate [id] [--name <name>] # create an unpublished copy of the draf
 rc flows validate [id] [--revision <revision>]           # return saved-draft validation issues
 rc flows publish [id] [--revision <revision>]            # publish the saved draft and show any step warnings; a stale --revision publishes nothing; confirmation/--yes
 rc flows unpublish [id]                                   # take a published Flow offline, keeping the draft; refused while a Checkpoint rule or experiment uses it; confirmation/--yes
+rc flows discard-draft [id] [--revision <revision>]       # put the draft's steps and screens back to the published ones; can't be undone; name, metadata, custom parameters and max width are not reverted; confirmation/--yes
+rc flows versions list [flow-id]                          # saved versions, newest first; each publish saves one named Published
+rc flows versions save [flow-id] --name <name>            # save the current draft as a named version
+rc flows versions restore [flow-id] [version-id] [--revision <revision>]  # overwrite the draft with a saved version, without a backup; screens change for customers at the next publish, but a published Flow's name, metadata and max width can change right away; confirmation/--yes
 rc flows delete [id] [--force]                            # permanently delete a Flow; a published Flow refuses without --force; refused while a Checkpoint rule or experiment uses it; confirmation/--yes
 rc flows attach [flow-id] [offering-id] [--step-id <id>]  # set the Offering on the draft's fallback or named screen; claimed if free, otherwise referenced; applies on publish; a published paywall Flow must be unpublished first
 rc flows detach [flow-id] [--step-id <id>]               # remove that screen's Offering; a published Flow must be unpublished first
@@ -359,6 +363,10 @@ rc invoices for <customer-id>                            # list a customer's inv
 # Customer Center (one configuration document per project)
 rc customer-center show [--locale <l>...]               # the configuration; strings in the default locale unless --locale lists others
 rc customer-center update --config <path|->             # send changed sections; each replaces the stored one, strings merge by key and locale; fields rc doesn't know are rejected; confirmation/--yes
+
+# UI config (fonts, presets and custom variables; one document per project)
+rc ui-config show                                       # the configuration
+rc ui-config update --config <path|->                   # send changed sections; each replaces the whole stored one, so entries left out are removed; confirmation/--yes
 
 # Media Assets
 rc media-assets list                                    # list images in the project Media Gallery
