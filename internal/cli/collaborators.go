@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 
 	"github.com/charmbracelet/huh"
@@ -14,7 +15,8 @@ import (
 	"github.com/revenuecat/cli/internal/tui"
 )
 
-const collaboratorRoles = "admin, developer, growth_specialist, operations, customer_support or read_only"
+// collaboratorRoles starts from the role with the least access.
+var collaboratorRoles = []string{"read_only", "customer_support", "operations", "growth_specialist", "developer", "admin"}
 
 const collaboratorKeyNote = `Needs a browser login (rc auth login) or a developer API key: a project's secret
 API key is refused.`
@@ -120,7 +122,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 		},
 	}
 	cmd.Flags().StringVar(&email, "email", "", "email address to invite (required)")
-	cmd.Flags().StringVar(&role, "role", "", "role they get on accepting: "+collaboratorRoles+" (required)")
+	cmd.Flags().StringVar(&role, "role", "", "role they get on accepting: "+strings.Join(collaboratorRoles, ", ")+" (required)")
 	return cmd
 }
 
@@ -168,7 +170,7 @@ Confirmation: prompts under TTY; pass --yes to skip. Required under --no-input.`
 			return rt.Out.Render(c)
 		},
 	}
-	cmd.Flags().StringVar(&role, "role", "", "new role: "+collaboratorRoles+" (required)")
+	cmd.Flags().StringVar(&role, "role", "", "new role: "+strings.Join(collaboratorRoles, ", ")+" (required)")
 	return cmd
 }
 
@@ -232,18 +234,17 @@ func withCollaboratorKeyHint(err error) error {
 	return err
 }
 
-// chooseCollaboratorRole returns the --role value, or asks for one in a terminal,
-// starting from the role with the least access.
+// chooseCollaboratorRole returns the --role value, or asks for one in a terminal.
 func chooseCollaboratorRole(rt *Runtime, flag string) (string, error) {
 	var preset *string
 	if flag != "" {
 		if !api.InviteCollaboratorRequestRole(flag).Valid() {
-			return "", usageError{fmt.Errorf("--role must be %s", collaboratorRoles)}
+			return "", usageError{fmt.Errorf("--role must be one of: %s", strings.Join(collaboratorRoles, ", "))}
 		}
 		preset = &flag
 	}
 	var choices []Choice[string]
-	for _, role := range []string{"read_only", "customer_support", "operations", "growth_specialist", "developer", "admin"} {
+	for _, role := range collaboratorRoles {
 		choices = append(choices, Choice[string]{Value: role, Label: role, Flag: "--role " + role})
 	}
 	return decide(rt, "Role", preset, choices)
