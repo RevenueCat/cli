@@ -19,7 +19,8 @@ func TestAppsServerNotifications(t *testing.T) {
 		{"set", "--environment sandbox", false, `{"environment":"sandbox","overwrite":false}`, ""},
 		{"overwrite", "--environment production --overwrite --yes", false, `{"environment":"production","overwrite":true}`, ""},
 		{"conflict", "--environment production", true, `{"environment":"production","overwrite":false}`, "another URL"},
-		{"no environment", "", false, "", "--environment must be sandbox or production"},
+		{"no environment", "", false, "", `required flag(s) "environment" not set`},
+		{"bad environment", "--environment staging", false, "", "--environment must be sandbox or production"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var sent string

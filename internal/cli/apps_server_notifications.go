@@ -71,6 +71,7 @@ Required under --no-input.`,
 		},
 	}
 	cmd.Flags().StringVar(&environment, "environment", "", "App Store Connect environment to set: sandbox or production (required)")
+	_ = cmd.MarkFlagRequired("environment")
 	cmd.Flags().BoolVar(&overwrite, "overwrite", false, "replace a notification URL that isn't this app's")
 	return cmd
 }
