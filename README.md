@@ -115,6 +115,7 @@ rc charts show mrr
 | **Charts & metrics** | Interactive bar/line charts (daily through yearly) · `annotations list` · `annotations create` · `annotations update` · `annotations delete` |
 | **Apps** | `list` · `show` · `create` · `update` · `delete` · `apple check` |
 | **Audit log** | `rc audit` with `--limit`, `--start-date` and `--end-date` |
+| **Collaborators** | `list` |
 | **Webhooks** | `list` · `show` · `create` · `update` · `delete` |
 
 ```bash
