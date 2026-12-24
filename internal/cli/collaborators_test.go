@@ -38,3 +38,22 @@ func TestCollaboratorsListStatus(t *testing.T) {
 		}
 	}
 }
+
+// Someone who asks for admin on a pending read_only invitation must not be told
+// they got it, and --json callers must hear about it too.
+func TestCollaboratorsInvitePendingKeepsRole(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		_, _ = io.WriteString(w, `{"object":"collaborator","id":"collab_2","email":"invited@example.com","name":null,"role":"read_only","accepted_at":null,"has_mfa":false}`)
+	}))
+	defer srv.Close()
+
+	_, stderr, err := runProjectSetupCommand(t, srv.URL, "collaborators", "invite", "--email", "invited@example.com", "--role", "admin", "--yes", "--json")
+	if err != nil {
+		t.Fatalf("%v\n%s", err, stderr)
+	}
+	if !strings.Contains(stderr, "keeps its role read_only, not admin") {
+		t.Errorf("stderr doesn't say the role was kept: %q", stderr)
+	}
+}

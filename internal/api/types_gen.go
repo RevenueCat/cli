@@ -8044,6 +8044,36 @@ func (e IntercomIntegrationVendor) Valid() bool {
 	}
 }
 
+// Defines values for InviteCollaboratorRequestRole.
+const (
+	InviteCollaboratorRequestRoleAdmin            InviteCollaboratorRequestRole = "admin"
+	InviteCollaboratorRequestRoleCustomerSupport  InviteCollaboratorRequestRole = "customer_support"
+	InviteCollaboratorRequestRoleDeveloper        InviteCollaboratorRequestRole = "developer"
+	InviteCollaboratorRequestRoleGrowthSpecialist InviteCollaboratorRequestRole = "growth_specialist"
+	InviteCollaboratorRequestRoleOperations       InviteCollaboratorRequestRole = "operations"
+	InviteCollaboratorRequestRoleReadOnly         InviteCollaboratorRequestRole = "read_only"
+)
+
+// Valid indicates whether the value is a known member of the InviteCollaboratorRequestRole enum.
+func (e InviteCollaboratorRequestRole) Valid() bool {
+	switch e {
+	case InviteCollaboratorRequestRoleAdmin:
+		return true
+	case InviteCollaboratorRequestRoleCustomerSupport:
+		return true
+	case InviteCollaboratorRequestRoleDeveloper:
+		return true
+	case InviteCollaboratorRequestRoleGrowthSpecialist:
+		return true
+	case InviteCollaboratorRequestRoleOperations:
+		return true
+	case InviteCollaboratorRequestRoleReadOnly:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for InvoiceObject.
 const (
 	InvoiceObjectInvoice InvoiceObject = "invoice"
@@ -12439,6 +12469,21 @@ func (e RedemptionObject) Valid() bool {
 	}
 }
 
+// Defines values for RemovedCollaboratorObject.
+const (
+	RemovedCollaboratorObjectCollaborator RemovedCollaboratorObject = "collaborator"
+)
+
+// Valid indicates whether the value is a known member of the RemovedCollaboratorObject enum.
+func (e RemovedCollaboratorObject) Valid() bool {
+	switch e {
+	case RemovedCollaboratorObjectCollaborator:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RevenueMetricObject.
 const (
 	RevenueMetricObjectRevenueMetric RevenueMetricObject = "revenue_metric"
@@ -14356,6 +14401,36 @@ const (
 func (e UpdateClevertapIntegrationRequestVendor) Valid() bool {
 	switch e {
 	case UpdateClevertapIntegrationRequestVendorClevertap:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateCollaboratorRequestRole.
+const (
+	UpdateCollaboratorRequestRoleAdmin            UpdateCollaboratorRequestRole = "admin"
+	UpdateCollaboratorRequestRoleCustomerSupport  UpdateCollaboratorRequestRole = "customer_support"
+	UpdateCollaboratorRequestRoleDeveloper        UpdateCollaboratorRequestRole = "developer"
+	UpdateCollaboratorRequestRoleGrowthSpecialist UpdateCollaboratorRequestRole = "growth_specialist"
+	UpdateCollaboratorRequestRoleOperations       UpdateCollaboratorRequestRole = "operations"
+	UpdateCollaboratorRequestRoleReadOnly         UpdateCollaboratorRequestRole = "read_only"
+)
+
+// Valid indicates whether the value is a known member of the UpdateCollaboratorRequestRole enum.
+func (e UpdateCollaboratorRequestRole) Valid() bool {
+	switch e {
+	case UpdateCollaboratorRequestRoleAdmin:
+		return true
+	case UpdateCollaboratorRequestRoleCustomerSupport:
+		return true
+	case UpdateCollaboratorRequestRoleDeveloper:
+		return true
+	case UpdateCollaboratorRequestRoleGrowthSpecialist:
+		return true
+	case UpdateCollaboratorRequestRoleOperations:
+		return true
+	case UpdateCollaboratorRequestRoleReadOnly:
 		return true
 	default:
 		return false
@@ -19471,7 +19546,7 @@ type Collaborator struct {
 	ID string `json:"id"`
 
 	// Name The name of the collaborator
-	Name *string `json:"name,omitempty"`
+	Name *string `json:"name"`
 
 	// Object String representing the object's type. Objects of the same type share the same value.
 	Object CollaboratorObject `json:"object"`
@@ -23155,6 +23230,18 @@ type IntercomIntegrationSettingsInput struct {
 	// SandboxEnabled Whether sandbox events are sent too. `false` on create unless sent.
 	SandboxEnabled *bool `json:"sandbox_enabled,omitempty"`
 }
+
+// InviteCollaboratorRequest defines model for InviteCollaboratorRequest.
+type InviteCollaboratorRequest struct {
+	// Email The email address to send the invitation to.
+	Email string `json:"email"`
+
+	// Role The role the person gets when they accept. An invitation that is already pending keeps the role it has.
+	Role InviteCollaboratorRequestRole `json:"role"`
+}
+
+// InviteCollaboratorRequestRole The role the person gets when they accept. An invitation that is already pending keeps the role it has.
+type InviteCollaboratorRequestRole string
 
 // Invoice defines model for Invoice.
 type Invoice struct {
@@ -26959,6 +27046,21 @@ type Redemption struct {
 // RedemptionObject String representing the object's type. Objects of the same type share the same value.
 type RedemptionObject string
 
+// RemovedCollaborator defines model for RemovedCollaborator.
+type RemovedCollaborator struct {
+	// DeletedAt The date when the collaborator was removed in ms since epoch
+	DeletedAt int64 `json:"deleted_at"`
+
+	// ID The id of the removed collaborator
+	ID string `json:"id"`
+
+	// Object String representing the object's type. Objects of the same type share the same value.
+	Object RemovedCollaboratorObject `json:"object"`
+}
+
+// RemovedCollaboratorObject String representing the object's type. Objects of the same type share the same value.
+type RemovedCollaboratorObject string
+
 // ReorderCheckpointRulesRequest defines model for ReorderCheckpointRulesRequest.
 type ReorderCheckpointRulesRequest struct {
 	// RuleIds The IDs of every Targeting rule assigned to the Checkpoint, in the order they should be evaluated. It must name exactly the rules currently assigned to the Checkpoint.
@@ -29064,6 +29166,15 @@ type UpdateClevertapIntegrationRequest struct {
 // UpdateClevertapIntegrationRequestVendor The vendor of the integration, which says how to read `settings`. It has to be the one the integration was created with.
 type UpdateClevertapIntegrationRequestVendor string
 
+// UpdateCollaboratorRequest defines model for UpdateCollaboratorRequest.
+type UpdateCollaboratorRequest struct {
+	// Role The new role of the collaborator.
+	Role UpdateCollaboratorRequestRole `json:"role"`
+}
+
+// UpdateCollaboratorRequestRole The new role of the collaborator.
+type UpdateCollaboratorRequestRole string
+
 // UpdateCustomerioIntegrationRequest defines model for UpdateCustomerioIntegrationRequest.
 type UpdateCustomerioIntegrationRequest struct {
 	// Settings The settings of an integration with Customer.io that can be written. On update, a setting that is not sent keeps its value, and a secret sent as `null` is cleared. Under `events`, an enabled event needs a name. On create an event that is not sent is off, and one that is sent is enabled unless it says otherwise. On update an event that is not sent keeps its value, and so does each attribute that is not sent.
@@ -30283,11 +30394,11 @@ type ListCheckpointsParams struct {
 
 // ListCollaboratorsParams defines parameters for ListCollaborators.
 type ListCollaboratorsParams struct {
-	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
-	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
-
 	// Limit Maximum number of items to return per page. Values below 1 or above 100 are clamped to that range rather than rejected.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// StartingAfter Pagination cursor. Pass the id of the last item from the previous page to fetch the next page; omit for the first page.
+	StartingAfter *string `form:"starting_after,omitempty" json:"starting_after,omitempty"`
 }
 
 // GetProjectCustomerCenterParams defines parameters for GetProjectCustomerCenter.
@@ -31094,6 +31205,12 @@ type CreateCheckpointJSONRequestBody = CreateCheckpointRequest
 
 // ReorderCheckpointRulesJSONRequestBody defines body for ReorderCheckpointRules for application/json ContentType.
 type ReorderCheckpointRulesJSONRequestBody = ReorderCheckpointRulesRequest
+
+// InviteCollaboratorJSONRequestBody defines body for InviteCollaborator for application/json ContentType.
+type InviteCollaboratorJSONRequestBody = InviteCollaboratorRequest
+
+// UpdateCollaboratorJSONRequestBody defines body for UpdateCollaborator for application/json ContentType.
+type UpdateCollaboratorJSONRequestBody = UpdateCollaboratorRequest
 
 // UpdateProjectCustomerCenterJSONRequestBody defines body for UpdateProjectCustomerCenter for application/json ContentType.
 type UpdateProjectCustomerCenterJSONRequestBody = UpdateProjectCustomerCenterRequest

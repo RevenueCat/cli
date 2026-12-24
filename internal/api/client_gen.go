@@ -1180,8 +1180,8 @@ func (c *Client) ListCollaborators(ctx context.Context, projectID string, params
 	}
 	if params != nil {
 		var q queryBuilder
-		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
 		q.add("form", true, "limit", params.Limit, "integer", "")
+		q.add("form", true, "starting_after", params.StartingAfter, "string", "")
 		if path, err = q.appendTo(path); err != nil {
 			return nil, err
 		}
@@ -1197,6 +1197,66 @@ func (c *Client) ListCollaborators(ctx context.Context, projectID string, params
 func (p *ListCollaboratorsParams) setPage(limit *int, startingAfter *string) {
 	p.Limit = limit
 	p.StartingAfter = startingAfter
+}
+
+// inviteCollaboratorPath builds the POST /projects/{project_id}/collaborators path.
+func inviteCollaboratorPath(projectID string) (string, error) {
+	return buildPath("/projects/%s/collaborators", pathParam{"project_id", projectID, "string", ""})
+}
+
+// Invite a collaborator
+//
+// POST /projects/{project_id}/collaborators
+func (c *Client) InviteCollaborator(ctx context.Context, projectID string, body InviteCollaboratorJSONRequestBody) (*Collaborator, error) {
+	path, err := inviteCollaboratorPath(projectID)
+	if err != nil {
+		return nil, err
+	}
+	var out Collaborator
+	if err := c.do(ctx, http.MethodPost, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// removeCollaboratorPath builds the DELETE /projects/{project_id}/collaborators/{collaborator_id} path.
+func removeCollaboratorPath(projectID string, collaboratorID string) (string, error) {
+	return buildPath("/projects/%s/collaborators/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"collaborator_id", collaboratorID, "string", ""})
+}
+
+// Remove a collaborator
+//
+// DELETE /projects/{project_id}/collaborators/{collaborator_id}
+func (c *Client) RemoveCollaborator(ctx context.Context, projectID string, collaboratorID string) (*RemovedCollaborator, error) {
+	path, err := removeCollaboratorPath(projectID, collaboratorID)
+	if err != nil {
+		return nil, err
+	}
+	var out RemovedCollaborator
+	if err := c.do(ctx, http.MethodDelete, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// updateCollaboratorPath builds the PATCH /projects/{project_id}/collaborators/{collaborator_id} path.
+func updateCollaboratorPath(projectID string, collaboratorID string) (string, error) {
+	return buildPath("/projects/%s/collaborators/%s", pathParam{"project_id", projectID, "string", ""}, pathParam{"collaborator_id", collaboratorID, "string", ""})
+}
+
+// Update a collaborator
+//
+// PATCH /projects/{project_id}/collaborators/{collaborator_id}
+func (c *Client) UpdateCollaborator(ctx context.Context, projectID string, collaboratorID string, body UpdateCollaboratorJSONRequestBody) (*Collaborator, error) {
+	path, err := updateCollaboratorPath(projectID, collaboratorID)
+	if err != nil {
+		return nil, err
+	}
+	var out Collaborator
+	if err := c.do(ctx, http.MethodPatch, path, body, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // getProjectCustomerCenterPath builds the GET /projects/{project_id}/customer_center path.
