@@ -476,6 +476,14 @@ var ListCheckpointsBinding = listBinding[api.Checkpoint, struct{}]{
 	},
 }
 
+var ListCollaboratorsBinding = listBinding[api.Collaborator, struct{}]{
+	binding: binding{ID: "list-collaborators", Method: "GET", Summary: "Get a list of collaborators", Args: []string{}},
+
+	Fetch: func(t operationTarget, opts api.ListOptions, input struct{}) (*api.Page[api.Collaborator], error) {
+		return t.client.Collaborators.List(t.Ctx, t.project, opts)
+	},
+}
+
 var ListCustomerAliasesBinding = listBinding[api.CustomerAlias, struct{}]{
 	binding: binding{ID: "list-customer-aliases", Method: "GET", Summary: "Get a list of the customer's aliases", Args: []string{"customer_id"}},
 

@@ -435,6 +435,7 @@ rc ads rewards delete <id>                               # confirms
 
 # Cross-resource
 rc audit [--start-date YYYY-MM-DD] [--end-date YYYY-MM-DD]  # inclusive, paginated
+rc collaborators list                                    # people with access, the owner included; an invitation not yet accepted shows as pending
 ```
 
 Experiment results accept both the legacy labels (`Control`, `Treatment`,
