@@ -127,3 +127,22 @@ func applyAppStoreValues(input *api.UpdateAppRequest, appType string, values map
 	}
 	return nil
 }
+
+// The API saves a first key without its issuer, but can't use it.
+func requireAppleKeyIssuer(app *api.App, values map[string]*string) error {
+	if app.AppStore == nil {
+		return nil
+	}
+	for _, key := range []struct {
+		file, issuer string
+		configured   bool
+	}{
+		{"subscription-private-key-file", "subscription-key-issuer", app.AppStore.SubscriptionKeyConfigured},
+		{"app-store-connect-api-key-file", "app-store-connect-api-key-issuer", app.AppStore.AppStoreConnectAPIKeyConfigured},
+	} {
+		if values[key.file] != nil && values[key.issuer] == nil && !key.configured {
+			return usageError{fmt.Errorf("--%s needs --%s, as this app has no working key yet", key.file, key.issuer)}
+		}
+	}
+	return nil
+}

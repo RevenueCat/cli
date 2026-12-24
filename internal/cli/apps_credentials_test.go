@@ -33,6 +33,8 @@ func TestAppsUpdateStoreCredentials(t *testing.T) {
 		{"play_store", "--shared-secret-file FILE", "", "--shared-secret-file only works on app_store, mac_app_store, amazon apps; this app is play_store"},
 		{"app_store", "--subscription-private-key-file FILE", "", "--subscription-private-key-file needs --subscription-key-id"},
 		{"app_store", "--app-store-connect-api-key-file FILE", "", "--app-store-connect-api-key-file needs --app-store-connect-api-key-id"},
+		{"app_store", "--subscription-private-key-file FILE --subscription-key-id K1", "", "--subscription-private-key-file needs --subscription-key-issuer"},
+		{"app_store", "--app-store-connect-api-key-file FILE --app-store-connect-api-key-id K2", "", "--app-store-connect-api-key-file needs --app-store-connect-api-key-issuer"},
 		{"app_store", "--shared-secret-file /does/not/exist", "", "--shared-secret-file: open /does/not/exist"},
 		{"app_store", "--shared-secret-file /dev/null", "", "the file is empty"},
 		{"app_store", "--shared-secret-file - --subscription-private-key-file -", "", "can read from stdin"},
@@ -44,7 +46,7 @@ func TestAppsUpdateStoreCredentials(t *testing.T) {
 					b, _ := io.ReadAll(r.Body)
 					sent = strings.TrimSpace(string(b))
 				}
-				_, _ = io.WriteString(w, `{"id":"app_1","name":"Demo","type":"`+tc.appType+`"}`)
+				_, _ = io.WriteString(w, `{"id":"app_1","name":"Demo","type":"`+tc.appType+`","app_store":{"subscription_key_configured":false,"app_store_connect_api_key_configured":false}}`)
 			}))
 			defer srv.Close()
 			args := append([]string{"apps", "update", "app_1", "--no-input", "--yes"}, strings.Fields(strings.ReplaceAll(tc.flags, "FILE", secret))...)
@@ -63,5 +65,21 @@ func TestAppsUpdateStoreCredentials(t *testing.T) {
 				t.Fatalf("secret printed: %s %s", out, stderr)
 			}
 		})
+	}
+}
+
+func TestAppsUpdateReplacesWorkingAppleKeyWithoutIssuer(t *testing.T) {
+	key := filepath.Join(t.TempDir(), "key.p8")
+	if err := os.WriteFile(key, []byte("s3cret"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `{"id":"app_1","name":"Demo","type":"app_store","app_store":{"subscription_key_configured":true,"app_store_connect_api_key_configured":true}}`)
+	}))
+	defer srv.Close()
+	if _, _, err := runProjectSetupCommand(t, srv.URL, "apps", "update", "app_1", "--no-input", "--yes",
+		"--subscription-private-key-file", key, "--subscription-key-id", "K1",
+		"--app-store-connect-api-key-file", key, "--app-store-connect-api-key-id", "K2"); err != nil {
+		t.Fatal(err)
 	}
 }

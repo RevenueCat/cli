@@ -460,6 +460,9 @@ func newAppsUpdateCmd() *cobra.Command {
 			if err := applyAppStoreValues(&input, string(app.Type), storeValues); err != nil {
 				return nil, err
 			}
+			if err := requireAppleKeyIssuer(app, storeValues); err != nil {
+				return nil, err
+			}
 			if err := confirmOrAbort(t.Runtime, fmt.Sprintf("Update store credentials for app %q? Saved secrets are replaced and can't be read back.", args[0])); err != nil {
 				return nil, err
 			}
@@ -475,7 +478,8 @@ the ID in a terminal to pick from a list.
 
 Secrets are read from a file, or from stdin with -. A new credential replaces
 the saved one, which can't be read back. Credential flags must match the app's
-store, and an Apple key file needs its key ID.
+store. An Apple key file needs its key ID, and its issuer ID too if the app has
+no working key yet.
 
 Confirmation: only when a store credential flag is passed. Prompts under TTY;
 pass --yes to skip. Required under --no-input.
