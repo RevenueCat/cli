@@ -32,7 +32,7 @@ func TestTargetingPickerIncludesNextPage(t *testing.T) {
 	client := api.NewClient(api.Options{BaseURL: srv.URL, APIKey: "sk_test"})
 	cmd := &cobra.Command{}
 	cmd.SetContext(context.Background())
-	items, err := targetingPickerItems(cmd, client, "proj", "")
+	items, err := targetingPickerItems(cmd, client, "proj")
 	if err != nil || requests != 2 || len(items) != 2 || items[1].ID != "trle2" {
 		t.Fatalf("items=%v requests=%d err=%v", items, requests, err)
 	}

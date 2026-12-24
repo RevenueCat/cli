@@ -87,15 +87,18 @@ func TestTargetingUpdateSchemaIncludesCheckpointFieldsAndLimits(t *testing.T) {
 		t.Fatalf("update cap constraints missing: %v", cap)
 	}
 	checkpoints := fields["checkpoints"].(map[string]any)
-	if checkpoints["minItems"] != 1 || checkpoints["maxItems"] != 1 || !strings.Contains(config["description"].(string), "audience_id (non-null)") {
+	if fields["discard_draft"] == nil {
+		t.Fatal("discard_draft is missing")
+	}
+	if checkpoints["minItems"] != 1 || checkpoints["maxItems"] != 50 || !strings.Contains(config["description"].(string), "audience_id (non-null)") {
 		t.Fatalf("checkpoint update constraints are missing: %v", config)
 	}
 }
 
-func TestTargetingCreateSchemaRequiresExactlyOneCheckpoint(t *testing.T) {
+func TestTargetingCreateSchemaLimitsCheckpoints(t *testing.T) {
 	fields := targetingConfigFields(true)["properties"].(map[string]any)
 	checkpoints := fields["checkpoints"].(map[string]any)
-	if checkpoints["minItems"] != 1 || checkpoints["maxItems"] != 1 {
+	if checkpoints["minItems"] != 1 || checkpoints["maxItems"] != 50 {
 		t.Fatalf("checkpoint create constraints are missing: %v", checkpoints)
 	}
 }

@@ -19,7 +19,7 @@ func newExperimentsDuplicateCmd() *cobra.Command {
 		Annotations: withOperations(nil, "get-experiment", "create-experiment"),
 		Use:         "duplicate [id]",
 		Short:       "Copy an experiment into a new draft",
-		Long:        "Copies an experiment's configuration into a new draft: the variants, enrollment, and placements of its current iteration, its saved audience, and its metrics. Results, status, timeline, and earlier iterations are not copied. The new draft does not enroll customers. Pass --audience-id to target a different audience, or --primary-metric to measure the copy with a different metric or to give one to a source that has none.",
+		Long:        "Copies an experiment's configuration into a new draft: the variants, enrollment, and placements of its current iteration, its saved audience, and its metrics. Results, status, timeline, and earlier iterations are not copied. The new draft does not enroll customers. --audience-id is required when the source's audience cannot be copied: it changed after the experiment pinned it, it was deleted, or the experiment uses custom rules or legacy conditions. Pass --audience-id to target a different audience, or --primary-metric to measure the copy with a different metric or to give one to a source that has none.",
 		Example:     "  rc experiments duplicate exp123 --name 'New paywall test'\n  rc experiments duplicate exp123 --audience-id aud123\n  rc experiments duplicate exp123 --primary-metric initial_conversion_rate",
 		Args:        cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -116,14 +116,29 @@ func duplicateExperimentConfig(source *api.Experiment, audienceID string) (api.E
 		copyAudienceID = &audienceID
 	// Copying without the conditions would silently widen the copy to every customer.
 	case len(source.TargetingConditions) > 0 && source.AudienceID == nil:
-		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets with conditions, which can no longer be copied; create an audience in the dashboard and pass --audience-id", source.ID)
+		return api.ExperimentCreate{}, WithHint(
+			fmt.Errorf("experiment %s targets with conditions, which can no longer be copied", source.ID),
+			"Create an audience in the dashboard and pass --audience-id.",
+		)
 	// Create accepts only a saved audience, and custom rules have none.
 	case source.AudienceRules != nil:
-		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets custom rules, which cannot be copied; create an audience in the dashboard with the rules that rc experiments show %s lists and pass --audience-id", source.ID, source.ID)
+		return api.ExperimentCreate{}, WithHint(
+			fmt.Errorf("experiment %s targets custom rules, which cannot be copied", source.ID),
+			"Pass --audience-id with the ID of a new audience. "+newAudienceHint("audience_rules", source.ID),
+		)
 	// A pinned audience with no audience_id is an audience that no longer exists.
 	// Copying without it would silently widen the copy to every customer.
 	case source.PinnedAudience != nil && source.AudienceID == nil:
-		return api.ExperimentCreate{}, fmt.Errorf("experiment %s targets an audience that no longer exists; create an audience in the dashboard with the rules that rc experiments show %s lists and pass --audience-id", source.ID, source.ID)
+		return api.ExperimentCreate{}, WithHint(
+			fmt.Errorf("experiment %s targets an audience that no longer exists", source.ID),
+			"Pass --audience-id with the ID of a new audience. "+newAudienceHint("pinned_audience.rules", source.ID),
+		)
+	// The copy gets the current rules of the audience, not the pinned ones.
+	case source.PinnedAudience != nil && source.PinnedAudience.RulesChanged != nil && *source.PinnedAudience.RulesChanged:
+		return api.ExperimentCreate{}, WithHint(
+			fmt.Errorf("audience %s changed after experiment %s pinned its rules", *source.AudienceID, source.ID),
+			fmt.Sprintf("Pass --audience-id %s to use its current rules, or pass the ID of a new audience. ", *source.AudienceID)+newAudienceHint("pinned_audience.rules", source.ID),
+		)
 	}
 	body := api.ExperimentCreate{
 		DisplayName:          "Copy of " + source.DisplayName,
@@ -153,6 +168,10 @@ func duplicateExperimentConfig(source *api.Experiment, audienceID string) (api.E
 		}
 	}
 	return body, nil
+}
+
+func newAudienceHint(rulesField, experimentID string) string {
+	return fmt.Sprintf("To create one with the same rules, run rc audiences create --config with a name and the %s from rc experiments show %s --json.", rulesField, experimentID)
 }
 
 // withConsecutiveVariantKeys renames the source's variants, in key order, to

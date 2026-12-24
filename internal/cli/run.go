@@ -56,12 +56,16 @@ func Run(version string) int {
 		}
 		writeJSONError(os.Stderr, err, advisory)
 	} else {
-		fmt.Fprintln(os.Stderr, output.StyleError.Render("✗")+" "+output.Sanitize(err.Error()))
-		if hint := hintFor(err); hint != "" {
-			fmt.Fprintln(os.Stderr, output.StyleDim.Render("Hint: "+hint))
-		}
+		writeHumanError(os.Stderr, err)
 	}
 	return ExitCodeFor(err)
+}
+
+func writeHumanError(w io.Writer, err error) {
+	fmt.Fprintln(w, output.StyleError.Render("✗")+" "+output.Sanitize(err.Error()))
+	if hint := hintFor(err); hint != "" {
+		fmt.Fprintln(w, output.StyleDim.Render("Hint: "+output.Sanitize(hint)))
+	}
 }
 
 type hintError struct {

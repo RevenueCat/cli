@@ -155,27 +155,29 @@ func TestExperimentIterationNotFoundNamesIterationsCommand(t *testing.T) {
 	t.Cleanup(srv.Close)
 	t.Setenv("RC_BASE_URL", srv.URL)
 
-	hint := func(err error) string {
-		var hinted interface{ Hint() string }
-		if errors.As(err, &hinted) {
-			return hinted.Hint()
-		}
-		return ""
-	}
 	for _, command := range []string{"show", "results"} {
 		_, _, err := runAgentCmd(t, "experiments", command, "exp1", "--iteration", "expiter_gone", "--project-id", "proj", "--api-key", "sk_test", "--no-input")
-		if got := hint(err); got != "Check the experiment ID with rc experiments list, then list its iteration IDs with rc experiments iterations exp1." {
+		if got := errorHint(err); got != "Check the experiment ID with rc experiments list, then list its iteration IDs with rc experiments iterations exp1." {
 			t.Fatalf("%s: err=%v hint=%q", command, err, got)
 		}
 	}
 	_, _, err := runAgentCmd(t, "experiments", "show", "exp1\nrc evil", "--iteration", "expiter_gone", "--project-id", "proj", "--api-key", "sk_test", "--no-input")
-	if got := hint(err); strings.Contains(got, "\n") || !strings.Contains(got, "exp1") {
+	if got := errorHint(err); strings.Contains(got, "\n") || !strings.Contains(got, "exp1") {
 		t.Fatalf("hint is not one sanitized line: %q", got)
 	}
 	_, _, err = runAgentCmd(t, "experiments", "show", "exp1", "--project-id", "proj", "--api-key", "sk_test", "--no-input")
-	if err == nil || hint(err) != "" {
-		t.Fatalf("without --iteration: err=%v hint=%q", err, hint(err))
+	if err == nil || errorHint(err) != "" {
+		t.Fatalf("without --iteration: err=%v hint=%q", err, errorHint(err))
 	}
+}
+
+// errorHint returns the next step that the CLI prints below the error.
+func errorHint(err error) string {
+	var hinted interface{ Hint() string }
+	if errors.As(err, &hinted) {
+		return hinted.Hint()
+	}
+	return ""
 }
 
 func TestExperimentsListIterationColumn(t *testing.T) {
