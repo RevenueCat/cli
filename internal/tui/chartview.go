@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -685,7 +686,12 @@ func maxTickLabelWidth(maxVal float64, unit string) int {
 }
 
 func chartDateLabel(t time.Time, resolution string) string {
-	switch resolution {
+	switch strings.ToLower(resolution) {
+	case "year":
+		return t.Format("2006")
+	case "quarter":
+		q := (int(t.Month())-1)/3 + 1
+		return fmt.Sprintf("Q%d %s", q, t.Format("06"))
 	case "month":
 		return t.Format("Jan 06")
 	default:
@@ -709,15 +715,20 @@ func fmtCompact(val float64) string {
 	if val == 0 {
 		return "0"
 	}
-	abs := math.Abs(val)
-	switch {
-	case abs >= 1_000_000:
-		return strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.1fM", val/1_000_000), "0"), ".")
-	case abs >= 1_000:
-		return strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.1fK", val/1_000), "0"), ".")
-	default:
-		return fmt.Sprintf("%.0f", val)
+	p, err := strconv.ParseFloat(strconv.FormatFloat(val, 'g', 3, 64), 64)
+	if err != nil || p == 0 {
+		return "0"
 	}
+	suffix := ""
+	switch abs := math.Abs(p); {
+	case abs >= 1_000_000:
+		p /= 1_000_000
+		suffix = "M"
+	case abs >= 1_000:
+		p /= 1_000
+		suffix = "K"
+	}
+	return strconv.FormatFloat(p, 'f', -1, 64) + suffix
 }
 
 func padLeftStr(s string, width int) string {
