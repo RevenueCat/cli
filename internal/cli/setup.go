@@ -321,7 +321,7 @@ func runSetup(cmd *cobra.Command) error {
 	// MCP config isn't a clean pass/fail — it can succeed, be left alone (custom
 	// entry), or need a manual step (agents rc can't configure) — so it's narrated
 	// rather than shown as a ledger ✓/✗ that would over- or under-state it.
-	mcp := configureAgentMCP(cmd, rt, choice)
+	mcp := configureAgentMCP(cmd, choice)
 	switch {
 	case mcp.warn != "":
 		fl.Warn(mcp.warn)
