@@ -13219,6 +13219,24 @@ func (e StatsigIntegrationVendor) Valid() bool {
 	}
 }
 
+// Defines values for StepGatingType.
+const (
+	StepGatingTypeHard StepGatingType = "hard"
+	StepGatingTypeSoft StepGatingType = "soft"
+)
+
+// Valid indicates whether the value is a known member of the StepGatingType enum.
+func (e StepGatingType) Valid() bool {
+	switch e {
+	case StepGatingTypeHard:
+		return true
+	case StepGatingTypeSoft:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StoreKitConfigFileObject.
 const (
 	StoreKitConfigFileObjectStoreKitConfigFile StoreKitConfigFileObject = "store_kit_config_file"
@@ -22405,10 +22423,10 @@ type FlowStep struct {
 	// Outputs Values the step collects, keyed by component ID.
 	Outputs *map[string]FlowStepOutput `json:"outputs,omitempty"`
 
-	// ParamValues Step-specific configuration. New experiment steps require `primary_metric` to publish. For general and paywall Flows use `initial_conversion_rate`, `conversion_to_paying` or `realized_ltv_per_customer`. For web funnels use `initial_conversions`, `initial_conversion_rate`, `paywall_views`, `paywall_view_rate`, `paywall_conversion_rate`, `paywall_drop-offs`, `paywall_drop-off_rate`, `checkout_views`, `checkout_drop-offs`, `checkout_drop-off_rate` or `revenue`. The corresponding dashboard labels are also accepted. When you read a draft step, primary_metric returns the stored value. New API writes store supported names as dashboard labels (for example, "Initial conversion rate"). Older drafts may still contain the API name.
-	ParamValues *map[string]interface{} `json:"param_values,omitempty"`
+	// ParamValues Step-specific configuration. Experiment steps accept at most four variants. New experiment steps require `primary_metric` to publish. For general and paywall Flows use `initial_conversion_rate`, `conversion_to_paying` or `realized_ltv_per_customer`. For web funnels use `initial_conversions`, `initial_conversion_rate`, `paywall_views`, `paywall_view_rate`, `paywall_conversion_rate`, `paywall_drop-offs`, `paywall_drop-off_rate`, `checkout_views`, `checkout_drop-offs`, `checkout_drop-off_rate` or `revenue`. The corresponding dashboard labels are also accepted. When you read a draft step, primary_metric returns the stored value. New API writes store supported names as dashboard labels (for example, "Initial conversion rate"). Older drafts may still contain the API name.
+	ParamValues *FlowStepParamValues `json:"param_values,omitempty"`
 
-	// RcMetadata Step metadata.
+	// RcMetadata Step metadata. `experiment_id`, `experiment_variant`, `fallback_original_step_id`, `embedded_from_workflow_id` and `embedded_original_step_id` are reserved and cannot be set.
 	RcMetadata *map[string]interface{} `json:"rc_metadata,omitempty"`
 
 	// Screen Inline screen content.
@@ -22507,6 +22525,13 @@ type FlowStepOutputTextInputFormat string
 // FlowStepOutputTextType The output type.
 type FlowStepOutputTextType string
 
+// FlowStepParamValues Step-specific configuration. Experiment steps accept at most four variants. New experiment steps require `primary_metric` to publish. For general and paywall Flows use `initial_conversion_rate`, `conversion_to_paying` or `realized_ltv_per_customer`. For web funnels use `initial_conversions`, `initial_conversion_rate`, `paywall_views`, `paywall_view_rate`, `paywall_conversion_rate`, `paywall_drop-offs`, `paywall_drop-off_rate`, `checkout_views`, `checkout_drop-offs`, `checkout_drop-off_rate` or `revenue`. The corresponding dashboard labels are also accepted. When you read a draft step, primary_metric returns the stored value. New API writes store supported names as dashboard labels (for example, "Initial conversion rate"). Older drafts may still contain the API name.
+type FlowStepParamValues struct {
+	// Gating Whether the customer needs an entitlement to continue past the paywall. Only screen steps whose `screen_type` includes `paywall` accept it. Without it, the paywall is soft.
+	Gating               *StepGating            `json:"gating,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
 // FlowTrigger A control on the step that can fire an action.
 type FlowTrigger struct {
 	// ActionID Key of the matching entry in the step's `trigger_actions`.
@@ -22555,7 +22580,7 @@ type FlowTriggerActionBranchRoutesItem struct {
 	StepID string `json:"step_id"`
 }
 
-// FlowTriggerActionConditions Navigates to the first step whose condition matches.
+// FlowTriggerActionConditions Navigates to the first step whose condition matches. Only supported in web funnels.
 type FlowTriggerActionConditions struct {
 	Conditions FlowTriggerActionConditionsConditions `json:"conditions"`
 
@@ -27767,6 +27792,18 @@ type StatsigIntegrationSettingsInput struct {
 	// ServerSecret The server secret key of the Statsig project. Events are sent with it. An active integration needs it.
 	ServerSecret *string `json:"server_secret,omitempty"`
 }
+
+// StepGating Whether the customer needs an entitlement to continue past the paywall. Only screen steps whose `screen_type` includes `paywall` accept it. Without it, the paywall is soft.
+type StepGating struct {
+	// EntitlementIdentifiers `lookup_key` of each entitlement that lets the customer past a `hard` paywall. Required when `type` is `hard`. For `soft`, omit it or set it to `null`. A draft can have an empty list, but a Flow with one can't be published.
+	EntitlementIdentifiers *[]string `json:"entitlement_identifiers,omitempty"`
+
+	// Type `soft` lets the customer continue without purchasing. `hard` requires one of the entitlements in `entitlement_identifiers`.
+	Type StepGatingType `json:"type"`
+}
+
+// StepGatingType `soft` lets the customer continue without purchasing. `hard` requires one of the entitlements in `entitlement_identifiers`.
+type StepGatingType string
 
 // StoreKitConfigFile Contents of a generated StoreKit config file for an app
 type StoreKitConfigFile struct {
@@ -37467,6 +37504,74 @@ func (a FlowStepOutputText) MarshalJSON() ([]byte, error) {
 	object["type"], err = json.Marshal(a.Type)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for FlowStepParamValues. Returns the specified
+// element and whether it was found
+func (a FlowStepParamValues) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for FlowStepParamValues
+func (a *FlowStepParamValues) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for FlowStepParamValues to handle AdditionalProperties
+func (a *FlowStepParamValues) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["gating"]; found {
+		err = json.Unmarshal(raw, &a.Gating)
+		if err != nil {
+			return fmt.Errorf("error reading 'gating': %w", err)
+		}
+		delete(object, "gating")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for FlowStepParamValues to handle AdditionalProperties
+func (a FlowStepParamValues) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Gating != nil {
+		object["gating"], err = json.Marshal(a.Gating)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'gating': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {

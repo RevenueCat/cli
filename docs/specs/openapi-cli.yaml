@@ -8495,12 +8495,13 @@ paths:
         - The attached paywall, copied as a new unpublished draft (unless `include_paywall`
         is false, in which case the new offering won''t be attached to any paywall).
         By default the paywall''s current draft is copied; set `source_paywall_version`
-        to `published` to copy its currently published version instead. If the default
-        Flow is a General Flow, neither the Flow nor its paywall is copied. If it
-        is a Paywall Flow, the whole Flow is copied instead: a new unpublished Flow
+        to `published` to copy its currently published version instead. If the offering
+        has a default Flow, the whole Flow is copied instead: a new unpublished Flow
         with an unpublished copy of every screen, attached to the new offering. Other
         Flows that use the source offering aren''t copied. The response''s `default_flow_id`
-        is the new Flow. Publish it with `POST /projects/{project_id}/flows/{flow_id}/actions/publish`,
+        is the new Flow, or null if the copy is a General Flow, because those are
+        only returned once published; find it by listing the project''s Flows. Publish
+        the new Flow with `POST /projects/{project_id}/flows/{flow_id}/actions/publish`,
         not by publishing `paywall_id`: that publishes only the paywall screen and
         leaves the Flow''s other screens unpublished.
 
@@ -18253,7 +18254,7 @@ components:
           description: Display name of the Flow.
           example: Onboarding
           minLength: 1
-          maxLength: 1500
+          maxLength: 255
         app_id:
           type:
           - string
@@ -21538,7 +21539,7 @@ components:
           type: string
           description: Name of the duplicate Flow.
           minLength: 1
-          maxLength: 1500
+          maxLength: 255
           example: Onboarding Copy
     DuplicateOfferingRequest:
       type: object
@@ -23761,19 +23762,7 @@ components:
           - ad
           example: screen
         param_values:
-          type: object
-          description: Step-specific configuration. New experiment steps require `primary_metric`
-            to publish. For general and paywall Flows use `initial_conversion_rate`,
-            `conversion_to_paying` or `realized_ltv_per_customer`. For web funnels
-            use `initial_conversions`, `initial_conversion_rate`, `paywall_views`,
-            `paywall_view_rate`, `paywall_conversion_rate`, `paywall_drop-offs`, `paywall_drop-off_rate`,
-            `checkout_views`, `checkout_drop-offs`, `checkout_drop-off_rate` or `revenue`.
-            The corresponding dashboard labels are also accepted. When you read a
-            draft step, primary_metric returns the stored value. New API writes store
-            supported names as dashboard labels (for example, "Initial conversion
-            rate"). Older drafts may still contain the API name.
-          example: {}
-          additionalProperties: true
+          $ref: '#/components/schemas/FlowStepParamValues'
         trigger_actions:
           type: object
           description: Actions keyed by trigger action ID, i.e. the `action_id` of
@@ -23813,7 +23802,9 @@ components:
           - $ref: '#/components/schemas/FlowScreen'
         rc_metadata:
           type: object
-          description: Step metadata.
+          description: Step metadata. `experiment_id`, `experiment_variant`, `fallback_original_step_id`,
+            `embedded_from_workflow_id` and `embedded_original_step_id` are reserved
+            and cannot be set.
           example: {}
           additionalProperties: true
         node_position:
@@ -23978,7 +23969,8 @@ components:
           example: details
       additionalProperties: false
     FlowTriggerActionConditions:
-      description: Navigates to the first step whose condition matches.
+      description: Navigates to the first step whose condition matches. Only supported
+        in web funnels.
       type: object
       required:
       - type
@@ -34880,6 +34872,42 @@ components:
           description: The server secret key of the Statsig project. Events are sent
             with it. An active integration needs it.
           format: password
+    StepGating:
+      type: object
+      description: Whether the customer needs an entitlement to continue past the
+        paywall. Only screen steps whose `screen_type` includes `paywall` accept it.
+        Without it, the paywall is soft.
+      required:
+      - type
+      title: StepGating
+      properties:
+        type:
+          description: '`soft` lets the customer continue without purchasing. `hard`
+            requires one of the entitlements in `entitlement_identifiers`.'
+          enum:
+          - hard
+          - soft
+          type: string
+          example: hard
+        entitlement_identifiers:
+          description: '`lookup_key` of each entitlement that lets the customer past
+            a `hard` paywall. Required when `type` is `hard`. For `soft`, omit it
+            or set it to `null`. A draft can have an empty list, but a Flow with one
+            can''t be published.'
+          items:
+            type: string
+            minLength: 1
+          type:
+          - array
+          - 'null'
+          example:
+          - premium
+          uniqueItems: true
+      additionalProperties: false
+      example:
+        entitlement_identifiers:
+        - premium
+        type: hard
     StoreKitConfigFile:
       type: object
       description: Contents of a generated StoreKit config file for an app
@@ -37021,7 +37049,7 @@ components:
           description: Display name of the Flow.
           example: Onboarding
           minLength: 1
-          maxLength: 1500
+          maxLength: 255
         initial_step_id:
           type:
           - string
@@ -41466,6 +41494,23 @@ components:
           description: Value recorded when the option is selected.
           example: fitness
       additionalProperties: true
+    FlowStepParamValues:
+      type: object
+      description: Step-specific configuration. Experiment steps accept at most four
+        variants. New experiment steps require `primary_metric` to publish. For general
+        and paywall Flows use `initial_conversion_rate`, `conversion_to_paying` or
+        `realized_ltv_per_customer`. For web funnels use `initial_conversions`, `initial_conversion_rate`,
+        `paywall_views`, `paywall_view_rate`, `paywall_conversion_rate`, `paywall_drop-offs`,
+        `paywall_drop-off_rate`, `checkout_views`, `checkout_drop-offs`, `checkout_drop-off_rate`
+        or `revenue`. The corresponding dashboard labels are also accepted. When you
+        read a draft step, primary_metric returns the stored value. New API writes
+        store supported names as dashboard labels (for example, "Initial conversion
+        rate"). Older drafts may still contain the API name.
+      example: {}
+      additionalProperties: {}
+      properties:
+        gating:
+          $ref: '#/components/schemas/StepGating'
     FlowStepNodePosition:
       type: object
       required:
