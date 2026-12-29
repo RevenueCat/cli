@@ -37,28 +37,45 @@ func resolveFlowTarget(cmd *cobra.Command, args []string) (rt *Runtime, client *
 }
 
 func newFlowsShowCmd() *cobra.Command {
-	cmd := apiShow(GetFlowBinding).WithPicker(resourcePicker("flow", flowPickerItems))
+	var published bool
+	op := GetFlowBinding
+	op.Call = func(t operationTarget, args []string, input struct{}) (*api.Flow, error) {
+		if published {
+			return t.client.Flows.GetPublished(t.Ctx, t.project, args[0])
+		}
+		return t.client.Flows.GetWithSteps(t.Ctx, t.project, args[0])
+	}
+	cmd := apiShow(op).WithPicker(resourcePicker("flow", flowPickerItems))
 	cmd.Command.Aliases = []string{"get"}
-	cmd.Command.Short = "Show a Flow's editable draft"
+	cmd.Command.Short = "Show a Flow's editable draft or published version"
+	cmd.Command.Long = "Shows the editable draft by default. Pass --published to show what customers are served: the published steps and settings, without custom_parameters, which has no published copy. Fails for a Flow that was never published."
 	cmd.Command.Example = `  rc flows show wf_abc
-  rc flows show wf_abc --json`
+  rc flows show wf_abc --json
+  rc flows show wf_abc --published --json`
+	cmd.Command.Flags().BoolVar(&published, "published", false, "show the published version instead of the draft")
 	return cmd.Command
 }
 
 func newFlowsExportCmd() *cobra.Command {
 	var path string
+	var published bool
 	cmd := &cobra.Command{
 		Annotations: withOperations(nil, "get-flow"),
-		Use:         "export [id]", Short: "Export an editable Flow update to a JSON file", Args: cobra.MaximumNArgs(1),
-		Long: "Writes the current revision, settings, and updated_steps for use with flows update --config. Steps omitted from updated_steps are preserved. Add IDs to deleted_step_ids to remove them.",
+		Use:         "export [id]", Short: "Export a Flow update to a JSON file", Args: cobra.MaximumNArgs(1),
+		Long: "Writes the current revision, settings, and updated_steps for use with flows update --config. Steps omitted from updated_steps are preserved. Add IDs to deleted_step_ids to remove them. Pass --published to export the published steps and settings instead of the draft; the revision is still the draft's, so applying the file with flows update restores the published version.",
 		Example: `  rc flows export wf_abc --output flow.json
+  rc flows export wf_abc --output live.json --published
   rc flows update wf_abc --config flow.json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt, client, projectID, flowID, err := resolveFlowTarget(cmd, args)
 			if err != nil {
 				return err
 			}
-			draft, err := client.Flows.Get(cmd.Context(), projectID, flowID, api.FlowExpandSteps)
+			fetch := client.Flows.GetWithSteps
+			if published {
+				fetch = client.Flows.GetPublished
+			}
+			draft, err := fetch(cmd.Context(), projectID, flowID)
 			if err != nil {
 				return err
 			}
@@ -78,6 +95,7 @@ func newFlowsExportCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&path, "output", "", "write the editable update to this file")
+	cmd.Flags().BoolVar(&published, "published", false, "export the published version instead of the draft")
 	_ = cmd.MarkFlagRequired("output")
 	return cmd
 }
