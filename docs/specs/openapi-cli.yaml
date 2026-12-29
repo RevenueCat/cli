@@ -4446,7 +4446,7 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentLimit'
       description: 'This endpoint requires the following permission(s): <code>customer_information:purchases:read</code>.
         This endpoint belongs to the <strong>In-App Currencies (Virtual Currencies)</strong>
-        domain, which has a default rate limit of <strong>480 requests per minute</strong>.'
+        domain, which has a default rate limit of <strong>900 requests per minute</strong>.'
   /projects/{project_id}/customers/{customer_id}/virtual_currencies/transactions:
     post:
       summary: Create an in-app currency (virtual currency) transaction
@@ -4517,7 +4517,7 @@ paths:
                 $ref: '#/components/schemas/ListVirtualCurrenciesBalances'
       description: 'This endpoint requires the following permission(s): <code>customer_information:purchases:read_write</code>.
         This endpoint belongs to the <strong>In-App Currencies (Virtual Currencies)</strong>
-        domain, which has a default rate limit of <strong>480 requests per minute</strong>.'
+        domain, which has a default rate limit of <strong>900 requests per minute</strong>.'
   /projects/{project_id}/customers/{customer_id}/virtual_currencies/update_balance:
     post:
       summary: Update an in-app currency (virtual currency) balance without creating
@@ -4589,7 +4589,7 @@ paths:
                 $ref: '#/components/schemas/ListVirtualCurrenciesBalances'
       description: 'This endpoint requires the following permission(s): <code>customer_information:purchases:read_write</code>.
         This endpoint belongs to the <strong>In-App Currencies (Virtual Currencies)</strong>
-        domain, which has a default rate limit of <strong>480 requests per minute</strong>.'
+        domain, which has a default rate limit of <strong>900 requests per minute</strong>.'
   /projects/{project_id}/discounts:
     get:
       summary: Get a list of discounts
@@ -23907,7 +23907,8 @@ components:
           example: email
       additionalProperties: true
     FlowTrigger:
-      description: A control on the step that can fire an action.
+      description: A control on the step that can fire an action. In general and paywall
+        Flows, `type`, `name`, `component_id` and `action_id` are required.
       type: object
       properties:
         type:

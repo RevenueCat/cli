@@ -22532,7 +22532,7 @@ type FlowStepParamValues struct {
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
-// FlowTrigger A control on the step that can fire an action.
+// FlowTrigger A control on the step that can fire an action. In general and paywall Flows, `type`, `name`, `component_id` and `action_id` are required.
 type FlowTrigger struct {
 	// ActionID Key of the matching entry in the step's `trigger_actions`.
 	ActionID *string `json:"action_id,omitempty"`
