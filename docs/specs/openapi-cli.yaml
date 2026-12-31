@@ -4446,7 +4446,7 @@ paths:
               $ref: '#/components/headers/RateLimitCurrentLimit'
       description: 'This endpoint requires the following permission(s): <code>customer_information:purchases:read</code>.
         This endpoint belongs to the <strong>In-App Currencies (Virtual Currencies)</strong>
-        domain, which has a default rate limit of <strong>480 requests per minute</strong>.'
+        domain, which has a default rate limit of <strong>900 requests per minute</strong>.'
   /projects/{project_id}/customers/{customer_id}/virtual_currencies/transactions:
     post:
       summary: Create an in-app currency (virtual currency) transaction
@@ -4517,7 +4517,7 @@ paths:
                 $ref: '#/components/schemas/ListVirtualCurrenciesBalances'
       description: 'This endpoint requires the following permission(s): <code>customer_information:purchases:read_write</code>.
         This endpoint belongs to the <strong>In-App Currencies (Virtual Currencies)</strong>
-        domain, which has a default rate limit of <strong>480 requests per minute</strong>.'
+        domain, which has a default rate limit of <strong>900 requests per minute</strong>.'
   /projects/{project_id}/customers/{customer_id}/virtual_currencies/update_balance:
     post:
       summary: Update an in-app currency (virtual currency) balance without creating
@@ -4589,7 +4589,7 @@ paths:
                 $ref: '#/components/schemas/ListVirtualCurrenciesBalances'
       description: 'This endpoint requires the following permission(s): <code>customer_information:purchases:read_write</code>.
         This endpoint belongs to the <strong>In-App Currencies (Virtual Currencies)</strong>
-        domain, which has a default rate limit of <strong>480 requests per minute</strong>.'
+        domain, which has a default rate limit of <strong>900 requests per minute</strong>.'
   /projects/{project_id}/discounts:
     get:
       summary: Get a list of discounts
@@ -16710,6 +16710,34 @@ components:
           format: int64
           example: 1658399423658
       additionalProperties: false
+    CheckpointBooleanVariableCondition:
+      type: object
+      description: A condition on a boolean custom variable the app sets in the SDK.
+        Only for Checkpoint rules.
+      additionalProperties: false
+      required:
+      - field
+      - operator
+      properties:
+        field:
+          description: Use `customVariable:boolean:<key>`, e.g. `customVariable:boolean:paid`.
+          type: string
+          pattern: ^customVariable:boolean:[A-Za-z0-9_]{1,256}$
+          example: customVariable:boolean:paid
+        operator:
+          description: Use `is` or `isNot` to compare a boolean value.
+          type: string
+          enum:
+          - is
+          - isNot
+          - isEmpty
+          - isNotEmpty
+          example: is
+        value:
+          description: Send `"true"` or `"false"` as a string. Omit it for `isEmpty`
+            and `isNotEmpty`.
+          type: string
+          example: 'true'
     CheckpointFrequencyCap:
       description: Limits how often a Checkpoint rule can deliver its Flow.
       oneOf:
@@ -16857,6 +16885,39 @@ components:
       - mode
       title: CheckpointFrequencyCapSession
       type: object
+    CheckpointNumberVariableCondition:
+      type: object
+      description: A condition on a numeric custom variable the app sets in the SDK.
+        Only for Checkpoint rules.
+      additionalProperties: false
+      required:
+      - field
+      - operator
+      properties:
+        field:
+          description: Use `customVariable:number:<key>`, e.g. `customVariable:number:level`.
+          type: string
+          pattern: ^customVariable:number:[A-Za-z0-9_]{1,256}$
+          example: customVariable:number:level
+        operator:
+          description: Use `equal` or `notEqual` for equality and numeric comparisons
+            such as `greaterThanOrEqual` for thresholds.
+          type: string
+          enum:
+          - greaterThan
+          - greaterThanOrEqual
+          - lessThan
+          - lessThanOrEqual
+          - equal
+          - notEqual
+          - isEmpty
+          - isNotEmpty
+          example: greaterThan
+        value:
+          description: Send the number as a string, e.g. `"3"`. Omit it for `isEmpty`
+            and `isNotEmpty`.
+          type: string
+          example: '3'
     CheckpointRuleOrder:
       type: object
       required:
@@ -16886,6 +16947,37 @@ components:
             maxLength: 255
             example: chkptrule1a2b3c4d5e6
       additionalProperties: false
+    CheckpointStringVariableCondition:
+      type: object
+      description: A condition on a string custom variable the app sets in the SDK.
+        Only for Checkpoint rules.
+      additionalProperties: false
+      required:
+      - field
+      - operator
+      properties:
+        field:
+          description: Use `customVariable:<key>`, e.g. `customVariable:plan_tier`.
+          type: string
+          pattern: ^customVariable:[A-Za-z0-9_]{1,256}$
+          example: customVariable:plan_tier
+        operator:
+          description: Use `is` or `isNot` for exact matches and `contains` or `doesNotContain`
+            for substring matches.
+          type: string
+          enum:
+          - is
+          - isNot
+          - contains
+          - doesNotContain
+          - isEmpty
+          - isNotEmpty
+          example: is
+        value:
+          description: The text to compare against, e.g. `"gold"`. Omit it for `isEmpty`
+            and `isNotEmpty`.
+          type: string
+          example: gold
     ClevertapIntegration:
       type: object
       description: An integration of a project with CleverTap.
@@ -18322,8 +18414,12 @@ components:
           - type: 'null'
         steps:
           type: object
-          description: Editable draft steps keyed by stable step ID.
+          description: Editable draft steps keyed by stable step ID. A step ID cannot
+            contain `~`.
           example: {}
+          propertyNames:
+            minLength: 1
+            maxLength: 255
           additionalProperties:
             $ref: '#/components/schemas/FlowStep'
           maxProperties: 1000
@@ -23751,7 +23847,8 @@ components:
           example: Welcome
         type:
           type: string
-          description: Kind of the step.
+          description: Kind of the step. `authentication` steps can't be added to
+            general or paywall Flows.
           enum:
           - experiment
           - offering
@@ -23907,7 +24004,8 @@ components:
           example: email
       additionalProperties: true
     FlowTrigger:
-      description: A control on the step that can fire an action.
+      description: A control on the step that can fire an action. In general and paywall
+        Flows, `type`, `name`, `component_id` and `action_id` are required.
       type: object
       properties:
         type:
@@ -23959,8 +24057,8 @@ components:
           example: branch
         routes:
           type: array
-          description: Routes in priority order; the first matching audience wins.
-          minItems: 1
+          description: Routes in priority order. The first matching audience wins.
+            A draft can have no routes, but publishing requires at least one.
           items:
             $ref: '#/components/schemas/FlowTriggerActionBranchRoutesItem'
         fallback_step_id:
@@ -24120,6 +24218,14 @@ components:
           - string
           - 'null'
           example: paywall.components_config.base.stack
+        detail:
+          description: What exactly is wrong and how to write it instead, for agents.
+            `message` is the text to show people.
+          type:
+          - string
+          - 'null'
+          example: '`parameters.coupon` isn''t a parameter of this flow; its parameters
+            are `plan`'
         action:
           description: Suggested action to resolve the issue.
           type:
@@ -24146,6 +24252,12 @@ components:
       - Branch_AudienceUnsupported
       - Branch_CheckpointUnavailable
       - Branch_InvalidConnection
+      - Branch_UnsupportedOperator
+      - Branch_OptionNotFound
+      - Branch_ParameterNotFound
+      - Branch_MultiOptionIn
+      - Branch_RuleNotEditable
+      - Branch_ConditionalEntry
       - Checkout_NoPaywall
       - Checkout_NoAppConfig
       - Checkout_NoExternalUrl
@@ -24184,6 +24296,7 @@ components:
       - Authentication_LoginPageHasNextStep
       - Authentication_LoginPageSellsProducts
       - Experiment_EditIgnored
+      - Experiment_ScreenChanged
       - Experiment_InvalidPrimaryMetric
       - Experiment_VariantNoSteps
       - Experiment_FallbackRequired
@@ -24214,6 +24327,7 @@ components:
       - Workflow_StartedExperimentStepDeleted
       - Workflow_TooManyScreens
       - Workflow_InconsistentDefaultLocale
+      - Workflow_InconsistentFontScaling
       example: Step_Unreachable
     Font:
       type: object
@@ -29548,6 +29662,7 @@ components:
       - Choice_NoId
       - Choice_InvalidFieldId
       - Choice_DuplicateId
+      - Choice_SelectionRange
       - ChoiceOption_NoId
       - ChoiceOption_DuplicateId
       - InputText_NoId
@@ -37116,17 +37231,24 @@ components:
           maxLength: 200
         updated_steps:
           type: object
-          description: Steps to create or update. Omitted steps are preserved. Step
+          description: Steps to create or update. Omitted steps are preserved except
+            for connection and experiment cleanup described in deleted_step_ids. Step
             fields are patches; omitted or null fields preserve stored values, except
-            explicit screen=null on an authentication step.
+            explicit screen=null on an authentication step. A new step ID cannot contain
+            `~`.
           example: {}
+          propertyNames:
+            minLength: 1
+            maxLength: 255
           additionalProperties:
             $ref: '#/components/schemas/FlowStep'
           maxProperties: 1000
         deleted_step_ids:
           type: array
           description: Draft steps to delete explicitly. A step cannot also appear
-            in updated_steps.
+            in updated_steps. Deleting a step clears or reroutes incoming links, removes
+            it from experiment variants and updates affected experiment fallbacks,
+            even on omitted steps.
           items:
             type: string
             minLength: 1
@@ -38159,6 +38281,7 @@ components:
       - app_id
       - environment
       - status
+      - has_authorization_header
       properties:
         object:
           description: 'String representing the object''s type. Objects of the same
@@ -38236,6 +38359,11 @@ components:
           - active
           - disabled
           example: active
+        has_authorization_header:
+          description: Whether an authorization header is sent with webhook notifications.
+            Its value is never returned.
+          type: boolean
+          example: true
         signing_secret:
           description: The plaintext HMAC signing secret. Only returned in the response
             to a rotate request.
@@ -38562,40 +38690,9 @@ components:
           items:
             oneOf:
             - $ref: '#/components/schemas/AudienceRuleCondition'
-            - type: object
-              description: A condition on a custom variable the app sets in the SDK.
-                Only for Checkpoint rules.
-              additionalProperties: false
-              required:
-              - field
-              - operator
-              properties:
-                field:
-                  description: '`customVariable:<key>` for a string variable, `customVariable:boolean:<key>`
-                    or `customVariable:number:<key>` for the other types.'
-                  type: string
-                  pattern: ^customVariable:((boolean|number):)?[A-Za-z0-9_]{1,256}$
-                  example: customVariable:plan_tier
-                operator:
-                  description: The comparison operator. Boolean variables accept `is`,
-                    `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`,
-                    `notEqual`, `isEmpty` and `isNotEmpty`.
-                  type: string
-                  enum:
-                  - is
-                  - isNot
-                  - contains
-                  - doesNotContain
-                  - isEmpty
-                  - isNotEmpty
-                  - equal
-                  - notEqual
-                  example: is
-                value:
-                  description: The value to compare against. Omit it for `isEmpty`
-                    and `isNotEmpty`.
-                  type: string
-                  example: gold
+            - $ref: '#/components/schemas/CheckpointStringVariableCondition'
+            - $ref: '#/components/schemas/CheckpointBooleanVariableCondition'
+            - $ref: '#/components/schemas/CheckpointNumberVariableCondition'
     UpdateFlowMetadata:
       type:
       - object
@@ -39058,40 +39155,9 @@ components:
           items:
             oneOf:
             - $ref: '#/components/schemas/AudienceRuleCondition'
-            - type: object
-              description: A condition on a custom variable the app sets in the SDK.
-                Only for Checkpoint rules.
-              additionalProperties: false
-              required:
-              - field
-              - operator
-              properties:
-                field:
-                  description: '`customVariable:<key>` for a string variable, `customVariable:boolean:<key>`
-                    or `customVariable:number:<key>` for the other types.'
-                  type: string
-                  pattern: ^customVariable:((boolean|number):)?[A-Za-z0-9_]{1,256}$
-                  example: customVariable:plan_tier
-                operator:
-                  description: The comparison operator. Boolean variables accept `is`,
-                    `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`,
-                    `notEqual`, `isEmpty` and `isNotEmpty`.
-                  type: string
-                  enum:
-                  - is
-                  - isNot
-                  - contains
-                  - doesNotContain
-                  - isEmpty
-                  - isNotEmpty
-                  - equal
-                  - notEqual
-                  example: is
-                value:
-                  description: The value to compare against. Omit it for `isEmpty`
-                    and `isNotEmpty`.
-                  type: string
-                  example: gold
+            - $ref: '#/components/schemas/CheckpointStringVariableCondition'
+            - $ref: '#/components/schemas/CheckpointBooleanVariableCondition'
+            - $ref: '#/components/schemas/CheckpointNumberVariableCondition'
     SubscriptionEntitlements:
       required:
       - items
@@ -41981,40 +42047,9 @@ components:
           items:
             oneOf:
             - $ref: '#/components/schemas/AudienceRuleCondition'
-            - type: object
-              description: A condition on a custom variable the app sets in the SDK.
-                Only for Checkpoint rules.
-              additionalProperties: false
-              required:
-              - field
-              - operator
-              properties:
-                field:
-                  description: '`customVariable:<key>` for a string variable, `customVariable:boolean:<key>`
-                    or `customVariable:number:<key>` for the other types.'
-                  type: string
-                  pattern: ^customVariable:((boolean|number):)?[A-Za-z0-9_]{1,256}$
-                  example: customVariable:plan_tier
-                operator:
-                  description: The comparison operator. Boolean variables accept `is`,
-                    `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`,
-                    `notEqual`, `isEmpty` and `isNotEmpty`.
-                  type: string
-                  enum:
-                  - is
-                  - isNot
-                  - contains
-                  - doesNotContain
-                  - isEmpty
-                  - isNotEmpty
-                  - equal
-                  - notEqual
-                  example: is
-                value:
-                  description: The value to compare against. Omit it for `isEmpty`
-                    and `isNotEmpty`.
-                  type: string
-                  example: gold
+            - $ref: '#/components/schemas/CheckpointStringVariableCondition'
+            - $ref: '#/components/schemas/CheckpointBooleanVariableCondition'
+            - $ref: '#/components/schemas/CheckpointNumberVariableCondition'
     CreateChartSubscriberListExportParamsFiltersItem:
       type: object
       required:

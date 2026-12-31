@@ -2182,6 +2182,30 @@ func (e CheckpointObject) Valid() bool {
 	}
 }
 
+// Defines values for CheckpointBooleanVariableConditionOperator.
+const (
+	CheckpointBooleanVariableConditionOperatorIs         CheckpointBooleanVariableConditionOperator = "is"
+	CheckpointBooleanVariableConditionOperatorIsEmpty    CheckpointBooleanVariableConditionOperator = "isEmpty"
+	CheckpointBooleanVariableConditionOperatorIsNot      CheckpointBooleanVariableConditionOperator = "isNot"
+	CheckpointBooleanVariableConditionOperatorIsNotEmpty CheckpointBooleanVariableConditionOperator = "isNotEmpty"
+)
+
+// Valid indicates whether the value is a known member of the CheckpointBooleanVariableConditionOperator enum.
+func (e CheckpointBooleanVariableConditionOperator) Valid() bool {
+	switch e {
+	case CheckpointBooleanVariableConditionOperatorIs:
+		return true
+	case CheckpointBooleanVariableConditionOperatorIsEmpty:
+		return true
+	case CheckpointBooleanVariableConditionOperatorIsNot:
+		return true
+	case CheckpointBooleanVariableConditionOperatorIsNotEmpty:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CheckpointFrequencyCapEverMode.
 const (
 	CheckpointFrequencyCapEverModeEver CheckpointFrequencyCapEverMode = "ever"
@@ -2272,6 +2296,42 @@ func (e CheckpointFrequencyCapSessionInputMode) Valid() bool {
 	}
 }
 
+// Defines values for CheckpointNumberVariableConditionOperator.
+const (
+	CheckpointNumberVariableConditionOperatorEqual              CheckpointNumberVariableConditionOperator = "equal"
+	CheckpointNumberVariableConditionOperatorGreaterThan        CheckpointNumberVariableConditionOperator = "greaterThan"
+	CheckpointNumberVariableConditionOperatorGreaterThanOrEqual CheckpointNumberVariableConditionOperator = "greaterThanOrEqual"
+	CheckpointNumberVariableConditionOperatorIsEmpty            CheckpointNumberVariableConditionOperator = "isEmpty"
+	CheckpointNumberVariableConditionOperatorIsNotEmpty         CheckpointNumberVariableConditionOperator = "isNotEmpty"
+	CheckpointNumberVariableConditionOperatorLessThan           CheckpointNumberVariableConditionOperator = "lessThan"
+	CheckpointNumberVariableConditionOperatorLessThanOrEqual    CheckpointNumberVariableConditionOperator = "lessThanOrEqual"
+	CheckpointNumberVariableConditionOperatorNotEqual           CheckpointNumberVariableConditionOperator = "notEqual"
+)
+
+// Valid indicates whether the value is a known member of the CheckpointNumberVariableConditionOperator enum.
+func (e CheckpointNumberVariableConditionOperator) Valid() bool {
+	switch e {
+	case CheckpointNumberVariableConditionOperatorEqual:
+		return true
+	case CheckpointNumberVariableConditionOperatorGreaterThan:
+		return true
+	case CheckpointNumberVariableConditionOperatorGreaterThanOrEqual:
+		return true
+	case CheckpointNumberVariableConditionOperatorIsEmpty:
+		return true
+	case CheckpointNumberVariableConditionOperatorIsNotEmpty:
+		return true
+	case CheckpointNumberVariableConditionOperatorLessThan:
+		return true
+	case CheckpointNumberVariableConditionOperatorLessThanOrEqual:
+		return true
+	case CheckpointNumberVariableConditionOperatorNotEqual:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CheckpointRuleOrderObject.
 const (
 	CheckpointRuleOrderObjectCheckpointRuleOrder CheckpointRuleOrderObject = "checkpoint_rule_order"
@@ -2281,6 +2341,36 @@ const (
 func (e CheckpointRuleOrderObject) Valid() bool {
 	switch e {
 	case CheckpointRuleOrderObjectCheckpointRuleOrder:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CheckpointStringVariableConditionOperator.
+const (
+	CheckpointStringVariableConditionOperatorContains       CheckpointStringVariableConditionOperator = "contains"
+	CheckpointStringVariableConditionOperatorDoesNotContain CheckpointStringVariableConditionOperator = "doesNotContain"
+	CheckpointStringVariableConditionOperatorIs             CheckpointStringVariableConditionOperator = "is"
+	CheckpointStringVariableConditionOperatorIsEmpty        CheckpointStringVariableConditionOperator = "isEmpty"
+	CheckpointStringVariableConditionOperatorIsNot          CheckpointStringVariableConditionOperator = "isNot"
+	CheckpointStringVariableConditionOperatorIsNotEmpty     CheckpointStringVariableConditionOperator = "isNotEmpty"
+)
+
+// Valid indicates whether the value is a known member of the CheckpointStringVariableConditionOperator enum.
+func (e CheckpointStringVariableConditionOperator) Valid() bool {
+	switch e {
+	case CheckpointStringVariableConditionOperatorContains:
+		return true
+	case CheckpointStringVariableConditionOperatorDoesNotContain:
+		return true
+	case CheckpointStringVariableConditionOperatorIs:
+		return true
+	case CheckpointStringVariableConditionOperatorIsEmpty:
+		return true
+	case CheckpointStringVariableConditionOperatorIsNot:
+		return true
+	case CheckpointStringVariableConditionOperatorIsNotEmpty:
 		return true
 	default:
 		return false
@@ -3487,42 +3577,6 @@ func (e CreateCheckpointTargetingRuleState) Valid() bool {
 	case CreateCheckpointTargetingRuleStateInactive:
 		return true
 	case CreateCheckpointTargetingRuleStateScheduled:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator.
-const (
-	CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorContains       CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator = "contains"
-	CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorDoesNotContain CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator = "doesNotContain"
-	CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorEqual          CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator = "equal"
-	CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorIs             CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator = "is"
-	CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsEmpty        CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator = "isEmpty"
-	CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNot          CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator = "isNot"
-	CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNotEmpty     CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator = "isNotEmpty"
-	CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorNotEqual       CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator = "notEqual"
-)
-
-// Valid indicates whether the value is a known member of the CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator enum.
-func (e CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator) Valid() bool {
-	switch e {
-	case CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorContains:
-		return true
-	case CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorDoesNotContain:
-		return true
-	case CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorEqual:
-		return true
-	case CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorIs:
-		return true
-	case CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsEmpty:
-		return true
-	case CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNot:
-		return true
-	case CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNotEmpty:
-		return true
-	case CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1OperatorNotEqual:
 		return true
 	default:
 		return false
@@ -7040,12 +7094,18 @@ const (
 	FlowValidationIssueKeyBranchAudienceNotFound                        FlowValidationIssueKey = "Branch_AudienceNotFound"
 	FlowValidationIssueKeyBranchAudienceUnsupported                     FlowValidationIssueKey = "Branch_AudienceUnsupported"
 	FlowValidationIssueKeyBranchCheckpointUnavailable                   FlowValidationIssueKey = "Branch_CheckpointUnavailable"
+	FlowValidationIssueKeyBranchConditionalEntry                        FlowValidationIssueKey = "Branch_ConditionalEntry"
 	FlowValidationIssueKeyBranchIncomplete                              FlowValidationIssueKey = "Branch_Incomplete"
 	FlowValidationIssueKeyBranchInputNotFound                           FlowValidationIssueKey = "Branch_InputNotFound"
 	FlowValidationIssueKeyBranchInvalidConnection                       FlowValidationIssueKey = "Branch_InvalidConnection"
+	FlowValidationIssueKeyBranchMultiOptionIn                           FlowValidationIssueKey = "Branch_MultiOptionIn"
 	FlowValidationIssueKeyBranchNoStepSelected                          FlowValidationIssueKey = "Branch_NoStepSelected"
+	FlowValidationIssueKeyBranchOptionNotFound                          FlowValidationIssueKey = "Branch_OptionNotFound"
+	FlowValidationIssueKeyBranchParameterNotFound                       FlowValidationIssueKey = "Branch_ParameterNotFound"
 	FlowValidationIssueKeyBranchRuleIncomplete                          FlowValidationIssueKey = "Branch_RuleIncomplete"
+	FlowValidationIssueKeyBranchRuleNotEditable                         FlowValidationIssueKey = "Branch_RuleNotEditable"
 	FlowValidationIssueKeyBranchUnsupported                             FlowValidationIssueKey = "Branch_Unsupported"
+	FlowValidationIssueKeyBranchUnsupportedOperator                     FlowValidationIssueKey = "Branch_UnsupportedOperator"
 	FlowValidationIssueKeyCheckoutInvalidExternalURL                    FlowValidationIssueKey = "Checkout_InvalidExternalUrl"
 	FlowValidationIssueKeyCheckoutNoAppConfig                           FlowValidationIssueKey = "Checkout_NoAppConfig"
 	FlowValidationIssueKeyCheckoutNoExternalURL                         FlowValidationIssueKey = "Checkout_NoExternalUrl"
@@ -7055,6 +7115,7 @@ const (
 	FlowValidationIssueKeyExperimentInvalidPrimaryMetric                FlowValidationIssueKey = "Experiment_InvalidPrimaryMetric"
 	FlowValidationIssueKeyExperimentNeedsMoreVariants                   FlowValidationIssueKey = "Experiment_NeedsMoreVariants"
 	FlowValidationIssueKeyExperimentPackageRulesBeforeOfferingSplit     FlowValidationIssueKey = "Experiment_PackageRulesBeforeOfferingSplit"
+	FlowValidationIssueKeyExperimentScreenChanged                       FlowValidationIssueKey = "Experiment_ScreenChanged"
 	FlowValidationIssueKeyExperimentStartedStepChanged                  FlowValidationIssueKey = "Experiment_StartedStepChanged"
 	FlowValidationIssueKeyExperimentVariantInvalidFirstStep             FlowValidationIssueKey = "Experiment_VariantInvalidFirstStep"
 	FlowValidationIssueKeyExperimentVariantNoSteps                      FlowValidationIssueKey = "Experiment_VariantNoSteps"
@@ -7096,6 +7157,7 @@ const (
 	FlowValidationIssueKeyWorkflowExperimentRunningCombosOverLimit      FlowValidationIssueKey = "Workflow_ExperimentRunningCombosOverLimit"
 	FlowValidationIssueKeyWorkflowHasLoop                               FlowValidationIssueKey = "Workflow_HasLoop"
 	FlowValidationIssueKeyWorkflowInconsistentDefaultLocale             FlowValidationIssueKey = "Workflow_InconsistentDefaultLocale"
+	FlowValidationIssueKeyWorkflowInconsistentFontScaling               FlowValidationIssueKey = "Workflow_InconsistentFontScaling"
 	FlowValidationIssueKeyWorkflowInitialStepNotFound                   FlowValidationIssueKey = "Workflow_InitialStepNotFound"
 	FlowValidationIssueKeyWorkflowNoAuthenticationStep                  FlowValidationIssueKey = "Workflow_NoAuthenticationStep"
 	FlowValidationIssueKeyWorkflowNoCheckoutStep                        FlowValidationIssueKey = "Workflow_NoCheckoutStep"
@@ -7146,17 +7208,29 @@ func (e FlowValidationIssueKey) Valid() bool {
 		return true
 	case FlowValidationIssueKeyBranchCheckpointUnavailable:
 		return true
+	case FlowValidationIssueKeyBranchConditionalEntry:
+		return true
 	case FlowValidationIssueKeyBranchIncomplete:
 		return true
 	case FlowValidationIssueKeyBranchInputNotFound:
 		return true
 	case FlowValidationIssueKeyBranchInvalidConnection:
 		return true
+	case FlowValidationIssueKeyBranchMultiOptionIn:
+		return true
 	case FlowValidationIssueKeyBranchNoStepSelected:
+		return true
+	case FlowValidationIssueKeyBranchOptionNotFound:
+		return true
+	case FlowValidationIssueKeyBranchParameterNotFound:
 		return true
 	case FlowValidationIssueKeyBranchRuleIncomplete:
 		return true
+	case FlowValidationIssueKeyBranchRuleNotEditable:
+		return true
 	case FlowValidationIssueKeyBranchUnsupported:
+		return true
+	case FlowValidationIssueKeyBranchUnsupportedOperator:
 		return true
 	case FlowValidationIssueKeyCheckoutInvalidExternalURL:
 		return true
@@ -7175,6 +7249,8 @@ func (e FlowValidationIssueKey) Valid() bool {
 	case FlowValidationIssueKeyExperimentNeedsMoreVariants:
 		return true
 	case FlowValidationIssueKeyExperimentPackageRulesBeforeOfferingSplit:
+		return true
+	case FlowValidationIssueKeyExperimentScreenChanged:
 		return true
 	case FlowValidationIssueKeyExperimentStartedStepChanged:
 		return true
@@ -7257,6 +7333,8 @@ func (e FlowValidationIssueKey) Valid() bool {
 	case FlowValidationIssueKeyWorkflowHasLoop:
 		return true
 	case FlowValidationIssueKeyWorkflowInconsistentDefaultLocale:
+		return true
+	case FlowValidationIssueKeyWorkflowInconsistentFontScaling:
 		return true
 	case FlowValidationIssueKeyWorkflowInitialStepNotFound:
 		return true
@@ -9157,6 +9235,7 @@ const (
 	PaywallValidationIssueKeyChoiceNoID                               PaywallValidationIssueKey = "Choice_NoId"
 	PaywallValidationIssueKeyChoiceOptionDuplicateID                  PaywallValidationIssueKey = "ChoiceOption_DuplicateId"
 	PaywallValidationIssueKeyChoiceOptionNoID                         PaywallValidationIssueKey = "ChoiceOption_NoId"
+	PaywallValidationIssueKeyChoiceSelectionRange                     PaywallValidationIssueKey = "Choice_SelectionRange"
 	PaywallValidationIssueKeyComponentFillInsideFit                   PaywallValidationIssueKey = "Component_FillInsideFit"
 	PaywallValidationIssueKeyCountdownNoDate                          PaywallValidationIssueKey = "Countdown_NoDate"
 	PaywallValidationIssueKeyCountdownPastTargetDate                  PaywallValidationIssueKey = "Countdown_PastTargetDate"
@@ -9261,6 +9340,8 @@ func (e PaywallValidationIssueKey) Valid() bool {
 	case PaywallValidationIssueKeyChoiceOptionDuplicateID:
 		return true
 	case PaywallValidationIssueKeyChoiceOptionNoID:
+		return true
+	case PaywallValidationIssueKeyChoiceSelectionRange:
 		return true
 	case PaywallValidationIssueKeyComponentFillInsideFit:
 		return true
@@ -13804,42 +13885,6 @@ func (e TargetingConditionSdkVersionVariantOperator) Valid() bool {
 	}
 }
 
-// Defines values for TargetingRuleAudienceRulesGroupsItemConditions1Operator.
-const (
-	TargetingRuleAudienceRulesGroupsItemConditions1OperatorContains       TargetingRuleAudienceRulesGroupsItemConditions1Operator = "contains"
-	TargetingRuleAudienceRulesGroupsItemConditions1OperatorDoesNotContain TargetingRuleAudienceRulesGroupsItemConditions1Operator = "doesNotContain"
-	TargetingRuleAudienceRulesGroupsItemConditions1OperatorEqual          TargetingRuleAudienceRulesGroupsItemConditions1Operator = "equal"
-	TargetingRuleAudienceRulesGroupsItemConditions1OperatorIs             TargetingRuleAudienceRulesGroupsItemConditions1Operator = "is"
-	TargetingRuleAudienceRulesGroupsItemConditions1OperatorIsEmpty        TargetingRuleAudienceRulesGroupsItemConditions1Operator = "isEmpty"
-	TargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNot          TargetingRuleAudienceRulesGroupsItemConditions1Operator = "isNot"
-	TargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNotEmpty     TargetingRuleAudienceRulesGroupsItemConditions1Operator = "isNotEmpty"
-	TargetingRuleAudienceRulesGroupsItemConditions1OperatorNotEqual       TargetingRuleAudienceRulesGroupsItemConditions1Operator = "notEqual"
-)
-
-// Valid indicates whether the value is a known member of the TargetingRuleAudienceRulesGroupsItemConditions1Operator enum.
-func (e TargetingRuleAudienceRulesGroupsItemConditions1Operator) Valid() bool {
-	switch e {
-	case TargetingRuleAudienceRulesGroupsItemConditions1OperatorContains:
-		return true
-	case TargetingRuleAudienceRulesGroupsItemConditions1OperatorDoesNotContain:
-		return true
-	case TargetingRuleAudienceRulesGroupsItemConditions1OperatorEqual:
-		return true
-	case TargetingRuleAudienceRulesGroupsItemConditions1OperatorIs:
-		return true
-	case TargetingRuleAudienceRulesGroupsItemConditions1OperatorIsEmpty:
-		return true
-	case TargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNot:
-		return true
-	case TargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNotEmpty:
-		return true
-	case TargetingRuleAudienceRulesGroupsItemConditions1OperatorNotEqual:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for TelemetrydeckIntegrationObject.
 const (
 	TelemetrydeckIntegrationObjectIntegration TelemetrydeckIntegrationObject = "integration"
@@ -14914,42 +14959,6 @@ func (e UpdateTargetingRuleState) Valid() bool {
 	case UpdateTargetingRuleStateInactive:
 		return true
 	case UpdateTargetingRuleStateScheduled:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator.
-const (
-	UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorContains       UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator = "contains"
-	UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorDoesNotContain UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator = "doesNotContain"
-	UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorEqual          UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator = "equal"
-	UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorIs             UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator = "is"
-	UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsEmpty        UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator = "isEmpty"
-	UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNot          UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator = "isNot"
-	UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNotEmpty     UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator = "isNotEmpty"
-	UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorNotEqual       UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator = "notEqual"
-)
-
-// Valid indicates whether the value is a known member of the UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator enum.
-func (e UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator) Valid() bool {
-	switch e {
-	case UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorContains:
-		return true
-	case UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorDoesNotContain:
-		return true
-	case UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorEqual:
-		return true
-	case UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorIs:
-		return true
-	case UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsEmpty:
-		return true
-	case UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNot:
-		return true
-	case UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorIsNotEmpty:
-		return true
-	case UpdateTargetingRuleAudienceRulesGroupsItemConditions1OperatorNotEqual:
 		return true
 	default:
 		return false
@@ -19285,6 +19294,21 @@ type CheckpointCreatedVia string
 // CheckpointObject String representing the object's type. Always has the value `checkpoint`.
 type CheckpointObject string
 
+// CheckpointBooleanVariableCondition A condition on a boolean custom variable the app sets in the SDK. Only for Checkpoint rules.
+type CheckpointBooleanVariableCondition struct {
+	// Field Use `customVariable:boolean:<key>`, e.g. `customVariable:boolean:paid`.
+	Field string `json:"field"`
+
+	// Operator Use `is` or `isNot` to compare a boolean value.
+	Operator CheckpointBooleanVariableConditionOperator `json:"operator"`
+
+	// Value Send `"true"` or `"false"` as a string. Omit it for `isEmpty` and `isNotEmpty`.
+	Value *string `json:"value,omitempty"`
+}
+
+// CheckpointBooleanVariableConditionOperator Use `is` or `isNot` to compare a boolean value.
+type CheckpointBooleanVariableConditionOperator string
+
 // CheckpointFrequencyCap Limits how often a Checkpoint rule can deliver its Flow.
 type CheckpointFrequencyCap struct {
 	union json.RawMessage
@@ -19365,6 +19389,21 @@ type CheckpointFrequencyCapSessionInput struct {
 // CheckpointFrequencyCapSessionInputMode defines model for CheckpointFrequencyCapSessionInput.Mode.
 type CheckpointFrequencyCapSessionInputMode string
 
+// CheckpointNumberVariableCondition A condition on a numeric custom variable the app sets in the SDK. Only for Checkpoint rules.
+type CheckpointNumberVariableCondition struct {
+	// Field Use `customVariable:number:<key>`, e.g. `customVariable:number:level`.
+	Field string `json:"field"`
+
+	// Operator Use `equal` or `notEqual` for equality and numeric comparisons such as `greaterThanOrEqual` for thresholds.
+	Operator CheckpointNumberVariableConditionOperator `json:"operator"`
+
+	// Value Send the number as a string, e.g. `"3"`. Omit it for `isEmpty` and `isNotEmpty`.
+	Value *string `json:"value,omitempty"`
+}
+
+// CheckpointNumberVariableConditionOperator Use `equal` or `notEqual` for equality and numeric comparisons such as `greaterThanOrEqual` for thresholds.
+type CheckpointNumberVariableConditionOperator string
+
 // CheckpointRuleOrder defines model for CheckpointRuleOrder.
 type CheckpointRuleOrder struct {
 	// CheckpointID The id of the Checkpoint the order applies to
@@ -19379,6 +19418,21 @@ type CheckpointRuleOrder struct {
 
 // CheckpointRuleOrderObject String representing the object's type. Always has the value `checkpoint_rule_order`.
 type CheckpointRuleOrderObject string
+
+// CheckpointStringVariableCondition A condition on a string custom variable the app sets in the SDK. Only for Checkpoint rules.
+type CheckpointStringVariableCondition struct {
+	// Field Use `customVariable:<key>`, e.g. `customVariable:plan_tier`.
+	Field string `json:"field"`
+
+	// Operator Use `is` or `isNot` for exact matches and `contains` or `doesNotContain` for substring matches.
+	Operator CheckpointStringVariableConditionOperator `json:"operator"`
+
+	// Value The text to compare against, e.g. `"gold"`. Omit it for `isEmpty` and `isNotEmpty`.
+	Value *string `json:"value,omitempty"`
+}
+
+// CheckpointStringVariableConditionOperator Use `is` or `isNot` for exact matches and `contains` or `doesNotContain` for substring matches.
+type CheckpointStringVariableConditionOperator string
 
 // ClevertapIntegration An integration of a project with CleverTap.
 type ClevertapIntegration struct {
@@ -19824,21 +19878,6 @@ type CreateCheckpointTargetingRuleAudienceRulesGroupsItem struct {
 	// Conditions The conditions in the group, combined with AND.
 	Conditions []CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item `json:"conditions"`
 }
-
-// CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1 A condition on a custom variable the app sets in the SDK. Only for Checkpoint rules.
-type CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1 struct {
-	// Field `customVariable:<key>` for a string variable, `customVariable:boolean:<key>` or `customVariable:number:<key>` for the other types.
-	Field string `json:"field"`
-
-	// Operator The comparison operator. Boolean variables accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`, `notEqual`, `isEmpty` and `isNotEmpty`.
-	Operator CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator `json:"operator"`
-
-	// Value The value to compare against. Omit it for `isEmpty` and `isNotEmpty`.
-	Value *string `json:"value,omitempty"`
-}
-
-// CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator The comparison operator. Boolean variables accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`, `notEqual`, `isEmpty` and `isNotEmpty`.
-type CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1Operator string
 
 // CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item defines model for CreateCheckpointTargetingRuleAudienceRulesGroupsItem.conditions.Item.
 type CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item struct {
@@ -22441,14 +22480,14 @@ type FlowStep struct {
 	// Triggers Controls on the step that can fire an action.
 	Triggers *[]FlowTrigger `json:"triggers,omitempty"`
 
-	// Type Kind of the step.
+	// Type Kind of the step. `authentication` steps can't be added to general or paywall Flows.
 	Type *FlowStepType `json:"type,omitempty"`
 }
 
 // FlowStepScreenType defines model for FlowStep.ScreenType.
 type FlowStepScreenType string
 
-// FlowStepType Kind of the step.
+// FlowStepType Kind of the step. `authentication` steps can't be added to general or paywall Flows.
 type FlowStepType string
 
 // FlowStepNodePosition defines model for FlowStepNodePosition.
@@ -22532,7 +22571,7 @@ type FlowStepParamValues struct {
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
-// FlowTrigger A control on the step that can fire an action.
+// FlowTrigger A control on the step that can fire an action. In general and paywall Flows, `type`, `name`, `component_id` and `action_id` are required.
 type FlowTrigger struct {
 	// ActionID Key of the matching entry in the step's `trigger_actions`.
 	ActionID *string `json:"action_id,omitempty"`
@@ -22558,7 +22597,7 @@ type FlowTriggerActionBranch struct {
 	// FallbackStepID ID of the step to go to when no route matches.
 	FallbackStepID string `json:"fallback_step_id"`
 
-	// Routes Routes in priority order; the first matching audience wins.
+	// Routes Routes in priority order. The first matching audience wins. A draft can have no routes, but publishing requires at least one.
 	Routes []FlowTriggerActionBranchRoutesItem `json:"routes"`
 
 	// Type The action type.
@@ -22654,8 +22693,11 @@ type FlowValidationIssue struct {
 	Action *string `json:"action,omitempty"`
 
 	// ComponentID The component associated with the issue.
-	ComponentID *string                 `json:"component_id,omitempty"`
-	Key         FlowValidationIssue_Key `json:"key"`
+	ComponentID *string `json:"component_id,omitempty"`
+
+	// Detail What exactly is wrong and how to write it instead, for agents. `message` is the text to show people.
+	Detail *string                 `json:"detail,omitempty"`
+	Key    FlowValidationIssue_Key `json:"key"`
 
 	// Locale The locale associated with the issue.
 	Locale *string `json:"locale,omitempty"`
@@ -28258,21 +28300,6 @@ type TargetingRuleAudienceRulesGroupsItem struct {
 	Conditions []TargetingRuleAudienceRulesGroupsItem_Conditions_Item `json:"conditions"`
 }
 
-// TargetingRuleAudienceRulesGroupsItemConditions1 A condition on a custom variable the app sets in the SDK. Only for Checkpoint rules.
-type TargetingRuleAudienceRulesGroupsItemConditions1 struct {
-	// Field `customVariable:<key>` for a string variable, `customVariable:boolean:<key>` or `customVariable:number:<key>` for the other types.
-	Field string `json:"field"`
-
-	// Operator The comparison operator. Boolean variables accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`, `notEqual`, `isEmpty` and `isNotEmpty`.
-	Operator TargetingRuleAudienceRulesGroupsItemConditions1Operator `json:"operator"`
-
-	// Value The value to compare against. Omit it for `isEmpty` and `isNotEmpty`.
-	Value *string `json:"value,omitempty"`
-}
-
-// TargetingRuleAudienceRulesGroupsItemConditions1Operator The comparison operator. Boolean variables accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`, `notEqual`, `isEmpty` and `isNotEmpty`.
-type TargetingRuleAudienceRulesGroupsItemConditions1Operator string
-
 // TargetingRuleAudienceRulesGroupsItem_Conditions_Item defines model for TargetingRuleAudienceRulesGroupsItem.conditions.Item.
 type TargetingRuleAudienceRulesGroupsItem_Conditions_Item struct {
 	union json.RawMessage
@@ -29642,21 +29669,6 @@ type UpdateTargetingRuleAudienceRulesGroupsItem struct {
 	Conditions []UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item `json:"conditions"`
 }
 
-// UpdateTargetingRuleAudienceRulesGroupsItemConditions1 A condition on a custom variable the app sets in the SDK. Only for Checkpoint rules.
-type UpdateTargetingRuleAudienceRulesGroupsItemConditions1 struct {
-	// Field `customVariable:<key>` for a string variable, `customVariable:boolean:<key>` or `customVariable:number:<key>` for the other types.
-	Field string `json:"field"`
-
-	// Operator The comparison operator. Boolean variables accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`, `notEqual`, `isEmpty` and `isNotEmpty`.
-	Operator UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator `json:"operator"`
-
-	// Value The value to compare against. Omit it for `isEmpty` and `isNotEmpty`.
-	Value *string `json:"value,omitempty"`
-}
-
-// UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator The comparison operator. Boolean variables accept `is`, `isNot`, `isEmpty` and `isNotEmpty`; number variables accept `equal`, `notEqual`, `isEmpty` and `isNotEmpty`.
-type UpdateTargetingRuleAudienceRulesGroupsItemConditions1Operator string
-
 // UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item defines model for UpdateTargetingRuleAudienceRulesGroupsItem.conditions.Item.
 type UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item struct {
 	union json.RawMessage
@@ -29961,6 +29973,9 @@ type WebhookIntegration struct {
 
 	// EventTypes Event types that will trigger the webhook. Only events for the selected event types will be sent.
 	EventTypes *[]string `json:"event_types,omitempty"`
+
+	// HasAuthorizationHeader Whether an authorization header is sent with webhook notifications. Its value is never returned.
+	HasAuthorizationHeader bool `json:"has_authorization_header"`
 
 	// ID The ID of the webhook integration
 	ID string `json:"id"`
@@ -38177,6 +38192,14 @@ func (a *FlowValidationIssue) UnmarshalJSON(b []byte) error {
 		delete(object, "component_id")
 	}
 
+	if raw, found := object["detail"]; found {
+		err = json.Unmarshal(raw, &a.Detail)
+		if err != nil {
+			return fmt.Errorf("error reading 'detail': %w", err)
+		}
+		delete(object, "detail")
+	}
+
 	if raw, found := object["key"]; found {
 		err = json.Unmarshal(raw, &a.Key)
 		if err != nil {
@@ -38263,6 +38286,13 @@ func (a FlowValidationIssue) MarshalJSON() ([]byte, error) {
 		object["component_id"], err = json.Marshal(a.ComponentID)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'component_id': %w", err)
+		}
+	}
+
+	if a.Detail != nil {
+		object["detail"], err = json.Marshal(a.Detail)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'detail': %w", err)
 		}
 	}
 
@@ -46376,22 +46406,74 @@ func (t *CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) M
 	return err
 }
 
-// AsCreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1 returns the union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item as a CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1
-func (t CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsCreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1() (CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1, error) {
-	var body CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1
+// AsCheckpointStringVariableCondition returns the union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item as a CheckpointStringVariableCondition
+func (t CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsCheckpointStringVariableCondition() (CheckpointStringVariableCondition, error) {
+	var body CheckpointStringVariableCondition
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromCreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1 overwrites any union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1
-func (t *CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromCreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1(v CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1) error {
+// FromCheckpointStringVariableCondition overwrites any union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided CheckpointStringVariableCondition
+func (t *CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromCheckpointStringVariableCondition(v CheckpointStringVariableCondition) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeCreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1 performs a merge with any union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1
-func (t *CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeCreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1(v CreateCheckpointTargetingRuleAudienceRulesGroupsItemConditions1) error {
+// MergeCheckpointStringVariableCondition performs a merge with any union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided CheckpointStringVariableCondition
+func (t *CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeCheckpointStringVariableCondition(v CheckpointStringVariableCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCheckpointBooleanVariableCondition returns the union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item as a CheckpointBooleanVariableCondition
+func (t CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsCheckpointBooleanVariableCondition() (CheckpointBooleanVariableCondition, error) {
+	var body CheckpointBooleanVariableCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointBooleanVariableCondition overwrites any union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided CheckpointBooleanVariableCondition
+func (t *CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromCheckpointBooleanVariableCondition(v CheckpointBooleanVariableCondition) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCheckpointBooleanVariableCondition performs a merge with any union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided CheckpointBooleanVariableCondition
+func (t *CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeCheckpointBooleanVariableCondition(v CheckpointBooleanVariableCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCheckpointNumberVariableCondition returns the union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item as a CheckpointNumberVariableCondition
+func (t CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsCheckpointNumberVariableCondition() (CheckpointNumberVariableCondition, error) {
+	var body CheckpointNumberVariableCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointNumberVariableCondition overwrites any union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided CheckpointNumberVariableCondition
+func (t *CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromCheckpointNumberVariableCondition(v CheckpointNumberVariableCondition) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCheckpointNumberVariableCondition performs a merge with any union data inside the CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided CheckpointNumberVariableCondition
+func (t *CreateCheckpointTargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeCheckpointNumberVariableCondition(v CheckpointNumberVariableCondition) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -51701,22 +51783,74 @@ func (t *TargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeAudienceRule
 	return err
 }
 
-// AsTargetingRuleAudienceRulesGroupsItemConditions1 returns the union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item as a TargetingRuleAudienceRulesGroupsItemConditions1
-func (t TargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsTargetingRuleAudienceRulesGroupsItemConditions1() (TargetingRuleAudienceRulesGroupsItemConditions1, error) {
-	var body TargetingRuleAudienceRulesGroupsItemConditions1
+// AsCheckpointStringVariableCondition returns the union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item as a CheckpointStringVariableCondition
+func (t TargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsCheckpointStringVariableCondition() (CheckpointStringVariableCondition, error) {
+	var body CheckpointStringVariableCondition
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromTargetingRuleAudienceRulesGroupsItemConditions1 overwrites any union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided TargetingRuleAudienceRulesGroupsItemConditions1
-func (t *TargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromTargetingRuleAudienceRulesGroupsItemConditions1(v TargetingRuleAudienceRulesGroupsItemConditions1) error {
+// FromCheckpointStringVariableCondition overwrites any union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided CheckpointStringVariableCondition
+func (t *TargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromCheckpointStringVariableCondition(v CheckpointStringVariableCondition) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeTargetingRuleAudienceRulesGroupsItemConditions1 performs a merge with any union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided TargetingRuleAudienceRulesGroupsItemConditions1
-func (t *TargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeTargetingRuleAudienceRulesGroupsItemConditions1(v TargetingRuleAudienceRulesGroupsItemConditions1) error {
+// MergeCheckpointStringVariableCondition performs a merge with any union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided CheckpointStringVariableCondition
+func (t *TargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeCheckpointStringVariableCondition(v CheckpointStringVariableCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCheckpointBooleanVariableCondition returns the union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item as a CheckpointBooleanVariableCondition
+func (t TargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsCheckpointBooleanVariableCondition() (CheckpointBooleanVariableCondition, error) {
+	var body CheckpointBooleanVariableCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointBooleanVariableCondition overwrites any union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided CheckpointBooleanVariableCondition
+func (t *TargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromCheckpointBooleanVariableCondition(v CheckpointBooleanVariableCondition) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCheckpointBooleanVariableCondition performs a merge with any union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided CheckpointBooleanVariableCondition
+func (t *TargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeCheckpointBooleanVariableCondition(v CheckpointBooleanVariableCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCheckpointNumberVariableCondition returns the union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item as a CheckpointNumberVariableCondition
+func (t TargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsCheckpointNumberVariableCondition() (CheckpointNumberVariableCondition, error) {
+	var body CheckpointNumberVariableCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointNumberVariableCondition overwrites any union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided CheckpointNumberVariableCondition
+func (t *TargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromCheckpointNumberVariableCondition(v CheckpointNumberVariableCondition) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCheckpointNumberVariableCondition performs a merge with any union data inside the TargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided CheckpointNumberVariableCondition
+func (t *TargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeCheckpointNumberVariableCondition(v CheckpointNumberVariableCondition) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -53218,22 +53352,74 @@ func (t *UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeAudien
 	return err
 }
 
-// AsUpdateTargetingRuleAudienceRulesGroupsItemConditions1 returns the union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item as a UpdateTargetingRuleAudienceRulesGroupsItemConditions1
-func (t UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsUpdateTargetingRuleAudienceRulesGroupsItemConditions1() (UpdateTargetingRuleAudienceRulesGroupsItemConditions1, error) {
-	var body UpdateTargetingRuleAudienceRulesGroupsItemConditions1
+// AsCheckpointStringVariableCondition returns the union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item as a CheckpointStringVariableCondition
+func (t UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsCheckpointStringVariableCondition() (CheckpointStringVariableCondition, error) {
+	var body CheckpointStringVariableCondition
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromUpdateTargetingRuleAudienceRulesGroupsItemConditions1 overwrites any union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided UpdateTargetingRuleAudienceRulesGroupsItemConditions1
-func (t *UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromUpdateTargetingRuleAudienceRulesGroupsItemConditions1(v UpdateTargetingRuleAudienceRulesGroupsItemConditions1) error {
+// FromCheckpointStringVariableCondition overwrites any union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided CheckpointStringVariableCondition
+func (t *UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromCheckpointStringVariableCondition(v CheckpointStringVariableCondition) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeUpdateTargetingRuleAudienceRulesGroupsItemConditions1 performs a merge with any union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided UpdateTargetingRuleAudienceRulesGroupsItemConditions1
-func (t *UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeUpdateTargetingRuleAudienceRulesGroupsItemConditions1(v UpdateTargetingRuleAudienceRulesGroupsItemConditions1) error {
+// MergeCheckpointStringVariableCondition performs a merge with any union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided CheckpointStringVariableCondition
+func (t *UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeCheckpointStringVariableCondition(v CheckpointStringVariableCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCheckpointBooleanVariableCondition returns the union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item as a CheckpointBooleanVariableCondition
+func (t UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsCheckpointBooleanVariableCondition() (CheckpointBooleanVariableCondition, error) {
+	var body CheckpointBooleanVariableCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointBooleanVariableCondition overwrites any union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided CheckpointBooleanVariableCondition
+func (t *UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromCheckpointBooleanVariableCondition(v CheckpointBooleanVariableCondition) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCheckpointBooleanVariableCondition performs a merge with any union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided CheckpointBooleanVariableCondition
+func (t *UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeCheckpointBooleanVariableCondition(v CheckpointBooleanVariableCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCheckpointNumberVariableCondition returns the union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item as a CheckpointNumberVariableCondition
+func (t UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) AsCheckpointNumberVariableCondition() (CheckpointNumberVariableCondition, error) {
+	var body CheckpointNumberVariableCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckpointNumberVariableCondition overwrites any union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item as the provided CheckpointNumberVariableCondition
+func (t *UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) FromCheckpointNumberVariableCondition(v CheckpointNumberVariableCondition) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCheckpointNumberVariableCondition performs a merge with any union data inside the UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item, using the provided CheckpointNumberVariableCondition
+func (t *UpdateTargetingRuleAudienceRulesGroupsItem_Conditions_Item) MergeCheckpointNumberVariableCondition(v CheckpointNumberVariableCondition) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
