@@ -43,6 +43,7 @@ list-audit-logs Audit.List filters
 list-blocked-customers Customers.Blocked
 list-chart-annotations Charts.Annotations filters
 list-checkpoints Checkpoints.List
+list-collaborators Collaborators.List
 list-customer-aliases Customers.Aliases
 list-customer-attributes Customers.Attributes
 list-customer-events custom

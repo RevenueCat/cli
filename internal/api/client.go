@@ -78,6 +78,7 @@ type Client struct {
 	Charts          *ChartsService
 	Metrics         *MetricsService
 	Audit           *AuditService
+	Collaborators   *CollaboratorsService
 	Apps            *AppsService
 	StoreStatePlans *StoreStatePlansService
 	StoreState      *StoreStateService
@@ -131,6 +132,7 @@ func NewClient(opts Options) *Client {
 	c.Charts = &ChartsService{c: c}
 	c.Metrics = &MetricsService{c: c}
 	c.Audit = &AuditService{c: c}
+	c.Collaborators = &CollaboratorsService{c: c}
 	c.Apps = &AppsService{c: c}
 	c.StoreStatePlans = &StoreStatePlansService{c: c}
 	c.StoreState = &StoreStateService{c: c}

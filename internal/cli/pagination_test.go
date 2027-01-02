@@ -34,6 +34,7 @@ var listCases = []struct {
 	{"audit", []string{"--start-date", "2026-01-01", "--end-date", "2026-01-31"}, url.Values{"start_date": {"2026-01-01"}, "end_date": {"2026-01-31"}}},
 	{"charts annotations list", []string{"--start-date", "2026-01-01", "--end-date", "2026-01-31"}, url.Values{"start_date": {"2026-01-01"}, "end_date": {"2026-01-31"}}},
 	{"checkpoints list", nil, nil},
+	{"collaborators list", nil, nil},
 	{"customers events", []string{"cus_1", "--sandbox"}, url.Values{"environment": {"sandbox"}}},
 	{"customers aliases", []string{"cus_1"}, nil},
 	{"customers attributes", []string{"cus_1"}, nil},
@@ -175,7 +176,7 @@ func newPagedServerWithIDs(t *testing.T, total int, id func(int) string) (*paged
 		end := min(start+limit, total)
 		items := make([]string, 0, end-start)
 		for i := start + 1; i <= end; i++ {
-			items = append(items, fmt.Sprintf(`{"id":%q}`, id(i)))
+			items = append(items, fmt.Sprintf(`{"id":%q,"email":"dev@example.com"}`, id(i)))
 		}
 		next := "null"
 		if end < total {

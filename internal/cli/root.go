@@ -179,6 +179,7 @@ Agent-friendly entrypoints:
 		{newMetricsCmd(), "revenue"},
 		{newAdsCmd(), "revenue"},
 		{newAuditCmd(), "advanced"},
+		{newCollaboratorsCmd(), "advanced"},
 		{newAppsCmd(), "integrations"},
 		{newPackagesCmd(), "catalog"},
 		{newAPICmd(), "advanced"},
